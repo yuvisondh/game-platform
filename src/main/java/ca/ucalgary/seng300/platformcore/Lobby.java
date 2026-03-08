@@ -15,6 +15,7 @@ public class Lobby {
 
   public Lobby() {
     this.readyPlayers = 0;
+    this.state = LobbyState.WAITING_FOR_PLAYERS;
   }
 
   public String getID() {return ID;}
@@ -35,20 +36,31 @@ public class Lobby {
   public Game startGame() {
     this.readyPlayers = 0;
     for (Player player : players) {
-      player.setState(PlayerState.IN_GAME);
+      player.playGame();
     }
     return new Game();
   }
-  public int getRemainingSpots() {return 0;}
+  public int getRemainingSpots() {
+    return capacity - players.size();
+  }
   public void deleteLobby() {}
 
   public void requestRematch(Player player) {
+    if (player.isReadyForMatch()) return;
     player.readyForMatch();
 
-    // Assuming there is no duplicate from the same player
     this.readyPlayers++;
+
+    // Auto start if all players are ready, idk or we could let the host manually start the game
     if (this.readyPlayers == this.players.size()) {
       startGame();
     }
+  }
+
+  public void cancelRematch() {
+    for (Player player : this.players) {
+      player.redirectToDashboard();
+    }
+    this.deleteLobby();
   }
 }
