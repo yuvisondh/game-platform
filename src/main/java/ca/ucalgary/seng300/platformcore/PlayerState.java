@@ -4,6 +4,7 @@ public enum PlayerState {
     DASHBOARD,
     IN_LOBBY,
     READY_FOR_MATCH,
-    IN_GAME
+    IN_GAME,
+    POST_GAME
 }
 
