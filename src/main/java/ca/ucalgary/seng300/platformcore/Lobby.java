@@ -12,8 +12,14 @@ public class Lobby {
   private int capacity;
   private LobbyState state;
 
-  public Lobby() {
-
+  public Lobby(String ID, GameType game, int capacity) {
+    this.ID = ID;
+    this.game = game;
+    isPublic = true;
+    players = new ArrayList<>();
+    host = null;
+    this.capacity = capacity;
+    state = LobbyState.EMPTY;
   }
 
   public String getID() {return ID;}
@@ -37,6 +43,7 @@ public class Lobby {
   }
   public void setPublicity(boolean publicity) {isPublic = publicity;}
   public String getJoinCode() {return joinCode;}
+  public String generateJoinCode() {return "";}
   private void setHost(Player newHost) {host = newHost;}
   private void updateState() {
     if (players.isEmpty()) {
@@ -52,7 +59,7 @@ public class Lobby {
   public Game startGame() {
     return new Game();
   }
-  public int getRemainingSpots() {return 0;}
+  public int getRemainingSpots() {return capacity - players.size();}
   public void deleteLobby() {}
 
 
