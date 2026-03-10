@@ -1,8 +1,10 @@
 package ca.ucalgary.seng300.views;
 
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
+import javafx.scene.web.WebView;
+import javafx.scene.web.WebEngine;
 import javafx.stage.Stage;
+import java.net.URL;
 
 public class ResultsView {
 
@@ -13,8 +15,13 @@ public class ResultsView {
     }
 
     public void show() {
-        Label label = new Label("Results Screen - Work in Progress");
-        Scene scene = new Scene(label, 1440, 1024);
+        WebView webView = new WebView();
+        WebEngine webEngine = webView.getEngine();
+
+        URL url = getClass().getResource("/views/results.html");
+        webEngine.load(url.toExternalForm());
+
+        Scene scene = new Scene(webView, 1440, 1024);
         stage.setScene(scene);
         stage.show();
     }
