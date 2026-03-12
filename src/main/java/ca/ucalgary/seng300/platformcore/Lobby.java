@@ -45,6 +45,10 @@ public class Lobby {
   }
   public void deleteLobby() {}
 
+  /**
+   * Allows a player to request a rematch after a game has ended. If the player is not already marked as ready for a rematch, they will be marked as ready and the number of ready players will be incremented. If all players in the lobby are ready for a rematch, the game will automatically start.
+   * @param player The player requesting the rematch.
+   */
   public void requestRematch(Player player) {
     if (player.isReadyForMatch()) return;
     player.readyForMatch();
@@ -57,6 +61,9 @@ public class Lobby {
     }
   }
 
+  /**
+   * Cancels the rematch and redirects all players back to the dashboard, then deletes the lobby.
+   */
   public void cancelRematch() {
     for (Player player : this.players) {
       player.redirectToDashboard();

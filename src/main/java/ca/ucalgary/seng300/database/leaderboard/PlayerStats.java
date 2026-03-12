@@ -2,11 +2,21 @@ package ca.ucalgary.seng300.database.leaderboard;
 
 import ca.ucalgary.seng300.Config;
 
+/**
+ * Class representing the statistics of a player, including wins, total games played, and ELO rating.
+ */
 public class PlayerStats {
     private String playerID;
     private int wins;
     private int totalGames;
     private int eloRating;
+
+	public PlayerStats(String playerName) {
+        this.playerID = playerName;
+        this.wins = 0;
+        this.totalGames = 0;
+        this.eloRating = Config.DEFAULT_ELO;
+    }
 
     public void setPlayerID(String playerName) {
 		this.playerID = playerName;
@@ -31,13 +41,6 @@ public class PlayerStats {
 	public void setEloRating(int eloRating) {
 		this.eloRating = eloRating;
 	}
-
-	public PlayerStats(String playerName) {
-        this.playerID = playerName;
-        this.wins = 0;
-        this.totalGames = 0;
-        this.eloRating = Config.DEFAULT_ELO;
-    }
 
     public String getPlayerID() {
         return playerID;
