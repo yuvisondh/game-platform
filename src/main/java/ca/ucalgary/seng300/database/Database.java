@@ -5,8 +5,9 @@ import java.io.FileReader;
 import java.io.File;
 import java.io.IOException;
 
+import ca.ucalgary.seng300.Config;
+
 public abstract class Database {
-    public static final String DATABASE_FOLDER = "database";
     public String databaseName;
     public BufferedReader reader;
     
@@ -15,11 +16,11 @@ public abstract class Database {
             System.err.println("Database name is not set. Cannot connect to the database.");
             return;
         }
-        File folder = new File(DATABASE_FOLDER);
+        File folder = new File(Config.DATABASE_FOLDER);
         if (!folder.exists()) {
             folder.mkdir();
         }
-        File file = new File(folder, this.databaseName + ".txt");
+        File file = new File(folder, this.databaseName + ".json");
         try {
             if (!file.exists()) {
                 file.createNewFile();

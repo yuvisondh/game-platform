@@ -1,22 +1,19 @@
 package ca.ucalgary.seng300.database.leaderboard;
 
+import ca.ucalgary.seng300.Config;
+
 public class PlayerStats {
-    private String playerName;
+    private String playerID;
     private int wins;
-    private int losses;
     private int totalGames;
     private int eloRating;
 
-    public void setPlayerName(String playerName) {
-		this.playerName = playerName;
+    public void setPlayerID(String playerName) {
+		this.playerID = playerName;
 	}
 
 	public void setWins(int wins) {
 		this.wins = wins;
-	}
-
-	public void setLosses(int losses) {
-		this.losses = losses;
 	}
 
 	public int getTotalGames() {
@@ -36,20 +33,17 @@ public class PlayerStats {
 	}
 
 	public PlayerStats(String playerName) {
-        this.playerName = playerName;
+        this.playerID = playerName;
         this.wins = 0;
-        this.losses = 0;
+        this.totalGames = 0;
+        this.eloRating = Config.DEFAULT_ELO;
     }
 
-    public String getPlayerName() {
-        return playerName;
+    public String getPlayerID() {
+        return playerID;
     }
 
     public int getWins() {
         return wins;
-    }
-
-    public int getLosses() {
-        return losses;
     }
 }
