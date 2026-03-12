@@ -11,20 +11,73 @@ public class Lobby {
   private Player host;
   private int capacity;
   private LobbyState state;
+  private int readyPlayers;
 
-  public Lobby() {}
+  public Lobby() {
+    this.readyPlayers = 0;
+    this.state = LobbyState.WAITING_FOR_PLAYERS;
+  }
 
   public String getID() {return ID;}
   public void setID(String ID) {this.ID = ID;}
-  public boolean admitPlayer(Player player) {return true;}
-  public void removePlayer (Player player) {}
+  public boolean admitPlayer(Player player) {
+    player.setState(PlayerState.IN_LOBBY);
+    players.add(player);
+    return true;
+  }
+  public ArrayList<Player> getPlayers() {return players;}
+  public void removePlayer (Player player) {
+    player.setState(PlayerState.DASHBOARD);
+    players.remove(player);
+  }
   public void setPublicity(boolean publicity) {isPublic = publicity;}
+  public void setState(LobbyState newState) {state = newState;}
   public String getJoinCode() {return joinCode;}
   private void setHost(Player newHost) {host = newHost;}
   private void updateState() {}
-  public Game startGame() {return new Game();}
-  public int getRemainingSpots() {return 0;}
+
+  /**
+   * Starts the game for all players in the lobby.
+   * @return A new Game object representing the started game.
+   */
+  public Game startGame() {
+    this.readyPlayers = 0;
+    for (Player player : players) {
+      player.playGame();
+    }
+    this.state = LobbyState.IN_GAME;
+    return new Game();
+  }
+
+  public int getRemainingSpots() {
+    return capacity - players.size();
+  }
+
   public void deleteLobby() {}
 
+  /**
+   * Allows a player to request a rematch after a game has ended. If the player is not already marked as ready for a rematch, they will be marked as ready and the number of ready players will be incremented. If all players in the lobby are ready for a rematch, the game will automatically start.
+   * @param player The player requesting the rematch.
+   */
+  public void requestRematch(Player player) {
+    if (player.isReadyForMatch()) return;
+    player.readyForMatch();
 
+    this.readyPlayers++;
+
+    // Auto start if all players are ready, idk or we could let the host manually start the game
+    if (this.readyPlayers == this.players.size()) {
+      startGame();
+    }
+  }
+
+  /**
+   * Cancels the rematch and redirects all players back to the dashboard, then deletes the lobby.
+   */
+  public void cancelRematch() {
+    for (Player player : this.players) {
+      player.redirectToDashboard();
+    }
+    this.deleteLobby();
+  }
 }
