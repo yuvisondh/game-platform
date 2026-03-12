@@ -13,3 +13,14 @@ body {
     align-items: center;
     height: 100vh;
 }
+
+h1 {
+    font-size: 24px;
+    color: #a0a0b0;
+    margin-bottom: 10px;
+}
+
+h2 {
+    font-size: 48px;
+    color: #7b5ea7;
+}
