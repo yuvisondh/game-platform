@@ -3,15 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <title>Game Results</title>
+    <link rel="stylesheet" href="results.css">
 </head>
-<body style="background-color: #1a1a2e;
-             color: white;
-             font-family: Arial, sans-serif;
-             text-align: center;
-             padding-top: 100px;">
+<body>
 
-<h1>Game Over</h1>
-<h2>Player 1 Wins!</h2>
+<div class="results-container">
+
+    <div class="winner-section">
+        <h1>Game Over</h1>
+        <h2 id="winnerName">Player 1 Wins!</h2>
+    </div>
+
+    <div class="stats-section">
+        <div class="stat-card">
+            <p class="stat-label">ELO Change</p>
+            <p class="stat-value elo">--</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">Wins</p>
+            <p class="stat-value wins">--</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">Losses</p>
+            <p class="stat-value losses">--</p>
+        </div>
+    </div>
+
+</div>
 
 </body>
 </html>
