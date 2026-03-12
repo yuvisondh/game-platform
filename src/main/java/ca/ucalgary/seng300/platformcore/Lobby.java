@@ -22,27 +22,37 @@ public class Lobby {
   public void setID(String ID) {this.ID = ID;}
   public boolean admitPlayer(Player player) {
     player.setState(PlayerState.IN_LOBBY);
+    players.add(player);
     return true;
   }
   public ArrayList<Player> getPlayers() {return players;}
   public void removePlayer (Player player) {
     player.setState(PlayerState.DASHBOARD);
+    players.remove(player);
   }
   public void setPublicity(boolean publicity) {isPublic = publicity;}
   public void setState(LobbyState newState) {state = newState;}
   public String getJoinCode() {return joinCode;}
   private void setHost(Player newHost) {host = newHost;}
   private void updateState() {}
+
+  /**
+   * Starts the game for all players in the lobby.
+   * @return A new Game object representing the started game.
+   */
   public Game startGame() {
     this.readyPlayers = 0;
     for (Player player : players) {
       player.playGame();
     }
+    this.state = LobbyState.IN_GAME;
     return new Game();
   }
+
   public int getRemainingSpots() {
     return capacity - players.size();
   }
+
   public void deleteLobby() {}
 
   /**
