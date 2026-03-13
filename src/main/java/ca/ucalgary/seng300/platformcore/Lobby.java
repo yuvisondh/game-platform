@@ -27,38 +27,29 @@ public class Lobby {
   public String getID() {return ID;}
   public void setID(String ID) {this.ID = ID;}
   public boolean admitPlayer(Player player) {
-    if (state.equals(LobbyState.OPEN) || state.equals(LobbyState.EMPTY)) {
+    if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) {
       assert players.size() < capacity;
+      player.setState(PlayerState.IN_LOBBY);
       players.add(player);
       if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) {
         setHost(player);
       }
-      updateState();
       return true;
     }
     return false;
   }
   public void removePlayer(Player player) {
-    if (!state.equals(LobbyState.CLOSED)) {
+    if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) {
+      player.setState(PlayerState.DASHBOARD);
       players.remove(player);
     }
   }
-  public boolean admitPlayer(Player player) {
-    player.setState(PlayerState.IN_LOBBY);
-    players.add(player);
-    return true;
-  }
   public ArrayList<Player> getPlayers() {return players;}
-  public void removePlayer (Player player) {
-    player.setState(PlayerState.DASHBOARD);
-    players.remove(player);
-  }
   public void setPublicity(boolean publicity) {isPublic = publicity;}
   public void setState(LobbyState newState) {state = newState;}
   public String getJoinCode() {return joinCode;}
   public String generateJoinCode() {return "";}
   private void setHost(Player newHost) {host = newHost;}
-  private void updateState() {}
 
   /**
    * Starts the game for all players in the lobby.
@@ -76,22 +67,6 @@ public class Lobby {
   public int getRemainingSpots() {
     return capacity - players.size();
   }
-
-  private void updateState() {
-    if (players.isEmpty()) {
-      state = LobbyState.EMPTY;
-    }
-    else if (players.size() < capacity) {
-      state = LobbyState.OPEN;
-    }
-    else {
-      state = LobbyState.FULL;
-    }
-  }
-  public Game startGame() {
-    return new Game();
-  }
-  public int getRemainingSpots() {return capacity - players.size();}
   public void deleteLobby() {}
 
   /**
