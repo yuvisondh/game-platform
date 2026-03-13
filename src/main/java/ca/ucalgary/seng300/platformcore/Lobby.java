@@ -11,6 +11,7 @@ public class Lobby {
   private Player host;
   private int capacity;
   private LobbyState state;
+  private int readyPlayers;
 
   public Lobby(String ID, GameType game, int capacity) {
     this.ID = ID;
@@ -19,7 +20,8 @@ public class Lobby {
     players = new ArrayList<>();
     host = null;
     this.capacity = capacity;
-    state = LobbyState.EMPTY;
+    this.readyPlayers = 0;
+    this.state = LobbyState.WAITING_FOR_PLAYERS;
   }
 
   public String getID() {return ID;}
@@ -28,7 +30,7 @@ public class Lobby {
     if (state.equals(LobbyState.OPEN) || state.equals(LobbyState.EMPTY)) {
       assert players.size() < capacity;
       players.add(player);
-      if (state.equals(LobbyState.EMPTY)) {
+      if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) {
         setHost(player);
       }
       updateState();
@@ -41,10 +43,40 @@ public class Lobby {
       players.remove(player);
     }
   }
+  public boolean admitPlayer(Player player) {
+    player.setState(PlayerState.IN_LOBBY);
+    players.add(player);
+    return true;
+  }
+  public ArrayList<Player> getPlayers() {return players;}
+  public void removePlayer (Player player) {
+    player.setState(PlayerState.DASHBOARD);
+    players.remove(player);
+  }
   public void setPublicity(boolean publicity) {isPublic = publicity;}
+  public void setState(LobbyState newState) {state = newState;}
   public String getJoinCode() {return joinCode;}
   public String generateJoinCode() {return "";}
   private void setHost(Player newHost) {host = newHost;}
+  private void updateState() {}
+
+  /**
+   * Starts the game for all players in the lobby.
+   * @return A new Game object representing the started game.
+   */
+  public Game startGame() {
+    this.readyPlayers = 0;
+    for (Player player : players) {
+      player.playGame();
+    }
+    this.state = LobbyState.IN_GAME;
+    return new Game();
+  }
+
+  public int getRemainingSpots() {
+    return capacity - players.size();
+  }
+
   private void updateState() {
     if (players.isEmpty()) {
       state = LobbyState.EMPTY;
@@ -62,5 +94,29 @@ public class Lobby {
   public int getRemainingSpots() {return capacity - players.size();}
   public void deleteLobby() {}
 
+  /**
+   * Allows a player to request a rematch after a game has ended. If the player is not already marked as ready for a rematch, they will be marked as ready and the number of ready players will be incremented. If all players in the lobby are ready for a rematch, the game will automatically start.
+   * @param player The player requesting the rematch.
+   */
+  public void requestRematch(Player player) {
+    if (player.isReadyForMatch()) return;
+    player.readyForMatch();
 
+    this.readyPlayers++;
+
+    // Auto start if all players are ready, idk or we could let the host manually start the game
+    if (this.readyPlayers == this.players.size()) {
+      startGame();
+    }
+  }
+
+  /**
+   * Cancels the rematch and redirects all players back to the dashboard, then deletes the lobby.
+   */
+  public void cancelRematch() {
+    for (Player player : this.players) {
+      player.redirectToDashboard();
+    }
+    this.deleteLobby();
+  }
 }
