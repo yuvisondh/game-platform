@@ -50,6 +50,7 @@ public class Lobby {
   public String getJoinCode() {return joinCode;}
   public String generateJoinCode() {return "";}
   private void setHost(Player newHost) {host = newHost;}
+  public GameType getGameType() {return game;}
 
   /**
    * Starts the game for all players in the lobby.
