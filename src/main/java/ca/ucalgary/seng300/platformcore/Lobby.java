@@ -1,5 +1,7 @@
 package ca.ucalgary.seng300.platformcore;
 
+import ca.ucalgary.seng300.database.LobbyDatabase;
+
 import java.util.ArrayList;
 
 public class Lobby {
@@ -12,6 +14,7 @@ public class Lobby {
   private int capacity;
   private LobbyState state;
   private int readyPlayers;
+  private static int joinCodeLength = 6;
 
   public Lobby(String ID, GameType game, int capacity) {
     this.ID = ID;
@@ -22,6 +25,9 @@ public class Lobby {
     this.capacity = capacity;
     this.readyPlayers = 0;
     this.state = LobbyState.WAITING_FOR_PLAYERS;
+    LobbyDatabase.createLobby(this);
+    joinCode = generateJoinCode();
+    LobbyDatabase.addJoinCode(joinCode);
   }
 
   public String getID() {return ID;}
@@ -48,7 +54,18 @@ public class Lobby {
   public void setPublicity(boolean publicity) {isPublic = publicity;}
   public void setState(LobbyState newState) {state = newState;}
   public String getJoinCode() {return joinCode;}
-  public String generateJoinCode() {return "";}
+  public String generateJoinCode() {
+    StringBuilder newCode = new StringBuilder();
+    char[] characters = "abcdefghijklmnopqrtstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".toCharArray(); //all alphanumeric characters for join code
+    while (true) {
+      for (int i = 0; i < joinCodeLength; i++) {
+        newCode.append(characters[Misc.random(0, characters.length)]);
+      }
+      if (LobbyDatabase.validJoinCode(newCode.toString())) { //join code is not in lobby database, valid
+        return newCode.toString();
+      }
+    }
+  }
   private void setHost(Player newHost) {host = newHost;}
   public GameType getGameType() {return game;}
 
