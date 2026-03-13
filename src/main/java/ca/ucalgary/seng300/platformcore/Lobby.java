@@ -32,20 +32,22 @@ public class Lobby {
 
   public String getID() {return ID;}
   public void setID(String ID) {this.ID = ID;}
+
   public boolean admitPlayer(Player player) {
-    if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) {
-      assert players.size() < capacity;
+    if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //lobby must be waiting for players to add players
+      assert players.size() < capacity; //waiting for players state assumes there is space
       player.setState(PlayerState.IN_LOBBY);
-      players.add(player);
-      if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) {
+      if (players.isEmpty()) { //player is first in the lobby, set as host
         setHost(player);
       }
+      players.add(player);
       return true;
     }
     return false;
   }
+
   public void removePlayer(Player player) {
-    if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) {
+    if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //only removes player if lobby is not in a game
       player.setState(PlayerState.DASHBOARD);
       players.remove(player);
     }
@@ -54,6 +56,11 @@ public class Lobby {
   public void setPublicity(boolean publicity) {isPublic = publicity;}
   public void setState(LobbyState newState) {state = newState;}
   public String getJoinCode() {return joinCode;}
+
+  /**
+   * generates join code with alphanumeric characters of length set by joinCodeLength
+   * @return join code string
+   */
   public String generateJoinCode() {
     StringBuilder newCode = new StringBuilder();
     char[] characters = "abcdefghijklmnopqrtstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".toCharArray(); //all alphanumeric characters for join code
