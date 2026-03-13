@@ -92,7 +92,10 @@ public class Lobby {
   public int getRemainingSpots() {
     return capacity - players.size();
   }
-  public void deleteLobby() {}
+  public void deleteLobby() {
+    LobbyDatabase.removeLobby(this);
+    LobbyDatabase.removeJoinCode(joinCode);
+  }
 
   /**
    * Allows a player to request a rematch after a game has ended. If the player is not already marked as ready for a rematch, they will be marked as ready and the number of ready players will be incremented. If all players in the lobby are ready for a rematch, the game will automatically start.
