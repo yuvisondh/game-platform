@@ -21,8 +21,33 @@ public class ResultsView {
         URL url = getClass().getResource("/views/results.html");
         webEngine.load(url.toExternalForm());
 
+        // Listen for button clicks coming from JavaScript
+        webEngine.setOnAlert(event -> {
+            String action = event.getData();
+            switch (action) {
+                case "rematch" -> handleRematch();
+                case "lobby" -> handleReturnToLobby();
+                case "dashboard" -> handleReturnToDashboard();
+            }
+        });
+
         Scene scene = new Scene(webView, 1440, 1024);
         stage.setScene(scene);
         stage.show();
+    }
+
+    // Stub - will be connected to Platform Core later
+    private void handleRematch() {
+        System.out.println("Rematch requested - stub");
+    }
+
+    // Stub - will be connected to Platform Core later
+    private void handleReturnToLobby() {
+        System.out.println("Return to lobby - stub");
+    }
+
+    // Stub - will be connected to Platform Core later
+    private void handleReturnToDashboard() {
+        System.out.println("Return to dashboard - stub");
     }
 }
