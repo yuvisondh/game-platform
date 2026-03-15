@@ -77,18 +77,58 @@
 </div>
 
 <script>
+    // Game state
     let board = Array(9).fill(null);
     let currentPlayer = 'X';
     let gameOver = false;
     let xMoves = 0, oMoves = 0;
 
-    const WINNING_COMBOS = [
-        [0,1,2],[3,4,5],[6,7,8], // rows
-        [0,3,6],[1,4,7],[2,5,8], // cols
-        [0,4,8],[2,4,6]          // diagonals
-    ];
+    // Player info — set by Java via startGame()
+    let playerXId = 'player1';
+    let playerOId = 'player2';
+
+    function startGame(usernameX, usernameO, idX, idO) {
+        playerXId = idX;
+        playerOId = idO;
+        document.querySelector('#card-x .player-name').textContent = usernameX;
+        document.querySelector('#card-o .player-name').textContent = usernameO;
+    }
 
     function makeMove(index) {
+        if (gameOver || board[index]) return;
+
+        const row = Math.floor(index / 3);
+        const col = index % 3;
+        const currentPlayerId = currentPlayer === 'X' ? playerXId : playerOId;
+
+        // Build move object to send to Java for validation
+        const moveData = {
+            gameType: "TIC_TAC_TOE",
+            gameState: JSON.stringify(board),
+            row: row,
+            column: col,
+            playerIds: [playerXId, playerOId],
+            currentTurnId: currentPlayerId
+        };
+
+        if (typeof javaApp !== 'undefined') {
+            // Ask Java to validate — Java calls back applyMove() if valid
+            javaApp.validateMove(
+                moveData.gameType,
+                moveData.gameState,
+                moveData.row,
+                moveData.column,
+                JSON.stringify(moveData.playerIds),
+                moveData.currentTurnId
+            );
+        } else {
+            // Fallback for browser testing without Java
+            applyMove(index);
+        }
+    }
+
+    // Called by Java after validation passes
+    function applyMove(index) {
         if (gameOver || board[index]) return;
 
         board[index] = currentPlayer;
@@ -105,32 +145,56 @@
             document.getElementById('o-moves').textContent = oMoves + ' moves played';
         }
 
-        const winner = checkWinner();
-        if (winner) {
-            highlightWin(winner.combo);
-            showBanner('Player ' + currentPlayer + ' Wins!');
-            gameOver = true;
-            return;
-        }
-
-        if (board.every(c => c)) {
-            showBanner("It's a Draw!");
-            gameOver = true;
-            return;
+        // Ask Java to validate win state
+        if (typeof javaApp !== 'undefined') {
+            javaApp.validateWinState("TIC_TAC_TOE", JSON.stringify(board));
+        } else {
+            checkWinLocal();
         }
 
         currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
         updateActiveCard();
     }
 
-    function checkWinner() {
+    // Called by Java if win detected — pass winner username
+    function onWinDetected(winnerUsername) {
+        const cells = document.querySelectorAll('.cell');
+        gameOver = true;
+        showBanner(winnerUsername + ' Wins!');
+    }
+
+    // Called by Java if draw detected
+    function onDrawDetected() {
+        gameOver = true;
+        showBanner("It's a Draw!");
+    }
+
+    // Called by Java if move is invalid
+    function onInvalidMove(reason) {
+        console.log("Invalid move: " + reason);
+    }
+
+    // Local win check fallback (browser testing only)
+    const WINNING_COMBOS = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+
+    function checkWinLocal() {
         for (const combo of WINNING_COMBOS) {
             const [a, b, c] = combo;
             if (board[a] && board[a] === board[b] && board[a] === board[c]) {
-                return { player: board[a], combo };
+                highlightWin(combo);
+                showBanner('Player ' + currentPlayer + ' Wins!');
+                gameOver = true;
+                return;
             }
         }
-        return null;
+        if (board.every(c => c)) {
+            showBanner("It's a Draw!");
+            gameOver = true;
+        }
     }
 
     function highlightWin(combo) {
@@ -142,6 +206,7 @@
         const banner = document.getElementById('win-banner');
         document.getElementById('win-text').textContent = text;
         banner.style.display = 'flex';
+        if (typeof javaApp !== 'undefined') javaApp.onGameOver(currentPlayer);
     }
 
     function updateActiveCard() {
@@ -151,8 +216,7 @@
 
     function newGame() {
         board = Array(9).fill(null);
-        currentPlayer = 'X';
-        gameOver = false;
+        currentPlayer = 'X'; gameOver = false;
         xMoves = 0; oMoves = 0;
         document.getElementById('x-moves').textContent = '0 moves played';
         document.getElementById('o-moves').textContent = '0 moves played';
@@ -162,6 +226,17 @@
             cell.textContent = '';
         });
         updateActiveCard();
+        if (typeof javaApp !== 'undefined') javaApp.onNewGame();
+    }
+
+
+    document.getElementById('resign-btn').onclick = function() {
+        javaApp.resign(currentPlayer);
+    }
+
+    // Offer Draw button
+    document.getElementById('offer-draw-btn').onclick = function() {
+        javaApp.offerDraw();
     }
 </script>
 
