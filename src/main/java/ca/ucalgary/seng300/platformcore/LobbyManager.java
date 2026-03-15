@@ -1,5 +1,7 @@
 package ca.ucalgary.seng300.platformcore;
 
+import ca.ucalgary.seng300.Config;
+
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -24,6 +26,13 @@ public class LobbyManager implements Serializable {
         return instance;
     }
 
+    public void newLobby(String ID, GameType game, int capacity){
+        String joinCode = this.generateJoinCode();
+        Lobby lobby = new Lobby(ID, game, capacity, joinCode);
+        this.createLobby(lobby);
+        this.addJoinCode(joinCode);
+    }
+
     public void createLobby(Lobby lobby) {
         lobbiesByGameType.put(lobby.getGameType(), new HashMap<>());
         lobbiesByGameType.get(lobby.getGameType()).put(lobby.getID(), lobby);
@@ -33,18 +42,48 @@ public class LobbyManager implements Serializable {
         if (lobbiesByGameType.containsKey(lobby.getGameType())) {
             lobbiesByGameType.get(lobby.getGameType()).remove(lobby.getID());
         }
-        throw new IllegalArgumentException("Lobby not found: " + lobby.getID() + " for game type: " + lobby.getGameType());
+        throw new IllegalArgumentException("Lobby not found: " + lobby.getID() +
+                                           " for game type: " + lobby.getGameType());
     }
 
-    public void addJoinCode(String joinCode) {
-        usedJoinCodes.add(joinCode);
+    public void addJoinCode(String joinCode) { usedJoinCodes.add(joinCode); }
+
+    public Boolean validJoinCode(String joinCode) { return !usedJoinCodes.contains(joinCode); }
+
+    public Boolean removeJoinCode(String joinCode) { return usedJoinCodes.remove(joinCode); }
+
+    /**
+     * generates join code with alphanumeric characters of length set by
+     * joinCodeLength
+     *
+     * @return join code string
+     */
+    public String generateJoinCode() {
+        StringBuilder newCode = new StringBuilder();
+        char[] characters =
+            "abcdefghijklmnopqrtstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".toCharArray(); // all
+                                                                                               // alphanumeric
+                                                                                               // characters
+                                                                                               // for join
+                                                                                               // code
+        while (true) {
+            for (int i = 0; i < Config.joinCodeLength; i++) {
+                newCode.append(characters[Misc.random(0, characters.length)]);
+            }
+            if (this.validJoinCode(newCode.toString())) { // join code is not in lobby database, valid
+                return newCode.toString();
+            }
+        }
     }
 
-    public Boolean validJoinCode(String joinCode) {
-        return !usedJoinCodes.contains(joinCode);
-    }
-
-    public Boolean removeJoinCode(String joinCode) {
-        return usedJoinCodes.remove(joinCode);
+    /**
+     * Cancels the rematch and redirects all players back to the dashboard, then
+     * deletes the lobby.
+     */
+    public void cancelRematch(Lobby lobby) {
+        for (Player player : lobby.getPlayers()) {
+            player.redirectToDashboard();
+        }
+        this.removeLobby(lobby);
     }
 }

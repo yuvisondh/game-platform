@@ -1,13 +1,11 @@
 package ca.ucalgary.seng300.database;
 
-import ca.ucalgary.seng300.platformcore.LobbyManager;
-import ca.ucalgary.seng300.platformcore.Lobby;
 import ca.ucalgary.seng300.Config;
+import ca.ucalgary.seng300.platformcore.Lobby;
+import ca.ucalgary.seng300.platformcore.LobbyManager;
 
 public class LobbyDatabase extends Database<LobbyManager> {
-    private LobbyDatabase() {
-        super(LobbyManager.class, Config.LOBBY_FILE);
-    }
+    private LobbyDatabase() { super(LobbyManager.class, Config.LOBBY_FILE); }
 
     public void addLobby(Lobby lobby) {
         LobbyManager lobbyManager = this.getData();
@@ -19,6 +17,12 @@ public class LobbyDatabase extends Database<LobbyManager> {
         LobbyManager lobbyManager = this.getData();
         lobbyManager.removeLobby(null);
         this.saveDatabase();
+    }
+
+    public void deleteLobby(Lobby lobby) {
+        LobbyManager lobbyManager = this.getData();
+        this.removeLobby(lobby);
+        lobbyManager.removeJoinCode(lobby.getJoinCode());
     }
 
     @Override
