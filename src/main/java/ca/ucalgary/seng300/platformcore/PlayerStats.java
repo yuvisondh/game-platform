@@ -1,4 +1,4 @@
-package ca.ucalgary.seng300.database.leaderboard;
+package ca.ucalgary.seng300.platformcore;
 
 import ca.ucalgary.seng300.Config;
 

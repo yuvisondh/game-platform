@@ -1,19 +1,21 @@
-package ca.ucalgary.seng300.database.leaderboard;
+package ca.ucalgary.seng300.database;
 
 import java.util.ArrayList;
 
-import ca.ucalgary.seng300.database.Database;
+import ca.ucalgary.seng300.platformcore.Leaderboard;
+import ca.ucalgary.seng300.platformcore.PlayerStats;
 import ca.ucalgary.seng300.Config;
 
 /*
  * LeaderboardDatabase is responsible for managing the leaderboard data
  * It extends the Database class to utilize common database functionalities.
  */
-public class LeaderboardDatabase extends Database {
+public class LeaderboardDatabase extends Database<Leaderboard> {
     private Leaderboard leaderboard;
     
     public LeaderboardDatabase() {
         this.leaderboard = new Leaderboard();
+        super(Leaderboard.class, Config.LEADERBOARD_FILE);
     }
 
     /**
@@ -22,7 +24,7 @@ public class LeaderboardDatabase extends Database {
     @Override
     public void connect() {
         super.connect();
-        this.leaderboard = this.readDatabase(Leaderboard.class);
+        this.leaderboard = this.readDatabase();
     }
 
     /**
@@ -44,9 +46,4 @@ public class LeaderboardDatabase extends Database {
         topPlayers.sort((a, b) -> Integer.compare(b.getEloRating(), a.getEloRating()));
         return new ArrayList<>(topPlayers.subList(0, Math.min(topN, topPlayers.size())));
     }
-
-	@Override
-	protected void setDatabaseName() {
-	    this.databaseName = Config.LEADERBOARD_FILE;
-	}
 }
