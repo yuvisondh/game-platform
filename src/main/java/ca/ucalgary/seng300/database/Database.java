@@ -12,77 +12,85 @@ import java.io.Serializable;
 import ca.ucalgary.seng300.Config;
 
 /**
- * Abstract class representing a generic database that can be connected to, read from, and disconnected from.
- * This class provides basic functionality for handling file based databases, such as connecting to a JSON file, reading its contents, and disconnecting by closing the reader.
+ * Abstract class representing a generic database 
+ * This class provides basic functionality for handling file based databases
  */
-public abstract class Database {
-    private static final HashMap<Class<? extends Database>, Database> instances = new HashMap<>();
+public abstract class Database <T extends Serializable> {
+    private static final HashMap<Class<? extends Database<?>>, Database<?>> instances = new HashMap<>();
     
+    protected final Class<T> type;
     protected String databaseName;
-    public ObjectInputStream reader;
-    public ObjectOutputStream writer;
 
-    protected Database() {}
+    private T data;
 
-    protected abstract void setDatabaseName();
-    private String getDatabaseName() {
-        if (this.databaseName == null) {
-            throw new IllegalStateException("Database name is not set. Please set the database name before connecting.");
-        }
-        return this.databaseName;
+    protected Database(Class<T> type, String databaseName) {
+        this.type = type;
+        this.databaseName = databaseName;
     }
 
     /**
-     * Reads the serialized object from database file
-     * @param type The class type of the object to be read from the database. This is used to ensure that the data read from the database is of the expected type.
-     * @return The object read from the database, cast to the specified type.
+     * Read the serialized data from the database file
+     * @param file The file to read from
+     * @return The deserialized data from the file
+     * @throws RuntimeException if the file cannot be read
     */
-    public <T extends Serializable> T readDatabase(Class<T> type) {
-        try {
-            if (this.reader == null) {
-                System.err.println("Database reader is not initialized. Please connect to the database before reading.");
-                return null;
-            }
-            Object obj = this.reader.readObject();
-            if (obj == null) {
-                System.err.println("Database is empty. No data to read.");
-                return null;
-            }
+    private T deserialize(File file) {
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
+            Object obj = in.readObject();
             if (!type.isInstance(obj)) {
-                System.err.println("Data read from the database is not of the expected type: " + type.getName());
-                return null;
+                throw new RuntimeException("Expected " + type.getName() + ", got " + obj.getClass().getName());
             }
             return type.cast(obj);
         } catch (IOException | ClassNotFoundException e) {
-            System.err.println("Error reading from the database: " + e.getMessage());
-            return null;
+            throw new RuntimeException("Failed to read " + this.databaseName, e);
         }
     }
-    
-    public <T extends Serializable> Boolean updateDatabase(T data) {
-        try {
-            if (this.reader == null) {
-                System.err.println("Database reader is not initialized. Please connect to the database before updating.");
-                return false;
-            }
-            this.reader.close();
-            this.writer.writeObject(data);
-            this.writer.flush();
-            this.writer.close();
-            return true;
+
+    /**
+     * Serialize the given data and write it to the database file
+     * @param data The data to serialize and write
+     * @param file The file to write to
+     * @throws RuntimeException if the file cannot be written to
+    */
+    private void serialize(T data, File file) {
+        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(file))) {
+            out.writeObject(data);
         } catch (IOException e) {
-            System.err.println("Error updating the database: " + e.getMessage());
-            return false;
+            throw new RuntimeException("Failed to write " + this.databaseName, e);
         }
     }
-    
+
+    // Need to implement this so it knows the default data to 
+    // initialize the database with if the file is empty
+    protected abstract T getDefaultData();
+
+    /**
+     * Retrieves the current state of the database data.
+     * If the data has not been loaded, this method will throw an IllegalStateException.
+     * @return The current state of the database data.
+     */
+    protected T getData() {
+        if (this.data == null) {
+            throw new IllegalStateException("Database not connected. Please connect to the database before reading.");
+        }
+        return this.data;
+    }
+
+    /**
+     * Saves the current state of the serialized data to the file system.
+     * This method should be called after any modifications to the database data to ensure that changes are persisted.
+     */
+    protected void saveDatabase() {
+        serialize(this.data, this.getDatabaseFile());
+    }
+
     /**
      * Retrieves the singleton instance of the specified database class.
      * If an instance does not already exist, it will create a new one and store it in the instances map.
      * @param dbClass The class of the database to retrieve an instance of.
      * @return The singleton instance of the specified database class.
      */
-    public static <T extends Database> T getInstance(Class<T> dbClass) {
+    public static <D extends Database<?>> D getInstance(Class<D> dbClass) {
         if (!instances.containsKey(dbClass)) {
             try {
                 instances.put(dbClass, dbClass.getDeclaredConstructor().newInstance());
@@ -92,45 +100,37 @@ public abstract class Database {
         }
         return dbClass.cast(instances.get(dbClass));
     }
-    
-    /**
-     * Connects to the database by initializing the reader for the specified database file.
-     * If the database name is not set, it will print an error message and return without connecting.
-     * If the database file does not exist, it will create a new file for it.
-     */
-    public void connect() {
-        if (this.databaseName == null || this.databaseName.isEmpty()) {
-            System.err.println("Database name is not set. Cannot connect to the database.");
-            return;
-        }
-        File folder = new File(Config.DATABASE_FOLDER);
-        if (!folder.exists()) {
-            folder.mkdir();
-        }
-        File file = new File(folder, this.getDatabaseName() + ".json");
-        try {
-            if (!file.exists()) {
-                file.createNewFile();
-            }
-            this.reader = new ObjectInputStream(new FileInputStream(file));
-            this.writer = new ObjectOutputStream(new FileOutputStream(file));
-        } catch (IOException e) {
-            System.err.println("Error connecting to the leaderboard database: " + e.getMessage());
-        }
-    }
 
     /**
-     * Disconnects from the database by closing the reader.
+     * Retrieves the file associated with this database. 
+     * If the file does not exist, it will be created.
+     * @return The File object representing the database file.
+     * @throws RuntimeException if the file cannot be created.
      */
-    public void disconnect(){
-        if (this.reader == null) {
-            System.err.println("Database reader is already null, cannot disconnect.");
-            return;
-        }
+    private File getDatabaseFile() {
+        File folder = new File(Config.DATABASE_FOLDER);
+        if (!folder.exists()) folder.mkdirs();
+        File file = new File(folder, this.databaseName);
         try {
-            this.reader.close();
+            if (!file.exists()) file.createNewFile();
         } catch (IOException e) {
-            System.err.println("Error closing the database reader: " + e.getMessage());
+            throw new RuntimeException("Cannot create database file: " + this.databaseName, e);
+        }
+        return file;
+    }
+    
+    /**
+     * Initializes the database by loading data from the file.
+     * If the file is empty, it initializes the database with default data and saves it to the file system.
+     */
+    public void connect() {
+        File file = this.getDatabaseFile();
+        // If the file is empty, initialize it with default data and save it to the file system
+        if (file.length() > 0) {
+            this.data = deserialize(file);
+        } else {
+            this.data = this.getDefaultData();
+            this.saveDatabase();
         }
     }
 }
