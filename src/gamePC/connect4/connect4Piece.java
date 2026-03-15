@@ -1,4 +1,4 @@
-package connect4;
+package gamePC.connect4;
 
 public enum connect4Piece implements Piece {
     RED,

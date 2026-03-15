@@ -1,5 +1,5 @@
+package gamePC;
 // Piece describes the pieces on board
-// Currently assumes board is for connect4
 // will edit it later to make it for a generic case
 
 public class Board {
