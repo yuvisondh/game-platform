@@ -34,7 +34,7 @@ public class LobbyManager implements Serializable {
     }
 
     public void createLobby(Lobby lobby) {
-        lobbiesByGameType.put(lobby.getGameType(), new HashMap<>());
+        lobbiesByGameType.putIfAbsent(lobby.getGameType(), new HashMap<>());
         lobbiesByGameType.get(lobby.getGameType()).put(lobby.getID(), lobby);
     }
 
