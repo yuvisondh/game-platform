@@ -2,7 +2,7 @@ package ca.ucalgary.seng300.platformcore;
 
 /**
  this may be not needed but just added here because it may be usefull for lobby or
- possibly implementing a timeout sort of thing.
+ possibly implementing a timeout sort of thing. (This could also be or maybe should be done by Validation)
 */
 
 public enum LoginState {
