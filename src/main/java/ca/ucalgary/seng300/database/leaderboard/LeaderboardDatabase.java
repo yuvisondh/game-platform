@@ -13,7 +13,6 @@ public class LeaderboardDatabase extends Database {
     private Leaderboard leaderboard;
     
     public LeaderboardDatabase() {
-        this.databaseName = Config.LEADERBOARD_FILE;
         this.leaderboard = new Leaderboard();
     }
 
@@ -31,7 +30,7 @@ public class LeaderboardDatabase extends Database {
      */
     public void loadLeaderboard() {
         String jsonData = this.readDatabase();
-        this.leaderboard = this.leaderboard.fromJson(jsonData);
+        // this.leaderboard = this.leaderboard.fromJson(jsonData);
     }
 
     /**
@@ -52,4 +51,9 @@ public class LeaderboardDatabase extends Database {
         topPlayers.sort((a, b) -> Integer.compare(b.getEloRating(), a.getEloRating()));
         return new ArrayList<>(topPlayers.subList(0, Math.min(topN, topPlayers.size())));
     }
+
+	@Override
+	protected void setDatabaseName() {
+	    this.databaseName = Config.LEADERBOARD_FILE;
+	}
 }
