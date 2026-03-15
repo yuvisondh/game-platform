@@ -1,5 +1,7 @@
 package ca.ucalgary.seng300.platformcore;
 
+import ca.ucalgary.seng300.database.LobbyDatabase;
+
 import java.util.ArrayList;
 
 public class Lobby {
@@ -12,29 +14,67 @@ public class Lobby {
   private int capacity;
   private LobbyState state;
   private int readyPlayers;
+  private static int joinCodeLength = 6;
 
-  public Lobby() {
+  public Lobby(String ID, GameType game, int capacity) {
+    this.ID = ID;
+    this.game = game;
+    isPublic = true;
+    players = new ArrayList<>();
+    host = null;
+    this.capacity = capacity;
     this.readyPlayers = 0;
     this.state = LobbyState.WAITING_FOR_PLAYERS;
+    LobbyDatabase.createLobby(this);
+    joinCode = generateJoinCode();
+    LobbyDatabase.addJoinCode(joinCode);
   }
 
   public String getID() {return ID;}
   public void setID(String ID) {this.ID = ID;}
+
   public boolean admitPlayer(Player player) {
-    player.setState(PlayerState.IN_LOBBY);
-    players.add(player);
-    return true;
+    if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //lobby must be waiting for players to add players
+      assert players.size() < capacity; //waiting for players state assumes there is space
+      player.setState(PlayerState.IN_LOBBY);
+      if (players.isEmpty()) { //player is first in the lobby, set as host
+        setHost(player);
+      }
+      players.add(player);
+      return true;
+    }
+    return false;
+  }
+
+  public void removePlayer(Player player) {
+    if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //only removes player if lobby is not in a game
+      player.setState(PlayerState.DASHBOARD);
+      players.remove(player);
+    }
   }
   public ArrayList<Player> getPlayers() {return players;}
-  public void removePlayer (Player player) {
-    player.setState(PlayerState.DASHBOARD);
-    players.remove(player);
-  }
   public void setPublicity(boolean publicity) {isPublic = publicity;}
   public void setState(LobbyState newState) {state = newState;}
   public String getJoinCode() {return joinCode;}
+
+  /**
+   * generates join code with alphanumeric characters of length set by joinCodeLength
+   * @return join code string
+   */
+  public String generateJoinCode() {
+    StringBuilder newCode = new StringBuilder();
+    char[] characters = "abcdefghijklmnopqrtstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".toCharArray(); //all alphanumeric characters for join code
+    while (true) {
+      for (int i = 0; i < joinCodeLength; i++) {
+        newCode.append(characters[Misc.random(0, characters.length)]);
+      }
+      if (LobbyDatabase.validJoinCode(newCode.toString())) { //join code is not in lobby database, valid
+        return newCode.toString();
+      }
+    }
+  }
   private void setHost(Player newHost) {host = newHost;}
-  private void updateState() {}
+  public GameType getGameType() {return game;}
 
   /**
    * Starts the game for all players in the lobby.
@@ -52,8 +92,10 @@ public class Lobby {
   public int getRemainingSpots() {
     return capacity - players.size();
   }
-
-  public void deleteLobby() {}
+  public void deleteLobby() {
+    LobbyDatabase.removeLobby(this);
+    LobbyDatabase.removeJoinCode(joinCode);
+  }
 
   /**
    * Allows a player to request a rematch after a game has ended. If the player is not already marked as ready for a rematch, they will be marked as ready and the number of ready players will be incremented. If all players in the lobby are ready for a rematch, the game will automatically start.
