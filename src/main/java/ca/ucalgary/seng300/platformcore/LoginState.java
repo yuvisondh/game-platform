@@ -8,5 +8,6 @@ package ca.ucalgary.seng300.platformcore;
 public enum LoginState {
     LOGGED_OUT,
     LOGGED_IN,
-    LOGIN_PENDING
+    LOGIN_PENDING,
+    LOGIN_FAILED
 }
