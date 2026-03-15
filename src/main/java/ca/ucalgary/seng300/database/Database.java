@@ -20,8 +20,6 @@ public abstract class Database <T extends Serializable> {
     
     protected final Class<T> type;
     protected String databaseName;
-    public ObjectInputStream reader;
-    public ObjectOutputStream writer;
 
     private T data;
 
@@ -29,6 +27,13 @@ public abstract class Database <T extends Serializable> {
         this.type = type;
         this.databaseName = databaseName;
     }
+
+    /**
+     * Read the serialized data from the database file
+     * @param file The file to read from
+     * @return The deserialized data from the file
+     * @throws RuntimeException if the file cannot be read
+    */
     private T deserialize(File file) {
         try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
             Object obj = in.readObject();
@@ -41,6 +46,12 @@ public abstract class Database <T extends Serializable> {
         }
     }
 
+    /**
+     * Serialize the given data and write it to the database file
+     * @param data The data to serialize and write
+     * @param file The file to write to
+     * @throws RuntimeException if the file cannot be written to
+    */
     private void serialize(T data, File file) {
         try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(file))) {
             out.writeObject(data);
@@ -49,15 +60,26 @@ public abstract class Database <T extends Serializable> {
         }
     }
 
+    // Need to implement this so it knows the default data to 
+    // initialize the database with if the file is empty
     protected abstract T getDefaultData();
 
-    protected T readDatabase() {
+    /**
+     * Retrieves the current state of the database data.
+     * If the data has not been loaded, this method will throw an IllegalStateException.
+     * @return The current state of the database data.
+     */
+    protected T getData() {
         if (this.data == null) {
             throw new IllegalStateException("Database not connected. Please connect to the database before reading.");
         }
         return this.data;
     }
 
+    /**
+     * Saves the current state of the serialized data to the file system.
+     * This method should be called after any modifications to the database data to ensure that changes are persisted.
+     */
     protected void saveDatabase() {
         serialize(this.data, this.getDatabaseFile());
     }
@@ -79,6 +101,12 @@ public abstract class Database <T extends Serializable> {
         return dbClass.cast(instances.get(dbClass));
     }
 
+    /**
+     * Retrieves the file associated with this database. 
+     * If the file does not exist, it will be created.
+     * @return The File object representing the database file.
+     * @throws RuntimeException if the file cannot be created.
+     */
     private File getDatabaseFile() {
         File folder = new File(Config.DATABASE_FOLDER);
         if (!folder.exists()) folder.mkdirs();
@@ -91,8 +119,13 @@ public abstract class Database <T extends Serializable> {
         return file;
     }
     
+    /**
+     * Initializes the database by loading data from the file.
+     * If the file is empty, it initializes the database with default data and saves it to the file system.
+     */
     public void connect() {
         File file = this.getDatabaseFile();
+        // If the file is empty, initialize it with default data and save it to the file system
         if (file.length() > 0) {
             this.data = deserialize(file);
         } else {
