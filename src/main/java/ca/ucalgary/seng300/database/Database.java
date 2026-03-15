@@ -1,10 +1,13 @@
 package ca.ucalgary.seng300.database;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
+import java.io.Serializable;
 
 import ca.ucalgary.seng300.Config;
 
@@ -16,7 +19,8 @@ public abstract class Database {
     private static final HashMap<Class<? extends Database>, Database> instances = new HashMap<>();
     
     protected String databaseName;
-    public BufferedReader reader;
+    public ObjectInputStream reader;
+    public ObjectOutputStream writer;
 
     protected Database() {}
 
@@ -26,6 +30,50 @@ public abstract class Database {
             throw new IllegalStateException("Database name is not set. Please set the database name before connecting.");
         }
         return this.databaseName;
+    }
+
+    /**
+     * Reads the serialized object from database file
+     * @param type The class type of the object to be read from the database. This is used to ensure that the data read from the database is of the expected type.
+     * @return The object read from the database, cast to the specified type.
+    */
+    public <T extends Serializable> T readDatabase(Class<T> type) {
+        try {
+            if (this.reader == null) {
+                System.err.println("Database reader is not initialized. Please connect to the database before reading.");
+                return null;
+            }
+            Object obj = this.reader.readObject();
+            if (obj == null) {
+                System.err.println("Database is empty. No data to read.");
+                return null;
+            }
+            if (!type.isInstance(obj)) {
+                System.err.println("Data read from the database is not of the expected type: " + type.getName());
+                return null;
+            }
+            return type.cast(obj);
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("Error reading from the database: " + e.getMessage());
+            return null;
+        }
+    }
+    
+    public <T extends Serializable> Boolean updateDatabase(T data) {
+        try {
+            if (this.reader == null) {
+                System.err.println("Database reader is not initialized. Please connect to the database before updating.");
+                return false;
+            }
+            this.reader.close();
+            this.writer.writeObject(data);
+            this.writer.flush();
+            this.writer.close();
+            return true;
+        } catch (IOException e) {
+            System.err.println("Error updating the database: " + e.getMessage());
+            return false;
+        }
     }
     
     /**
@@ -64,32 +112,11 @@ public abstract class Database {
             if (!file.exists()) {
                 file.createNewFile();
             }
-            this.reader = new BufferedReader(new FileReader(file));
+            this.reader = new ObjectInputStream(new FileInputStream(file));
+            this.writer = new ObjectOutputStream(new FileOutputStream(file));
         } catch (IOException e) {
             System.err.println("Error connecting to the leaderboard database: " + e.getMessage());
         }
-    }
-
-    /**
-     * Reads the contents of the database file and returns it as a JSON string.
-     * @return A JSON string representing the contents of the database, or null if there was an error.
-     */
-    public String readDatabase(){
-        if (this.reader == null) {
-            System.err.println("Database reader is not initialized. Cannot read from the database.");
-            return null;
-        }
-        StringBuilder jsonBuilder = new StringBuilder();
-        String line;
-        try {
-            while ((line = this.reader.readLine()) != null) {
-                jsonBuilder.append(line);
-            }
-        } catch (IOException e) {
-            System.err.println("Error reading from the database: " + e.getMessage());
-            return null;
-        }
-        return jsonBuilder.toString();
     }
 
     /**
