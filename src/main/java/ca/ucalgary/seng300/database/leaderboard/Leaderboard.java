@@ -1,15 +1,15 @@
 package ca.ucalgary.seng300.database.leaderboard;
 
-import ca.ucalgary.seng300.database.DataEntry;
 import ca.ucalgary.seng300.database.leaderboard.PlayerStats;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.io.Serializable;
 
 /**
  * Class representing the leaderboard, which maintains player statistics and rankings.
  */
-public class Leaderboard extends DataEntry<Leaderboard> {
+public class Leaderboard implements Serializable {
     private HashMap<String, PlayerStats> playerStatsMap;
 
     public Leaderboard() {
@@ -30,27 +30,4 @@ public class Leaderboard extends DataEntry<Leaderboard> {
         return playerStatsMap;
     }
 
-
-    /**
-     * Serializes the leaderboard data to a JSON string.
-     * @return A JSON string representing the leaderboard data.
-     */
-	@Override
-	public String toJson() {
-	    // TODO: Implement JSON serialization logic for the leaderboard
-	}
-
-    /**
-     * Deserializes a JSON string to create a Leaderboard object.
-     * @param json The JSON string representing the leaderboard data.
-     * @return A Leaderboard object populated with the data from the JSON string.
-     */
-	@Override
-	public Leaderboard fromJson(String json) {
-	    if (json == null || json.isEmpty()) {
-            return new Leaderboard();
-        } 
-        // TODO: Implement JSON deserialization logic for the leaderboard
-        return new Leaderboard();
-	}
 }
