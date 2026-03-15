@@ -1,10 +1,169 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8" />
+    <title>Tic Tac Toe</title>
+    <link rel="stylesheet" href="../styles/game.css">
 </head>
 <body>
-$END$
+
+<h1>Tic Tac Toe</h1>
+
+<div id="win-banner">
+    <div class="dot"></div>
+    <span id="win-text">Player Wins!</span>
+</div>
+
+<div class="game-layout">
+
+    <!-- Player X card -->
+    <div class="player-card active" id="card-x">
+        <div class="card-top">
+            <div class="card-left">
+                <div class="avatar x-avatar">🎮</div>
+                <div>
+                    <div class="player-name">Player X</div>
+                    <div class="player-elo">⚔ Local Game</div>
+                </div>
+            </div>
+            <div class="timer">5:00</div>
+        </div>
+        <div class="moves-played">
+            <span class="x-icon">✕</span>
+            <span id="x-moves">0 moves played</span>
+        </div>
+    </div>
+
+    <!-- Board -->
+    <div>
+        <div class="board-wrap">
+            <div class="board" id="board">
+                <div class="cell" onclick="makeMove(0)"></div>
+                <div class="cell" onclick="makeMove(1)"></div>
+                <div class="cell" onclick="makeMove(2)"></div>
+                <div class="cell" onclick="makeMove(3)"></div>
+                <div class="cell" onclick="makeMove(4)"></div>
+                <div class="cell" onclick="makeMove(5)"></div>
+                <div class="cell" onclick="makeMove(6)"></div>
+                <div class="cell" onclick="makeMove(7)"></div>
+                <div class="cell" onclick="makeMove(8)"></div>
+            </div>
+        </div>
+        <div class="buttons">
+            <button id="new-game-btn" onclick="newGame()">New Game</button>
+            <button id="offer-draw-btn">Offer Draw</button>
+            <button id="resign-btn">Resign</button>
+        </div>
+    </div>
+
+    <!-- Player O card -->
+    <div class="player-card" id="card-o">
+        <div class="card-top">
+            <div class="card-left">
+                <div class="avatar o-avatar">🎯</div>
+                <div>
+                    <div class="player-name">Player O</div>
+                    <div class="player-elo">⚔ Local Game</div>
+                </div>
+            </div>
+            <div class="timer">5:00</div>
+        </div>
+        <div class="moves-played">
+            <span class="o-icon">○</span>
+            <span id="o-moves">0 moves played</span>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let board = Array(9).fill(null);
+    let currentPlayer = 'X';
+    let gameOver = false;
+    let xMoves = 0, oMoves = 0;
+
+    const WINNING_COMBOS = [
+        [0,1,2],[3,4,5],[6,7,8], // rows
+        [0,3,6],[1,4,7],[2,5,8], // cols
+        [0,4,8],[2,4,6]          // diagonals
+    ];
+
+    function makeMove(index) {
+        if (gameOver || board[index]) return;
+
+        board[index] = currentPlayer;
+        const cells = document.querySelectorAll('.cell');
+        const cell = cells[index];
+        cell.classList.add('taken', currentPlayer.toLowerCase());
+        cell.textContent = currentPlayer === 'X' ? '✕' : '○';
+
+        if (currentPlayer === 'X') {
+            xMoves++;
+            document.getElementById('x-moves').textContent = xMoves + ' moves played';
+        } else {
+            oMoves++;
+            document.getElementById('o-moves').textContent = oMoves + ' moves played';
+        }
+
+        const winner = checkWinner();
+        if (winner) {
+            highlightWin(winner.combo);
+            showBanner('Player ' + currentPlayer + ' Wins!');
+            gameOver = true;
+            return;
+        }
+
+        if (board.every(c => c)) {
+            showBanner("It's a Draw!");
+            gameOver = true;
+            return;
+        }
+
+        currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+        updateActiveCard();
+    }
+
+    function checkWinner() {
+        for (const combo of WINNING_COMBOS) {
+            const [a, b, c] = combo;
+            if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                return { player: board[a], combo };
+            }
+        }
+        return null;
+    }
+
+    function highlightWin(combo) {
+        const cells = document.querySelectorAll('.cell');
+        combo.forEach(i => cells[i].classList.add('winning'));
+    }
+
+    function showBanner(text) {
+        const banner = document.getElementById('win-banner');
+        document.getElementById('win-text').textContent = text;
+        banner.style.display = 'flex';
+    }
+
+    function updateActiveCard() {
+        document.getElementById('card-x').classList.toggle('active', currentPlayer === 'X');
+        document.getElementById('card-o').classList.toggle('active', currentPlayer === 'O');
+    }
+
+    function newGame() {
+        board = Array(9).fill(null);
+        currentPlayer = 'X';
+        gameOver = false;
+        xMoves = 0; oMoves = 0;
+        document.getElementById('x-moves').textContent = '0 moves played';
+        document.getElementById('o-moves').textContent = '0 moves played';
+        document.getElementById('win-banner').style.display = 'none';
+        document.querySelectorAll('.cell').forEach(cell => {
+            cell.className = 'cell';
+            cell.textContent = '';
+        });
+        updateActiveCard();
+    }
+</script>
+
 </body>
 </html>
