@@ -63,7 +63,7 @@
                     <div class="password-container">
                         <input id="createPassword" type="password" placeholder="Create a password">
                         <img src="../images/eye-closed.png"
-                             id="signinEye"
+                             id="createEye"
                              class="eye-icon"
                              onclick="togglePassword('createPassword', 'createEye')"
                              alt="Toggle password visibility">
@@ -75,7 +75,7 @@
                     <div class="password-container">
                         <input id="confirmPassword" type="password" placeholder="Confirm your password">
                         <img src="../images/eye-closed.png"
-                             id="signinEye"
+                             id="confirmEye"
                              class="eye-icon"
                              onclick="togglePassword('confirmPassword', 'confirmEye')"
                              alt="Toggle password visibility">
@@ -115,13 +115,13 @@
     function togglePassword(inputId, eyeId) {
         const password = document.getElementById(inputId);
         const eye = document.getElementById(eyeId);
-        if(password.type === "password")
+        if (password.type === "password") {
             password.type = "text";
             eye.src = "../images/eye-open.png";
-
-    else
+        } else {
             password.type = "password";
             eye.src = "../images/eye-closed.png";
+        }
     }
 
     function showMessage(id, text, type) {
