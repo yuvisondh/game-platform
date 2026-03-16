@@ -6,8 +6,8 @@
 <AnchorPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="ca.ucalgary.seng300.views.LeaderboardController"
             stylesheets="@leaderboard-host.css"
-            prefWidth="1440.0"
-            prefHeight="900.0"
+            prefWidth="1200.0"
+            prefHeight="800.0"
             styleClass="leaderboard-host">
 
     <children>

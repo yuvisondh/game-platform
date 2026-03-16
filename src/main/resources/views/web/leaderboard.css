@@ -1,0 +1,343 @@
+:root {
+    --bg-main: #071427;
+    --bg-secondary: #0d1a33;
+    --bg-soft: #122245;
+    --border: rgba(92, 131, 255, 0.18);
+    --text-main: #eef3ff;
+    --text-soft: #96a5c7;
+    --blue: #4da3ff;
+    --green: #25e38b;
+    --red: #ff6c7b;
+    --purple: #c18cff;
+    --purple-strong: #a31fff;
+    --table-line: rgba(255, 255, 255, 0.05);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    min-height: 100%;
+    font-family: Arial, sans-serif;
+    background:
+            radial-gradient(circle at top right, rgba(143, 36, 255, 0.12), transparent 20%),
+            linear-gradient(180deg, #071427, #091930);
+    color: var(--text-main);
+}
+
+body {
+    padding: 18px;
+}
+
+.page {
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.header-left,
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.back-button {
+    border: none;
+    background: transparent;
+    color: #caa8ff;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.logged-in-label {
+    font-size: 13px;
+    color: var(--text-soft);
+    text-align: right;
+}
+
+.player-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #d9b3ff;
+    text-align: right;
+}
+
+.avatar-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    background: linear-gradient(135deg, #7d2cff, #b745ff);
+}
+
+.card {
+    background: rgba(10, 24, 49, 0.96);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.filters-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    padding: 22px 24px;
+    margin-bottom: 26px;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.filter-group label {
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.filter-group select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #17284b;
+    color: var(--text-main);
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 370px;
+    gap: 24px;
+}
+
+.leaderboard-section {
+    overflow: hidden;
+}
+
+.leaderboard-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.leaderboard-table thead th {
+    text-align: left;
+    padding: 18px 20px;
+    color: #c7d1e9;
+    font-size: 14px;
+    border-bottom: 1px solid var(--table-line);
+}
+
+.leaderboard-table tbody td {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--table-line);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.leaderboard-table tbody tr.top-three {
+    background: linear-gradient(90deg, rgba(145, 39, 255, 0.20), rgba(107, 24, 201, 0.16));
+}
+
+.leaderboard-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.rank-cell {
+    color: #dde4f5;
+    width: 140px;
+}
+
+.player-cell {
+    color: #eef3ff;
+}
+
+.elo-cell {
+    color: var(--blue);
+}
+
+.wins-cell {
+    color: var(--green);
+}
+
+.losses-cell {
+    color: var(--red);
+}
+
+.winrate-cell {
+    color: #dfe7f8;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.stats-card {
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: rgba(13, 26, 51, 0.96);
+    padding: 22px;
+}
+
+.featured-card {
+    overflow: hidden;
+    padding: 0 22px 22px;
+}
+
+.featured-title {
+    margin: 0 -22px 20px;
+    padding: 18px 22px;
+    background: linear-gradient(90deg, #b51fff, #7f1cff);
+    color: #090512;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.stat-block {
+    margin-bottom: 20px;
+}
+
+.stat-label {
+    color: var(--text-soft);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.stat-value {
+    font-weight: 800;
+}
+
+.big-rank {
+    font-size: 34px;
+    color: #d8b4ff;
+}
+
+.big-elo {
+    font-size: 34px;
+    color: var(--blue);
+}
+
+.mini-stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.mini-stat {
+    padding: 14px;
+    border-radius: 14px;
+    background: rgba(7, 18, 39, 0.7);
+    border: 1px solid var(--border);
+}
+
+.mini-stat-label {
+    color: var(--text-soft);
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.mini-stat-value {
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.wins-text {
+    color: var(--green);
+}
+
+.losses-text {
+    color: var(--red);
+}
+
+.winrate-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.winrate-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: #d8b4ff;
+}
+
+.progress-bar {
+    margin-top: 12px;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #c25cff, #8f2eff);
+}
+
+.divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+    margin: 8px 0 14px;
+}
+
+.games-label {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.games-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: #f0f4ff;
+}
+
+.season-card {
+    padding: 22px;
+}
+
+.season-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #d9b3ff;
+    margin-bottom: 18px;
+}
+
+.season-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    color: var(--text-soft);
+}
+
+.season-row span:last-child {
+    color: #eef3ff;
+    font-weight: 700;
+}
