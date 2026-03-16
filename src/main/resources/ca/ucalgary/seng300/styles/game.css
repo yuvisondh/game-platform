@@ -5,8 +5,8 @@
 }
 
 body {
-    font-family: sans-serif;
-    background: #1a0d3a;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #1a1a2e;
     color: #fff;
     height: 100vh;
     display: flex;
