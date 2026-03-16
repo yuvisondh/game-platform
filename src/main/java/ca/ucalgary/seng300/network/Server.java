@@ -4,7 +4,10 @@ import ca.ucalgary.seng300.Config;
 import java.io.*;
 import java.net.*;
 import java.util.Set;
-import java.util.concurrent.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.Enumeration;
 
 public class Server {
     private final Set<PrintWriter> clients = ConcurrentHashMap.newKeySet();
@@ -85,5 +88,23 @@ public class Server {
         }
     }
 
-    public static void main(String[] args) throws Exception { new Server().start(); }
+    private String getServerPublicIP() throws IOException {
+        try (final DatagramSocket socket = new DatagramSocket()) {
+            socket.connect(InetAddress.getByName("8.8.8.8"), Config.DISCOVERY_PORT);
+            return socket.getLocalAddress().getHostAddress();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    public static void main(String[] args) throws Exception { 
+        Server server = new Server();
+        String ip = server.getServerPublicIP();
+        if (!ip.isEmpty()) {
+            System.out.println("Server public IP: " + ip);
+        } else {
+            System.out.println("Running in discover mode");
+        }
+        server.start();
+    }
 }
