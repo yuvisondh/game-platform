@@ -46,7 +46,7 @@
 
             <div class="footer">
                 Don't have an account?
-                <a onclick="showPage('create')">Create one</a>
+                <a href="#" onclick="showPage('create'); return false;">Create one</a>
             </div>
 
         </div>
@@ -86,6 +86,10 @@
 
                 <div id="createMessage" class="message"></div>
 
+             <div class="footer">
+                 Already have an account?
+                 <a href="#" onclick="showPage('signin'); return false;">Sign in</a>
+             </div>
         </div>
 
     </div>
