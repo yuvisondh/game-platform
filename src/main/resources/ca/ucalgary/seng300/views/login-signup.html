@@ -27,7 +27,12 @@
                 <label>Username</label>
                 <input class="input" id="signinUsername" type="text" placeholder="Enter your username">
             </div>
+            <div id="create" class="form-page">
 
+                <div class="field-group">
+                    <label>Username</label>
+                    <input class="input" id="createUsername" type="text" placeholder="Choose a username">
+                </div>
             <div class="field-group">
                 <label>Password</label>
                 <div class="password-container">
@@ -35,23 +40,20 @@
                     <img src="../images/eye-closed.png"
                          id="signinEye"
                          class="eye-icon"
+                         onclick="togglePassword('signinPassword','signinEye')"
                          alt="Toggle password visibility">
                 </div>
             </div>
-            <div id="create" class="form-page">
 
-                <div class="field-group">
-                    <label>Username</label>
-                    <input class="input" id="createUsername" type="text" placeholder="Choose a username">
-                </div>
 
                 <div class="field-group">
                     <label>Password</label>
                     <div class="password-container">
                         <input id="createPassword" type="password" placeholder="Create a password">
                         <img src="../images/eye-closed.png"
-                             id="createEye"
+                             id="signinEye"
                              class="eye-icon"
+                             onclick="togglePassword('signinPassword','signinEye')"
                              alt="Toggle password visibility">
                     </div>
                 </div>
@@ -61,8 +63,9 @@
                     <div class="password-container">
                         <input id="confirmPassword" type="password" placeholder="Confirm your password">
                         <img src="../images/eye-closed.png"
-                             id="confirmEye"
+                             id="signinEye"
                              class="eye-icon"
+                             onclick="togglePassword('signinPassword','signinEye')"
                              alt="Toggle password visibility">
                     </div>
                 </div>
