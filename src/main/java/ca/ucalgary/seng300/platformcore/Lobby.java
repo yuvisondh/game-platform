@@ -33,17 +33,32 @@ public class Lobby {
   public String getID() {return ID;}
   public void setID(String ID) {this.ID = ID;}
 
-  public boolean admitPlayer(Player player) {
+  public LobbyJoinResponse admitPlayer(Player player, String codeInput) {
     if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //lobby must be waiting for players to add players
       assert players.size() < capacity; //waiting for players state assumes there is space
+
+      if (!isPublic) {
+        if (codeInput.isEmpty()) { //no access code entered
+          return new LobbyJoinResponse(false, "Access code required", LobbyResponseType.PRIVATE);
+        }
+        else if (!codeInput.equals(joinCode)) {
+          return new LobbyJoinResponse(false, "Incorrect access code", LobbyResponseType.PRIVATE);
+        }
+      }
+      //user join attempt valid
       player.setState(PlayerState.IN_LOBBY);
       if (players.isEmpty()) { //player is first in the lobby, set as host
         setHost(player);
       }
       players.add(player);
-      return true;
+      return new LobbyJoinResponse(true, "Successfully joined lobby " + ID, LobbyResponseType.SUCCESS);
     }
-    return false;
+    else if (state.equals(LobbyState.FULL)) {
+      return new LobbyJoinResponse(false, "Lobby is full", LobbyResponseType.FAILURE);
+    }
+    else { //lobby's game session is active
+      return new LobbyJoinResponse(false, "Game is in progress", LobbyResponseType.FAILURE);
+    }
   }
 
   public void removePlayer(Player player) {
