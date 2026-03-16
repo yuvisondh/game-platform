@@ -126,8 +126,18 @@ body {
     text-align: center;
     font-size: 15px;
     color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    cursor: pointer;
 }
 
+.footer a {
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+}
+
+.footer a:hover {
+    color: rgba(255,255,255,0.85);
+}
 .message {
     margin-top: 16px;
     padding: 12px 14px;
