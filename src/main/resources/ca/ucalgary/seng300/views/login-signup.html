@@ -27,7 +27,7 @@
                 <label>Username</label>
                 <input class="input" id="signinUsername" type="text" placeholder="Enter your username">
             </div>
-        </div>
+
 
             <div class="field-group">
                 <label>Password</label>
@@ -40,8 +40,18 @@
                          alt="Toggle password visibility">
                 </div>
             </div>
+            <button class="primary-btn" onclick="signIn()">Sign In</button>
 
-                <div id="create" class="form-page">
+            <div id="signinMessage" class="message"></div>
+
+            <div class="footer">
+                Don't have an account?
+                <a onclick="showPage('create')">Create one</a>
+            </div>
+
+        </div>
+
+         <div id="create" class="form-page">
 
                     <div class="field-group">
                         <label>Username</label>
@@ -75,19 +85,6 @@
                 <button class="primary-btn" onclick="createAccount()">Create Account</button>
 
                 <div id="createMessage" class="message"></div>
-
-            </div>
-
-            <button class="primary-btn" onclick="signIn()">Sign In</button>
-
-            <div id="signinMessage" class="message"></div>
-
-            <div class="footer">
-                Don't have an account?
-                <a onclick="showPage('create')">Create one</a>
-            </div>
-
-        </div>
 
         </div>
 
