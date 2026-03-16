@@ -70,13 +70,13 @@
                     </div>
                 </div>
 
-                <button class="primary-btn">Create Account</button>
+                <button class="primary-btn" onclick="createAccount()">Create Account</button>
 
                 <div id="createMessage" class="message"></div>
 
             </div>
 
-            <button class="primary-btn">Sign In</button>
+            <button class="primary-btn" onclick="signIn()">Sign In</button>
 
             <div id="signinMessage" class="message"></div>
 
@@ -115,7 +115,40 @@
         else
             password.type = "password";
     }
+    function signIn() {
+        const username = document.getElementById('signinUsername').value.trim();
+        const password = document.getElementById('signinPassword').value.trim();
 
+        if(username === '' || password === ''){
+            showMessage('signinMessage', 'Please enter both username and password.', 'error');
+            return;
+        }
+
+        showMessage('signinMessage', 'Signed in successfully.', 'success');
+    }
+
+    function createAccount() {
+        const username = document.getElementById('createUsername').value.trim();
+        const password = document.getElementById('createPassword').value.trim();
+        const confirmPassword = document.getElementById('confirmPassword').value.trim();
+
+        if(username === '' || password === '' || confirmPassword === ''){
+            showMessage('createMessage', 'Please fill in all fields.', 'error');
+            return;
+        }
+
+        if(password !== confirmPassword){
+            showMessage('createMessage', 'Passwords do not match.', 'error');
+            return;
+        }
+
+        if(password.length < 6){
+            showMessage('createMessage', 'Password must be at least 6 characters.', 'error');
+            return;
+        }
+
+        showMessage('createMessage', 'Account created successfully.', 'success');
+    }
 </script>
 </body>
 </html>
