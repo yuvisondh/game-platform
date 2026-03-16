@@ -16,9 +16,35 @@
 
     <div class="card">
 
-        <div class="toggle">
-            <button id="signInTab" class="active">Sign In</button>
-            <button id="createTab">Create Account</button>
+        <div id="signin" class="form-page active">
+
+            <div class="field-group">
+                <label>Username</label>
+                <input class="input" id="signinUsername" type="text" placeholder="Enter your username">
+            </div>
+
+            <div class="field-group">
+                <label>Password</label>
+                <div class="password-container">
+                    <input id="signinPassword" type="password" placeholder="Enter your password">
+                    <img src="../images/eye-closed.png"
+                         id="signinEye"
+                         class="eye-icon"
+                         alt="Toggle password visibility">
+                </div>
+            </div>
+
+            <button class="primary-btn">Sign In</button>
+
+            <div id="signinMessage" class="message"></div>
+
+            <div class="footer">
+                Don't have an account?
+                <a>Create one</a>
+            </div>
+
+        </div>
+
         </div>
 
     </div>
