@@ -87,3 +87,28 @@
 
 </body>
 </html>
+<script>
+
+    function showPage(page) {
+        const signInPage = document.getElementById('signin');
+        const createPage = document.getElementById('create');
+
+        if(page === 'signin') {
+            signInPage.classList.add('active');
+            createPage.classList.remove('active');
+        } else {
+            createPage.classList.add('active');
+            signInPage.classList.remove('active');
+        }
+    }
+
+    function togglePassword(inputId, eyeId) {
+        const password = document.getElementById(inputId);
+
+        if(password.type === "password")
+            password.type = "text";
+        else
+            password.type = "password";
+    }
+
+</script>
