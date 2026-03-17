@@ -30,6 +30,10 @@ public class Lobby {
     LobbyDatabase.addJoinCode(joinCode);
   }
 
+  public String toString() {
+    return ID;
+  }
+
   public String getID() {return ID;}
   public void setID(String ID) {this.ID = ID;}
 
