@@ -55,4 +55,28 @@ class LobbyTest {
     LobbyJoinResponse actual = lobby.admitPlayer(player, "");
     assertEquals(expected, actual);
   }
+  @Test
+  void whenJoiningPrivateLobbyNoCodeReturnPrivate() {
+    lobby.setPublicity(false);
+
+    LobbyJoinResponse expected = new LobbyJoinResponse(false, "Access code required", LobbyResponseType.PRIVATE);
+    LobbyJoinResponse actual = lobby.admitPlayer(player, "");
+    assertEquals(expected, actual);
+  }
+  @Test
+  void whenJoiningPrivateLobbyWrongCodeReturnPrivate() {
+    lobby.setPublicity(false);
+
+    LobbyJoinResponse expected = new LobbyJoinResponse(false, "Incorrect access code", LobbyResponseType.PRIVATE);
+    LobbyJoinResponse actual = lobby.admitPlayer(player, "a"); //join code cannot be 1 letter
+    assertEquals(expected, actual);
+  }
+  @Test
+  void whenJoiningPrivateLobbyCorrectCodeReturnSuccess() {
+    lobby.setPublicity(false);
+
+    LobbyJoinResponse expected = new LobbyJoinResponse(true, "Successfully joined lobby 0", LobbyResponseType.SUCCESS);
+    LobbyJoinResponse actual = lobby.admitPlayer(player, lobby.getJoinCode());
+    assertEquals(expected, actual);
+  }
 }
