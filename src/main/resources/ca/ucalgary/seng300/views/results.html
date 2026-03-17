@@ -5,6 +5,31 @@
     <title>Game Results</title>
     <link rel="stylesheet" href="../styles/results.css">
 </head>
+<script>
+    function rematch() {
+        if (typeof javaApp !== 'undefined') {
+            javaApp.rematch();
+        } else {
+            console.log("Rematch clicked - no Java bridge");
+        }
+    }
+
+    function returnToLobby() {
+        if (typeof javaApp !== 'undefined') {
+            javaApp.returnToLobby();
+        } else {
+            console.log("Return to lobby clicked - no Java bridge");
+        }
+    }
+
+    function returnToDashboard() {
+        if (typeof javaApp !== 'undefined') {
+            javaApp.returnToDashboard();
+        } else {
+            console.log("Return to dashboard clicked - no Java bridge");
+        }
+    }
+</script>
 <body>
 
 <div class="results-container">
@@ -29,11 +54,9 @@
         </div>
     </div>
 
-    <div class="buttons-section">
-        <button class="btn rematch-btn" onclick="alert('rematch')">Rematch</button>
-        <button class="btn lobby-btn" onclick="alert('lobby')">Return to Lobby</button>
-        <button class="btn dashboard-btn" onclick="alert('dashboard')">Return to Dashboard</button>
-    </div>
+    <button class="btn rematch-btn" onclick="rematch()">Rematch</button>
+    <button class="btn lobby-btn" onclick="returnToLobby()">Return to Lobby</button>
+    <button class="btn dashboard-btn" onclick="returnToDashboard()">Return to Dashboard</button>
 
 </div>
 
