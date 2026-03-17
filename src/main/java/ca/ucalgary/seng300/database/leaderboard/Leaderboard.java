@@ -38,6 +38,7 @@ public class Leaderboard extends DataEntry<Leaderboard> {
 	@Override
 	public String toJson() {
 	    // TODO: Implement JSON serialization logic for the leaderboard
+    return "";
 	}
 
     /**
