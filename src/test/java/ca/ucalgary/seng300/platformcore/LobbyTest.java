@@ -31,4 +31,28 @@ class LobbyTest {
     LobbyJoinResponse actual = lobby.admitPlayer(player, "");
     assertEquals(expected, actual);
   }
+  @Test
+  void whenJoiningFullLobbyReturnFailure() {
+    lobby.setState(LobbyState.FULL);
+
+    LobbyJoinResponse expected = new LobbyJoinResponse(false, "Lobby is full", LobbyResponseType.FAILURE);
+    LobbyJoinResponse actual = lobby.admitPlayer(player, "");
+    assertEquals(expected, actual);
+  }
+  @Test
+  void whenJoiningInGameLobbyReturnFailure() {
+    lobby.setState(LobbyState.IN_GAME);
+
+    LobbyJoinResponse expected = new LobbyJoinResponse(false, "Game is in progress", LobbyResponseType.FAILURE);
+    LobbyJoinResponse actual = lobby.admitPlayer(player, "");
+    assertEquals(expected, actual);
+  }
+  @Test
+  void whenJoiningGameOverLobbyReturnFailure() {
+    lobby.setState(LobbyState.GAME_OVER);
+
+    LobbyJoinResponse expected = new LobbyJoinResponse(false, "Game is in progress", LobbyResponseType.FAILURE);
+    LobbyJoinResponse actual = lobby.admitPlayer(player, "");
+    assertEquals(expected, actual);
+  }
 }
