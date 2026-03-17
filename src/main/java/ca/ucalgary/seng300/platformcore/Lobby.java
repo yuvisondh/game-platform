@@ -102,9 +102,7 @@ public class Lobby {
     }
     this.state = LobbyState.IN_GAME;
 
-    Game newGame = new Game(new ArrayList<>(players), game);
-
-    return newGame;
+      return new Game(new ArrayList<>(players), game);
   }
 
   public int getRemainingSpots() {
