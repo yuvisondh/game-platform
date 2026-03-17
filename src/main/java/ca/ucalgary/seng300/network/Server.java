@@ -9,6 +9,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.Enumeration;
 
+import ca.ucalgary.seng300.network.Util;
+
 public class Server {
     private final Set<PrintWriter> clients = ConcurrentHashMap.newKeySet();
 
@@ -88,18 +90,9 @@ public class Server {
         }
     }
 
-    private String getServerPublicIP() throws IOException {
-        try (final DatagramSocket socket = new DatagramSocket()) {
-            socket.connect(InetAddress.getByName("8.8.8.8"), Config.DISCOVERY_PORT);
-            return socket.getLocalAddress().getHostAddress();
-        } catch (Exception e) {
-            return "";
-        }
-    }
-
     public static void main(String[] args) throws Exception { 
         Server server = new Server();
-        String ip = server.getServerPublicIP();
+        String ip = Util.getLocalIP();
         if (!ip.isEmpty()) {
             System.out.println("Server public IP: " + ip);
         } else {
