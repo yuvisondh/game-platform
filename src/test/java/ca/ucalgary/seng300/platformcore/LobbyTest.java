@@ -1,17 +1,18 @@
 package ca.ucalgary.seng300.platformcore;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class LobbyTest {
-  static Lobby lobby;
-  static Player player;
+  Lobby lobby;
+  Player player;
 
-  @BeforeAll
-  static void initializeLobbyAndPlayer() {
+  @BeforeEach
+  void initializeLobbyAndPlayer() {
     lobby = new Lobby("0", GameType.CONNECTFOUR, 2);
     player = new Player();
   }
@@ -78,5 +79,27 @@ class LobbyTest {
     LobbyJoinResponse expected = new LobbyJoinResponse(true, "Successfully joined lobby 0", LobbyResponseType.SUCCESS);
     LobbyJoinResponse actual = lobby.admitPlayer(player, lobby.getJoinCode());
     assertEquals(expected, actual);
+  }
+  @Test
+  void whenPlayerJoinedLobbyStateIsINLOBBY() {
+    LobbyJoinResponse expected = new LobbyJoinResponse(true, "Successfully joined lobby 0", LobbyResponseType.SUCCESS);
+    LobbyJoinResponse actual = lobby.admitPlayer(player, "");
+    assertEquals(expected, actual);
+    assertEquals(player.getState(), PlayerState.IN_LOBBY);
+  }
+  @Test
+  void whenPlayerRemovedLobbyIsEmpty() {
+    lobby.admitPlayer(player, "");
+    assertFalse(lobby.getPlayers().isEmpty());
+    lobby.removePlayer(player);
+    assertTrue(lobby.getPlayers().isEmpty());
+  }
+  @Test
+  void whenPlayerRemovedStateIsDASHBOARD() {
+    lobby.admitPlayer(player, "");
+    assertFalse(lobby.getPlayers().isEmpty());
+    lobby.removePlayer(player);
+    assertTrue(lobby.getPlayers().isEmpty());
+    assertEquals(player.getState(), PlayerState.DASHBOARD);
   }
 }
