@@ -12,26 +12,32 @@
 <div class="lobby-container">
     <div class="quickjoin-section">
         <div class="quickjoin-card">
-            <h1>Connect Four</h1>
+            <h1 class="quickjoin-header">Connect Four</h1>
+            <button class="btn quickmatch-btn" onclick="sendAction()">Play</button>
         </div>
         <div class="quickjoin-card">
-            <h1>Tic-Tac-Toe</h1>
+            <h1 class="quickjoin-header">Tic-Tac-Toe</h1>
+            <button class="btn quickmatch-btn" onclick="sendAction()">Play</button>
         </div>
-
     </div>
 
     <div class="public-lobbies">
-        <h1>lobbies</h1>
-        <div class="lobby">
-            <h2>game name</h2>
+        <h1 class = "lobby">Open Public Lobbies</h1>
+        <table class="lobby-table">
+            <tr class = "lobby-row">
+                <th>Lobby 1</th>
+                <th>Game type 1</th>
+                <td><button class="public-btn" onclick="sendAction()"> Join -> </button></td>
+            </tr>
+            <tr>
+                <th>Lobby 2 </th>
+                <th>Game type 2</th>
+            </tr>
 
-        </div>
+        </table>
 
     </div>
 
-    <div class="button-section">
-        <button class="btn join" onclick="sendAction()">Join</button>
-    </div>
 
 </div>
 
