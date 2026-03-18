@@ -1,4 +1,13 @@
 package ca.ucalgary.seng300.validation.account.results;
 
-public class AccountCreationResult {
+import ca.ucalgary.seng300.validation.account.enums.AccountErrorCode;
+
+public class AccountCreationResult extends OperationResult {
+    String userID;
+    String token;
+    public AccountCreationResult(boolean success, String message, AccountErrorCode errorCode) {
+        super(success, message, errorCode);
+        this.userID = userID;
+        this.token = token;
+    }
 }
