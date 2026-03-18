@@ -23,17 +23,23 @@
 
 <script>
 
-  function setUsername(username) {
-    document.getElementById("username-display").textContent = username;
+  function updateDashboardUI(username) {
+    const usernameDisplay = document.getElementById('username-display');
+    if (usernameDisplay) {
+      usernameDisplay.innerHTML = username;
+    }
   }
 
   function sendAction(action) {
     if (typeof javaApp !== 'undefined') {
       javaApp.handleNavigation(action);
     } else {
-      console.log("Not in Java environment. Action: " + action);    }
+      console.log("Not in Java environment. Action: " + action);
+    }
   }
 </script>
+
+// manage profile validation
 
 </body>
 </html>

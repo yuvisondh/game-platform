@@ -19,4 +19,25 @@ public class Bridge {
         engine.executeScript("updateDashboardUI('" + username + "')");    }
 
     //Include functionality for buttons
+    public void handleNavigation(String action){
+        Platform.runLater(() -> {
+            switch(action){
+                case "PROFILE":
+                    navigateTo("profile.html");
+                    break;
+                case "LOBBY":
+                    navigateTo("lobby.html");
+                    break;
+                case "LEADERBOARD":
+                    navigateTo("leaderboard.html");
+                    break;
+                case "LOGOUT":
+                    navigateTo("login.html");
+                    break;
+                default:
+                    System.out.println("Unknown action: " + action);
+            }
+        });
+    }
+
 }
