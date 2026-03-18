@@ -30,6 +30,17 @@ public class AccountValidation {
             return new AccountValidationResult(false, AccountErrorCode.USER_NOT_FOUND, "No account found with that username.", null, null);
         }
 
+        // Verify password matches stored hash
+        if (!compareHashedPassword(password, creds.hashedPassword)) {
+            return new AccountValidationResult(false, AccountErrorCode.INVALID_CREDENTIALS, "Incorrect password.", null, null);
+        }
+
+        // Issue session token and store it
+        String tokenValue = generateSessionToken(creds.userID);
+        tokenStore.writeToken(username, new SessionToken(tokenValue));
+
+        return new AccountValidationResult(true, null,
+                "Login successful.", creds.profile, tokenValue);
     }
 
     public ValidationResult validateRegistration(String username, String password) {
