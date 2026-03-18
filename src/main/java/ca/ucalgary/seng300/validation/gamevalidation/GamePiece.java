@@ -1,7 +1,11 @@
 package ca.ucalgary.seng300.validation.gamevalidation;
 
-public class GamePiece {
+public enum GamePiece {
 
-    // Placeholder / TODO
+    RED,
+    YELLOW,
+    X,
+    O,
+    EMPTY
 
 }
