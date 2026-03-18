@@ -1,4 +1,51 @@
 package ca.ucalgary.seng300.validation.account;
 
+import ca.ucalgary.seng300.validation.account.results.AccountValidationResult;
+import ca.ucalgary.seng300.validation.account.results.ValidationResult;
+import ca.ucalgary.seng300.validation.account.stubs.CredentialsStoreStub;
+import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
+import ca.ucalgary.seng300.validation.account.stubs.TokenManager;
+import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
+
 public class AccountValidation {
+    private CredentialsStoreStub credentialsStore;
+    private TokenManager tokenStore;
+
+    public AccountValidation(CredentialsStoreStub credentialsStore, TokenManager tokenStore) {
+        this.credentialsStore = credentialsStore;
+        this.tokenStore = tokenStore;
+    }
+
+    public AccountValidationResult validateLogin(String username, String password) {
+        return null;
+    }
+
+    public ValidationResult validateRegistration(String username, String password) {
+        return null;
+    }
+
+    public ValidationResult validateToken(String username, String token) {
+        return null;
+    }
+
+    public ValidationResult endSessionToken(String username, String token) {
+        return null;
+    }
+
+    public ValidationResult validateProfileEditUsername(String username, String password, String newUsername) {
+        return null;
+    }
+
+    public ValidationResult validateProfileEditPassword(String username, String password, String newPassword) {
+        return null;
+    }
+
+    private UserCredentials getUserCredentials(String username) {
+        return null;
+    }
+    private boolean isUsernameAvailable(String username) {return true;}
+    private boolean compareHashedPassword(String input, String storedHash) {return true;}
+    private boolean checkFormat(String username, String password) {return true;}
+    private String generateSessionToken(String userID) {return null;}
+    private boolean isTokenExpired(SessionToken token) {return true;}
 }
