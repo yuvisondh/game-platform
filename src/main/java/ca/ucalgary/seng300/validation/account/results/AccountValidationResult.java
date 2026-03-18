@@ -1,6 +1,7 @@
 package ca.ucalgary.seng300.validation.account.results;
 
 import ca.ucalgary.seng300.validation.account.enums.AccountErrorCode;
+import ca.ucalgary.seng300.validation.account.stubs.userProfile;
 
 public class AccountValidationResult extends ValidationResult {
     public userProfile userProfile;
