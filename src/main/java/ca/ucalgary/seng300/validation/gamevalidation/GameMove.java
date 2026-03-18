@@ -5,13 +5,13 @@ public class GameMove {
     private int playerID;
     private GridSpace destination;
     private GridSpace origin;
-    private GamePiece gamePiece;
+    private GamePiece destinationPiece;
 
-    public GameMove(int playerID,GridSpace destination, GridSpace origin, GamePiece gamePiece) {
+    public GameMove(int playerID,GridSpace destination, GridSpace origin, GamePiece destinationPiece) {
         this.playerID = playerID;
         this.destination = destination;
         this.origin = origin;
-        this.gamePiece = gamePiece;
+        this.destinationPiece = destinationPiece;
     }
 
     public int getPlayerID() { return playerID; }
@@ -20,6 +20,6 @@ public class GameMove {
 
     public GridSpace getOrigin() { return origin; }
 
-    public GamePiece getGamePiece() { return gamePiece; }
+    public GamePiece getDestinationPiece() { return destinationPiece; }
 
 }
