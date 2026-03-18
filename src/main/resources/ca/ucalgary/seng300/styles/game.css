@@ -55,6 +55,10 @@ button {
     cursor: pointer;
 }
 
+button:hover {
+    color: gold;
+}
+
 button:nth-child(1) {
     background: linear-gradient(135deg, #7c3aed, #e040fb);
     border: none;
