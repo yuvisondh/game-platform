@@ -17,6 +17,11 @@ public class AccountValidation {
         this.tokenStore = tokenStore;
     }
 
+    /**
+     * Validates login attempt. On success: creates session token, stores it and returns it with the userProfile.
+     *  and On failure: returns an appropriate error code.
+     */
+
     public AccountValidationResult validateLogin(String username, String password) {
 
         // check format first
