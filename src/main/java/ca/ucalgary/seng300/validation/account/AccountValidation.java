@@ -24,6 +24,12 @@ public class AccountValidation {
             return new AccountValidationResult(false, AccountErrorCode.INVALID_FORMAT, "Username or password format is invalid.", null, null);
         }
 
+        // look up user in credentials store
+        UserCredentials creds = getUserCredentials(username);
+        if (creds == null) {
+            return new AccountValidationResult(false, AccountErrorCode.USER_NOT_FOUND, "No account found with that username.", null, null);
+        }
+
     }
 
     public ValidationResult validateRegistration(String username, String password) {
