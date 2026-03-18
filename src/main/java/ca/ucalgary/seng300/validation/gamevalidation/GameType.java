@@ -1,7 +1,8 @@
 package ca.ucalgary.seng300.validation.gamevalidation;
 
-public class GameType {
+public enum GameType {
 
-    // Placeholder / TODO
+    TIC_TAC_TOE,
+    CONNECT_4
 
 }
