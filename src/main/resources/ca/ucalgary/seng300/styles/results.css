@@ -5,97 +5,166 @@
 }
 
 body {
-    background-color: #1a1a2e;
+    background-color: #0d0d1a;
     color: white;
-    font-family: apple-system, BlinkMacSystemFont, Segue UI, sans-serif;
+    font-family: Arial, sans-serif;
     display: flex;
     justify-content: center;
     align-items: center;
     height: 100vh;
 }
 
-h1 {
-    font-size: 24px;
-    color: #a0a0b0;
-    margin-bottom: 10px;
-}
-
-h2 {
-    font-size: 48px;
-    color: #7b5ea7;
-}
-
-
-.results-container {
+.results-wrapper {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 40px;
+    gap: 16px;
+    width: 380px;
 }
 
-.winner-section {
+/* Header Section */
+.header-section {
+    background: linear-gradient(135deg, #4a2080, #6a30c0);
+    border-radius: 16px;
+    padding: 30px 20px;
     text-align: center;
 }
 
-.stats-section {
-    display: flex;
-    gap: 30px;
-}
-
-.stat-card {
-    background-color: #16213e;
-    border-radius: 12px;
-    padding: 30px 40px;
-    text-align: center;
-    min-width: 150px;
-}
-
-.stat-label {
-    font-size: 14px;
-    color: #a0a0b0;
+.trophy-icon {
+    font-size: 40px;
     margin-bottom: 10px;
 }
 
-.stat-value {
-    font-size: 36px;
+.header-section h1 {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: #c0a0e0;
+}
+
+/* Results Section */
+.results-section {
+    background-color: #1a1a2e;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid #3a2060;
+}
+
+.results-toggle {
+    background: linear-gradient(135deg, #4a2080, #6a30c0);
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
     font-weight: bold;
 }
 
-.elo { color: #7b5ea7; }
-.wins { color: #4ade80; }
-.losses { color: #f87171; }
+.arrow {
+    font-size: 16px;
+}
 
+.results-content {
+    padding: 24px 20px;
+    text-align: center;
+}
 
+.winner-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #4a2080, #6a30c0);
+    border-radius: 20px;
+    padding: 6px 20px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 14px;
+}
+
+.winner-name {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 16px;
+}
+
+.divider {
+    border: none;
+    border-top: 1px solid #2a2a3e;
+    margin-bottom: 16px;
+}
+
+.final-score-label {
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 14px;
+}
+
+.score-cards {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.score-card {
+    background-color: #0d0d1a;
+    border-radius: 12px;
+    padding: 16px 30px;
+    flex: 1;
+}
+
+.score-player-label {
+    font-size: 12px;
+    color: #a0a0b0;
+    margin-bottom: 8px;
+}
+
+.score-value {
+    font-size: 28px;
+    font-weight: bold;
+    color: white;
+}
+
+/* Buttons */
 .buttons-section {
     display: flex;
-    gap: 20px;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .btn {
-    padding: 15px 35px;
+    padding: 16px;
     border: none;
-    border-radius: 8px;
-    font-size: 16px;
-    cursor: pointer;
+    border-radius: 12px;
+    font-size: 15px;
     font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+}
+
+.btn:hover {
+    color: gold;
+    opacity: 0.85;
 }
 
 .rematch-btn {
-    background-color: #7b5ea7;
+    background: linear-gradient(135deg, #4a2080, #6a30c0);
     color: white;
 }
 
 .lobby-btn {
-    background-color: #0f3460;
+    background-color: transparent;
     color: white;
+    border: 1px solid #3a2060;
 }
 
 .dashboard-btn {
-    background-color: #16213e;
+    background-color: transparent;
     color: white;
-    border: 1px solid #0f3460;
+    border: 1px solid #3a2060;
 }
-
-.btn:hover {
-    opacity: 0.85;
+.trophy-icon i {
+    font-size: 48px;
+    color: white;
 }
