@@ -54,6 +54,18 @@
 </div>
 
 <script>
+    function toggleResults() {
+        const content = document.getElementById('resultsContent');
+        const arrow = document.getElementById('arrow');
+        if (content.style.display === 'none') {
+            content.style.display = 'block';
+            arrow.textContent = '∧';
+        } else {
+            content.style.display = 'none';
+            arrow.textContent = '∨';
+        }
+    }
+
     function rematch() {
         if (typeof javaApp !== 'undefined') {
             javaApp.rematch();
