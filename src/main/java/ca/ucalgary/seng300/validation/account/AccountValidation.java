@@ -1,5 +1,6 @@
 package ca.ucalgary.seng300.validation.account;
 
+import ca.ucalgary.seng300.validation.account.enums.AccountErrorCode;
 import ca.ucalgary.seng300.validation.account.results.AccountValidationResult;
 import ca.ucalgary.seng300.validation.account.results.ValidationResult;
 import ca.ucalgary.seng300.validation.account.stubs.CredentialsStoreStub;
@@ -17,7 +18,12 @@ public class AccountValidation {
     }
 
     public AccountValidationResult validateLogin(String username, String password) {
-        return null;
+
+        // check format first
+        if (!checkFormat(username, password)) {
+            return new AccountValidationResult(false, AccountErrorCode.INVALID_FORMAT, "Username or password format is invalid.", null, null);
+        }
+
     }
 
     public ValidationResult validateRegistration(String username, String password) {
