@@ -80,5 +80,15 @@ public class DatabaseTest {
         TestData loadedData = testDatabase.getTestData();
         Assertions.assertEquals("test_value", loadedData.getValue());
     }
+
+    @Test
+    public void testExistingData() {
+        testDatabase.saveData("existing_value");
+
+        TestDatabase newInstance = Database.getInstance(TestDatabase.class);
+        newInstance.connect();
+        TestData loadedData = newInstance.getTestData();
+        Assertions.assertEquals("existing_value", loadedData.getValue());
+    }
 }
 
