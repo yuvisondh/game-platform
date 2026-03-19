@@ -16,9 +16,9 @@ public class Bridge {
     }
 
     public void setUsername(String username){
+        //call function from platform core to get username
         engine.executeScript("updateDashboardUI('" + username + "')");    }
 
-    //Include functionality for buttons
     public void handleNavigation(String action){
         Platform.runLater(() -> {
             switch(action){
