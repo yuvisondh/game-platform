@@ -41,5 +41,14 @@ public class Bridge {
         // if draw: engine.executeScript("onDrawDetected()");
     }
 
+    /* Calls Offering Draw Validation and PC logic */
+    public void offerDraw(String gameType, String gameState, String player) {
+        System.out.println("Opponent is offering Draw");
+    }
+    /* Calls resign PC and Validation Logic */
+    public void resign(String gameType, String player) {
+
+    }
+
 }
 

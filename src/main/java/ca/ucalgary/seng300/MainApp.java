@@ -14,8 +14,14 @@ public class MainApp extends Application {
         WebEngine engine = webView.getEngine();
 
         // Load HTML file from resources
-        String url = getClass().getResource("/ca/ucalgary/seng300/views/login-signup.html").toExternalForm();
-        engine.load(url);
+        String url;
+        try {
+            url = getClass().getResource("/ca/ucalgary/seng300/views/login-signup.html").toExternalForm();
+            engine.load(url);
+        } catch (NullPointerException e) {
+            System.err.println("Null ptr exception. File not found.");
+            // call error handler and try again
+        }
 
         Bridge bridge = new Bridge(engine);
 
