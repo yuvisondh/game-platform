@@ -7,8 +7,8 @@ public class Game {
     private GameState gameState;
 
     public GameState setGameState(GameState gameState) {
-
-        return null; // Placeholder / TODO
+        this.gameState = gameState;
+        return gameState;
 
     }
 
