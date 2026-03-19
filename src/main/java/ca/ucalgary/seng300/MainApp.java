@@ -19,7 +19,9 @@ public class MainApp extends Application {
             url = getClass().getResource("/ca/ucalgary/seng300/views/login-signup.html").toExternalForm();
             engine.load(url);
         } catch (NullPointerException e) {
+            url = getClass().getResource("/ca/ucalgary/seng300/views/404.html").toExternalForm();
             System.err.println("Null ptr exception. File not found.");
+
             // call error handler and try again
         }
 
