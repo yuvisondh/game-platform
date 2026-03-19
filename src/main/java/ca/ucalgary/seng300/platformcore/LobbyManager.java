@@ -17,7 +17,10 @@ public class LobbyManager implements Serializable {
 
     private HashSet<String> usedJoinCodes;
 
-    private LobbyManager() {}
+    LobbyManager() {
+        lobbiesByGameType = new HashMap<>();
+        usedJoinCodes = new HashSet<>();
+    }
 
     public static LobbyManager getInstance() {
         if (instance == null) {
@@ -26,11 +29,12 @@ public class LobbyManager implements Serializable {
         return instance;
     }
 
-    public void newLobby(String ID, GameType game, int capacity){
+    public Lobby newLobby(String ID, GameType game, int capacity){
         String joinCode = this.generateJoinCode();
         Lobby lobby = new Lobby(ID, game, capacity, joinCode);
         this.createLobby(lobby);
         this.addJoinCode(joinCode);
+        return lobby;
     }
 
     public void createLobby(Lobby lobby) {
