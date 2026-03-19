@@ -8,20 +8,17 @@ public class Game {
 
     public GameState setGameState(GameState gameState) {
         this.gameState = gameState;
-        return gameState;
-
-    }
-
-    public GameState changeGameState(GameStateUpdate gameStateUpdate) {
-
-        return null; // Placeholder / TODO
+        return this.gameState;
 
     }
 
     public GameState getGameState() {
-
-        return null; // Placeholder / TODO
+        return this.gameState;
 
     }
+    public GameState changeGameState(GameStateUpdate gameStateUpdate) {
+    //TODO called by PC to execute state change after validation
+        return null;
 
+    }
 }
