@@ -14,7 +14,8 @@ class LobbyTest {
 
   @BeforeEach
   void initializeLobbyAndPlayer() {
-    lobby = new Lobby("0", GameType.CONNECTFOUR, 2);
+    LobbyManager manager = new LobbyManager();
+    lobby = manager.newLobby("0", GameType.CONNECTFOUR, 2);
     player = new Player();
   }
 
@@ -102,39 +103,5 @@ class LobbyTest {
     lobby.removePlayer(player);
     assertTrue(lobby.getPlayers().isEmpty());
     assertEquals(player.getState(), PlayerState.DASHBOARD);
-  }
-  @Test
-  void whenLobbyCreatedExistsInDatabase() {
-    assertTrue(LobbyDatabase.lobbies.containsKey(lobby.getID()));
-    assertEquals(LobbyDatabase.lobbies.get(lobby.getID()), lobby);
-  }
-  @Test
-  void whenLobbyCreatedCodeExistsInDatabase() {
-    assertTrue(LobbyDatabase.usedJoinCodes.contains(lobby.getJoinCode()));
-  }
-  @Test
-  void whenLobbyCreatedExistsInDatabaseGameSpecificMap() {
-    assertTrue(LobbyDatabase.C4Lobbies.containsKey(lobby.getID()));
-    assertEquals(LobbyDatabase.C4Lobbies.get(lobby.getID()), lobby);
-    assertFalse(LobbyDatabase.TTTLobbies.containsKey(lobby.getID()));
-  }
-  @Test
-  void whenLobbyCreateWithOtherGameExistsInDatabaseGameSpecificMap() {
-    Lobby lobby1 = new Lobby("1", GameType.TICTACTOE, 2);
-    assertTrue(LobbyDatabase.TTTLobbies.containsKey(lobby1.getID()));
-    assertEquals(lobby1, LobbyDatabase.TTTLobbies.get(lobby1.getID()));
-    assertFalse(LobbyDatabase.TTTLobbies.containsKey(lobby.getID()));
-  }
-  @Test
-  void whenLobbyDeletedDoesNotExistInDatabase() {
-    lobby.deleteLobby();
-    assertFalse(LobbyDatabase.lobbies.containsKey(lobby.getID()));
-    assertFalse(LobbyDatabase.TTTLobbies.containsKey(lobby.getID()));
-    assertFalse(LobbyDatabase.C4Lobbies.containsKey(lobby.getID()));
-  }
-  @Test
-  void whenLobbyDeletedCodeDoesNotExistInDatabase() {
-    lobby.deleteLobby();
-    assertFalse(LobbyDatabase.usedJoinCodes.contains(lobby.getJoinCode()));
   }
 }

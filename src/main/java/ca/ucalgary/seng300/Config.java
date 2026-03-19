@@ -2,7 +2,16 @@ package ca.ucalgary.seng300;
 
 public class Config {
     public static final int DEFAULT_ELO = 1000;
+    public static final int joinCodeLength = 6;
 
     public static final String DATABASE_FOLDER = "database";
     public static final String LEADERBOARD_FILE = "leaderboard";
+    public static final String LOBBY_FILE = "lobby";
+
+    public static int GAME_PORT = 2005;
+    public static int DISCOVERY_PORT = 2006;
+    public static int MAX_RETRY_ATTEMPTS = 3;
+
+    public static String CLIENT_DISCOVERY_MESSAGE = "DISCOVER_SERVER";
+    public static String SERVER_REPLY_DISCOVERY = "GAME_SERVER_HERE";
 }

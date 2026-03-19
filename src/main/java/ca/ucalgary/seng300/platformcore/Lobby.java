@@ -1,7 +1,5 @@
 package ca.ucalgary.seng300.platformcore;
 
-import ca.ucalgary.seng300.database.LobbyDatabase;
-
 import java.util.ArrayList;
 
 public class Lobby {
@@ -14,9 +12,8 @@ public class Lobby {
   private int capacity;
   private LobbyState state;
   private int readyPlayers;
-  private static int joinCodeLength = 6;
 
-  public Lobby(String ID, GameType game, int capacity) {
+  public Lobby(String ID, GameType game, int capacity, String joinCode) {
     this.ID = ID;
     this.game = game;
     isPublic = true;
@@ -25,9 +22,7 @@ public class Lobby {
     this.capacity = capacity;
     this.readyPlayers = 0;
     this.state = LobbyState.WAITING_FOR_PLAYERS;
-    LobbyDatabase.createLobby(this);
-    joinCode = generateJoinCode();
-    LobbyDatabase.addJoinCode(joinCode);
+    this.joinCode = joinCode;
   }
 
   public String toString() {
@@ -76,22 +71,6 @@ public class Lobby {
   public void setState(LobbyState newState) {state = newState;}
   public String getJoinCode() {return joinCode;}
 
-  /**
-   * generates join code with alphanumeric characters of length set by joinCodeLength
-   * @return join code string
-   */
-  public String generateJoinCode() {
-    StringBuilder newCode = new StringBuilder();
-    char[] characters = "abcdefghijklmnopqrtstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".toCharArray(); //all alphanumeric characters for join code
-    while (true) {
-      for (int i = 0; i < joinCodeLength; i++) {
-        newCode.append(characters[Misc.random(0, characters.length)]);
-      }
-      if (LobbyDatabase.validJoinCode(newCode.toString())) { //join code is not in lobby database, valid
-        return newCode.toString();
-      }
-    }
-  }
   private void setHost(Player newHost) {host = newHost;}
   public GameType getGameType() {return game;}
 
@@ -105,15 +84,12 @@ public class Lobby {
       player.playGame();
     }
     this.state = LobbyState.IN_GAME;
-    return new Game();
+
+      return new Game(new ArrayList<>(players), game);
   }
 
   public int getRemainingSpots() {
     return capacity - players.size();
-  }
-  public void deleteLobby() {
-    LobbyDatabase.removeLobby(this);
-    LobbyDatabase.removeJoinCode(joinCode);
   }
 
   /**
@@ -130,15 +106,5 @@ public class Lobby {
     if (this.readyPlayers == this.players.size()) {
       startGame();
     }
-  }
-
-  /**
-   * Cancels the rematch and redirects all players back to the dashboard, then deletes the lobby.
-   */
-  public void cancelRematch() {
-    for (Player player : this.players) {
-      player.redirectToDashboard();
-    }
-    this.deleteLobby();
   }
 }
