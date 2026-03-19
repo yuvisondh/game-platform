@@ -12,8 +12,16 @@ public class GameValidation {
         if (isCellOccupied(gameState, move)){   // error code if user tries to place move in an occupied cell
             return new MoveValidationResult(false, ValidationErrorCode.CELL_OCCUPIED,"This cell is already taken");
         }
-        // TODO game specific result (check gravity for c4 but for ttt it will just be the result
-        return null; // Placeholder / TODO
+
+        // TODO is the game over
+
+        // game specific true result
+        if (gameType == GameType.TIC_TAC_TOE){ //
+            return new MoveValidationResult(true,null, "Move Accepted");
+        } else if (gameType == GameType.CONNECT_4) {
+            return validateConnect4Gravity(gameState, move);
+        }
+        return new MoveValidationResult(false, ValidationErrorCode.ILLEGAL_MOVE, "Unsupported Game"); // in case there is a bypass
 
     }
 
