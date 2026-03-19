@@ -39,8 +39,14 @@ public class GameValidation {
     }
 
     private MoveValidationResult validateConnect4Gravity(GameState gameState, GameMove move){
-        //TODO
-        return null;
+        int r = move.getDestination().getRow();
+        int c = move.getDestination().getColumn();
+        GamePiece[][] board = gameState.getGameBoard();
+        //check if it is the bottom row or if there is a piece directly below
+        if (r < board.length - 1 && board[r + 1][c] == GamePiece.EMPTY){
+            return new MoveValidationResult(false, ValidationErrorCode.ILLEGAL_MOVE,"Connect 4 piece MUST fall to the bottom or rest on another piece");
+        }
+        return new MoveValidationResult(true, null, "Move Accepted");
     }
 
     public WinValidationResult validateWin(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
