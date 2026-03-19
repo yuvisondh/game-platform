@@ -2,8 +2,13 @@ package ca.ucalgary.seng300.validation.account;
 
 import ca.ucalgary.seng300.validation.account.results.AccountCreationResult;
 import ca.ucalgary.seng300.validation.account.results.OperationResult;
+import ca.ucalgary.seng300.validation.account.results.ValidationResult;
 import ca.ucalgary.seng300.validation.account.stubs.CredentialsStoreStub;
 import ca.ucalgary.seng300.validation.account.stubs.TokenManager;
+import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
+import ca.ucalgary.seng300.validation.account.stubs.UserProfile;
+
+import java.util.UUID;
 
 public class AccountDatabaseManager {
     private CredentialsStoreStub credentialsStore;
@@ -17,7 +22,18 @@ public class AccountDatabaseManager {
     }
 
     public AccountCreationResult createAccount(String username, String password) {
-        return null;
+        ValidationResult vr = validation.validateRegistration(username, password);
+        if (!vr.isValid) {
+            return AccountCreationResult.failure(vr.errorCode, vr.message);
+        }
+        String userID = UUID.randomUUID().toString();
+        UserProfile profile = new UserProfile(userID, username);
+        String hashedPassword = credentialsStore.hashPassword(password);
+        UserCredentials credentials = new UserCredentials(userID, username, hashedPassword, profile);
+
+        credentialsStore.saveCredentials(credentials);
+
+
     }
 
     public OperationResult updateUsername(String username, String password, String newUsername) {
