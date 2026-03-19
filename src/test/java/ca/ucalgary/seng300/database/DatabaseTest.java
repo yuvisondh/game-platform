@@ -44,9 +44,10 @@ public class DatabaseTest {
         }
     }
 
-    private TestDatabase testDatabase;
+    private static TestDatabase testDatabase;
+
     @BeforeAll
-    public void setUp() {
+    public static void setUp() {
         testDatabase = Database.getInstance(TestDatabase.class);
         testDatabase.connect();
     }
@@ -56,7 +57,7 @@ public class DatabaseTest {
     }
 
     @AfterAll
-    public void tearDown() {
+    public static void tearDown() {
         File folder = new File(Config.DATABASE_FOLDER);
         if (folder.exists() && folder.isDirectory()) {
             for (File file : folder.listFiles()) {
