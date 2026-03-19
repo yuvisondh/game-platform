@@ -8,6 +8,9 @@ import java.io.File;
 import ca.ucalgary.seng300.Config;
 
 public class DatabaseTest {
+    private static TestDatabase testDatabase;
+    private static final String TEST_DB_NAME = "test_database";
+
     static class TestData implements Serializable {
         private String value;
 
@@ -26,7 +29,7 @@ public class DatabaseTest {
     }
     static class TestDatabase extends Database<TestData> {
         private TestDatabase() {
-            super(TestData.class, "test_database");
+            super(TestData.class, TEST_DB_NAME);
         }
 
         public void saveData(String value) {
@@ -43,8 +46,6 @@ public class DatabaseTest {
             return new TestData("default");
         }
     }
-
-    private static TestDatabase testDatabase;
 
     @BeforeAll
     public static void setUp() {
@@ -89,6 +90,19 @@ public class DatabaseTest {
         newInstance.connect();
         TestData loadedData = newInstance.getTestData();
         Assertions.assertEquals("existing_value", loadedData.getValue());
+    }
+
+    @Test
+    public void testSingleton() {
+        TestDatabase instance1 = Database.getInstance(TestDatabase.class);
+        TestDatabase instance2 = Database.getInstance(TestDatabase.class);
+        Assertions.assertSame(instance1, instance2);
+    }
+
+    @Test
+    public void testFileCreation() {
+        File file = new File(Config.DATABASE_FOLDER, "test_database");
+        Assertions.assertTrue(file.exists());
     }
 }
 
