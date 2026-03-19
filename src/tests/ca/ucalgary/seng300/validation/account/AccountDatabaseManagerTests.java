@@ -32,6 +32,23 @@ public class AccountDatabaseManagerTests {
         assertNotNull(result.userProfile);
     }
 
+    @Test
+    void createAccountUsernameTakenShouldFail() {
+        manager.createAccount("Ronin", "password");
+        AccountCreationResult result = manager.createAccount("Ronin", "password");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.USERNAME_TAKEN, result.errorCode);
+    }
+
+    @Test
+    void createAccountInvalidFormatShouldFail() {
+        AccountCreationResult result = manager.createAccount("", "password");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
+    }
+
+
+
 
 
 }
