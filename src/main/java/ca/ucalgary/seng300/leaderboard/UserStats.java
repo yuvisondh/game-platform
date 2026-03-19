@@ -1,5 +1,6 @@
-package ca.ucalgary.seng300.views;
+package ca.ucalgary.seng300.leaderboard;
 
+//will need to change class name depending on platform core
 public class UserStats {
     private final String currentRank;
     private final int eloRating;
