@@ -29,6 +29,7 @@ public class Bridge {
                              int row, int column,
                              String playerIds, String currentTurnId) {
         // call validations logic here
+        boolean validate; // = call validation function here
         engine.executeScript("applyMove(" + (row * 3 + column) + ")");
         // if invalid:
         // engine.executeScript("onInvalidMove('reason')");
