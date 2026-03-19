@@ -22,11 +22,15 @@ public class MainApp extends Application {
 
         Bridge bridge = new Bridge(engine);
 
-        // Inject Java bridge once the page finishes loading
+// Inject Java bridge once the page finishes loading
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
             if (newState == javafx.concurrent.Worker.State.SUCCEEDED) {
                 JSObject window = (JSObject) engine.executeScript("window");
                 window.setMember("javaApp", bridge);
+
+                bridge.sendLeaderboardData();
+                bridge.sendUserStats();
+                bridge.sendSeasonProgress();
             }
         });
 

@@ -1,6 +1,7 @@
 package ca.ucalgary.seng300;
 
 import ca.ucalgary.seng300.leaderboard.LeaderboardEntry;
+import ca.ucalgary.seng300.leaderboard.LeaderboardStubData;
 import ca.ucalgary.seng300.leaderboard.SeasonProgress;
 import ca.ucalgary.seng300.leaderboard.UserStats;
 import javafx.application.Platform;
@@ -43,6 +44,22 @@ public class Bridge {
     // Leaderboard methods
 
     public void sendLeaderboardData() {
+        List<LeaderboardEntry> entries = LeaderboardStubData.getLeaderboardEntries();
+        engine.executeScript("renderLeaderboard(" + convertEntriesToJsArray(entries) + ");");
+    }
+
+    public void sendUserStats() {
+        UserStats stats = LeaderboardStubData.getUserStats();
+        engine.executeScript("setUserStats(" + convertUserStatsToJsObject(stats) + ");");
+    }
+
+    public void sendSeasonProgress() {
+        SeasonProgress progress = LeaderboardStubData.getSeasonProgress();
+        engine.executeScript("setSeasonProgress(" + convertSeasonProgressToJsObject(progress) + ");");
+    }
+    /**
+     * This is the real non-mockup methods
+    public void sendLeaderboardData() {
         List<LeaderboardEntry> entries = getLeaderboardEntries();
         engine.executeScript("renderLeaderboard(" + convertEntriesToJsArray(entries) + ");");
     }
@@ -56,9 +73,9 @@ public class Bridge {
         SeasonProgress progress = getSeasonProgress();
         engine.executeScript("setSeasonProgress(" + convertSeasonProgressToJsObject(progress) + ");");
     }
+    **/
 
     // Platform core integration stubs
-
     private List<LeaderboardEntry> getLeaderboardEntries() {
         throw new UnsupportedOperationException("TODO: implement leaderboard entries retrieval from platform core");
     }

@@ -179,17 +179,6 @@
         document.getElementById('seasonEndsValue').textContent = progress.seasonEndsIn;
     }
 
-    function requestLeaderboardData() {
-        if (typeof javaApp !== 'undefined') {
-            javaApp.sendLeaderboardData();
-            javaApp.sendUserStats();
-            javaApp.sendSeasonProgress();
-            javaApp.log('Leaderboard page loaded');
-        } else {
-            console.log('javaApp bridge not available');
-        }
-    }
-
     function onFilterChanged() {
         const filters = {
             timePeriod: document.getElementById('timePeriod').value,
@@ -209,8 +198,6 @@
             javaApp.navigateTo('index.html');
         }
     }
-
-    window.onload = requestLeaderboardData;
 </script>
 
 </body>
