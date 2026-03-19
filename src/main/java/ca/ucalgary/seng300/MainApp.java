@@ -14,7 +14,7 @@ public class MainApp extends Application {
         WebEngine engine = webView.getEngine();
 
         // Load HTML file from resources
-        String url = getClass().getResource("/ca/ucalgary/seng300/views/tictactoe.html").toExternalForm();
+        String url = getClass().getResource("/ca/ucalgary/seng300/views/login-signup.html").toExternalForm();
         engine.load(url);
 
         Bridge bridge = new Bridge(engine);
