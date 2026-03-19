@@ -5,7 +5,9 @@ import java.util.HashMap;
 public class GameValidation {
 
     public MoveValidationResult validateMove(GameType gameType, GameState gameState, int currentPlayerID, GameMove move) {
-        // TODO check bounds
+        // Checking Universal Bounds
+        if (!isWithinBounds(gameState, move))
+            return new MoveValidationResult(false, ValidationErrorCode.OUT_OF_BOUNDS,"Move out of bounds");
         // TODO check occupancy
         // TODO game specific result (check gravity for c4 but for ttt it will just be the result
         return null; // Placeholder / TODO
@@ -13,8 +15,10 @@ public class GameValidation {
     }
 
     private boolean isWithinBounds(GameState gameState, GameMove move){
-        //TODO
-        return false;
+        GamePiece[][] board = gameState.getGameBoard();
+        int r = move.getDestination().getRow(); // r is destination's row
+        int c = move.getDestination().getColumn();  // c is destination's col
+        return (r >= 0 && r < board.length && c >= 0 && c < board[0].length); // check if it is within the parameters of the gameBoard
     }
 
     private boolean isCellOccupied(GameState gameState, GameMove move){
