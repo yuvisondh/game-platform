@@ -3,12 +3,15 @@ package ca.ucalgary.seng300.network;
 import ca.ucalgary.seng300.Config;
 import java.io.*;
 import java.net.*;
+import java.util.concurrent.atomic.AtomicReference;
+
+import ca.ucalgary.seng300.network.Util;
 
 public class Client {
     private Socket socket;
     private PrintWriter out;
 
-    public InetAddress discoverServer() throws IOException {
+    public InetAddress discoverServerBroadcast() throws IOException {
         // We need to find the server ip
         try (DatagramSocket udp = new DatagramSocket()) {
             udp.setBroadcast(true);
@@ -41,6 +44,60 @@ public class Client {
         }
     }
 
+    public InetAddress discoverServerSubnetScan() throws IOException {
+        try (DatagramSocket udp = new DatagramSocket()) {
+            udp.setSoTimeout(5000);
+
+            AtomicReference<InetAddress> found = new AtomicReference<>(null);
+
+            // Listen if anyone tried to reply back
+            Thread listener = new Thread(() -> {
+                byte[] buf = new byte[256];
+                try {
+                    while (found.get() == null) {
+                        DatagramPacket reply = new DatagramPacket(buf, buf.length);
+                        udp.receive(reply);
+                        String resp = new String(reply.getData(), 0, reply.getLength()).trim();
+                        if (resp.equals(Config.SERVER_REPLY_DISCOVERY)) {
+                            found.set(reply.getAddress());
+                        }
+                    }
+                } catch (SocketTimeoutException | SocketException ignored) {
+                } catch (IOException e) {
+                    e.printStackTrace();
+                    return;
+                }
+            }, "udp-discovery-listener-subnet");
+
+            listener.setDaemon(true);
+            listener.start();
+
+            // Brute force scan the subnet for any servers (pls dont ban me)
+            String[] localIP = Util.getLocalIP().split("\\.");
+            byte[] msg = Config.CLIENT_DISCOVERY_MESSAGE.getBytes();
+            for (int c = 0; c < 256 && found.get() == null; c++) {
+                System.out.println("Scanning subnet... (" + c + "/255)");
+                for (int d = 1; d < 255 && found.get() == null; d++) {
+                    String A = localIP[0];
+                    String B = localIP[1];
+                    String target = String.format("%s.%s.%d.%d", A, B, c, d);
+                    InetAddress addr = InetAddress.getByName(target);
+                    udp.send(new DatagramPacket(msg, msg.length, addr, Config.DISCOVERY_PORT));
+                }
+                // Relax
+                Thread.sleep(10);
+            }
+
+            listener.join(5000);
+
+            if (found.get() != null) return found.get();
+            throw new IOException("Server not found");
+
+        } catch (InterruptedException e) {
+            throw new IOException("Discovery interrupted", e);
+        }
+    }
+
     public void connect(InetAddress serverAddr) throws IOException {
         socket = new Socket(serverAddr, Config.GAME_PORT);
         out = new PrintWriter(socket.getOutputStream(), true);
@@ -66,11 +123,11 @@ public class Client {
         Client client = new Client();
         InetAddress server;
 
-        // Can do 127.0.0.1 for running the same machine
+        // Can do 127.0.0.1 or localhost for running the same machine
         if (args.length > 0) {
             server = InetAddress.getByName(args[0]);
         } else {
-            server = client.discoverServer();
+            server = client.discoverServerSubnetScan();
         }
         client.connect(server);
 
