@@ -6,9 +6,12 @@ public class GameValidation {
 
     public MoveValidationResult validateMove(GameType gameType, GameState gameState, int currentPlayerID, GameMove move) {
         // Checking Universal Bounds
-        if (!isWithinBounds(gameState, move))
-            return new MoveValidationResult(false, ValidationErrorCode.OUT_OF_BOUNDS,"Move out of bounds");
-        // TODO check occupancy
+        if (!isWithinBounds(gameState, move))   // error code if user tries to place move out of bounds
+            return new MoveValidationResult(false, ValidationErrorCode.OUT_OF_BOUNDS,"This move is out of bounds");
+        // Checking Universal Cell Occupancy
+        if (isCellOccupied(gameState, move)){   // error code if user tries to place move in an occupied cell
+            return new MoveValidationResult(false, ValidationErrorCode.CELL_OCCUPIED,"This cell is already taken");
+        }
         // TODO game specific result (check gravity for c4 but for ttt it will just be the result
         return null; // Placeholder / TODO
 
@@ -22,8 +25,9 @@ public class GameValidation {
     }
 
     private boolean isCellOccupied(GameState gameState, GameMove move){
-        //TODO
-        return false;
+        GamePiece[][] board = gameState.getGameBoard();
+        // return true if clicked cell isn't empty
+        return board[move.getDestination().getRow()][move.getDestination().getColumn()] != GamePiece.EMPTY;
     }
 
     private MoveValidationResult validateConnect4Gravity(GameState gameState, GameMove move){
