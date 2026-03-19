@@ -100,17 +100,20 @@ body {
     gap: 22px;
     padding: 22px 24px;
     margin-bottom: 26px;
+    font-family: inherit;
 }
 
 .filter-group {
     display: flex;
     align-items: center;
     gap: 12px;
+    font-family: inherit;
 }
 
 .filter-group label {
     white-space: nowrap;
     font-weight: 600;
+    font-family: inherit;
 }
 
 .filter-group select {
@@ -120,6 +123,7 @@ body {
     border: 1px solid var(--border);
     background: #17284b;
     color: var(--text-main);
+    font-family: inherit;
 }
 
 .content-grid {
