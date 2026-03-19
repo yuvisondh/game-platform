@@ -14,6 +14,24 @@ public class AccountDatabaseManagerTests {
     private TokenManager tokenManager;
     private AccountValidation validation;
 
+    @BeforeEach
+    void setup() {
+        credentialsStore = new CredentialsStoreStub();
+        tokenManager = new TokenManager();
+        validation = new AccountValidation(credentialsStore, tokenManager);
+        manager = new AccountDatabaseManager(credentialsStore, tokenManager, validation);
+    }
+
+    //CreateAccount tests
+
+    @Test
+    void createAccountValidInputShouldSucceed() {
+        AccountCreationResult result = manager.createAccount("Ronin", "123456");
+        assertTrue(result.success);
+        assertNotNull(result.token);
+        assertNotNull(result.userProfile);
+    }
+
 
 
 }
