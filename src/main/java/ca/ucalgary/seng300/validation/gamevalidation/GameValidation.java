@@ -50,8 +50,13 @@ public class GameValidation {
     }
 
     public WinValidationResult validateWin(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
-        // TODO determine which game rule to apply based on gamestate
-        return null;
+        //determine which game rule to apply based on gamestate
+        if (gameState.getGameType() == GameType.TIC_TAC_TOE){
+            return checkTicTacToeWin(gameState, playerIDToPiece);
+        }else if (gameState.getGameType() == GameType.CONNECT_4){
+            return checkConnect4Win(gameState, playerIDToPiece);
+        }
+        return new WinValidationResult(false, -1);
 
     }
     private WinValidationResult checkTicTacToeWin(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
