@@ -113,20 +113,77 @@ public class AccountValidation {
         return new ValidationResult(true, null, "Token is valid.");
     }
 
-
+    /**
+     * Ends the session for the given user by removing their token.
+     * Validates the token first to ensure the caller owns the session.
+     */
 
     public ValidationResult endSessionToken(String username, String token) {
-        return null;
+        ValidationResult check = validateToken(username, token);
+        if (!check.isValid) {
+            return check; // propagate the specific error
+        }
+
+        tokenStore.removeToken(username);
+        return new ValidationResult(true, null, "Session ended successfully.");
     }
+
+    /**
+     * validates username change request.
+     * it will Check: active token, correct password, new username format and availability.
+     */
 
     public ValidationResult validateProfileEditUsername(String username, String password, String newUsername) {
-        return null;
+
+        // 1. verify the user exists and password is correct
+        ValidationResult authCheck = authenticateUser(username, password);
+        if (!authCheck.isValid) return authCheck;
+
+        // 2. validate the new username format
+        if (!USERNAME_PATTERN.matcher(newUsername).matches()) {
+            return new ValidationResult(false, AccountErrorCode.INVALID_FORMAT,
+                    "New username must be 3–20 alphanumeric/underscore characters.");
+        }
+
+        // 3. make sure the new username isn't already taken
+        if (!isUsernameAvailable(newUsername)) {
+            return new ValidationResult(false, AccountErrorCode.USERNAME_TAKEN,
+                    "That username is already taken.");
+        }
+
+        return new ValidationResult(true, null, "Username update is valid.");
     }
+
+    /**
+     * Validates password-change request.
+     * it will checks: user exists, old password correct, new password meets format rules.
+     */
 
     public ValidationResult validateProfileEditPassword(String username, String password, String newPassword) {
-        return null;
+
+        // 1. Verify the user exists and current password is correct
+        ValidationResult authCheck = authenticateUser(username,password);
+        if (!authCheck.isValid) return authCheck;
+
+        // 2. validate the new password format
+        if (!PASSWORD_PATTERN.matcher(newPassword).matches()) {
+            return new ValidationResult(false, AccountErrorCode.INVALID_FORMAT,
+                    "New password must be 8–64 characters with at least one letter and one digit.");
+        }
+
+        // 3. ensure new password is actually different
+        UserCredentials creds = getUserCredentials(username);
+        if (compareHashedPassword(newPassword, creds.hashedPassword)) {
+            return new ValidationResult(false, AccountErrorCode.PASSWORD_MISMATCH,
+                    "New password must differ from the current password.");
+        }
+
+        return new ValidationResult(true, null, "Password update is valid.");
     }
 
+
+
+    // Private helpers
     private UserCredentials getUserCredentials(String username) {
         return null;
     }
