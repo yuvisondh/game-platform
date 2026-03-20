@@ -25,9 +25,9 @@ public class Bridge {
         System.out.println("[JS]: " + message);
     }
 
-    public void handleNavigation(String action){
+    public void handleNavigation(String action) {
         Platform.runLater(() -> {
-            switch(action){
+            switch (action) {
                 case "PROFILE":
                     navigateTo("profile.html");
                     break;
@@ -38,7 +38,7 @@ public class Bridge {
                     navigateTo("leaderboard.html");
                     break;
                 case "LOGOUT":
-                    navigateTo("login.html");
+                    navigateTo("login-signup.html");
                     break;
                 default:
                     System.out.println("Unknown action: " + action);
