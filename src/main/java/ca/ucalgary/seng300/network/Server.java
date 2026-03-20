@@ -52,7 +52,10 @@ public class Server {
             while (true) {
                 Socket client = server.accept();
                 logger.info("Client connected: " + client.getInetAddress());
-                pool.execute(() -> handleClient(client));
+                pool.execute(() -> {
+                    Thread.currentThread().setName("client-" + client.getInetAddress());
+                    handleClient(client);
+                });
             }
         }
     }
