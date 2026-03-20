@@ -48,8 +48,27 @@ public class AccountValidation {
                 "Login successful.", creds.profile, tokenValue);
     }
 
+   /**
+    * Validates a registration request. checks format rules and username availability.
+    * it does NOT create the account — AccountDatabaseManager does that after this returns success.
+    */
+
     public ValidationResult validateRegistration(String username, String password) {
-        return null;
+
+        //first format check
+        if (!checkFormat(username, password)) {
+            return new ValidationResult(false, AccountErrorCode.INVALID_FORMAT,
+                    "Username must be 3–20 alphanumeric/underscore characters. "
+                            + "Password must be 8–64 characters with at least one letter and one digit.");
+        }
+
+        // username availability
+        if (!isUsernameAvailable(username)) {
+            return new ValidationResult(false, AccountErrorCode.USERNAME_TAKEN,
+                    "That username is already taken.");
+        }
+
+        return new ValidationResult(true, null, "Registration input is valid.");
     }
 
     public ValidationResult validateToken(String username, String token) {
