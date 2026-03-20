@@ -2,8 +2,17 @@ package ca.ucalgary.seng300.platformcore;
 
 public class Player {
     private PlayerState state;
+    private String ID;
 
-    public Player() {
+    public String getID() {
+		return ID;
+	}
+
+	public void setID(String iD) {
+		ID = iD;
+	}
+
+	public Player() {
         this.state = PlayerState.DASHBOARD;
     }
 

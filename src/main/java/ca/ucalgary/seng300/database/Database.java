@@ -8,6 +8,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 import java.io.Serializable;
+import java.lang.reflect.Constructor;
 
 import ca.ucalgary.seng300.Config;
 
@@ -93,7 +94,9 @@ public abstract class Database <T extends Serializable> {
     public static <D extends Database<?>> D getInstance(Class<D> dbClass) {
         if (!instances.containsKey(dbClass)) {
             try {
-                instances.put(dbClass, dbClass.getDeclaredConstructor().newInstance());
+                Constructor<D> constructor = dbClass.getDeclaredConstructor();
+                constructor.setAccessible(true);
+                instances.put(dbClass, constructor.newInstance());
             } catch (Exception e) {
                 throw new RuntimeException("Failed to create instance of " + dbClass.getName(), e);
             }

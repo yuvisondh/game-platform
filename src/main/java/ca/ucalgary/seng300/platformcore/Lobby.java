@@ -1,6 +1,7 @@
 package ca.ucalgary.seng300.platformcore;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class Lobby {
   private String ID;
@@ -8,6 +9,7 @@ public class Lobby {
   private boolean isPublic;
   private String joinCode;
   private ArrayList<Player> players;
+  private HashMap<String, Player> playerMap;
   private Player host;
   private int capacity;
   private LobbyState state;
@@ -18,6 +20,7 @@ public class Lobby {
     this.game = game;
     isPublic = true;
     players = new ArrayList<>();
+    this.playerMap = new HashMap<>();
     host = null;
     this.capacity = capacity;
     this.readyPlayers = 0;
@@ -64,6 +67,7 @@ public class Lobby {
     if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //only removes player if lobby is not in a game
       player.setState(PlayerState.DASHBOARD);
       players.remove(player);
+      playerMap.remove(player.getID());
     }
   }
   public ArrayList<Player> getPlayers() {return players;}
@@ -106,5 +110,35 @@ public class Lobby {
     if (this.readyPlayers == this.players.size()) {
       startGame();
     }
+  }
+  public void requestRematch(String playerID) {
+    if (!playerMap.containsKey(playerID)) {
+      throw new IllegalArgumentException("Player with ID " + playerID + " not found in lobby.");
+    }
+    requestRematch(playerMap.get(playerID));
+  }
+
+  public void returnLobby(Player player) {
+    player.setState(PlayerState.IN_LOBBY);
+  }
+
+  public void returnLobby(String playerID) {
+    if (!playerMap.containsKey(playerID)) {
+      throw new IllegalArgumentException("Player with ID " + playerID + " not found in lobby.");
+    }
+    this.returnLobby(playerMap.get(playerID));
+  }
+
+  public void returnDashboard(Player player) {
+    player.redirectToDashboard();
+    players.remove(player);
+    playerMap.remove(player.getID());
+  }
+
+  public void returnDashboard(String playerID) {
+    if (!playerMap.containsKey(playerID)) {
+      throw new IllegalArgumentException("Player with ID " + playerID + " not found in lobby.");
+    }
+    this.returnDashboard(playerMap.get(playerID));
   }
 }
