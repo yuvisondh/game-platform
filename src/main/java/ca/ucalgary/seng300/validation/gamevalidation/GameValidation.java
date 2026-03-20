@@ -57,6 +57,8 @@ public class GameValidation {
             return checkConnect4Win(gameState, playerIDToPiece);
         }
         return new WinValidationResult(false, -1);
+        // TODO add draw logic
+        //check hasWinner and isBoardFull
 
     }
     private WinValidationResult checkTicTacToeWin(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
@@ -82,5 +84,10 @@ public class GameValidation {
     private int getPlayerFromPiece(GamePiece gamePiece, HashMap<Integer, GamePiece> playerIDToPiece) {
         //TODO find player id associated with the piece (from hashmap)
         return 0;
+    }
+
+    private boolean isBoardFull(GamePiece[][] board){
+        // TODO draw checker
+        return true;
     }
 }
