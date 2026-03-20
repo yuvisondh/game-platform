@@ -14,8 +14,7 @@ class LobbyTest {
 
   @BeforeEach
   void initializeLobbyAndPlayer() {
-    LobbyManager manager = new LobbyManager();
-    lobby = manager.newLobby("0", GameType.CONNECTFOUR, 2);
+    lobby = new Lobby("0", GameType.CONNECTFOUR, 2, "1234");
     player = new Player();
   }
 

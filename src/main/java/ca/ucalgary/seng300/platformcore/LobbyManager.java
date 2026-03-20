@@ -17,9 +17,14 @@ public class LobbyManager implements Serializable {
 
     private HashSet<String> usedJoinCodes;
 
-    LobbyManager() {
+    private LobbyManager() {
         lobbiesByGameType = new HashMap<>();
         usedJoinCodes = new HashSet<>();
+    }
+
+    public void reset() {
+        lobbiesByGameType.clear();
+        usedJoinCodes.clear();
     }
 
     public static LobbyManager getInstance() {
