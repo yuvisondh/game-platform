@@ -1,6 +1,4 @@
-package ca.ucalgary.seng300.database.leaderboard;
-
-import ca.ucalgary.seng300.database.leaderboard.PlayerStats;
+package ca.ucalgary.seng300.platformcore;
 
 import java.util.ArrayList;
 import java.util.HashMap;

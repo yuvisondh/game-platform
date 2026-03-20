@@ -1,11 +1,13 @@
-package ca.ucalgary.seng300.database.leaderboard;
+package ca.ucalgary.seng300.platformcore;
+
+import java.io.Serializable;
 
 import ca.ucalgary.seng300.Config;
 
 /**
  * Class representing the statistics of a player, including wins, total games played, and ELO rating.
  */
-public class PlayerStats {
+public class PlayerStats implements Serializable {
     private String playerID;
     private int wins;
     private int totalGames;
@@ -17,6 +19,13 @@ public class PlayerStats {
         this.totalGames = 0;
         this.eloRating = Config.DEFAULT_ELO;
     }
+
+    public PlayerStats(String playerName, int eloRating, int wins, int totalGames) {
+		this.playerID = playerName;
+		this.eloRating = eloRating;
+		this.wins = wins;
+		this.totalGames = totalGames;
+	}
 
     public void setPlayerID(String playerName) {
 		this.playerID = playerName;

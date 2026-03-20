@@ -1,8 +1,7 @@
 package ca.ucalgary.seng300.platformcore;
 
-import ca.ucalgary.seng300.database.LobbyDatabase;
-
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class Lobby {
   private String ID;
@@ -10,46 +9,65 @@ public class Lobby {
   private boolean isPublic;
   private String joinCode;
   private ArrayList<Player> players;
+  private HashMap<String, Player> playerMap;
   private Player host;
   private int capacity;
   private LobbyState state;
   private int readyPlayers;
-  private static int joinCodeLength = 6;
 
-  public Lobby(String ID, GameType game, int capacity) {
+  public Lobby(String ID, GameType game, int capacity, String joinCode) {
     this.ID = ID;
     this.game = game;
     isPublic = true;
     players = new ArrayList<>();
+    this.playerMap = new HashMap<>();
     host = null;
     this.capacity = capacity;
     this.readyPlayers = 0;
     this.state = LobbyState.WAITING_FOR_PLAYERS;
-    LobbyDatabase.createLobby(this);
-    joinCode = generateJoinCode();
-    LobbyDatabase.addJoinCode(joinCode);
+    this.joinCode = joinCode;
+  }
+
+  public String toString() {
+    return ID;
   }
 
   public String getID() {return ID;}
   public void setID(String ID) {this.ID = ID;}
 
-  public boolean admitPlayer(Player player) {
+  public LobbyJoinResponse admitPlayer(Player player, String codeInput) {
     if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //lobby must be waiting for players to add players
       assert players.size() < capacity; //waiting for players state assumes there is space
+
+      if (!isPublic) {
+        if (codeInput.isEmpty()) { //no access code entered
+          return new LobbyJoinResponse(false, "Access code required", LobbyResponseType.PRIVATE);
+        }
+        else if (!codeInput.equals(joinCode)) {
+          return new LobbyJoinResponse(false, "Incorrect access code", LobbyResponseType.PRIVATE);
+        }
+      }
+      //user join attempt valid
       player.setState(PlayerState.IN_LOBBY);
       if (players.isEmpty()) { //player is first in the lobby, set as host
         setHost(player);
       }
       players.add(player);
-      return true;
+      return new LobbyJoinResponse(true, "Successfully joined lobby " + ID, LobbyResponseType.SUCCESS);
     }
-    return false;
+    else if (state.equals(LobbyState.FULL)) {
+      return new LobbyJoinResponse(false, "Lobby is full", LobbyResponseType.FAILURE);
+    }
+    else { //lobby's game session is active
+      return new LobbyJoinResponse(false, "Game is in progress", LobbyResponseType.FAILURE);
+    }
   }
 
   public void removePlayer(Player player) {
     if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //only removes player if lobby is not in a game
       player.setState(PlayerState.DASHBOARD);
       players.remove(player);
+      playerMap.remove(player.getID());
     }
   }
   public ArrayList<Player> getPlayers() {return players;}
@@ -57,22 +75,6 @@ public class Lobby {
   public void setState(LobbyState newState) {state = newState;}
   public String getJoinCode() {return joinCode;}
 
-  /**
-   * generates join code with alphanumeric characters of length set by joinCodeLength
-   * @return join code string
-   */
-  public String generateJoinCode() {
-    StringBuilder newCode = new StringBuilder();
-    char[] characters = "abcdefghijklmnopqrtstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".toCharArray(); //all alphanumeric characters for join code
-    while (true) {
-      for (int i = 0; i < joinCodeLength; i++) {
-        newCode.append(characters[Misc.random(0, characters.length)]);
-      }
-      if (LobbyDatabase.validJoinCode(newCode.toString())) { //join code is not in lobby database, valid
-        return newCode.toString();
-      }
-    }
-  }
   private void setHost(Player newHost) {host = newHost;}
   public GameType getGameType() {return game;}
 
@@ -86,15 +88,12 @@ public class Lobby {
       player.playGame();
     }
     this.state = LobbyState.IN_GAME;
-    return new Game();
+
+      return new Game(new ArrayList<>(players), game);
   }
 
   public int getRemainingSpots() {
     return capacity - players.size();
-  }
-  public void deleteLobby() {
-    LobbyDatabase.removeLobby(this);
-    LobbyDatabase.removeJoinCode(joinCode);
   }
 
   /**
@@ -112,14 +111,34 @@ public class Lobby {
       startGame();
     }
   }
-
-  /**
-   * Cancels the rematch and redirects all players back to the dashboard, then deletes the lobby.
-   */
-  public void cancelRematch() {
-    for (Player player : this.players) {
-      player.redirectToDashboard();
+  public void requestRematch(String playerID) {
+    if (!playerMap.containsKey(playerID)) {
+      throw new IllegalArgumentException("Player with ID " + playerID + " not found in lobby.");
     }
-    this.deleteLobby();
+    requestRematch(playerMap.get(playerID));
+  }
+
+  public void returnLobby(Player player) {
+    player.setState(PlayerState.IN_LOBBY);
+  }
+
+  public void returnLobby(String playerID) {
+    if (!playerMap.containsKey(playerID)) {
+      throw new IllegalArgumentException("Player with ID " + playerID + " not found in lobby.");
+    }
+    this.returnLobby(playerMap.get(playerID));
+  }
+
+  public void returnDashboard(Player player) {
+    player.redirectToDashboard();
+    players.remove(player);
+    playerMap.remove(player.getID());
+  }
+
+  public void returnDashboard(String playerID) {
+    if (!playerMap.containsKey(playerID)) {
+      throw new IllegalArgumentException("Player with ID " + playerID + " not found in lobby.");
+    }
+    this.returnDashboard(playerMap.get(playerID));
   }
 }

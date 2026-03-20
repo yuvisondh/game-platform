@@ -4,10 +4,16 @@ import ca.ucalgary.seng300.Config;
 import java.io.*;
 import java.net.*;
 import java.util.Set;
-import java.util.concurrent.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.logging.Logger;
+
+import ca.ucalgary.seng300.logger.Logging;
 
 public class Server {
     private final Set<PrintWriter> clients = ConcurrentHashMap.newKeySet();
+    private final static Logger logger = Logging.getLogger("NetworkServer");
 
     public void start() throws Exception {
         new Thread(this::runDiscovery, "udp-discovery").start();
@@ -19,7 +25,7 @@ public class Server {
         try (DatagramSocket socket = new DatagramSocket(Config.DISCOVERY_PORT)) {
             socket.setBroadcast(true);
             byte[] buf = new byte[256];
-            System.out.println("UDP Discovery listening on port: " + Config.DISCOVERY_PORT);
+            logger.info("UDP Discovery listening on port: " + Config.DISCOVERY_PORT);
 
             while (true) {
                 DatagramPacket packet = new DatagramPacket(buf, buf.length);
@@ -29,7 +35,7 @@ public class Server {
                 if (msg.equals(Config.CLIENT_DISCOVERY_MESSAGE)) {
                     byte[] reply = Config.SERVER_REPLY_DISCOVERY.getBytes();
                     socket.send(new DatagramPacket(reply, reply.length, packet.getAddress(), packet.getPort()));
-                    System.out.println("Discovery reply -> " + packet.getAddress());
+                    logger.info("Received discovery from " + packet.getAddress() + ", replied with server info");
                 }
             }
         } catch (IOException e) {
@@ -42,10 +48,10 @@ public class Server {
 
         // Main thread for accepting clients to join network
         try (ServerSocket server = new ServerSocket(Config.GAME_PORT)) {
-            System.out.println("Game server listening on TCP " + Config.GAME_PORT);
+            logger.info("Game server listening on TCP port: " + Config.GAME_PORT);
             while (true) {
                 Socket client = server.accept();
-                System.out.println("Client connected: " + client.getInetAddress());
+                logger.info("Client connected: " + client.getInetAddress());
                 pool.execute(() -> handleClient(client));
             }
         }
@@ -61,7 +67,7 @@ public class Server {
             // Tell the rest people what that guy just said
             String line;
             while ((line = in.readLine()) != null) {
-                System.out.println(client.getInetAddress() + ": " + line);
+                logger.info("Received from " + client.getInetAddress() + ": " + line);
                 broadcast(line, out);
             }
         } catch (IOException e) {
@@ -73,7 +79,7 @@ public class Server {
                 client.close();
             } catch (IOException e) {
             }
-            System.out.println("Client disconnected: " + client.getInetAddress());
+            logger.info("Client disconnected: " + client.getInetAddress());
         }
     }
 
@@ -85,5 +91,14 @@ public class Server {
         }
     }
 
-    public static void main(String[] args) throws Exception { new Server().start(); }
+    public static void main(String[] args) throws Exception { 
+        Server server = new Server();
+        String ip = Util.getLocalIP();
+        if (!ip.isEmpty()) {
+            logger.info("Server public IP: " + ip);
+        } else {
+            logger.warning("Could not determine server IP address");
+        }
+        server.start();
+    }
 }
