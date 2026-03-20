@@ -20,20 +20,22 @@ public class ResultsBridge {
 
     // Called from JavaScript - handles rematch
     public void rematch() {
-        // Stub - will connect to Platform Core later
+        // Will call: lobby.requestRematch(playerID)
         System.out.println("Rematch requested - stub");
     }
 
     // Called from JavaScript - handles return to lobby
     public void returnToLobby() {
-        // Stub - will connect to Platform Core later
+        // Will call: lobby.returnLobby(playerID)
+        // Then navigate to Timur's LobbyView
         System.out.println("Return to lobby - stub");
         navigateTo("index.html");
     }
 
     // Called from JavaScript - handles return to dashboard
     public void returnToDashboard() {
-        // Stub - will connect to Platform Core later
+        // Will call: lobby.returnDashboard(playerID)
+        // Then navigate to Sunny's DashboardView
         System.out.println("Return to dashboard - stub");
         navigateTo("index.html");
     }
