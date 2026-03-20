@@ -22,10 +22,36 @@ public class Bridge {
         Platform.runLater(() -> engine.load(url));
     }
 
+    public void setUsername(String username){
+        //call function from platform core to get username
+        engine.executeScript("updateDashboardUI('" + username + "')");    }
+
     // Called from JavaScript
     public void log(String message) {
         System.out.println("[JS]: " + message);
     }
+
+    public void handleNavigation(String action) {
+        Platform.runLater(() -> {
+            switch (action) {
+                case "PROFILE":
+                    navigateTo("profile.html");
+                    break;
+                case "LOBBY":
+                    navigateTo("lobby.html");
+                    break;
+                case "LEADERBOARD":
+                    navigateTo("leaderboard.html");
+                    break;
+                case "LOGOUT":
+                    navigateTo("login-signup.html");
+                    break;
+                default:
+                    System.out.println("Unknown action: " + action);
+            }
+        });
+    }
+
 
     public void sendUsernames(String u1, String u2) {
         engine.executeScript("startGame('" + u1 + "', '" + u2 + "')");
