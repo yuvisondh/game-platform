@@ -60,7 +60,17 @@ public class GameValidation {
 
     }
     private WinValidationResult checkTicTacToeWin(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
-        // TODO check row n columns
+       GamePiece[][] board = gameState.getGameBoard();
+        // check row n columns
+        for (int i = 0; i < 3; i++){    //iterate through rows and columns by checking if there are any wins from either X or 0
+            if (board[i][0] != GamePiece.EMPTY && board[i][0] == board[i][1] && board[i][1] == board[i][2]){
+                // return true and player ID from the winning piece
+                return new WinValidationResult(true, getPlayerFromPiece(board[i][0], playerIDToPiece));
+            }
+            if (board[0][i] != GamePiece.EMPTY && board[0][i] == board[1][i] && board[1][i] == board[2][i]){
+                return new WinValidationResult(true, getPlayerFromPiece(board[0][i], playerIDToPiece));
+            }
+        }
         // TODO check diagonals
         return null;
     }
@@ -70,7 +80,7 @@ public class GameValidation {
     }
 
     private int getPlayerFromPiece(GamePiece gamePiece, HashMap<Integer, GamePiece> playerIDToPiece) {
-        //TODO find player id associated with player
+        //TODO find player id associated with the piece (from hashmap)
         return 0;
     }
 }
