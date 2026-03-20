@@ -14,27 +14,32 @@ public class MainApp extends Application {
         WebView webView = new WebView();
         WebEngine engine = webView.getEngine();
 
-        // Load leaderboard page from resources
-        String url = getClass()
-                .getResource("/ca/ucalgary/seng300/views/leaderboard.html")
-                .toExternalForm();
-        engine.load(url);
+        // Load HTML file from resources
+        String url;
+        try {
+            url = getClass().getResource("/ca/ucalgary/seng300/views/login-signup.html").toExternalForm();
+            engine.load(url);
+        } catch (NullPointerException e) {
+            url = getClass().getResource("/ca/ucalgary/seng300/views/404.html").toExternalForm();
+            System.err.println("Null ptr exception. File not found.");
+
+            // call error handler and try again
+        }
 
         Bridge bridge = new Bridge(engine);
 
-// Inject Java bridge once the page finishes loading
+        // Inject Java bridge once the page finishes loading
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
             if (newState == javafx.concurrent.Worker.State.SUCCEEDED) {
-                JSObject window = (JSObject) engine.executeScript("window");
+                netscape.javascript.JSObject window = (netscape.javascript.JSObject) engine.executeScript("window");
                 window.setMember("javaApp", bridge);
 
-                bridge.sendLeaderboardData();
-                bridge.sendUserStats();
-                bridge.sendSeasonProgress();
+                bridge.sendUsernames("theGuy01", "phantomx2023");
+
             }
         });
 
-        Scene scene = new Scene(webView, 1400, 900);
+        Scene scene = new Scene(webView, 1200, 800);
         stage.setTitle("SENG300 App");
         stage.setScene(scene);
         stage.show();

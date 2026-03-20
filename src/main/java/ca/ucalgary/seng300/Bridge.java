@@ -28,7 +28,7 @@ public class Bridge {
     }
 
     public void sendUsernames(String u1, String u2) {
-        engine.executeScript("startGame('" + escapeJs(u1) + "', '" + escapeJs(u2) + "')");
+        engine.executeScript("startGame('" + u1 + "', '" + u2 + "')");
     }
 
     public void validateMove(String gameType, String gameState,
