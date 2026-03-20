@@ -73,8 +73,14 @@ public class GameValidation {
                 return new WinValidationResult(true, getPlayerFromPiece(board[0][i], playerIDToPiece));
             }
         }
-        // TODO check diagonals
-        return null;
+        // check the two diagonals
+        if (board[0][0] != GamePiece.EMPTY && board[0][0] == board[1][1] && board[1][1] == board[2][2]){
+            return new WinValidationResult(true, getPlayerFromPiece(board[0][0], playerIDToPiece));
+        }
+        if (board[0][2] != GamePiece.EMPTY && board[0][2] == board[1][1] && board[1][1] == board[2][0]){
+            return new WinValidationResult(true, getPlayerFromPiece(board[0][2], playerIDToPiece));
+        }
+        return new WinValidationResult(false, -1);
     }
     private WinValidationResult checkConnect4Win(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
         // TODO check winning conditions
