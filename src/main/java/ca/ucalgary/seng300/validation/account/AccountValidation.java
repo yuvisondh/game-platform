@@ -110,7 +110,6 @@ public class AccountValidation {
             return new ValidationResult(false, AccountErrorCode.TOKEN_EXPIRED,
                     "Session has expired. Please log in again.");
         }
-
         return new ValidationResult(true, null, "Token is valid.");
     }
 
