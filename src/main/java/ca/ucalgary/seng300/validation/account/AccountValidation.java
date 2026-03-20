@@ -8,14 +8,29 @@ import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import ca.ucalgary.seng300.validation.account.stubs.TokenManager;
 import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
 
+import java.util.regex.Pattern;
+
 public class AccountValidation {
+
+    //token expiry: 30 minutes in milliseconds
+    private static final long TOKEN_EXPIRY_MS = 30 * 60 * 1000L;
+
+    //username: 3–20 chars, alphanumeric + underscores only
+    private static final Pattern USERNAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_]{3,20}$");
+
+    //password: 8–64 chars, at least 1 letter and 1 digit
+    private static final Pattern PASSWORD_PATTERN = Pattern.compile("^(?=.*[A-Za-z])(?=.*\\d).{8,64}$");
+
+
     private CredentialsStoreStub credentialsStore;
     private TokenManager tokenStore;
+
 
     public AccountValidation(CredentialsStoreStub credentialsStore, TokenManager tokenStore) {
         this.credentialsStore = credentialsStore;
         this.tokenStore = tokenStore;
     }
+
 
     /**
      * Validates login attempt. On success: creates session token, stores it and returns it with the userProfile.
@@ -48,9 +63,10 @@ public class AccountValidation {
                 "Login successful.", creds.profile, tokenValue);
     }
 
+
    /**
     * Validates a registration request. checks format rules and username availability.
-    * it does NOT create the account — AccountDatabaseManager does that after this returns success.
+    * it does NOT create the account. (AccountDatabaseManager does that after this returns success.)
     */
 
     public ValidationResult validateRegistration(String username, String password) {
@@ -71,9 +87,34 @@ public class AccountValidation {
         return new ValidationResult(true, null, "Registration input is valid.");
     }
 
+
+    /**
+     * Validates that the given token belongs to the user and has not expired.
+     * its used in platformCore / other services to authorise read only actions.
+     */
     public ValidationResult validateToken(String username, String token) {
-        return null;
+        SessionToken stored = tokenStore.getToken(username);
+
+        if (stored == null) {
+            return new ValidationResult(false, AccountErrorCode.SESSION_NOT_FOUND,
+                    "No active session found for this user.");
+        }
+
+        if (!stored.tokenValue.equals(token)) {
+            return new ValidationResult(false, AccountErrorCode.INVALID_TOKEN,
+                    "Token does not match the active session.");
+        }
+
+        if (isTokenExpired(stored)) {
+            tokenStore.removeToken(username);
+            return new ValidationResult(false, AccountErrorCode.TOKEN_EXPIRED,
+                    "Session has expired. Please log in again.");
+        }
+
+        return new ValidationResult(true, null, "Token is valid.");
     }
+
+
 
     public ValidationResult endSessionToken(String username, String token) {
         return null;
