@@ -1,12 +1,10 @@
 package ca.ucalgary.seng300.validation.account;
 
+import ca.ucalgary.seng300.validation.account.enums.AccountErrorCode;
 import ca.ucalgary.seng300.validation.account.results.AccountCreationResult;
 import ca.ucalgary.seng300.validation.account.results.OperationResult;
 import ca.ucalgary.seng300.validation.account.results.ValidationResult;
-import ca.ucalgary.seng300.validation.account.stubs.CredentialsStoreStub;
-import ca.ucalgary.seng300.validation.account.stubs.TokenManager;
-import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
-import ca.ucalgary.seng300.validation.account.stubs.UserProfile;
+import ca.ucalgary.seng300.validation.account.stubs.*;
 
 import java.util.UUID;
 
@@ -31,7 +29,16 @@ public class AccountDatabaseManager {
         String hashedPassword = credentialsStore.hashPassword(password);
         UserCredentials credentials = new UserCredentials(userID, username, hashedPassword, profile);
 
-        credentialsStore.saveCredentials(credentials);
+        boolean credsSaved = credentialsStore.saveCredentials(credentials);
+        if (!credsSaved) {
+            return AccountCreationResult.failure(AccountErrorCode.SESSION_NOT_FOUND, "Database error!");
+        }
+
+        String token = validation.generateSessionToken(userID);
+        tokenStore.writeToken(username, new SessionToken(token));
+
+        return AccountCreationResult.success(token, profile);
+
 
 
     }

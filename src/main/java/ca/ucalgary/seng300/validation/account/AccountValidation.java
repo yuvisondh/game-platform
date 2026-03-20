@@ -40,12 +40,12 @@ public class AccountValidation {
         return null;
     }
 
-    private UserCredentials getUserCredentials(String username) {
+    UserCredentials getUserCredentials(String username) {
         return null;
     }
     private boolean isUsernameAvailable(String username) {return true;}
     private boolean compareHashedPassword(String input, String storedHash) {return true;}
     private boolean checkFormat(String username, String password) {return true;}
-    private String generateSessionToken(String userID) {return null;}
+    String generateSessionToken(String userID) {return null;}
     private boolean isTokenExpired(SessionToken token) {return true;}
 }
