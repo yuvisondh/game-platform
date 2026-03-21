@@ -2,6 +2,9 @@ package ca.ucalgary.seng300.validation.gamevalidation;
 
 import java.util.HashMap;
 
+// TODO setup J UNIT, create test cases (for rough draft and final draft), fix any errors within code, make code higher quality/more efficient
+// TODO more validating code if necessary and create test cases for them
+
 public class GameValidation {
 
     public MoveValidationResult validateMove(GameType gameType, GameState gameState, int currentPlayerID, GameMove move) {
@@ -22,6 +25,7 @@ public class GameValidation {
         return new MoveValidationResult(false, ValidationErrorCode.ILLEGAL_MOVE, "Unsupported Game"); // in case there is a bypass
 
     }
+
     // TODO turn authorization logic
 
     private boolean isWithinBounds(GameState gameState, GameMove move) {
@@ -121,6 +125,7 @@ public class GameValidation {
         return new WinValidationResult(false, -1);
     }
 
+    // TODO works but we need to change it. needs fixing and may require changes where they are called as well
 
     private int getPlayerFromPiece(GamePiece gamePiece, HashMap<Integer, GamePiece> playerIDToPiece) {
         // find player id associated with the piece (from hashmap)
