@@ -1,7 +1,8 @@
 package ca.ucalgary.seng300.network.handler;
 
-import ca.ucalgary.seng300.network.message.Payload;
+import ca.ucalgary.seng300.network.message.Payload.Request;
+import ca.ucalgary.seng300.network.message.Payload.Response;
 
-public interface Handler<Req extends Payload, Res extends Payload> {
+public interface Handler<Req extends Request, Res extends Response> {
     Res handle(Req payload);
 }

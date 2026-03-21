@@ -1,6 +1,8 @@
 package ca.ucalgary.seng300.network.message;
 
 import ca.ucalgary.seng300.network.handler.*;
+import ca.ucalgary.seng300.network.message.Payload.Request;
+import ca.ucalgary.seng300.network.message.Payload.Response;
 
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
@@ -16,8 +18,8 @@ public class MessageRouter {
     }
 
     @SuppressWarnings("unchecked")
-    public Payload route(Payload payload) {
-        Handler<Payload, Payload> handler = (Handler<Payload, Payload>) handlers.get(payload.getClass());
+    public Response route(Request payload) {
+        Handler<Request, Response> handler = (Handler<Request, Response>) handlers.get(payload.getClass());
         if (handler == null) throw new IllegalArgumentException("No handler for: " + payload.getClass());
         return handler.handle(payload);
     }

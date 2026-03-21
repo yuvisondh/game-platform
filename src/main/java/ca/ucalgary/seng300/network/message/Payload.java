@@ -3,11 +3,15 @@ package ca.ucalgary.seng300.network.message;
 import java.io.Serializable;
 
 public sealed interface Payload extends Serializable permits
-    Payload.Auth, Payload.Lobby, Payload.Error
+    Payload.Auth, Payload.Lobby,
+    Payload.Request, Payload.Response
 {
+    non-sealed interface Request extends Payload {}
+    non-sealed interface Response extends Payload {}
+    
     sealed interface Auth extends Payload permits Auth.Req, Auth.Res {
 
-        sealed interface Req extends Auth permits
+        sealed interface Req extends Auth, Request permits
             Auth.Req.Login, Auth.Req.Logout, Auth.Req.Signup
         {
             record Login(String username, String password) implements Req {}
@@ -15,7 +19,7 @@ public sealed interface Payload extends Serializable permits
             record Signup(String username, String password) implements Req {}
         }
 
-        sealed interface Res extends Auth permits
+        sealed interface Res extends Auth, Response permits
             Auth.Res.Login, Auth.Res.Logout, Auth.Res.Signup
         {
             record Login(String token) implements Res {}
@@ -26,14 +30,14 @@ public sealed interface Payload extends Serializable permits
 
     sealed interface Lobby extends Payload permits Lobby.Req, Lobby.Res {
 
-        sealed interface Req extends Lobby permits
+        sealed interface Req extends Lobby, Request permits
             Lobby.Req.Join, Lobby.Req.List
         {
             record Join(String lobbyId) implements Req {}
             record List() implements Req {}
         }
 
-        sealed interface Res extends Lobby permits
+        sealed interface Res extends Lobby, Response permits
             Lobby.Res.Join, Lobby.Res.List
         {
             record Join() implements Res {}
@@ -41,5 +45,5 @@ public sealed interface Payload extends Serializable permits
         }
     }
 
-    record Error(String message) implements Payload {}
+    record Error(String message) implements Request, Response {}
 }

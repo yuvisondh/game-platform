@@ -14,7 +14,8 @@ import ca.ucalgary.seng300.network.handler.AuthHandler;
 import ca.ucalgary.seng300.network.handler.ErrorHandler;
 import ca.ucalgary.seng300.network.handler.LobbyHandler;
 import ca.ucalgary.seng300.network.message.MessageRouter;
-import ca.ucalgary.seng300.network.message.Payload;
+import ca.ucalgary.seng300.network.message.Payload.Request;
+import ca.ucalgary.seng300.network.message.Payload.Response;
 
 public class Server {
     private final Set<PrintWriter> clients = ConcurrentHashMap.newKeySet();
@@ -38,7 +39,7 @@ public class Server {
         router.register(new ErrorHandler());
     }
 
-    public Payload processMessage(Payload payload) {
+    public Response processMessage(Request payload) {
         return router.route(payload);
     }
 
