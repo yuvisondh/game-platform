@@ -4,6 +4,7 @@ import java.util.HashMap;
 
 // TODO setup J UNIT, create test cases (for rough draft and final draft), fix any errors within code, make code higher quality/more efficient
 // TODO more validating code if necessary and create test cases for them
+// TODO organize file structure and clean up / organize the GameValidation class (separating by helper functions, the main functions, etc...)
 
 public class GameValidation {
 
