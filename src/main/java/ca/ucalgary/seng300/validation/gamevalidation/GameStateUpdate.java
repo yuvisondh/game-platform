@@ -1,4 +1,4 @@
-package ca.ucalgary.seng300.validation.gamevalidation;
+/* package ca.ucalgary.seng300.validation.gamevalidation;
 
 public class GameStateUpdate {
     private GridSpace modifiedSpace;
@@ -21,3 +21,4 @@ public class GameStateUpdate {
         return nextPlayerID;
     }
 }
+*/

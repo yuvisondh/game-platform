@@ -1,4 +1,4 @@
-package ca.ucalgary.seng300.validation.gamevalidation;
+/* package ca.ucalgary.seng300.validation.gamevalidation;
 
 public interface GameEngine {
 
@@ -6,3 +6,4 @@ public interface GameEngine {
     boolean evaluateEnd(GameState state);
 
 }
+*/
