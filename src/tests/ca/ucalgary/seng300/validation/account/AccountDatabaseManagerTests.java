@@ -74,10 +74,35 @@ public class AccountDatabaseManagerTests {
 
 
     @Test
-    void updateUsernameNotValid
+    void updateUsernameNotValidUserNotFound() {
+        OperationResult result = manager.updateUsername("Ronin", "password", "Risha");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.USER_NOT_FOUND, result.errorCode);
+    }
 
+    @Test
+    void updateUsernameNotValidUsernameTaken() {
+        manager.createAccount("Ronin", "password");
+        manager.createAccount("Risha", "password123");
+        OperationResult result = manager.updateUsername("Risha", "password123", "Ronin");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.USERNAME_TAKEN, result.errorCode);
+    }
 
+    @Test
+    void updateUsernameNotValidSameUsername() {
+        manager.createAccount("Ronin", "password");
+        OperationResult result = manager.updateUsername("Ronin", "password", "Ronin");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.USERNAME_TAKEN, result.errorCode);
+    }
 
-
+    @Test
+    void updateUsernameNotValidEmptyInput() {
+        manager.createAccount("Ronin", "password");
+        OperationResult result = manager.updateUsername("Ronin", "password", "");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
+    }
 
 }
