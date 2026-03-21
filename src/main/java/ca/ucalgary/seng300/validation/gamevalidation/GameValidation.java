@@ -13,8 +13,6 @@ public class GameValidation {
             return new MoveValidationResult(false, ValidationErrorCode.CELL_OCCUPIED, "This cell is already taken");
         }
 
-        // TODO is the game over
-
         // game specific true result
         if (gameType == GameType.TIC_TAC_TOE) { //
             return new MoveValidationResult(true, null, "Move Accepted");
@@ -124,8 +122,17 @@ public class GameValidation {
 
 
     private int getPlayerFromPiece(GamePiece gamePiece, HashMap<Integer, GamePiece> playerIDToPiece) {
-        //TODO find player id associated with the piece (from hashmap)
-        return 0;
+        // find player id associated with the piece (from hashmap)
+        // hashmap lookup of keys
+        for (Integer id : playerIDToPiece.keySet()){
+            // for the current id check which piece they own
+            GamePiece assignedPiece = playerIDToPiece.get(id);
+            // if winning piece is the player's game piece return
+            if (assignedPiece == gamePiece) {
+                return id;
+            }
+        }
+        return -1; // safety
     }
 
     private boolean isBoardFull(GamePiece[][] board) {
