@@ -1,21 +1,21 @@
 package ca.ucalgary.seng300.network.handler;
 
-import ca.ucalgary.seng300.network.message.Payload;
+import ca.ucalgary.seng300.network.message.Payload.Auth.Res;
+import ca.ucalgary.seng300.network.message.Payload.Auth.Req;
 
-public class AuthHandler {
-    public static Payload handle(Payload.Auth payload) {
-        return switch (payload) {
-            case Payload.Auth.LoginReq req -> AuthHandler.handleLogin(req);
-            case Payload.Auth.LogoutReq req -> AuthHandler.handleLogout(req);
-            case Payload.Auth.SignupReq req -> AuthHandler.handleSignUp(req);
-
-            default -> throw new IllegalArgumentException("Unknown Auth payload type: " + payload.getClass());
+public class AuthHandler implements Handler<Req, Res> {
+    @Override
+    public Res handle(Req req) {
+        return switch (req) {
+            case Req.Login  r -> AuthHandler.handleLogin(r);
+            case Req.Logout r -> AuthHandler.handleLogout(r);
+            case Req.Signup r -> AuthHandler.handleSignUp(r);
         };
     }
 
-    private static Payload.Auth.LoginRes handleLogin(Payload.Auth.LoginReq login) { return null; }
+    private static Res.Login handleLogin(Req.Login login) { return null; }
 
-    private static Payload.Auth.LogoutRes handleLogout(Payload.Auth.LogoutReq logout) { return null; }
+    private static Res.Logout handleLogout(Req.Logout logout) { return null; }
 
-    private static Payload.Auth.SignupRes handleSignUp(Payload.Auth.SignupReq signIn) { return null; }
+    private static Res.Signup handleSignUp(Req.Signup signIn) { return null; }
 }

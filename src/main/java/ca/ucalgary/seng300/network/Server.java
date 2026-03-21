@@ -10,12 +10,37 @@ import java.util.concurrent.Executors;
 import java.util.logging.Logger;
 
 import ca.ucalgary.seng300.logger.Logging;
+import ca.ucalgary.seng300.network.handler.AuthHandler;
+import ca.ucalgary.seng300.network.handler.ErrorHandler;
+import ca.ucalgary.seng300.network.handler.LobbyHandler;
 import ca.ucalgary.seng300.network.message.MessageRouter;
+import ca.ucalgary.seng300.network.message.Payload;
 
 public class Server {
     private final Set<PrintWriter> clients = ConcurrentHashMap.newKeySet();
     private final static Logger logger = Logging.getLogger("NetworkServer");
     private final static MessageRouter router = new MessageRouter();
+
+    public Server() {
+        try {
+            String ip = Util.getLocalIP();
+            if (!ip.isEmpty()) {
+                logger.info("Server public IP: " + ip);
+            } else {
+                logger.warning("Could not determine server IP address");
+            }
+        } catch (IOException e) {
+            logger.warning("Error determining server IP address: " + e.getMessage());
+        }
+
+        router.register(new AuthHandler());
+        router.register(new LobbyHandler());
+        router.register(new ErrorHandler());
+    }
+
+    public Payload processMessage(Payload payload) {
+        return router.route(payload);
+    }
 
     public void start() throws Exception {
         new Thread(this::runDiscovery, "udp-discovery").start();
@@ -98,12 +123,6 @@ public class Server {
 
     public static void main(String[] args) throws Exception { 
         Server server = new Server();
-        String ip = Util.getLocalIP();
-        if (!ip.isEmpty()) {
-            logger.info("Server public IP: " + ip);
-        } else {
-            logger.warning("Could not determine server IP address");
-        }
         server.start();
     }
 }

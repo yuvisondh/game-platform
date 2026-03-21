@@ -1,18 +1,19 @@
 package ca.ucalgary.seng300.network.handler;
 
-import ca.ucalgary.seng300.network.message.Payload;
+import ca.ucalgary.seng300.network.message.Payload.Lobby.Res;
+import ca.ucalgary.seng300.network.message.Payload.Lobby.Req;
 
-public class LobbyHandler {
-    public static Payload handle(Payload.Lobby payload) {
-        return switch (payload) {
-            case Payload.Lobby.JoinLobbyReq     req -> LobbyHandler.joinLobbyHandler(req);
-            case Payload.Lobby.ListLobbiesReq   req -> LobbyHandler.listLobbiesHandler(req);
-            default -> throw new IllegalArgumentException("Unknown Auth payload type: " + payload.getClass());
+public class LobbyHandler implements Handler<Req, Res> {
+    @Override
+    public Res handle(Req req) {
+        return switch (req) {
+            case Req.Join r -> LobbyHandler.joinLobbyHandler(r);
+            case Req.List r -> LobbyHandler.listLobbiesHandler(r);
         };
     }
 
-    private static Payload.Lobby.JoinLobbyRes joinLobbyHandler(Payload.Lobby.JoinLobbyReq join) { return null; }
+    private static Res.Join joinLobbyHandler(Req.Join join) { return null; }
 
-    private static Payload.Lobby.ListLobbiesRes listLobbiesHandler(Payload.Lobby.ListLobbiesReq list) { return null; }
+    private static Res.List listLobbiesHandler(Req.List list) { return null; }
 }
 

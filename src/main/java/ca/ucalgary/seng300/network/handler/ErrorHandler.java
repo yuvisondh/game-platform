@@ -1,15 +1,17 @@
 package ca.ucalgary.seng300.network.handler;
 
-import ca.ucalgary.seng300.network.message.Payload;
+import ca.ucalgary.seng300.network.message.Payload.Error;
 import ca.ucalgary.seng300.logger.Logging;
 
 import java.util.logging.Logger;
 
-public class ErrorHandler {
+public class ErrorHandler implements Handler<Error, Error> {
     private static final Logger logger = Logging.getLogger("ErrorHandler");
-    public static Payload handle(Payload.Error payload) {
+
+    @Override
+    public Error handle(Error payload) {
         logger.severe("Error received: " + payload.message());
-        return new Payload.Error("Error received: " + payload.message());
+        return new Error("Error received: " + payload.message());
     }
 }
 

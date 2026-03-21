@@ -2,22 +2,43 @@ package ca.ucalgary.seng300.network.message;
 
 import java.io.Serializable;
 
-public interface Payload extends Serializable {
+public sealed interface Payload extends Serializable permits
+    Payload.Auth, Payload.Lobby, Payload.Error
+{
+    sealed interface Auth extends Payload permits Auth.Req, Auth.Res {
 
-    interface Auth extends Payload {
-        record LoginReq(String username, String password) implements Auth {}
-        record LoginRes(String token) implements Auth {}
-        record LogoutReq(String token) implements Auth {}
-        record LogoutRes() implements Auth {}
-        record SignupReq(String username, String password) implements Auth {}
-        record SignupRes() implements Auth {}
+        sealed interface Req extends Auth permits
+            Auth.Req.Login, Auth.Req.Logout, Auth.Req.Signup
+        {
+            record Login(String username, String password) implements Req {}
+            record Logout(String token) implements Req {}
+            record Signup(String username, String password) implements Req {}
+        }
+
+        sealed interface Res extends Auth permits
+            Auth.Res.Login, Auth.Res.Logout, Auth.Res.Signup
+        {
+            record Login(String token) implements Res {}
+            record Logout() implements Res {}
+            record Signup() implements Res {}
+        }
     }
 
-    interface Lobby extends Payload {
-        record JoinLobbyReq(String lobbyId) implements Lobby {}
-        record JoinLobbyRes() implements Lobby {}
-        record ListLobbiesReq() implements Lobby {}
-        record ListLobbiesRes(String[] lobbyID) implements Lobby {}
+    sealed interface Lobby extends Payload permits Lobby.Req, Lobby.Res {
+
+        sealed interface Req extends Lobby permits
+            Lobby.Req.Join, Lobby.Req.List
+        {
+            record Join(String lobbyId) implements Req {}
+            record List() implements Req {}
+        }
+
+        sealed interface Res extends Lobby permits
+            Lobby.Res.Join, Lobby.Res.List
+        {
+            record Join() implements Res {}
+            record List(String[] lobbyIds) implements Res {}
+        }
     }
 
     record Error(String message) implements Payload {}
