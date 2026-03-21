@@ -50,16 +50,18 @@ public class GameValidation {
     }
 
     public WinValidationResult validateWin(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
+       WinValidationResult result;
         //determine which game rule to apply based on gamestate
         if (gameState.getGameType() == GameType.TIC_TAC_TOE){
-            return checkTicTacToeWin(gameState, playerIDToPiece);
+            result = checkTicTacToeWin(gameState, playerIDToPiece);
         }else if (gameState.getGameType() == GameType.CONNECT_4){
-            return checkConnect4Win(gameState, playerIDToPiece);
+            result = checkConnect4Win(gameState, playerIDToPiece);
         }
-        return new WinValidationResult(false, -1);
-        // TODO add draw logic
         //check hasWinner and isBoardFull
-
+        if (true) {
+            return new WinValidationResult(false, -1);
+        }
+        return result;
     }
 
     // create description
