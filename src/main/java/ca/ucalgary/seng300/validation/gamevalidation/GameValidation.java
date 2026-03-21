@@ -61,6 +61,8 @@ public class GameValidation {
         //check hasWinner and isBoardFull
 
     }
+
+    // create description
     private WinValidationResult checkTicTacToeWin(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
        GamePiece[][] board = gameState.getGameBoard();
         // check row n columns
@@ -82,10 +84,39 @@ public class GameValidation {
         }
         return new WinValidationResult(false, -1);
     }
+
+    // create description
     private WinValidationResult checkConnect4Win(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
-        // TODO check winning conditions
-        return null;
+        GamePiece[][] board = gameState.getGameBoard();
+        int rows = board.length;
+        int cols = board[0].length;
+        // check winning conditions through all rows and columns of board
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                GamePiece p = board[r][c];
+                if (p == GamePiece.EMPTY) continue;
+                // Horizontal Check
+                if (c + 3 < cols && p == board[r][c + 1] && p == board[r][c + 2] && p == board[r][c + 3]) {
+                    return new WinValidationResult(true, getPlayerFromPiece(p, playerIDToPiece));
+                }
+                // Vertical Check
+                if (r + 3 < rows && p == board[r + 1][c] && p == board[r + 2][c] && p == board[r + 3][c]) {
+                    return new WinValidationResult(true, getPlayerFromPiece(p, playerIDToPiece));
+                }
+                // Diagonal Down Left
+                if (r + 3 < rows && c - 3 >= 0 && p == board[r + 1][c - 1] && p == board[r + 2][c - 2] && p == board[r + 3][c - 3]) {
+                    return new WinValidationResult(true, getPlayerFromPiece(p, playerIDToPiece));
+                }
+                // Diagonal Down Right
+                if (r + 3 < rows && c + 3 < cols && p == board[r + 1][c + 1] && p == board[r + 2][c + 2] && p == board[r + 3][c + 3]) {
+                    return new WinValidationResult(true, getPlayerFromPiece(p, playerIDToPiece));
+                }
+            }
+        }
+        return new WinValidationResult(false, -1);
     }
+
+
 
     private int getPlayerFromPiece(GamePiece gamePiece, HashMap<Integer, GamePiece> playerIDToPiece) {
         //TODO find player id associated with the piece (from hashmap)
