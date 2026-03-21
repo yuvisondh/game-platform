@@ -18,7 +18,7 @@ import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Response;
 
 public class Server {
-    private final Set<PrintWriter> clients = ConcurrentHashMap.newKeySet();
+    private final Set<ObjectOutputStream> clients = ConcurrentHashMap.newKeySet();
     private final static Logger logger = Logging.getLogger("NetworkServer");
     private final static MessageRouter router = new MessageRouter();
 
@@ -37,10 +37,6 @@ public class Server {
         router.register(new AuthHandler());
         router.register(new LobbyHandler());
         router.register(new ErrorHandler());
-    }
-
-    public Response processMessage(Request payload) {
-        return router.route(payload);
     }
 
     public void start() throws Exception {
@@ -89,36 +85,24 @@ public class Server {
     }
 
     private void handleClient(Socket client) {
-        PrintWriter out = null;
-        try {
-            BufferedReader in = new BufferedReader(new InputStreamReader(client.getInputStream()));
-            out = new PrintWriter(client.getOutputStream(), true);
+        try (
+            ObjectOutputStream out = new ObjectOutputStream(client.getOutputStream());
+            ObjectInputStream in = new ObjectInputStream(client.getInputStream())
+        ) {
             clients.add(out);
-
-            // Tell the rest people what that guy just said
-            String line;
-            while ((line = in.readLine()) != null) {
-                logger.info("Received from " + client.getInetAddress() + ": " + line);
-                broadcast(line, out);
+            Object obj;
+            while ((obj = in.readObject()) != null) {
+                if (obj instanceof Request req) {
+                    logger.info("Received: " + req);
+                    Response res = router.route(req);
+                    out.writeObject(res);
+                    out.flush();
+                }
             }
-        } catch (IOException e) {
-            e.printStackTrace();
-        } finally {
-            if (out != null)
-                clients.remove(out);
-            try {
-                client.close();
-            } catch (IOException e) {
-            }
+        } catch (EOFException e) {
             logger.info("Client disconnected: " + client.getInetAddress());
-        }
-    }
-
-    private void broadcast(String msg, PrintWriter sender) {
-        for (PrintWriter client : clients) {
-            if (client != sender) {
-                client.println(msg);
-            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
