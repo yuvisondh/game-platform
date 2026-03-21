@@ -135,17 +135,17 @@ public class AccountValidation {
 
     public ValidationResult validateProfileEditUsername(String username, String password, String newUsername) {
 
-        // 1. verify the user exists and password is correct
+        // verify the user exists and password is correct
         ValidationResult authCheck = authenticateUser(username, password);
         if (!authCheck.isValid) return authCheck;
 
-        // 2. validate the new username format
+        // validate the new username format
         if (!USERNAME_PATTERN.matcher(newUsername).matches()) {
             return new ValidationResult(false, AccountErrorCode.INVALID_FORMAT,
                     "New username must be 3–20 alphanumeric/underscore characters.");
         }
 
-        // 3. make sure the new username isn't already taken
+        // make sure the new username isn't already taken
         if (!isUsernameAvailable(newUsername)) {
             return new ValidationResult(false, AccountErrorCode.USERNAME_TAKEN,
                     "That username is already taken.");
@@ -161,26 +161,24 @@ public class AccountValidation {
 
     public ValidationResult validateProfileEditPassword(String username, String password, String newPassword) {
 
-        // 1. Verify the user exists and current password is correct
+        // Verify the user exists and current password is correct
         ValidationResult authCheck = authenticateUser(username,password);
         if (!authCheck.isValid) return authCheck;
 
-        // 2. validate the new password format
+        // validate the new password format
         if (!PASSWORD_PATTERN.matcher(newPassword).matches()) {
             return new ValidationResult(false, AccountErrorCode.INVALID_FORMAT,
                     "New password must be 8–64 characters with at least one letter and one digit.");
         }
 
-        // 3. ensure new password is actually different
+        // ensure new password is actually different
         UserCredentials creds = getUserCredentials(username);
         if (compareHashedPassword(newPassword, creds.hashedPassword)) {
             return new ValidationResult(false, AccountErrorCode.PASSWORD_MISMATCH,
                     "New password must differ from the current password.");
         }
-
         return new ValidationResult(true, null, "Password update is valid.");
     }
-
 
 
     // Private helpers
