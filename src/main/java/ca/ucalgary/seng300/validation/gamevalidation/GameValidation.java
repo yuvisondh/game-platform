@@ -56,11 +56,15 @@ public class GameValidation {
             result = checkTicTacToeWin(gameState, playerIDToPiece);
         }else if (gameState.getGameType() == GameType.CONNECT_4){
             result = checkConnect4Win(gameState, playerIDToPiece);
-        }
-        //check hasWinner and isBoardFull
-        if (true) {
+        }else {
+            // no known gametype
             return new WinValidationResult(false, -1);
         }
+        //check if there's no winner and if board is full
+        if (!result.hasWinner() && isBoardFull(gameState.getGameBoard())) {
+            return new WinValidationResult(false, -1);
+        }
+
         return result;
     }
 
