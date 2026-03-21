@@ -8,17 +8,21 @@ import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import ca.ucalgary.seng300.validation.account.stubs.TokenManager;
 import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
 
+import java.security.MessageDigest;
 import java.util.regex.Pattern;
+import java.nio.charset.StandardCharsets;
+import java.security.NoSuchAlgorithmException;
+import java.util.Base64;
 
 public class AccountValidation {
 
     //token expiry: 30 minutes in milliseconds
     private static final long TOKEN_EXPIRY_MS = 30 * 60 * 1000L;
 
-    //username: 3–20 chars, alphanumeric + underscores only
+    //username: 3–20 chars,alphanumeric + underscores only
     private static final Pattern USERNAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_]{3,20}$");
 
-    //password: 8–64 chars, at least 1 letter and 1 digit
+    //password: 8–64 chars,at least 1 letter and 1 digit
     private static final Pattern PASSWORD_PATTERN = Pattern.compile("^(?=.*[A-Za-z])(?=.*\\d).{8,64}$");
 
 
@@ -180,6 +184,18 @@ public class AccountValidation {
         return new ValidationResult(true, null, "Password update is valid.");
     }
 
+    private ValidationResult authenticateUser(String username, String password) {
+        UserCredentials creds = getUserCredentials(username);
+        if (creds == null) {
+            return new ValidationResult(false, AccountErrorCode.USER_NOT_FOUND,
+                    "No account found with that username.");
+        }
+        if (!compareHashedPassword(password, creds.hashedPassword)) {
+            return new ValidationResult(false, AccountErrorCode.INVALID_CREDENTIALS,
+                    "Incorrect password.");
+        }
+        return new ValidationResult(true, null, "Authenticated.");
+    }
 
     // Private helpers
     private UserCredentials getUserCredentials(String username) {
@@ -188,6 +204,23 @@ public class AccountValidation {
     private boolean isUsernameAvailable(String username) {return true;}
     private boolean compareHashedPassword(String input, String storedHash) {return true;}
     private boolean checkFormat(String username, String password) {return true;}
-    private String generateSessionToken(String userID) {return null;}
     private boolean isTokenExpired(SessionToken token) {return true;}
+
+
+    // public helpers
+    public String generateSessionToken(String userID) {
+        // generates random token using userID and current time, hashed with SHA-256
+        String rawToken = userID + System.currentTimeMillis();
+        return hashPassword(rawToken);
+    }
+
+    public static String hashPassword(String plainText) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(plainText.getBytes(StandardCharsets.UTF_8));
+            return Base64.getEncoder().encodeToString(hash);
+        } catch (NoSuchAlgorithmException e) {
+            return null;
+        }
+    }
 }
