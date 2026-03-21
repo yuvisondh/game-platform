@@ -10,11 +10,12 @@ import java.util.concurrent.Executors;
 import java.util.logging.Logger;
 
 import ca.ucalgary.seng300.logger.Logging;
-import ca.ucalgary.seng300.network.handler.AuthHandler;
-import ca.ucalgary.seng300.network.handler.ErrorHandler;
-import ca.ucalgary.seng300.network.handler.LobbyHandler;
+import ca.ucalgary.seng300.network.handler.server.AuthHandler;
+import ca.ucalgary.seng300.network.handler.server.ErrorHandler;
+import ca.ucalgary.seng300.network.handler.server.LobbyHandler;
 import ca.ucalgary.seng300.network.message.MessageRouter;
 import ca.ucalgary.seng300.network.message.Payload.Request;
+import ca.ucalgary.seng300.network.message.Payload.Broadcast;
 import ca.ucalgary.seng300.network.message.Payload.Response;
 
 public class Server {
@@ -42,6 +43,20 @@ public class Server {
     public void start() throws Exception {
         new Thread(this::runDiscovery, "udp-discovery").start();
         runGameServer();
+    }
+
+    public void send(ObjectOutputStream out, Response res) throws IOException {
+        out.writeObject(res);
+        out.flush();
+    }
+
+    private void broadcast(String lobbyId, Response payload, ObjectOutputStream exclude) {
+        for (ObjectOutputStream client : clients) {
+            if (client != exclude) {
+                try { send(client, payload); }
+                catch (IOException e) { logger.warning("Failed to broadcast to a client"); }
+            }
+        }
     }
 
     private void runDiscovery() {
@@ -92,11 +107,16 @@ public class Server {
             clients.add(out);
             Object obj;
             while ((obj = in.readObject()) != null) {
-                if (obj instanceof Request req) {
-                    logger.info("Received: " + req);
-                    Response res = router.route(req);
-                    out.writeObject(res);
-                    out.flush();
+                if (!(obj instanceof Request req)){
+                    logger.warning("Received invalid payload from client: " + obj.getClass());
+                    continue;
+                }
+                logger.info("Received: " + req);
+                Response res = router.route(req);
+                send(out, res);
+                if (res instanceof Broadcast) {
+                    Broadcast b = (Broadcast) res;
+                    broadcast(b.lobbyId(), b.toOthersPayload(), out);
                 }
             }
         } catch (EOFException e) {

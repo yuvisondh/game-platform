@@ -3,10 +3,15 @@ package ca.ucalgary.seng300.network.message;
 import java.io.Serializable;
 
 public sealed interface Payload extends Serializable permits
-    Payload.Auth, Payload.Lobby,
+    Payload.Auth, Payload.Lobby, Payload.Game,
     Payload.Request, Payload.Response
 {
     non-sealed interface Request extends Payload {}
+    interface Broadcast extends Request {
+        String lobbyId();
+        Response toOthersPayload();
+    }
+
     non-sealed interface Response extends Payload {}
     
     sealed interface Auth extends Payload permits Auth.Req, Auth.Res {
@@ -42,6 +47,26 @@ public sealed interface Payload extends Serializable permits
         {
             record Join() implements Res {}
             record List(String[] lobbyIds) implements Res {}
+        }
+    }
+
+    sealed interface Game extends Payload permits Game.Req, Game.Res {
+        sealed interface Req extends Game, Request permits
+            Game.Req.Move
+        {
+            record Move(String lobbyId, String move) implements Req, Broadcast {
+                @Override
+                public Response toOthersPayload() {
+                    return new Res.MoveSync(move);
+                }
+            }
+        }
+
+        sealed interface Res extends Game, Response permits
+            Game.Res.Move, Game.Res.MoveSync
+        {
+            record Move() implements Res {}
+            record MoveSync(String move) implements Res {}
         }
     }
 

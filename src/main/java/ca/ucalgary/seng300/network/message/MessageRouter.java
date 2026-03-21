@@ -1,6 +1,6 @@
 package ca.ucalgary.seng300.network.message;
 
-import ca.ucalgary.seng300.network.handler.*;
+import ca.ucalgary.seng300.network.handler.server.Handler;
 import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Response;
 

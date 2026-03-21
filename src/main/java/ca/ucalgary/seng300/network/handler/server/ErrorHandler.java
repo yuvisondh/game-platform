@@ -1,4 +1,4 @@
-package ca.ucalgary.seng300.network.handler;
+package ca.ucalgary.seng300.network.handler.server;
 
 import ca.ucalgary.seng300.network.message.Payload.Error;
 import ca.ucalgary.seng300.logger.Logging;
