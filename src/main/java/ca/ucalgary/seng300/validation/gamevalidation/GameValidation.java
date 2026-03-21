@@ -7,17 +7,17 @@ public class GameValidation {
     public MoveValidationResult validateMove(GameType gameType, GameState gameState, int currentPlayerID, GameMove move) {
         // Checking Universal Bounds
         if (!isWithinBounds(gameState, move))   // error code if user tries to place move out of bounds
-            return new MoveValidationResult(false, ValidationErrorCode.OUT_OF_BOUNDS,"This move is out of bounds");
+            return new MoveValidationResult(false, ValidationErrorCode.OUT_OF_BOUNDS, "This move is out of bounds");
         // Checking Universal Cell Occupancy
-        if (isCellOccupied(gameState, move)){   // error code if user tries to place move in an occupied cell
-            return new MoveValidationResult(false, ValidationErrorCode.CELL_OCCUPIED,"This cell is already taken");
+        if (isCellOccupied(gameState, move)) {   // error code if user tries to place move in an occupied cell
+            return new MoveValidationResult(false, ValidationErrorCode.CELL_OCCUPIED, "This cell is already taken");
         }
 
         // TODO is the game over
 
         // game specific true result
-        if (gameType == GameType.TIC_TAC_TOE){ //
-            return new MoveValidationResult(true,null, "Move Accepted");
+        if (gameType == GameType.TIC_TAC_TOE) { //
+            return new MoveValidationResult(true, null, "Move Accepted");
         } else if (gameType == GameType.CONNECT_4) {
             return validateConnect4Gravity(gameState, move);
         }
@@ -25,38 +25,38 @@ public class GameValidation {
 
     }
 
-    private boolean isWithinBounds(GameState gameState, GameMove move){
+    private boolean isWithinBounds(GameState gameState, GameMove move) {
         GamePiece[][] board = gameState.getGameBoard();
         int r = move.getDestination().getRow(); // r is destination's row
         int c = move.getDestination().getColumn();  // c is destination's col
         return (r >= 0 && r < board.length && c >= 0 && c < board[0].length); // check if it is within the parameters of the gameBoard
     }
 
-    private boolean isCellOccupied(GameState gameState, GameMove move){
+    private boolean isCellOccupied(GameState gameState, GameMove move) {
         GamePiece[][] board = gameState.getGameBoard();
         // return true if clicked cell isn't empty
         return board[move.getDestination().getRow()][move.getDestination().getColumn()] != GamePiece.EMPTY;
     }
 
-    private MoveValidationResult validateConnect4Gravity(GameState gameState, GameMove move){
+    private MoveValidationResult validateConnect4Gravity(GameState gameState, GameMove move) {
         int r = move.getDestination().getRow();
         int c = move.getDestination().getColumn();
         GamePiece[][] board = gameState.getGameBoard();
         //check if it is the bottom row or if there is a piece directly below
-        if (r < board.length - 1 && board[r + 1][c] == GamePiece.EMPTY){
-            return new MoveValidationResult(false, ValidationErrorCode.ILLEGAL_MOVE,"Connect 4 piece MUST fall to the bottom or rest on another piece");
+        if (r < board.length - 1 && board[r + 1][c] == GamePiece.EMPTY) {
+            return new MoveValidationResult(false, ValidationErrorCode.ILLEGAL_MOVE, "Connect 4 piece MUST fall to the bottom or rest on another piece");
         }
         return new MoveValidationResult(true, null, "Move Accepted");
     }
 
     public WinValidationResult validateWin(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
-       WinValidationResult result;
+        WinValidationResult result;
         //determine which game rule to apply based on gamestate
-        if (gameState.getGameType() == GameType.TIC_TAC_TOE){
+        if (gameState.getGameType() == GameType.TIC_TAC_TOE) {
             result = checkTicTacToeWin(gameState, playerIDToPiece);
-        }else if (gameState.getGameType() == GameType.CONNECT_4){
+        } else if (gameState.getGameType() == GameType.CONNECT_4) {
             result = checkConnect4Win(gameState, playerIDToPiece);
-        }else {
+        } else {
             // no known gametype
             return new WinValidationResult(false, -1);
         }
@@ -70,22 +70,22 @@ public class GameValidation {
 
     // create description
     private WinValidationResult checkTicTacToeWin(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
-       GamePiece[][] board = gameState.getGameBoard();
+        GamePiece[][] board = gameState.getGameBoard();
         // check row n columns
-        for (int i = 0; i < 3; i++){    //iterate through rows and columns by checking if there are any wins from either X or 0
-            if (board[i][0] != GamePiece.EMPTY && board[i][0] == board[i][1] && board[i][1] == board[i][2]){
+        for (int i = 0; i < 3; i++) {    //iterate through rows and columns by checking if there are any wins from either X or 0
+            if (board[i][0] != GamePiece.EMPTY && board[i][0] == board[i][1] && board[i][1] == board[i][2]) {
                 // return true and player ID from the winning piece
                 return new WinValidationResult(true, getPlayerFromPiece(board[i][0], playerIDToPiece));
             }
-            if (board[0][i] != GamePiece.EMPTY && board[0][i] == board[1][i] && board[1][i] == board[2][i]){
+            if (board[0][i] != GamePiece.EMPTY && board[0][i] == board[1][i] && board[1][i] == board[2][i]) {
                 return new WinValidationResult(true, getPlayerFromPiece(board[0][i], playerIDToPiece));
             }
         }
         // check the two diagonals
-        if (board[0][0] != GamePiece.EMPTY && board[0][0] == board[1][1] && board[1][1] == board[2][2]){
+        if (board[0][0] != GamePiece.EMPTY && board[0][0] == board[1][1] && board[1][1] == board[2][2]) {
             return new WinValidationResult(true, getPlayerFromPiece(board[0][0], playerIDToPiece));
         }
-        if (board[0][2] != GamePiece.EMPTY && board[0][2] == board[1][1] && board[1][1] == board[2][0]){
+        if (board[0][2] != GamePiece.EMPTY && board[0][2] == board[1][1] && board[1][1] == board[2][0]) {
             return new WinValidationResult(true, getPlayerFromPiece(board[0][2], playerIDToPiece));
         }
         return new WinValidationResult(false, -1);
@@ -123,14 +123,20 @@ public class GameValidation {
     }
 
 
-
     private int getPlayerFromPiece(GamePiece gamePiece, HashMap<Integer, GamePiece> playerIDToPiece) {
         //TODO find player id associated with the piece (from hashmap)
         return 0;
     }
 
-    private boolean isBoardFull(GamePiece[][] board){
-        // TODO draw checker
+    private boolean isBoardFull(GamePiece[][] board) {
+        // going through each row and checking each cell's piece (if it's an empty gamepiece then board isn't full)
+        for (GamePiece[] row : board) {
+            for (GamePiece p : row) {
+                if (p == GamePiece.EMPTY) {
+                    return false;
+                }
+            }
+        }
         return true;
     }
 }
