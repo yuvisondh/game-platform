@@ -10,10 +10,12 @@ import java.util.concurrent.Executors;
 import java.util.logging.Logger;
 
 import ca.ucalgary.seng300.logger.Logging;
+import ca.ucalgary.seng300.network.message.MessageRouter;
 
 public class Server {
     private final Set<PrintWriter> clients = ConcurrentHashMap.newKeySet();
     private final static Logger logger = Logging.getLogger("NetworkServer");
+    private final static MessageRouter router = new MessageRouter();
 
     public void start() throws Exception {
         new Thread(this::runDiscovery, "udp-discovery").start();
