@@ -37,7 +37,7 @@ public class AccountDatabaseManager {
         String token = validation.generateSessionToken(userID);
         tokenStore.writeToken(username, new SessionToken(token));
 
-        return AccountCreationResult.success(token, profile);
+        return AccountCreationResult.success(userID, token, profile);
 
 
 

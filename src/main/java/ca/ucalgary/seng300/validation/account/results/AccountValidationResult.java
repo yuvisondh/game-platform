@@ -1,10 +1,10 @@
 package ca.ucalgary.seng300.validation.account.results;
 
 import ca.ucalgary.seng300.validation.account.enums.AccountErrorCode;
-import ca.ucalgary.seng300.validation.account.stubs.userProfile;
+import ca.ucalgary.seng300.validation.account.stubs.UserProfile;
 
 public class AccountValidationResult extends ValidationResult {
-    public userProfile userProfile;
+    public UserProfile userProfile;
     public String token;
     public AccountValidationResult(boolean isValid, AccountErrorCode errorCode, String message) {
         super(isValid, errorCode, message);
