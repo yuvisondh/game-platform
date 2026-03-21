@@ -13,4 +13,12 @@ public class TokenManager {
         tokenStore.put(username, token);
         return true;
     }
+
+    public boolean removeToken(String username) {
+        if (!tokenStore.containsKey(username)) {
+            return false;
+        }
+        tokenStore.remove(username);
+        return true;
+    }
 }
