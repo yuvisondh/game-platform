@@ -10,6 +10,15 @@ public class CredentialsStoreStub {
         return true;
     }
 
+    public boolean deleteCredentials (String username) {
+        if (!credentialsStore.containsKey(username)) {
+            return false;
+        }
+        credentialsStore.remove(username);
+                return true;
+    }
+
+
     public String hashPassword(String password) {
         return null;
     }
