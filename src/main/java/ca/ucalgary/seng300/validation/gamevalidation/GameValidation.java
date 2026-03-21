@@ -22,6 +22,7 @@ public class GameValidation {
         return new MoveValidationResult(false, ValidationErrorCode.ILLEGAL_MOVE, "Unsupported Game"); // in case there is a bypass
 
     }
+    // TODO turn authorization logic
 
     private boolean isWithinBounds(GameState gameState, GameMove move) {
         GamePiece[][] board = gameState.getGameBoard();
