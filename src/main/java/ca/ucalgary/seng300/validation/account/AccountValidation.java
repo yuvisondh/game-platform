@@ -184,6 +184,17 @@ public class AccountValidation {
         return new ValidationResult(true, null, "Password update is valid.");
     }
 
+
+    // Private helpers
+    private UserCredentials getUserCredentials(String username) {
+        return null;
+    }
+    private boolean isUsernameAvailable(String username) {return true;}
+    private boolean compareHashedPassword(String input, String storedHash) {return true;}
+    private boolean checkFormat(String username, String password) {return true;}
+    private boolean isTokenExpired(SessionToken token) {return true;}
+
+
     private ValidationResult authenticateUser(String username, String password) {
         UserCredentials creds = getUserCredentials(username);
         if (creds == null) {
@@ -196,15 +207,6 @@ public class AccountValidation {
         }
         return new ValidationResult(true, null, "Authenticated.");
     }
-
-    // Private helpers
-    private UserCredentials getUserCredentials(String username) {
-        return null;
-    }
-    private boolean isUsernameAvailable(String username) {return true;}
-    private boolean compareHashedPassword(String input, String storedHash) {return true;}
-    private boolean checkFormat(String username, String password) {return true;}
-    private boolean isTokenExpired(SessionToken token) {return true;}
 
 
     // public helpers
