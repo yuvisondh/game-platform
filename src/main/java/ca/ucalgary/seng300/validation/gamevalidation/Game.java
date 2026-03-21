@@ -17,8 +17,12 @@ public class Game {
 
     }
     public GameState changeGameState(GameStateUpdate gameStateUpdate) {
-    //TODO called by PC to execute state change after validation
-        return null;
+    // called by PC to execute state change after validation
+        if (gameStateUpdate != null) {
+            GamePiece[][] board = gameState.getGameBoard();
+            board[gameStateUpdate.getModifiedSpace().getRow()][gameStateUpdate.getModifiedSpace().getRow()] = gameStateUpdate.getNewPiece();
+        }
+        return this.gameState;
 
     }
 }
