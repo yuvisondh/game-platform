@@ -2,11 +2,11 @@ package ca.ucalgary.seng300;
 
 import javafx.scene.web.WebEngine;
 
-public class ResultsBridge {
+public class PostGameResultsBridge {
 
     private WebEngine engine;
 
-    public ResultsBridge(WebEngine engine) {
+    public PostGameResultsBridge(WebEngine engine) {
         this.engine = engine;
     }
 

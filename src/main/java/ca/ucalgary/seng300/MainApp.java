@@ -5,9 +5,9 @@ import javafx.scene.Scene;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import javafx.stage.Stage;
-import netscape.javascript.JSObject;
 
 public class MainApp extends Application {
+    boolean loggedIn = false;
 
     @Override
     public void start(Stage stage) {
@@ -17,16 +17,16 @@ public class MainApp extends Application {
         // Load HTML file from resources
         String url;
         try {
-            url = getClass().getResource("/ca/ucalgary/seng300/views/login-signup.html").toExternalForm();
+            url = getClass().getResource("/ca/ucalgary/seng300/views/leaderboard.html").toExternalForm();
             engine.load(url);
-        } catch (NullPointerException e) {
+        } catch (Exception e) {
             url = getClass().getResource("/ca/ucalgary/seng300/views/404.html").toExternalForm();
-            System.err.println("Null ptr exception. File not found.");
-
+            System.err.println("File not found.");
             // call error handler and try again
         }
 
         Bridge bridge = new Bridge(engine);
+        PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine);
 
         // Inject Java bridge once the page finishes loading
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
@@ -34,6 +34,12 @@ public class MainApp extends Application {
                 netscape.javascript.JSObject window = (netscape.javascript.JSObject) engine.executeScript("window");
                 window.setMember("javaApp", bridge);
 
+                bridge.sendLeaderboardData();
+                bridge.sendUserStats();
+                bridge.sendSeasonProgress();
+
+                // TODO: call platform core to get usernames to display
+                // call send usernames
                 bridge.sendUsernames("theGuy01", "phantomx2023");
 
             }
