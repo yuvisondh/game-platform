@@ -79,6 +79,15 @@ public class AccountDatabaseManager {
     }
 
     public OperationResult deleteAccount(String username, String password) {
-        return null;
+       UserCredentials credentials = validation.getUserCredentials(username);
+       if (credentials == null) {
+           return OperationResult.failure("User not found", AccountErrorCode.USER_NOT_FOUND);
+       }
+       if (!validation.hashPassword(password).equals(credentials.hashedPassword)) {
+           return OperationResult.failure("Wrong password", AccountErrorCode.INVALID_CREDENTIALS);
+       }
+       credentialsStore.deleteCredentials(username);
+       tokenStore.removeToken(username);
+       return OperationResult.success();
     }
 }
