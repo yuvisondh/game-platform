@@ -5,7 +5,7 @@ import ca.ucalgary.seng300.platformcore.Lobby;
 import ca.ucalgary.seng300.platformcore.LobbyManager;
 
 public class LobbyDatabase extends Database<LobbyManager> {
-    private LobbyDatabase() { super(LobbyManager.class, Config.LOBBY_FILE); }
+    private LobbyDatabase() { super(Config.LOBBY_FILE); }
 
     public void addLobby(Lobby lobby) {
         LobbyManager lobbyManager = this.getData();

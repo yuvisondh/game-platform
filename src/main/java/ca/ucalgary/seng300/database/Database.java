@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.io.Serializable;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.ParameterizedType;
 
 import ca.ucalgary.seng300.Config;
 
@@ -24,8 +25,11 @@ public abstract class Database <T extends Serializable> {
 
     private T data;
 
-    protected Database(Class<T> type, String databaseName) {
-        this.type = type;
+    @SuppressWarnings("unchecked")
+    protected Database(String databaseName) {
+        this.type = (Class<T>) ((ParameterizedType) getClass()
+            .getGenericSuperclass())
+            .getActualTypeArguments()[0];
         this.databaseName = databaseName;
     }
 

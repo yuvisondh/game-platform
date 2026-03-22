@@ -29,7 +29,7 @@ public class DatabaseTest {
     }
     static class TestDatabase extends Database<TestData> {
         private TestDatabase() {
-            super(TestData.class, TEST_DB_NAME);
+            super(TEST_DB_NAME);
         }
 
         public void saveData(String value) {

@@ -12,7 +12,7 @@ import ca.ucalgary.seng300.Config;
  */
 public class LeaderboardDatabase extends Database<Leaderboard> {
     private LeaderboardDatabase() {
-        super(Leaderboard.class, Config.LEADERBOARD_FILE);
+        super(Config.LEADERBOARD_FILE);
     }
 
 	@Override
