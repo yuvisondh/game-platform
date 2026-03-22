@@ -45,7 +45,7 @@ public class AccountDatabaseManager {
 
     public OperationResult updateUsername(String username, String password, String newUsername) {
         ValidationResult vr = validation.validateProfileEditUsername(username, password, newUsername);
-        if (vr.isValid) {
+        if (!vr.isValid) {
             return AccountCreationResult.failure(vr.errorCode, vr.message);
         }
         UserCredentials credentials = validation.getUserCredentials(username);
@@ -61,7 +61,21 @@ public class AccountDatabaseManager {
     }
 
     public OperationResult updatePassword(String username, String oldPassword, String newPassword) {
-        return null;
+        ValidationResult vr = validation.validateProfileEditPassword(username, oldPassword, newPassword);
+        if (!vr.isValid) {
+            return OperationResult.failure(vr.message, vr.errorCode);
+        }
+
+        UserCredentials credentials = validation.getUserCredentials(username);
+        String newHashedPassword = validation.hashPassword(newPassword);
+        UserCredentials updatedCreds = new UserCredentials(
+                credentials.userID,
+                credentials.username,
+                newHashedPassword,
+                credentials.profile
+        );
+        credentialsStore.saveCredentials(updatedCreds);
+        return OperationResult.success();
     }
 
     public OperationResult deleteAccount(String username, String password) {

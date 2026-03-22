@@ -105,4 +105,61 @@ public class AccountDatabaseManagerTests {
         assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
     }
 
+    //updatePassword tests
+
+    @Test
+    void updatePasswordIsValidShouldSucceed() {
+        manager.createAccount("Ronin", "password");
+        OperationResult result = manager.updatePassword("Ronin", "password", "newerpassword");
+        assertTrue(result.success);
+    }
+
+    @Test
+    void updatePasswordUpdatesCredStore() {
+        manager.createAccount("Ronin", "password");
+        manager.updatePassword("Ronin", "password", "newerpassword");
+        OperationResult result = manager.updatePassword("Ronin", "password", "anotherpassword");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.INVALID_CREDENTIALS, result.errorCode);
+    }
+
+    @Test
+    void updatePasswordNewPasswordWorks() {
+        manager.createAccount("Ronin", "password");
+        manager.updatePassword("Ronin", "password", "newerpassword");
+        OperationResult result = manager.updatePassword("Ronin", "newerpassword", "anotherpassword");
+        assertTrue(result.success);
+    }
+
+    @Test
+    void updatePasswordNotValidNoUserFound() {
+      OperationResult result =  manager.updatePassword("Ronin", "password", "newerpassword");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.USER_NOT_FOUND, result.errorCode);
+    }
+
+    @Test
+    void updatePasswordNotValidWrongOldPassword() {
+        manager.createAccount("Ronin", "password");
+        OperationResult result =  manager.updatePassword("Ronin", "wrongpassword", "newerpassword");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.INVALID_CREDENTIALS, result.errorCode);
+    }
+
+    @Test
+    void updatePasswordNotValidEmptyNewPassword() {
+        manager.createAccount("Ronin", "password");
+        OperationResult result =  manager.updatePassword("Ronin", "password", "");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
+    }
+
+    @Test
+    void updatePasswordNotValidSamePassword() {
+        manager.createAccount("Ronin", "password");
+        OperationResult result =  manager.updatePassword("Ronin", "password", "password");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.PASSWORD_MISMATCH, result.errorCode);
+    }
+
 }
