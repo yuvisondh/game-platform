@@ -162,4 +162,70 @@ public class AccountDatabaseManagerTests {
         assertEquals(AccountErrorCode.PASSWORD_MISMATCH, result.errorCode);
     }
 
+    //DeleteAccount tests
+
+    @Test
+    void deleteAccountIsValidShouldSucceed() {
+        manager.createAccount("Ronin", "password");
+        OperationResult result = manager.deleteAccount("Ronin", "password");
+        assertTrue(result.success);
+    }
+
+    @Test
+    void deleteAccountShouldRemoveCredentials() {
+        manager.createAccount("Ronin", "password");
+        manager.deleteAccount("Ronin", "password");
+        assertNull(validation.getUserCredentials("Ronin"));
+    }
+
+    @Test
+    void deleteAccountNotValidUserNotFound() {
+        OperationResult result = manager.deleteAccount("Ronin", "password");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.USER_NOT_FOUND, result.errorCode);
+    }
+
+    @Test
+    void deleteAccountNotValidWrongPassword() {
+        manager.createAccount("Ronin", "password");
+        OperationResult result = manager.deleteAccount("Ronin", "wrongpassword");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.INVALID_CREDENTIALS, result.errorCode);
+    }
+
+    @Test
+    void deleteAccountWrongPasswordCredentialsArentRemoved() {
+        manager.createAccount("Ronin", "password");
+        manager.deleteAccount("Ronin", "wrongpassword");
+        // credentials should still exist since deletion failed
+        assertNotNull(validation.getUserCredentials("Ronin"));
+    }
+
+    @Test
+    void deleteAccountNotValidEmptyPassword() {
+        manager.createAccount("Ronin", "password");
+        OperationResult result = manager.deleteAccount("Ronin", "");
+        assertFalse(result.success);
+    }
+
+    @Test
+    void deleteAccountShouldAllowReuseOfUsername() {
+        manager.createAccount("Ronin", "password");
+        manager.deleteAccount("Ronin", "password");
+        // same username should be available again after deletion
+        AccountCreationResult result = manager.createAccount("Ronin", "password");
+        assertTrue(result.success);
+        assertNotNull(result.userProfile);
+    }
+
+    @Test
+    void deleteAccountNotValidAlreadyDeleted() {
+        manager.createAccount("Ronin", "password");
+        manager.deleteAccount("Ronin", "password");
+        // trying to delete again should fail since user no longer exists
+        OperationResult result = manager.deleteAccount("Ronin", "password");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.USER_NOT_FOUND, result.errorCode);
+    }
+
 }
