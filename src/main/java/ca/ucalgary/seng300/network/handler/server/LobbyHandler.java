@@ -17,6 +17,7 @@ public class LobbyHandler implements Handler<Req, Res> {
             case Req.Join r     -> joinLobbyHandler(r);
             case Req.List r     -> listLobbiesHandler(r);
             case Req.Create r   -> createLobbyHandler(r);
+            case Req.Chat r     -> chatMessageHandler(r);
         };
     }
 
@@ -25,5 +26,7 @@ public class LobbyHandler implements Handler<Req, Res> {
     private Res.List listLobbiesHandler(Req.List list) { return null; }
 
     private Res.Create createLobbyHandler(Req.Create create) { return null; }
+
+    private Res.Chat chatMessageHandler(Req.Chat chat) { return null; }
 }
 
