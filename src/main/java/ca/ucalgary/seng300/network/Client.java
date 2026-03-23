@@ -1,17 +1,37 @@
 package ca.ucalgary.seng300.network;
 
-import ca.ucalgary.seng300.Config;
 import java.io.*;
 import java.net.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Logger;
 
+import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.logger.Logging;
+import ca.ucalgary.seng300.network.message.Payload.Request;
+import ca.ucalgary.seng300.network.message.Payload.Response;
 
 public class Client {
     private Socket socket;
-    private PrintWriter out;
+    private ObjectOutputStream out;
     private final static Logger logger = Logging.getLogger("NetworkClient");
+
+    public Client(String serverIP) {
+        try {
+            InetAddress serverAddr = InetAddress.getByName(serverIP);
+            connect(serverAddr);
+        } catch (UnknownHostException e) {
+            logger.severe("Invalid server IP address: " + e.getMessage());
+        }
+    }
+
+    public Client() {
+        try {
+            InetAddress serverAddr = discoverServerSubnetScan();
+            connect(serverAddr);
+        } catch (IOException e) {
+            logger.severe("Failed to discover or connect to server: " + e.getMessage());
+        }
+    }
 
     public InetAddress discoverServerBroadcast() throws IOException {
         // We need to find the server ip
@@ -100,43 +120,48 @@ public class Client {
         }
     }
 
-    public void connect(InetAddress serverAddr) throws IOException {
-        socket = new Socket(serverAddr, Config.GAME_PORT);
-        out = new PrintWriter(socket.getOutputStream(), true);
-        logger.info("Connected to server at " + serverAddr);
-
-        // lets see what server has to say
-        new Thread(() -> {
-            try {
-                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-                String line;
-                while ((line = in.readLine()) != null) {
-                    logger.info("Server: " + line);
+    private void handleServerMessage() {
+        try (ObjectInputStream in = new ObjectInputStream(socket.getInputStream())) {
+            while (true) {
+                Object obj = in.readObject();
+                if (obj instanceof Response res) {
+                    logger.info("Received response from server: " + res);
                 }
-            } catch (IOException e) {
-                logger.warning("Disconnected from server");
             }
-        }, "tcp-listener").start();
+        } catch (IOException | ClassNotFoundException e) {
+            logger.warning("Connection to server lost: " + e.getMessage());
+        }
     }
 
-    public void send(String msg) { out.println(msg); }
+    public void connect(InetAddress serverAddr) {
+        try {
+            socket = new Socket(serverAddr, Config.GAME_PORT);
+            out = new ObjectOutputStream(socket.getOutputStream());
+            logger.info("Connected to server at " + serverAddr);
+
+            // Listen to response from server and update state or do something
+            new Thread(this::handleServerMessage, "tcp-listener").start();
+        } catch (IOException e) {
+            logger.severe("Failed to connect to server: " + e.getMessage());
+            return;
+        }
+    }
+
+    public void send(Request req) { 
+        try {
+            out.writeObject(req);
+        } catch (IOException e) {
+            logger.warning("Failed to send request to server");
+        }
+    }
 
     public static void main(String[] args) throws Exception {
-        Client client = new Client();
-        InetAddress server;
-
-        // Can do 127.0.0.1 or localhost for running the same machine
+        Client client;
         if (args.length > 0) {
-            server = InetAddress.getByName(args[0]);
+            InetAddress addr = InetAddress.getByName(args[0]);
+            client = new Client(addr.getHostAddress());
         } else {
-            server = client.discoverServerSubnetScan();
-        }
-        client.connect(server);
-
-        BufferedReader stdin = new BufferedReader(new InputStreamReader(System.in));
-        String line;
-        while ((line = stdin.readLine()) != null) {
-            client.send(line);
+            client = new Client();
         }
     }
 }
