@@ -5,10 +5,10 @@ import ca.ucalgary.seng300.database.LobbyDatabase;
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Req;
 
 public class LobbyHandler implements Handler<Req, Res> {
-    private final LobbyDatabase lobbyManager;
+    private final LobbyDatabase lobbyDatabase;
 
-    public LobbyHandler(LobbyDatabase lobbyManager) {
-        this.lobbyManager = lobbyManager;
+    public LobbyHandler(LobbyDatabase lobbyDatabase) {
+        this.lobbyDatabase = lobbyDatabase;
     }
     
     @Override

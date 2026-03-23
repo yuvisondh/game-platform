@@ -7,6 +7,7 @@ public class Config {
     public static final String DATABASE_FOLDER = "database";
     public static final String LEADERBOARD_FILE = "leaderboard";
     public static final String LOBBY_FILE = "lobby";
+    public static final String ACCOUNT_FILE = "accounts";
 
     public static int GAME_PORT = 2005;
     public static int DISCOVERY_PORT = 2006;
