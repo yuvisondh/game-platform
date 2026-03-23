@@ -34,7 +34,7 @@ public class DatabaseTest {
 
         public void saveData(String value) {
             this.getData().setValue(value);
-            this.saveDatabase();
+            this.save();
         }
 
         public TestData getTestData() {

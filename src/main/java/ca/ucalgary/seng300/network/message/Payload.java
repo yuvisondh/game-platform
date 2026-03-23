@@ -2,6 +2,7 @@ package ca.ucalgary.seng300.network.message;
 
 import java.io.Serializable;
 
+import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.LobbyJoinResponse;
 
 /**
@@ -40,7 +41,7 @@ public sealed interface Payload extends Serializable permits
         }
 
         sealed interface Res extends Auth, Response permits
-            Auth.Res.Login, Auth.Res.Logout, Auth.Res.Signup
+            Auth.Res.Login, Auth.Res.Logout, Auth.Res.Signup, Error
         {
             record Login(String token) implements Res {}
             record Logout() implements Res {}
@@ -59,7 +60,7 @@ public sealed interface Payload extends Serializable permits
             Lobby.Req.Create,   Lobby.Req.Chat
         {
             record Create(String playerId) implements Req {}
-            record Join(String lobbyId) implements Req {}
+            record Join(String playerId, String lobbyId, GameType gameType, String joinCode) implements Req {}
             record List() implements Req {}
             record Chat(String lobbyId, String message) implements Req, Broadcast {
                 @Override
@@ -76,10 +77,11 @@ public sealed interface Payload extends Serializable permits
 
         sealed interface Res extends Lobby, Response permits
             Lobby.Res.Join,     Lobby.Res.List, 
-            Lobby.Res.Create,   Lobby.Res.ChatSync, Lobby.Res.Chat
+            Lobby.Res.Create,   Lobby.Res.ChatSync, Lobby.Res.Chat,
+            Error
         {
-            record Create(LobbyJoinResponse joinRes) implements Res {}
-            record Join() implements Res {}
+            record Create() implements Res {}
+            record Join(LobbyJoinResponse joinRes) implements Res {}
             record List(String[] lobbyIds) implements Res {}
             record Chat() implements Res {}
             record ChatSync(String message) implements Res, Sync {}
@@ -102,7 +104,7 @@ public sealed interface Payload extends Serializable permits
         }
 
         sealed interface Res extends Game, Response permits
-            Game.Res.Move, Game.Res.MoveSync
+            Game.Res.Move, Game.Res.MoveSync, Error
         {
             record Move() implements Res {}
             record MoveSync(String move) implements Res, Sync {}
@@ -113,5 +115,6 @@ public sealed interface Payload extends Serializable permits
     /*
      * Generic error response for any request that fails
      */
-    record Error(String message) implements Request, Response {}
+    record Error(String message) implements 
+        Auth.Res, Lobby.Res, Game.Res, Request {}
 }

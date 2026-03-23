@@ -74,7 +74,7 @@ public abstract class Database <T extends Serializable> {
      * If the data has not been loaded, this method will throw an IllegalStateException.
      * @return The current state of the database data.
      */
-    protected T getData() {
+    public T getData() {
         if (this.data == null) {
             throw new IllegalStateException("Database not connected. Please connect to the database before reading.");
         }
@@ -85,7 +85,7 @@ public abstract class Database <T extends Serializable> {
      * Saves the current state of the serialized data to the file system.
      * This method should be called after any modifications to the database data to ensure that changes are persisted.
      */
-    protected void saveDatabase() {
+    public void save() {
         serialize(this.data, this.getDatabaseFile());
     }
 
@@ -137,7 +137,7 @@ public abstract class Database <T extends Serializable> {
             this.data = deserialize(file);
         } else {
             this.data = this.getDefaultData();
-            this.saveDatabase();
+            this.save();
         }
     }
 }

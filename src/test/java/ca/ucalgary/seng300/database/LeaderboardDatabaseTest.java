@@ -40,21 +40,25 @@ public class LeaderboardDatabaseTest {
     @Test
     void testUpdateLeaderboard() {
         ArrayList<PlayerStats> playerStatsList = createSamplePlayerStats();
-        leaderboardDatabase.updateLeaderboard(playerStatsList);
-
         Leaderboard leaderboard = leaderboardDatabase.getData();
-        assertEquals(3, leaderboard.getPlayerStatsMap().size());
-        assertEquals(1500, leaderboard.getPlayerStatsMap().get("player1").getEloRating());
-        assertEquals(1600, leaderboard.getPlayerStatsMap().get("player2").getEloRating());
-        assertEquals(1400, leaderboard.getPlayerStatsMap().get("player3").getEloRating());
+        leaderboard.updatePlayerStats(playerStatsList);
+        leaderboardDatabase.save();
+        
+        Leaderboard updatedLeaderboard = leaderboardDatabase.getData();
+        assertEquals(3, updatedLeaderboard.getPlayerStatsMap().size());
+        assertEquals(1500, updatedLeaderboard.getPlayerStatsMap().get("player1").getEloRating());
+        assertEquals(1600, updatedLeaderboard.getPlayerStatsMap().get("player2").getEloRating());
+        assertEquals(1400, updatedLeaderboard.getPlayerStatsMap().get("player3").getEloRating());
     }
 
     @Test
     void testTopKPlayers() {
         ArrayList<PlayerStats> playerStatsList = createSamplePlayerStats();
-        leaderboardDatabase.updateLeaderboard(playerStatsList);
+        Leaderboard leaderboard = leaderboardDatabase.getData();
+        leaderboard.updatePlayerStats(playerStatsList);
 
-        ArrayList<PlayerStats> top2Players = leaderboardDatabase.getTopPlayers(2);
+        ArrayList<PlayerStats> top2Players = leaderboard.getTopPlayers(2);
+
         assertEquals(2, top2Players.size());
         assertEquals("player2", top2Players.get(0).getPlayerID());
         assertEquals("player1", top2Players.get(1).getPlayerID());

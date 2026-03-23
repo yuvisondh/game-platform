@@ -7,24 +7,6 @@ import ca.ucalgary.seng300.platformcore.LobbyManager;
 public class LobbyDatabase extends Database<LobbyManager> {
     private LobbyDatabase() { super(Config.LOBBY_FILE); }
 
-    public void addLobby(Lobby lobby) {
-        LobbyManager lobbyManager = this.getData();
-        lobbyManager.createLobby(null);
-        this.saveDatabase();
-    }
-
-    public void removeLobby(Lobby lobby) {
-        LobbyManager lobbyManager = this.getData();
-        lobbyManager.removeLobby(null);
-        this.saveDatabase();
-    }
-
-    public void deleteLobby(Lobby lobby) {
-        LobbyManager lobbyManager = this.getData();
-        this.removeLobby(lobby);
-        lobbyManager.removeJoinCode(lobby.getJoinCode());
-    }
-
     @Override
     protected LobbyManager getDefaultData() {
         return LobbyManager.getInstance();
