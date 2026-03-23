@@ -2,6 +2,16 @@ package ca.ucalgary.seng300.network.message;
 
 import java.io.Serializable;
 
+import ca.ucalgary.seng300.platformcore.LobbyJoinResponse;
+
+/**
+ * An interface for all payloads sent between client and server.
+ * Organized into nested interfaces for different categories of messages.
+ *
+ * Payload types are categorized into Auth, Lobby, Game
+ * Each category has its own nested Request and Response interfaces (use the interface of payload.request and payload.response for type safety)
+ * There's an extra broadcast interface for requests that should be forwarded to other clients in the same lobby (e.g. game moves)
+ */
 public sealed interface Payload extends Serializable permits
     Payload.Auth, Payload.Lobby, Payload.Game,
     Payload.Request, Payload.Response
@@ -14,6 +24,10 @@ public sealed interface Payload extends Serializable permits
 
     non-sealed interface Response extends Payload {}
     
+
+    /*
+     * Auth payloads for login/logout/signup
+    */
     sealed interface Auth extends Payload permits Auth.Req, Auth.Res {
 
         sealed interface Req extends Auth, Request permits
@@ -33,23 +47,32 @@ public sealed interface Payload extends Serializable permits
         }
     }
 
+
+    /*
+     * Lobby payloads for creating/joining/listing game lobbies
+    */
     sealed interface Lobby extends Payload permits Lobby.Req, Lobby.Res {
 
         sealed interface Req extends Lobby, Request permits
-            Lobby.Req.Join, Lobby.Req.List
+            Lobby.Req.Join, Lobby.Req.List, Lobby.Req.Create
         {
+            record Create(String playerId) implements Req {}
             record Join(String lobbyId) implements Req {}
             record List() implements Req {}
         }
 
         sealed interface Res extends Lobby, Response permits
-            Lobby.Res.Join, Lobby.Res.List
+            Lobby.Res.Join, Lobby.Res.List, Lobby.Res.Create
         {
+            record Create(LobbyJoinResponse joinRes) implements Res {}
             record Join() implements Res {}
             record List(String[] lobbyIds) implements Res {}
         }
     }
 
+    /*
+     * Game payloads for handling game moves, states, and validation
+    */
     sealed interface Game extends Payload permits Game.Req, Game.Res {
         sealed interface Req extends Game, Request permits
             Game.Req.Move
@@ -70,5 +93,9 @@ public sealed interface Payload extends Serializable permits
         }
     }
 
+
+    /*
+     * Generic error response for any request that fails
+     */
     record Error(String message) implements Request, Response {}
 }
