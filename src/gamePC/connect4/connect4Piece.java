@@ -1,5 +1,7 @@
 package gamePC.connect4;
 
+import gamePC.Piece;
+
 public enum connect4Piece implements Piece {
     RED,
     YELLOW,

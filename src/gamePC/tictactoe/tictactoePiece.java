@@ -1,5 +1,7 @@
 package gamePC.tictactoe;
 
+import gamePC.Piece;
+
 public enum tictactoePiece implements Piece {
     X,
     O,

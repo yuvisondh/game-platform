@@ -1,6 +1,4 @@
 package gamePC;
-// Piece describes the pieces on board
-// will edit it later to make it for a generic case
 
 public class Board {
     private final int ROW_SIZE;
