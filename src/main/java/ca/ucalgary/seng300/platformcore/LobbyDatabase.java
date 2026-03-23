@@ -6,8 +6,8 @@ import java.io.Serializable;
 import java.util.HashMap;
 import java.util.HashSet;
 
-public class LobbyManager implements Serializable {
-    private static LobbyManager instance = null;
+public class LobbyDatabase implements Serializable {
+    private static LobbyDatabase instance = null;
 
     /**
      * A HashMap that maps each GameType to another HashMap, which maps lobby IDs
@@ -17,7 +17,7 @@ public class LobbyManager implements Serializable {
 
     private HashSet<String> usedJoinCodes;
 
-    private LobbyManager() {
+    private LobbyDatabase() {
         lobbiesByGameType = new HashMap<>();
         usedJoinCodes = new HashSet<>();
     }
@@ -27,9 +27,9 @@ public class LobbyManager implements Serializable {
         usedJoinCodes.clear();
     }
 
-    public static LobbyManager getInstance() {
+    public static LobbyDatabase getInstance() {
         if (instance == null) {
-            instance = new LobbyManager();
+            instance = new LobbyDatabase();
         }
         return instance;
     }

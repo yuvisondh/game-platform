@@ -1,19 +1,29 @@
 package ca.ucalgary.seng300.network.handler.server;
 
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Res;
+import ca.ucalgary.seng300.database.LobbyDatabase;
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Req;
 
 public class LobbyHandler implements Handler<Req, Res> {
+    private final LobbyDatabase lobbyManager;
+
+    public LobbyHandler(LobbyDatabase lobbyManager) {
+        this.lobbyManager = lobbyManager;
+    }
+    
     @Override
     public Res handle(Req req) {
         return switch (req) {
-            case Req.Join r -> LobbyHandler.joinLobbyHandler(r);
-            case Req.List r -> LobbyHandler.listLobbiesHandler(r);
+            case Req.Join r     -> joinLobbyHandler(r);
+            case Req.List r     -> listLobbiesHandler(r);
+            case Req.Create r   -> createLobbyHandler(r);
         };
     }
 
-    private static Res.Join joinLobbyHandler(Req.Join join) { return null; }
+    private Res.Join joinLobbyHandler(Req.Join join) { return null; }
 
-    private static Res.List listLobbiesHandler(Req.List list) { return null; }
+    private Res.List listLobbiesHandler(Req.List list) { return null; }
+
+    private Res.Create createLobbyHandler(Req.Create create) { return null; }
 }
 

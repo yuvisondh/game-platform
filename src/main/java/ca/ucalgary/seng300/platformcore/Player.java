@@ -1,6 +1,10 @@
 package ca.ucalgary.seng300.platformcore;
 
-public class Player {
+import java.io.Serializable;
+
+// Serializable just temporarily for account database
+// Tends to change
+public class Player implements Serializable {
     private PlayerState state;
     private String ID;
 

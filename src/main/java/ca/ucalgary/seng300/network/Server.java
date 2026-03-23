@@ -1,6 +1,10 @@
 package ca.ucalgary.seng300.network;
 
 import ca.ucalgary.seng300.Config;
+import ca.ucalgary.seng300.database.AccountDatabase;
+import ca.ucalgary.seng300.database.Database;
+import ca.ucalgary.seng300.database.LobbyDatabase;
+
 import java.io.*;
 import java.net.*;
 import java.util.Set;
@@ -21,7 +25,7 @@ import ca.ucalgary.seng300.network.message.Payload.Response;
 public class Server {
     private final Set<ObjectOutputStream> clients = ConcurrentHashMap.newKeySet();
     private final static Logger logger = Logging.getLogger("NetworkServer");
-    private final static MessageRouter router = new MessageRouter();
+    private final MessageRouter router = new MessageRouter();
 
     public Server() {
         try {
@@ -35,8 +39,11 @@ public class Server {
             logger.warning("Error determining server IP address: " + e.getMessage());
         }
 
-        router.register(new AuthHandler());
-        router.register(new LobbyHandler());
+        AccountDatabase accountDatabase = Database.getInstance(AccountDatabase.class);
+        LobbyDatabase lobbyDatabase = Database.getInstance(LobbyDatabase.class);
+
+        router.register(new AuthHandler(accountDatabase));
+        router.register(new LobbyHandler(lobbyDatabase));
         router.register(new ErrorHandler());
     }
 
