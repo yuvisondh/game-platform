@@ -4,9 +4,11 @@ import java.io.*;
 import java.net.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Logger;
+import java.util.Scanner;
 
 import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.logger.Logging;
+import ca.ucalgary.seng300.network.message.Payload;
 import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Response;
 
@@ -127,6 +129,10 @@ public class Client {
                 if (obj instanceof Response res) {
                     logger.info("Received response from server: " + res);
                 }
+                // Temporary just to test with console
+                if (obj instanceof Payload.Lobby.Res.ChatSync chat) {
+                    logger.info("Received chat message from server: " + chat.message());
+                }
             }
         } catch (IOException | ClassNotFoundException e) {
             logger.warning("Connection to server lost: " + e.getMessage());
@@ -163,5 +169,16 @@ public class Client {
         } else {
             client = new Client();
         }
+        Scanner sc = new Scanner(System.in);
+        while (true) {
+            String message = sc.nextLine();
+            if (message.equalsIgnoreCase("exit")) {
+                break;
+            }
+            Request req = new Payload.Lobby.Req.Chat("123", message);
+            client.send(req);
+        }
+        sc.close();
+        client.socket.close();
     }
 }

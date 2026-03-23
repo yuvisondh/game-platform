@@ -21,6 +21,7 @@ public sealed interface Payload extends Serializable permits
         String lobbyId();
         Response toOthersPayload();
     }
+    interface Sync extends Response {}
 
     non-sealed interface Response extends Payload {}
     
@@ -81,7 +82,7 @@ public sealed interface Payload extends Serializable permits
             record Join() implements Res {}
             record List(String[] lobbyIds) implements Res {}
             record Chat() implements Res {}
-            record ChatSync(String message) implements Res {}
+            record ChatSync(String message) implements Res, Sync {}
         }
     }
 
@@ -104,7 +105,7 @@ public sealed interface Payload extends Serializable permits
             Game.Res.Move, Game.Res.MoveSync
         {
             record Move() implements Res {}
-            record MoveSync(String move) implements Res {}
+            record MoveSync(String move) implements Res, Sync {}
         }
     }
 

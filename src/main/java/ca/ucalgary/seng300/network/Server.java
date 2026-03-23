@@ -121,8 +121,9 @@ public class Server {
                 logger.info("Received: " + req);
                 Response res = router.route(req);
                 send(out, res);
-                if (res instanceof Broadcast) {
-                    Broadcast b = (Broadcast) res;
+                if (req instanceof Broadcast) {
+                    logger.info("Detected broadcast request, forwarding to other clients in the lobby...");
+                    Broadcast b = (Broadcast) req;
                     broadcast(b.lobbyId(), b.toOthersPayload(), out);
                 }
             }

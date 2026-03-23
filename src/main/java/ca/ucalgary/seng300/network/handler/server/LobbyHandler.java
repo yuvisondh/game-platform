@@ -27,6 +27,8 @@ public class LobbyHandler implements Handler<Req, Res> {
 
     private Res.Create createLobbyHandler(Req.Create create) { return null; }
 
-    private Res.Chat chatMessageHandler(Req.Chat chat) { return null; }
+    private Res.Chat chatMessageHandler(Req.Chat chat) {
+        return new Res.Chat();
+    }
 }
 
