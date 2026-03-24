@@ -1,7 +1,10 @@
 package ca.ucalgary.seng300.network.message;
 
+import java.util.function.Consumer;
+
 import ca.ucalgary.seng300.network.handler.client.ClientHandler;
 import ca.ucalgary.seng300.network.message.Payload.Response;
+import ca.ucalgary.seng300.network.message.Payload.Request;
 
 public class ClientRouter extends AbstractRouter<ClientHandler<?>> {
     public void validateAll(){
@@ -20,6 +23,12 @@ public class ClientRouter extends AbstractRouter<ClientHandler<?>> {
     @SuppressWarnings("unchecked")
     public <H extends ClientHandler<?>> H getHandler(Class<H> type) {
         return (H) handlers.get(type);
+    }
+    
+    public void wireAll(Consumer<Request> sender) {
+        for (ClientHandler<?> h : handlers.values()) {
+            h.setSender(sender);
+        }
     }
 }
 

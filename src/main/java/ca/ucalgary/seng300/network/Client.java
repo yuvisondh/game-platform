@@ -38,6 +38,8 @@ public class Client {
 
     private void registerRouters() {
         this.router.register(new GameHandler());
+
+        this.router.wireAll(this::send);
     }
 
     private InetAddress discoverServerBroadcast() throws IOException {

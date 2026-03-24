@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 
 import ca.ucalgary.seng300.network.message.Payload.Game.Res;
 
-public class GameHandler implements ClientHandler<Res>{
+public class GameHandler extends ClientHandler<Res>{
     private Consumer<Res.Move>     onMove;
     private Consumer<Res.MoveSync> onMoveSync;
     private Consumer<Res.Error>    onError;
