@@ -11,15 +11,16 @@ import java.util.HashMap;
 // TODO organize file structure and clean up / organize the GameValidation class (separating by helper functions, the main functions, etc...)
 
 /**
- * GameValidation: Central logic unit for move and win validaion
+ * GameValidation: Central logic unit for move and win validation
  */
 
 public class GameValidation {
 
     //---MAIN---VALIDATORS---
 
-    // description TODO
+    // Coordinates Validation Pipeline to check if a specific game move is legal
     public MoveValidationResult validateMove(GameType gameType, GameState gameState, int currentPlayerID, GameMove move) {
+
         // UNIVERSAL CHECKS
 
         // 1.) Turn Authorization CHECK / TODO
@@ -27,6 +28,7 @@ public class GameValidation {
         // 2.) Universal Bounds Check
         if (!isWithinBounds(gameState, move))   // error code if user tries to place move out of bounds
             return new MoveValidationResult(false, ValidationErrorCode.OUT_OF_BOUNDS, "This move is out of bounds");
+
         // 3.) Universal Cell Occupancy Check
         if (isCellOccupied(gameState, move)) {   // error code if user tries to place move in an occupied cell
             return new MoveValidationResult(false, ValidationErrorCode.CELL_OCCUPIED, "This cell is already taken");
@@ -34,9 +36,10 @@ public class GameValidation {
 
         // GAME SPECIFIC ROUTING
 
-        // 4.) TIC TAC TOE CHECK (no extra checks required)
+        // 4.) TIC-TAC-TOE CHECK (no extra checks required)
         if (gameType == GameType.TIC_TAC_TOE) { //
             return new MoveValidationResult(true, null, "Move Accepted");
+
         // 5.) CONNECT 4 CHECK
         } else if (gameType == GameType.CONNECT_4) {
             return validateConnect4Gravity(gameState, move);
@@ -45,19 +48,25 @@ public class GameValidation {
 
     }
 
-    // description TODO
+    // Coordinates Validation Pipeline to identify a winner or confirmation of a draw during terminal state checks
     public WinValidationResult validateWin(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
         WinValidationResult result;
-        //determine which game rule to apply based on gamestate
+
+        // GAME SPECIFIC ROUTING
+
+        // 1.) TIC-TAC-TOE CHECK
         if (gameState.getGameType() == GameType.TIC_TAC_TOE) {
             result = checkTicTacToeWin(gameState, playerIDToPiece);
+        // 2.) CONNECT 4 CHECK
         } else if (gameState.getGameType() == GameType.CONNECT_4) {
             result = checkConnect4Win(gameState, playerIDToPiece);
         } else {
             // no known gametype
             return new WinValidationResult(false, -1);
         }
-        //check if there's no winner and if board is full
+        // UNIVERSAL CHECKS
+
+        // 3.) DRAW CHECK
         if (!result.hasWinner() && isBoardFull(gameState.getGameBoard())) {
             return new WinValidationResult(false, -1);
         }
@@ -68,7 +77,7 @@ public class GameValidation {
 
     //--- GENERAL---HELPERS ---
 
-    // description TODO
+    // Checks if target row and column indices of a move exists within the current game board array
     private boolean isWithinBounds(GameState gameState, GameMove move) {
         GamePiece[][] board = gameState.getGameBoard();
         int r = move.getDestination().getRow(); // r is destination's row
@@ -76,7 +85,7 @@ public class GameValidation {
         return (r >= 0 && r < board.length && c >= 0 && c < board[0].length); // check if it is within the parameters of the gameBoard
     }
 
-    // description TODO
+    // Checks if the specific coordinates on the gameboard to make sure the target space is empty
     private boolean isCellOccupied(GameState gameState, GameMove move) {
         GamePiece[][] board = gameState.getGameBoard();
         // return true if clicked cell isn't empty
@@ -85,7 +94,7 @@ public class GameValidation {
 
     // TODO works but we need to change it. needs fixing and may require changes where they are called as well
 
-    // description TODO
+    // Performs reverse lookup in the hashmap to link winning game piece symbol to the player who placed it
     private int getPlayerFromPiece(GamePiece gamePiece, HashMap<Integer, GamePiece> playerIDToPiece) {
         // find player id associated with the piece (from hashmap)
         // hashmap lookup of keys
@@ -100,7 +109,7 @@ public class GameValidation {
         return -1; // safety
     }
 
-    // description TODO
+    // Checks every cell on the board to see if any legal moves remain, if not then the game has reached a draw
     private boolean isBoardFull(GamePiece[][] board) {
         // going through each row and checking each cell's piece (if it's an empty gamepiece then board isn't full)
         for (GamePiece[] row : board) {
@@ -115,7 +124,7 @@ public class GameValidation {
 
     // ---TIC-TAC-TOE---HELPERS---
 
-    // description TODO
+    // Checks 3x3 grid for any horizontal, vertical, or diagonal sequence of 3 in a row matching (not empty) pieces
     private WinValidationResult checkTicTacToeWin(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
         GamePiece[][] board = gameState.getGameBoard();
         // check row n columns
@@ -140,7 +149,7 @@ public class GameValidation {
 
     // ---CONNECT-4---HELPERS---
 
-    // description TODO
+    // Verifies Connect 4 piece is being placed in the lowest possible row of a column (whether at the bottom or right on top of another piece)
     private MoveValidationResult validateConnect4Gravity(GameState gameState, GameMove move) {
         int r = move.getDestination().getRow();
         int c = move.getDestination().getColumn();
@@ -152,7 +161,7 @@ public class GameValidation {
         return new MoveValidationResult(true, null, "Move Accepted");
     }
 
-    // description TODO
+    // Checks 6x7 grid for any horizontal, vertical, or diagonal sequence of 4 in a row matching (not empty) pieces
     private WinValidationResult checkConnect4Win(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
         GamePiece[][] board = gameState.getGameBoard();
         int rows = board.length;
