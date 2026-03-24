@@ -7,5 +7,36 @@ import java.util.HashMap;
 
 import static org.junit.jupiter.api.Assertions.*;
 class GameValidationTest {
-  
+
+    private GameValidation gameValidation;
+
+    private GamePiece[][] emptyBoard(int rows, int columns) {
+        GamePiece[][] board = new GamePiece[rows][columns];
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < columns; j++) {
+                board[i][j] = GamePiece.EMPTY;
+            }
+        }
+        return board;
+    }
+
+    private HashMap<Integer, GamePiece> ticTacToePlayers() {
+        HashMap<Integer, GamePiece> players = new HashMap<>();
+        players.put(1, GamePiece.O);
+        players.put(2, GamePiece.X);
+        return players;
+    }
+
+    private HashMap<Integer, GamePiece> connect4Players() {
+        HashMap<Integer, GamePiece> players = new HashMap<>();
+        players.put(1, GamePiece.RED);
+        players.put(2, GamePiece.YELLOW);
+        return players;
+    }
+
+    private GameState newGameState(GameType gameType, int[] playerIDs, HashMap<Integer, GamePiece> players, GamePiece[][] board) {
+        return new GameState(gameType, playerIDs, players, board);
+    }
+
+    
 }
