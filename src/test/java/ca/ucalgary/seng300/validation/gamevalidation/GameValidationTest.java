@@ -38,5 +38,8 @@ class GameValidationTest {
         return new GameState(gameType, playerIDs, players, board);
     }
 
-    
+    @BeforeEach
+    void testSetUp() {
+        gameValidation = new GameValidation();
+    }
 }
