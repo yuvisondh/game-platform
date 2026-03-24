@@ -1,4 +1,6 @@
-package ca.ucalgary.seng300.validation.gamevalidation;
+package ca.ucalgary.seng300.validation.gamevalidation.results;
+
+import ca.ucalgary.seng300.validation.gamevalidation.enums.ValidationErrorCode;
 
 public class MoveValidationResult {
 

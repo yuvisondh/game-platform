@@ -1,5 +1,9 @@
 package ca.ucalgary.seng300.validation.gamevalidation;
 
+import ca.ucalgary.seng300.validation.gamevalidation.enums.*;
+import ca.ucalgary.seng300.validation.gamevalidation.stubs.*;
+import ca.ucalgary.seng300.validation.gamevalidation.results.*;
+
 import java.util.HashMap;
 
 // TODO setup J UNIT, create test cases (for rough draft and final draft), fix any errors within code, make code higher quality/more efficient
