@@ -20,13 +20,13 @@ public class PostGameResultsBridge {
 
     // Called from JavaScript - handles rematch
     public void rematch() {
-        // Will call: lobby.requestRematch(playerID)
+        // TODO: lobby.requestRematch(playerID)
         System.out.println("Rematch requested - stub");
     }
 
     // Called from JavaScript - handles return to lobby
     public void returnToLobby() {
-        // Will call: lobby.returnLobby(playerID)
+        // TODO: lobby.returnLobby(playerID)
         // Then navigate to Timur's LobbyView
         System.out.println("Return to lobby - stub");
         navigateTo("index.html");
@@ -34,7 +34,7 @@ public class PostGameResultsBridge {
 
     // Called from JavaScript - handles return to dashboard
     public void returnToDashboard() {
-        // Will call: lobby.returnDashboard(playerID)
+        // TODO: lobby.returnDashboard(playerID)
         // Then navigate to Sunny's DashboardView
         System.out.println("Return to dashboard - stub");
         navigateTo("index.html");

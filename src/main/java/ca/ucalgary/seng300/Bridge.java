@@ -23,8 +23,9 @@ public class Bridge {
     }
 
     public void setUsername(String username){
-        //call function from platform core to get username
-        engine.executeScript("updateDashboardUI('" + username + "')");    }
+        // call function from platform core to get username
+        engine.executeScript("updateDashboardUI('" + username + "')");
+    }
 
     // Called from JavaScript
     public void log(String message) {

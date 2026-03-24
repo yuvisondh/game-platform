@@ -21,6 +21,7 @@ public class MainApp extends Application {
             engine.load(url);
         } catch (Exception e) {
             url = getClass().getResource("/ca/ucalgary/seng300/views/404.html").toExternalForm();
+            engine.load(url);
             System.err.println("File not found.");
             // call error handler and try again
         }
