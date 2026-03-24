@@ -42,4 +42,6 @@ class GameValidationTest {
     void testSetUp() {
         gameValidation = new GameValidation();
     }
+
+    // TODO: CREATE BASIC TESTS LIKE VALID MOVES (FOR EACH GAME), OUT OF BOUNDS CHECKS, CHECKING FOR WINNER, VALID MOVE SEQUENCES, ETC
 }
