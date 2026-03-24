@@ -9,7 +9,7 @@ import ca.ucalgary.seng300.database.LobbyDatabase;
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Req;
 import ca.ucalgary.seng300.network.message.Payload.Error;
 
-public class LobbyHandler implements Handler<Req, Res> {
+public class LobbyHandler implements ServerHandler<Req, Res> {
     private final LobbyDatabase lobbyDatabase;
 
     public LobbyHandler(LobbyDatabase lobbyDatabase) {

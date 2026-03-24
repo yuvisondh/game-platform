@@ -5,7 +5,7 @@ import ca.ucalgary.seng300.logger.Logging;
 
 import java.util.logging.Logger;
 
-public class ErrorHandler implements Handler<Error, Error> {
+public class ErrorHandler implements ServerHandler<Error, Error> {
     private static final Logger logger = Logging.getLogger("ErrorHandler");
 
     @Override

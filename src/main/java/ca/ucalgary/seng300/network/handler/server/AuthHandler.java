@@ -4,7 +4,7 @@ import ca.ucalgary.seng300.network.message.Payload.Auth.Res;
 import ca.ucalgary.seng300.database.AccountDatabase;
 import ca.ucalgary.seng300.network.message.Payload.Auth.Req;
 
-public class AuthHandler implements Handler<Req, Res> {
+public class AuthHandler implements ServerHandler<Req, Res> {
     private final AccountDatabase accountDatabase;
     
     public AuthHandler(AccountDatabase accountDatabase) {

@@ -17,7 +17,7 @@ import ca.ucalgary.seng300.logger.Logging;
 import ca.ucalgary.seng300.network.handler.server.AuthHandler;
 import ca.ucalgary.seng300.network.handler.server.ErrorHandler;
 import ca.ucalgary.seng300.network.handler.server.LobbyHandler;
-import ca.ucalgary.seng300.network.message.MessageRouter;
+import ca.ucalgary.seng300.network.message.ServerRouter;
 import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Broadcast;
 import ca.ucalgary.seng300.network.message.Payload.Response;
@@ -25,7 +25,7 @@ import ca.ucalgary.seng300.network.message.Payload.Response;
 public class Server {
     private final Set<ObjectOutputStream> clients = ConcurrentHashMap.newKeySet();
     private final static Logger logger = Logging.getLogger("NetworkServer");
-    private final MessageRouter router = new MessageRouter();
+    private final ServerRouter router = new ServerRouter();
 
     public Server() {
         try {
