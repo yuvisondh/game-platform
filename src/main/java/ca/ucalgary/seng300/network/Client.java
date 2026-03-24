@@ -8,6 +8,8 @@ import java.util.Scanner;
 
 import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.logger.Logging;
+import ca.ucalgary.seng300.network.handler.client.GameHandler;
+import ca.ucalgary.seng300.network.message.ClientRouter;
 import ca.ucalgary.seng300.network.message.Payload;
 import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Response;
@@ -16,26 +18,29 @@ public class Client {
     private Socket socket;
     private ObjectOutputStream out;
     private final static Logger logger = Logging.getLogger("NetworkClient");
+    private final InetAddress serverAddress;
 
-    public Client(String serverIP) {
-        try {
-            InetAddress serverAddr = InetAddress.getByName(serverIP);
-            connect(serverAddr);
-        } catch (UnknownHostException e) {
-            logger.severe("Invalid server IP address: " + e.getMessage());
-        }
+    public final ClientRouter router = new ClientRouter();
+
+    public Client(String serverIP) throws UnknownHostException {
+        this.serverAddress = InetAddress.getByName(serverIP);
+        registerRouters();
     }
 
-    public Client() {
-        try {
-            InetAddress serverAddr = discoverServerSubnetScan();
-            connect(serverAddr);
-        } catch (IOException e) {
-            logger.severe("Failed to discover or connect to server: " + e.getMessage());
-        }
+    public Client() throws IOException {
+        this.serverAddress = switch (Config.DISCOVERY_METHOD) {
+            case BROADCAST      -> discoverServerBroadcast();
+            case SUBNET_SCAN    -> discoverServerSubnetScan();
+            case MULTICAST      -> throw new UnsupportedOperationException("Multicast discovery not implemented yet");
+        };
+        registerRouters();
     }
 
-    public InetAddress discoverServerBroadcast() throws IOException {
+    private void registerRouters() {
+        this.router.register(new GameHandler());
+    }
+
+    private InetAddress discoverServerBroadcast() throws IOException {
         // We need to find the server ip
         try (DatagramSocket udp = new DatagramSocket()) {
             udp.setBroadcast(true);
@@ -68,7 +73,7 @@ public class Client {
         }
     }
 
-    public InetAddress discoverServerSubnetScan() throws IOException {
+    private InetAddress discoverServerSubnetScan() throws IOException {
         try (DatagramSocket udp = new DatagramSocket()) {
             udp.setSoTimeout(5000);
 
@@ -139,11 +144,13 @@ public class Client {
         }
     }
 
-    public void connect(InetAddress serverAddr) {
+    public void connect() {
         try {
-            socket = new Socket(serverAddr, Config.GAME_PORT);
+            socket = new Socket(this.serverAddress, Config.GAME_PORT);
             out = new ObjectOutputStream(socket.getOutputStream());
-            logger.info("Connected to server at " + serverAddr);
+            logger.info("Connected to server at " + this.serverAddress);
+
+            this.router.validateAll();
 
             // Listen to response from server and update state or do something
             new Thread(this::handleServerMessage, "tcp-listener").start();

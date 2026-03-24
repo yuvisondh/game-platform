@@ -25,24 +25,27 @@ public class GameHandler implements ClientHandler<Res>{
 
 	private void handleMove(Res.Move move) {
 	    // Our request success, we can update the game state now
+	    if (Objects.isNull(onMove)) throw new IllegalStateException("No callback for move");
 	    onMove.accept(move);
     }
 
     private void handleMoveSync(Res.MoveSync moveSync) {
         // Another player made a move, we can update the game state now
+        if (Objects.isNull(onMoveSync)) throw new IllegalStateException("No callback for move sync");
         onMoveSync.accept(moveSync);
     }
 
     private void handleError(Res.Error error) {
         // Something went wrong with our request, we can show an error message to the user
+        if (Objects.isNull(onError)) throw new IllegalStateException("No callback for error");
         onError.accept(error);
     }
 
 	@Override
 	public void validate() {
-	    Objects.requireNonNull(onMove,      "onMove callback must be set");
-	    Objects.requireNonNull(onMoveSync,  "onMoveSync callback must be set");
-        Objects.requireNonNull(onError,     "onError callback must be set");
+	    Objects.requireNonNull(onMove,      "Move callback must be set");
+	    Objects.requireNonNull(onMoveSync,  "Move sync callback must be set");
+	    Objects.requireNonNull(onError,     "Error callback must be set");
 	}
 }
 

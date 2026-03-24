@@ -9,8 +9,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public abstract class AbstractRouter<H>{
-    private final Map<Class<?>, H> handlers = new HashMap<>();
-    private final static Logger logger = Logging.getLogger("MessageRouter");
+    protected final Map<Class<?>, H> handlers = new HashMap<>();
+    protected final static Logger logger = Logging.getLogger("MessageRouter");
 
     public void register(H handler) {
         Type generic = ((ParameterizedType) handler

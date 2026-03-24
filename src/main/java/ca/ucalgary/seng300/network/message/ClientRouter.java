@@ -1,14 +1,13 @@
 package ca.ucalgary.seng300.network.message;
 
 import ca.ucalgary.seng300.network.handler.client.ClientHandler;
-import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Response;
 
 public class ClientRouter extends AbstractRouter<ClientHandler<?>> {
-    @Override
-    public void register(ClientHandler<?> handler) {
-        handler.validate();
-        super.register(handler);
+    public void validateAll(){
+        for (ClientHandler<?> h : handlers.values()) {
+            h.validate();
+        }
     }
     
     @SuppressWarnings("unchecked")
@@ -16,6 +15,11 @@ public class ClientRouter extends AbstractRouter<ClientHandler<?>> {
         ClientHandler<Response> h = (ClientHandler<Response>) resolveUnknown(res.getClass());
         if (h == null) throw new IllegalStateException("No handler: " + res.getClass());
         h.handle(res);
+    }
+
+    @SuppressWarnings("unchecked")
+    public <H extends ClientHandler<?>> H getHandler(Class<H> type) {
+        return (H) handlers.get(type);
     }
 }
 
