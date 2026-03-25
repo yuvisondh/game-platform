@@ -36,13 +36,13 @@ public class EloMatchmaking implements MatchMakerStrategy
             return Optional.empty();
         }
 
-        for (int i = 0; i < size - 1; i ++)
+        for (int i = 0; i < size; i ++)
         {
             QueueEntry entry1 = queueSnapshot.get(i);
             Player player1 = entry1.getPlayer();
             int allowedDiff = computeAllowedDiff(entry1.getWaitSeconds());
 
-            for (int j = 0; j < size - 1; j++)
+            for (int j = i + 1; j < size; j++)
             {
                 QueueEntry entry2 = queueSnapshot.get(j);
                 Player player2 = entry2.getPlayer();
