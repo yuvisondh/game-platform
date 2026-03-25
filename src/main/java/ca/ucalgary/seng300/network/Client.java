@@ -146,13 +146,20 @@ public class Client {
         }
     }
 
+    // Default to validate before connect
     public void connect() {
+        connect(false);
+    }
+
+    public void connect(Boolean skipValidation) {
         try {
             socket = new Socket(this.serverAddress, Config.GAME_PORT);
             out = new ObjectOutputStream(socket.getOutputStream());
             logger.info("Connected to server at " + this.serverAddress);
 
-            this.router.validateAll();
+            if (!skipValidation) {
+                this.router.validateAll();
+            }
 
             // Listen to response from server and update state or do something
             new Thread(this::handleServerMessage, "tcp-listener").start();

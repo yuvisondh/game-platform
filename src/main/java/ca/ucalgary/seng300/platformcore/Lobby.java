@@ -142,4 +142,8 @@ public class Lobby {
     }
     this.returnDashboard(playerMap.get(playerID));
   }
+
+  public Boolean hasPlayer(String playerID) {
+    return playerMap.containsKey(playerID);
+  }
 }

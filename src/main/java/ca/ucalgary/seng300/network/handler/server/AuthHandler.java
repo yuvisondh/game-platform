@@ -1,11 +1,17 @@
 package ca.ucalgary.seng300.network.handler.server;
 
-import ca.ucalgary.seng300.network.message.Payload.Auth.Res;
+import java.util.function.Consumer;
+
 import ca.ucalgary.seng300.database.AccountDatabase;
 import ca.ucalgary.seng300.network.message.Payload.Auth.Req;
+import ca.ucalgary.seng300.network.message.Payload.Auth.Res;
+import ca.ucalgary.seng300.platformcore.Player;
 
 public class AuthHandler implements ServerHandler<Req, Res> {
     private final AccountDatabase accountDatabase;
+    private Consumer<Player> onLogin;
+
+    public void setOnLogin(Consumer<Player> cb) { this.onLogin = cb; }
     
     public AuthHandler(AccountDatabase accountDatabase) {
         this.accountDatabase = accountDatabase;

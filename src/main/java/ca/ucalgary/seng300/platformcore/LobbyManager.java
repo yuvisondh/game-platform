@@ -27,6 +27,16 @@ public class LobbyManager implements Serializable {
         usedJoinCodes.clear();
     }
 
+    public Boolean IsPlayerInLobby(String lobbyID, String playerId) {
+        for (HashMap<String, Lobby> lobbies : lobbiesByGameType.values()) {
+            if (lobbies.containsKey(lobbyID)) {
+                Lobby lobby = lobbies.get(lobbyID);
+                return lobby.hasPlayer(playerId);
+            }
+        }
+        return false;
+    }
+
     public LobbyJoinResponse joinLobby(Player player, String lobbyID, GameType gameType, String joinCode) {
         if (!lobbiesByGameType.containsKey(gameType) || !lobbiesByGameType.get(gameType).containsKey(lobbyID)) {
             return new LobbyJoinResponse(false, "Lobby not found", LobbyResponseType.FAILURE);

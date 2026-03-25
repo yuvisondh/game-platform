@@ -20,11 +20,6 @@ public class ClientRouter extends AbstractRouter<ClientHandler<?>> {
         h.handle(res);
     }
 
-    @SuppressWarnings("unchecked")
-    public <H extends ClientHandler<?>> H getHandler(Class<H> type) {
-        return (H) handlers.get(type);
-    }
-    
     public void wireAll(Consumer<Request> sender) {
         for (ClientHandler<?> h : handlers.values()) {
             h.setSender(sender);

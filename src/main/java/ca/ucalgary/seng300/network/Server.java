@@ -18,12 +18,13 @@ import ca.ucalgary.seng300.network.handler.server.AuthHandler;
 import ca.ucalgary.seng300.network.handler.server.ErrorHandler;
 import ca.ucalgary.seng300.network.handler.server.LobbyHandler;
 import ca.ucalgary.seng300.network.message.ServerRouter;
+import ca.ucalgary.seng300.platformcore.LobbyManager;
 import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Broadcast;
 import ca.ucalgary.seng300.network.message.Payload.Response;
 
 public class Server {
-    private final Set<ObjectOutputStream> clients = ConcurrentHashMap.newKeySet();
+    private final Set<ClientData> clients = ConcurrentHashMap.newKeySet();
     private final static Logger logger = Logging.getLogger("NetworkServer");
     private final ServerRouter router = new ServerRouter();
 
@@ -58,9 +59,13 @@ public class Server {
     }
 
     private void broadcast(String lobbyId, Response payload, ObjectOutputStream exclude) {
-        for (ObjectOutputStream client : clients) {
-            if (client != exclude) {
-                try { send(client, payload); }
+        LobbyManager lobbyManager = Database.getInstance(LobbyDatabase.class).getData();
+        for (ClientData client : clients) {
+            if (
+                client.getOutStream() != exclude &&
+                lobbyManager.IsPlayerInLobby(lobbyId, client.getPlayer().getID())
+            ) {
+                try { send(client.getOutStream(), payload); }
                 catch (IOException e) { logger.warning("Failed to broadcast to a client"); }
             }
         }
@@ -107,11 +112,18 @@ public class Server {
     }
 
     private void handleClient(Socket client) {
-        try (
-            ObjectOutputStream out = new ObjectOutputStream(client.getOutputStream());
-            ObjectInputStream in = new ObjectInputStream(client.getInputStream())
-        ) {
-            clients.add(out);
+        ObjectOutputStream out = null;
+        ObjectInputStream in = null;
+        try {
+            in = new ObjectInputStream(client.getInputStream());
+            out = new ObjectOutputStream(client.getOutputStream());
+            ClientData clientData = new ClientData(out);
+            AuthHandler authHandler = router.getHandler(AuthHandler.class);
+            authHandler.setOnLogin(player -> {
+                clientData.setPlayer(player);
+            });
+
+            clients.add(clientData);
             Object obj;
             while ((obj = in.readObject()) != null) {
                 if (!(obj instanceof Request req)){
@@ -131,6 +143,12 @@ public class Server {
             logger.info("Client disconnected: " + client.getInetAddress());
         } catch (Exception e) {
             e.printStackTrace();
+        } finally {
+            if (out != null) {
+                final ObjectOutputStream outFinal = out;
+                clients.removeIf(c -> c.getOutStream() == outFinal);
+            }
+            try { client.close(); } catch (IOException e) {}
         }
     }
 

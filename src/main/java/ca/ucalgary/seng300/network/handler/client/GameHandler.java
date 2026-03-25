@@ -18,29 +18,14 @@ public class GameHandler extends ClientHandler<Res>{
 	@Override
 	public void handle(Res serverResponse) {
 		switch (serverResponse) {
-            case Res.Move r     -> handleMove(r);
-            case Res.MoveSync r -> handleMoveSync(r);
-            case Res.Error e    -> handleError(e);
+            case Res.Move r     -> onMove.accept(r);
+            case Res.MoveSync r -> onMoveSync.accept(r);
+            case Res.Error e    -> onError.accept(e);
         }
 	}
 
 	public void playMove(String lobbyId, String move) {
         this.sender.accept(new Req.Move(lobbyId, move));
-    }
-
-	private void handleMove(Res.Move move) {
-	    // Our request success, we can update the game state now
-	    onMove.accept(move);
-    }
-
-    private void handleMoveSync(Res.MoveSync moveSync) {
-        // Another player made a move, we can update the game state now
-        onMoveSync.accept(moveSync);
-    }
-
-    private void handleError(Res.Error error) {
-        // Something went wrong with our request, we can show an error message to the user
-        onError.accept(error);
     }
 
 	@Override
