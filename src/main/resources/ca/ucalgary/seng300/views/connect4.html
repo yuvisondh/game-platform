@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connect 4</title>
+    <link rel="stylesheet" href="connect4.css">
+</head>
+<body>
+
+<h1>Connect 4</h1>
+
+<!-- Win Banner -->
+<div id="win-banner">
+    <div class="dot"></div>
+    <span id="win-text">Red wins!</span>
+</div>
+
+<div class="game-layout">
+
+    <!-- p1 -->
+    <div class="player-card active" id="player-one-card">
+        <div class="card-top">
+            <div class="card-left">
+                <div class="avatar player-one-avatar">R</div>
+                <div>
+                    <div class="player-name">Player One</div>
+                    <div class="player-elo">ELO 1200</div>
+                </div>
+            </div>
+            <div class="timer">05:00</div>
+        </div>
+
+        <div class="moves-played">
+            <span class="player-one-icon">●</span>
+            <span>0 moves played</span>
+        </div>
+    </div>
+
+    <!-- Board -->
+    <div class="board-wrap">
+        <div class="board" id="board">
+            <!-- Row 0 -->
+            <div class="cell" data-row="0" data-col="0"></div>
+            <div class="cell" data-row="0" data-col="1"></div>
+            <div class="cell" data-row="0" data-col="2"></div>
+            <div class="cell" data-row="0" data-col="3"></div>
+            <div class="cell" data-row="0" data-col="4"></div>
+            <div class="cell" data-row="0" data-col="5"></div>
+            <div class="cell" data-row="0" data-col="6"></div>
+
+            <!-- Row 1 -->
+            <div class="cell" data-row="1" data-col="0"></div>
+            <div class="cell" data-row="1" data-col="1"></div>
+            <div class="cell" data-row="1" data-col="2"></div>
+            <div class="cell" data-row="1" data-col="3"></div>
+            <div class="cell" data-row="1" data-col="4"></div>
+            <div class="cell" data-row="1" data-col="5"></div>
+            <div class="cell" data-row="1" data-col="6"></div>
+
+            <!-- Row 2 -->
+            <div class="cell" data-row="2" data-col="0"></div>
+            <div class="cell" data-row="2" data-col="1"></div>
+            <div class="cell" data-row="2" data-col="2"></div>
+            <div class="cell" data-row="2" data-col="3"></div>
+            <div class="cell" data-row="2" data-col="4"></div>
+            <div class="cell" data-row="2" data-col="5"></div>
+            <div class="cell" data-row="2" data-col="6"></div>
+
+            <!-- Row 3 -->
+            <div class="cell" data-row="3" data-col="0"></div>
+            <div class="cell" data-row="3" data-col="1"></div>
+            <div class="cell" data-row="3" data-col="2"></div>
+            <div class="cell" data-row="3" data-col="3"></div>
+            <div class="cell" data-row="3" data-col="4"></div>
+            <div class="cell" data-row="3" data-col="5"></div>
+            <div class="cell" data-row="3" data-col="6"></div>
+
+            <!-- Row 4 -->
+            <div class="cell" data-row="4" data-col="0"></div>
+            <div class="cell" data-row="4" data-col="1"></div>
+            <div class="cell" data-row="4" data-col="2"></div>
+            <div class="cell" data-row="4" data-col="3"></div>
+            <div class="cell" data-row="4" data-col="4"></div>
+            <div class="cell" data-row="4" data-col="5"></div>
+            <div class="cell" data-row="4" data-col="6"></div>
+
+            <!-- Row 5 -->
+            <div class="cell" data-row="5" data-col="0"></div>
+            <div class="cell" data-row="5" data-col="1"></div>
+            <div class="cell" data-row="5" data-col="2"></div>
+            <div class="cell" data-row="5" data-col="3"></div>
+            <div class="cell" data-row="5" data-col="4"></div>
+            <div class="cell" data-row="5" data-col="5"></div>
+            <div class="cell" data-row="5" data-col="6"></div>
+        </div>
+    </div>
+
+        </div>
+
+
+<!-- Buttons -->
+<div class="buttons">
+
+</div>
+
+</body>
+</html>
