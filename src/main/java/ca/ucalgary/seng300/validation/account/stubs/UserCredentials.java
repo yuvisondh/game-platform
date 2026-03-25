@@ -24,8 +24,4 @@ public class UserCredentials {
     public long getLastValidationTime() {
         return lastValidationTime;
     }
-
-    private void updateValidationTime() {
-        this.lastValidationTime = System.currentTimeMillis();
-    }
 }

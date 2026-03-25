@@ -12,4 +12,12 @@ public class OperationResult {
         this.message = message;
         this.errorCode = errorCode;
     }
+
+    public static OperationResult success() {
+        return new OperationResult(true, null, null);
+    }
+
+    public static OperationResult failure(String message, AccountErrorCode errorCode) {
+        return new OperationResult(false, message, errorCode);
+    }
 }

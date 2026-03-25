@@ -9,21 +9,20 @@ public class AccountCreationResult extends OperationResult {
     public userProfile userProfile;
 
     private AccountCreationResult(boolean success, String message, AccountErrorCode errorCode,
-                                  String token, userProfile userProfile) {
+                                  String userID, String token, userProfile userProfile) {
         super(success, message, errorCode);
-        this.token= token;
+        this.userID = userID;
+        this.token = token;
         this.userProfile = userProfile;
-        this.userID =(userProfile != null) ? userProfile.userID : null;
     }
 
     // its called on happy path: AccountCreationResult.success(token,profile)
-    public static AccountCreationResult success(String token, userProfile profile) {
-        return new AccountCreationResult(true, "Account created successfully.",
-                null, token, profile);
+    public static AccountCreationResult success(String userID, String token, userProfile userProfile) {
+        return new AccountCreationResult(true, "Account created successfully.", null, userID, token, userProfile);
     }
 
     // its called on failure: AccountCreationResult.failure(errorCode,message)
     public static AccountCreationResult failure(AccountErrorCode errorCode, String message) {
-        return new AccountCreationResult(false, message, errorCode, null, null);
+        return new AccountCreationResult(false, message, errorCode, null, null, null);
     }
 }

@@ -7,6 +7,8 @@ import ca.ucalgary.seng300.validation.account.stubs.CredentialsStoreStub;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import ca.ucalgary.seng300.validation.account.stubs.TokenManager;
 import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
+import ca.ucalgary.seng300.validation.account.stubs.userProfile;
+
 
 import java.security.MessageDigest;
 import java.util.regex.Pattern;
@@ -188,7 +190,7 @@ public class AccountValidation {
     // Private helpers
 
     // Looks up credentials by username. Returns null if not found.
-    private UserCredentials getUserCredentials(String username) {
+    public UserCredentials getUserCredentials(String username) {
         return credentialsStore.getCredentials(username);
     }
 
@@ -232,9 +234,7 @@ public class AccountValidation {
         return new ValidationResult(true, null, "Authenticated.");
     }
 
-
     // public helpers
-
 
     public String generateSessionToken(String userID) {
         // generates random token using userID and current time, hashed with SHA-256

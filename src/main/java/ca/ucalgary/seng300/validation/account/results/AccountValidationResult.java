@@ -12,6 +12,5 @@ public class AccountValidationResult extends ValidationResult {
         super(isValid, errorCode, message);
         this.userProfile = userProfile;
         this.token = token;
-
     }
 }
