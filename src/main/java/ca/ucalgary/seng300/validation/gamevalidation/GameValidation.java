@@ -24,7 +24,10 @@ public class GameValidation {
             return new MoveValidationResult(false, ValidationErrorCode.INVALID_TURN, "It is not your turn");
         }
         // 1.) Correct Player to Piece
-
+        GamePiece assignedPiece = gameState.getPlayerIDToPiece().get(currentPlayerID);
+        if (move.getDestinationPiece() != assignedPiece){
+            return new MoveValidationResult(false, ValidationErrorCode.ILLEGAL_MOVE, "You cannot place your opponent's piece");
+        }
 
         // 2.) Universal Bounds Check
         if (!isWithinBounds(gameState, move))   // error code if user tries to place move out of bounds
