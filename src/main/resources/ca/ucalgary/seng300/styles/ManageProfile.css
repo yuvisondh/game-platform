@@ -13,3 +13,17 @@ body {
             linear-gradient(180deg, #040b1f 0%, #07102b 50%, #020817 100%);
     color: #f3f4f6;
 }
+.page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 12px 28px 26px;
+}
+
+.page-subtitle {
+    text-align: center;
+    color: #d6dbff;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    opacity: 0.92;
+}
