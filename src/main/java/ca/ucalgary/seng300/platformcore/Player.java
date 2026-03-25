@@ -3,6 +3,8 @@ package ca.ucalgary.seng300.platformcore;
 import java.io.Serializable;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.UUID;
+
 import ca.ucalgary.seng300.platformcore.MatchResult;
 
 // Serializable just temporarily for account database
@@ -15,16 +17,25 @@ public class Player implements Serializable {
     private static final int DEFAULT_ELO = 1000;
     private final Map<GameType, GameStats> statsPerGame;
 
+    private void init() {
+        for (GameType type : GameType.values())
+        {
+            statsPerGame.put(type, new GameStats(DEFAULT_ELO));
+        }
+    }
+
+    public Player() {
+        // Temporary before merging with validation
+        this.ID = UUID.randomUUID().toString();
+        this.statsPerGame = new EnumMap<>(GameType.class);
+        init();
+    }
 
     public Player (String id)
     {
         this.ID = id;
         this.statsPerGame = new EnumMap<>(GameType.class);
-
-        for (GameType type : GameType.values())
-        {
-            statsPerGame.put(type, new GameStats(DEFAULT_ELO));
-        }
+        init();
     }
 
     public String getID() {
