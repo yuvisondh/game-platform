@@ -4,6 +4,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 import ca.ucalgary.seng300.network.message.Payload.Game.Res;
+import ca.ucalgary.seng300.network.message.Payload.Game.Req;
 
 public class GameHandler extends ClientHandler<Res>{
     private Consumer<Res.Move>     onMove;
@@ -23,21 +24,22 @@ public class GameHandler extends ClientHandler<Res>{
         }
 	}
 
+	public void playMove(String lobbyId, String move) {
+        this.sender.accept(new Req.Move(lobbyId, move));
+    }
+
 	private void handleMove(Res.Move move) {
 	    // Our request success, we can update the game state now
-	    if (Objects.isNull(onMove)) throw new IllegalStateException("No callback for move");
 	    onMove.accept(move);
     }
 
     private void handleMoveSync(Res.MoveSync moveSync) {
         // Another player made a move, we can update the game state now
-        if (Objects.isNull(onMoveSync)) throw new IllegalStateException("No callback for move sync");
         onMoveSync.accept(moveSync);
     }
 
     private void handleError(Res.Error error) {
         // Something went wrong with our request, we can show an error message to the user
-        if (Objects.isNull(onError)) throw new IllegalStateException("No callback for error");
         onError.accept(error);
     }
 
