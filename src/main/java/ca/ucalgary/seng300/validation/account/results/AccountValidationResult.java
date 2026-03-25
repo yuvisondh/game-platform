@@ -6,7 +6,9 @@ import ca.ucalgary.seng300.validation.account.stubs.userProfile;
 public class AccountValidationResult extends ValidationResult {
     public userProfile userProfile;
     public String token;
-    public AccountValidationResult(boolean isValid, AccountErrorCode errorCode, String message) {
+
+    public AccountValidationResult(boolean isValid, AccountErrorCode errorCode, String message,
+                                   userProfile userProfile, String token) {
         super(isValid, errorCode, message);
         this.userProfile = userProfile;
         this.token = token;
