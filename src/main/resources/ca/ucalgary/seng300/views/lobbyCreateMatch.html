@@ -2,9 +2,55 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Create Match</title>
+    <link rel="stylesheet" href="../styles/lobbyCreateMatch.css">
 </head>
 <body>
+
+<header>
+    <div class="logo">GAME PLATFORM</div>
+    <div class="player-chip">Player User</div>
+</header>
+
+<main>
+    <div class="title-group">
+        <h1>Create a Match</h1>
+        <p>Select a game</p>
+    </div>
+
+    <div class="btn-grid">
+        <button class="game-btn" onclick="setGame('Tic Tac Toe', this)">
+            <div class="btn-icon">❌</div>
+            Tic Tac Toe
+        </button>
+
+        <button class="game-btn" onclick="setGame('Connect 4', this)">
+            <div class="btn-icon">🔵</div>
+            Connect 4
+        </button>
+    </div>
+
+    <div class="config-section">
+        <label for="visibility">Match Visibility</label>
+        <select id="visibility">
+            <option value="public">Public Lobby</option>
+            <option value="private">Private (Join Code)</option>
+        </select>
+    </div>
+
+    <button id="main-action" class="create-trigger" onclick="handleCreate()">
+        HOST MATCH
+    </button>
+</main>
+
+<script>
+    function setGame(gameId, gameName) {
+    }
+
+    function handleCreate() {
+    }
+
+</script>
 
 </body>
 </html>
