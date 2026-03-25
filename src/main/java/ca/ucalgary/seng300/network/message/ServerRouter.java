@@ -11,9 +11,4 @@ public class ServerRouter extends AbstractRouter<ServerHandler<?, ?>> {
         if (h == null) throw new IllegalStateException("No handler: " + req.getClass());
         return h.handle(req);
     }
-
-    @SuppressWarnings("unchecked")
-    public <H extends ServerHandler<?, ?>> H getHandler(Class<H> type) {
-        return (H) handlers.get(type);
-    }
 }

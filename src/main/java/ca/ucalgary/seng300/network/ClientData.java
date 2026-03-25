@@ -26,6 +26,6 @@ public class ClientData {
 
     @Override
     public int hashCode() {
-        return this.player.getID().hashCode();
+        return out.hashCode();
     }
 }
