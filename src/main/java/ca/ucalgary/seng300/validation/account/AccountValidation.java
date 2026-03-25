@@ -186,15 +186,39 @@ public class AccountValidation {
 
 
     // Private helpers
+
+    // Looks up credentials by username. Returns null if not found.
     private UserCredentials getUserCredentials(String username) {
-        return null;
+        return credentialsStore.getCredentials(username);
     }
-    private boolean isUsernameAvailable(String username) {return true;}
-    private boolean compareHashedPassword(String input, String storedHash) {return true;}
-    private boolean checkFormat(String username, String password) {return true;}
-    private boolean isTokenExpired(SessionToken token) {return true;}
+
+    // Returns true if the username is not yet registered
+    private boolean isUsernameAvailable(String username) {
+        return !credentialsStore.containsUsername(username);
+    }
+
+    // Hashes the plain-text input and compares it to the stored hash. never compares plain text directly, always hash first.
+    private boolean compareHashedPassword(String input, String storedHash) {
+        String hashedInput = hashPassword(input);
+        if (hashedInput == null) return false;
+        return hashedInput.equals(storedHash);
+    }
+
+    // checks both username and password meet format requirements
+    private boolean checkFormat(String username, String password) {
+        if (username == null || password == null) return false;
+        return USERNAME_PATTERN.matcher(username).matches()
+                && PASSWORD_PATTERN.matcher(password).matches();
+    }
+    // it returns true if the token was issued more than TOKEN_EXPIRY_MS ago,
+    // sessionToken stores its creation time so we can check age.
+
+    private boolean isTokenExpired(SessionToken token) {
+        return (System.currentTimeMillis() - token.createdAt) > TOKEN_EXPIRY_MS;
+    }
 
 
+    // Verifies a user exists and their password is correct. Used by profile-edit methods. */
     private ValidationResult authenticateUser(String username, String password) {
         UserCredentials creds = getUserCredentials(username);
         if (creds == null) {
@@ -210,6 +234,8 @@ public class AccountValidation {
 
 
     // public helpers
+
+
     public String generateSessionToken(String userID) {
         // generates random token using userID and current time, hashed with SHA-256
         String rawToken = userID + System.currentTimeMillis();
