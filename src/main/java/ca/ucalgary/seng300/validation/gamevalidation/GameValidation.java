@@ -16,6 +16,10 @@ public class GameValidation {
 
     // Coordinates Validation Pipeline to check if a specific game move is legal
     public MoveValidationResult validateMove(GameType gameType, GameState gameState, int currentPlayerID, GameMove move) {
+        //NULL SAFETY
+        if (gameState == null || move == null || gameState.getGameBoard() == null) {
+            return new MoveValidationResult(false, ValidationErrorCode.ILLEGAL_MOVE, "Missing game data");
+        }
 
         // UNIVERSAL CHECKS
 
@@ -54,6 +58,11 @@ public class GameValidation {
 
     // Coordinates Validation Pipeline to identify a winner or confirmation of a draw during terminal state checks
     public WinValidationResult validateWin(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
+        // NULL SAFETY
+        if (gameState == null || playerIDToPiece == null) {
+            return new WinValidationResult(false, -1);
+        }
+
         WinValidationResult result;
         GameType type = gameState.getGameType();
         // GAME SPECIFIC ROUTING
@@ -96,10 +105,14 @@ public class GameValidation {
         return board[move.getDestination().getRow()][move.getDestination().getColumn()] != GamePiece.EMPTY;
     }
 
-    // TODO works but we need to change it. needs fixing and may require changes where they are called as well
+
 
     // Performs reverse lookup in the hashmap to link winning game piece symbol to the player who placed it
     private int getPlayerFromPiece(GamePiece gamePiece, HashMap<Integer, GamePiece> playerIDToPiece) {
+        // EMPTY PIECE SAFETY
+        if (gamePiece == GamePiece.EMPTY) {
+            return -1;
+        }
         // find player id associated with the piece (from hashmap)
         // hashmap lookup of keys
         for (Integer id : playerIDToPiece.keySet()){
@@ -110,7 +123,7 @@ public class GameValidation {
                 return id;
             }
         }
-        return -1; // safety
+        return -1;
     }
 
     // Checks every cell on the board to see if any legal moves remain, if not then the game has reached a draw
