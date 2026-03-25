@@ -6,10 +6,6 @@ import ca.ucalgary.seng300.validation.gamevalidation.results.*;
 
 import java.util.HashMap;
 
-// TODO setup J UNIT, create test cases (for rough draft and final draft), fix any errors within code, make code higher quality/more efficient
-// TODO more validating code if necessary and create test cases for them
-// TODO organize file structure and clean up / organize the GameValidation class (separating by helper functions, the main functions, etc...)
-
 /**
  * GameValidation: Central logic unit for move and win validation
  */
@@ -23,7 +19,12 @@ public class GameValidation {
 
         // UNIVERSAL CHECKS
 
-        // 1.) Turn Authorization CHECK / TODO
+        // 0.) Turn Authorization CHECK
+        if (move.getPlayerID() != currentPlayerID) {
+            return new MoveValidationResult(false, ValidationErrorCode.INVALID_TURN, "It is not your turn");
+        }
+        // 1.) Correct Player to Piece
+
 
         // 2.) Universal Bounds Check
         if (!isWithinBounds(gameState, move))   // error code if user tries to place move out of bounds
