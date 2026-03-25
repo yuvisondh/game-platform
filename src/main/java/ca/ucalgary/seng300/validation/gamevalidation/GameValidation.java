@@ -55,14 +55,14 @@ public class GameValidation {
     // Coordinates Validation Pipeline to identify a winner or confirmation of a draw during terminal state checks
     public WinValidationResult validateWin(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
         WinValidationResult result;
-
+        GameType type = gameState.getGameType();
         // GAME SPECIFIC ROUTING
 
         // 1.) TIC-TAC-TOE CHECK
-        if (gameState.getGameType() == GameType.TIC_TAC_TOE) {
+        if (type == GameType.TIC_TAC_TOE) {
             result = checkTicTacToeWin(gameState, playerIDToPiece);
         // 2.) CONNECT 4 CHECK
-        } else if (gameState.getGameType() == GameType.CONNECT_4) {
+        } else if (type == GameType.CONNECT_4) {
             result = checkConnect4Win(gameState, playerIDToPiece);
         } else {
             // no known gametype
