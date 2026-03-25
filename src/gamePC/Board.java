@@ -17,4 +17,6 @@ public class Board {
     public void updateCell(int row, int col, Piece piece) {
         grid[row][col] = piece;
     }
+
+    public Piece getCellPiece(int row, int col) {return grid[row][col];}
 }

@@ -9,6 +9,7 @@ public class tictactoeGame extends Game {
     public tictactoeGame(int size, Player p1, Player p2) {
         super(size, size, p1, p2);
         state = State.ONGOING;
+
     }
 
     public void start() {
