@@ -27,6 +27,24 @@ public class LobbyManager implements Serializable {
         usedJoinCodes.clear();
     }
 
+    public Boolean IsPlayerInLobby(String lobbyID, String playerId) {
+        for (HashMap<String, Lobby> lobbies : lobbiesByGameType.values()) {
+            if (lobbies.containsKey(lobbyID)) {
+                Lobby lobby = lobbies.get(lobbyID);
+                return lobby.hasPlayer(playerId);
+            }
+        }
+        return false;
+    }
+
+    public LobbyJoinResponse joinLobby(Player player, String lobbyID, GameType gameType, String joinCode) {
+        if (!lobbiesByGameType.containsKey(gameType) || !lobbiesByGameType.get(gameType).containsKey(lobbyID)) {
+            return new LobbyJoinResponse(false, "Lobby not found", LobbyResponseType.FAILURE);
+        }
+        Lobby lobby = lobbiesByGameType.get(gameType).get(lobbyID);
+        return lobby.admitPlayer(player, joinCode);
+    }
+
     public static LobbyManager getInstance() {
         if (instance == null) {
             instance = new LobbyManager();
@@ -40,6 +58,14 @@ public class LobbyManager implements Serializable {
         this.createLobby(lobby);
         this.addJoinCode(joinCode);
         return lobby;
+    }
+
+    public Player getPlayer(GameType gameType, String lobbyID, String playerID) {
+        if (!lobbiesByGameType.containsKey(gameType) || !lobbiesByGameType.get(gameType).containsKey(lobbyID)) {
+            throw new IllegalArgumentException("Lobby not found: " + lobbyID + " for game type: " + gameType);
+        }
+        Lobby lobby = lobbiesByGameType.get(gameType).get(lobbyID);
+        return lobby.getPlayer(playerID);
     }
 
     public void createLobby(Lobby lobby) {

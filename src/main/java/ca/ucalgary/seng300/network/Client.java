@@ -1,19 +1,50 @@
 package ca.ucalgary.seng300.network;
 
-import ca.ucalgary.seng300.Config;
 import java.io.*;
 import java.net.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Logger;
+import java.util.Scanner;
 
+import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.logger.Logging;
+import ca.ucalgary.seng300.network.handler.client.GameHandler;
+import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
+import ca.ucalgary.seng300.network.message.ClientRouter;
+import ca.ucalgary.seng300.network.message.Payload;
+import ca.ucalgary.seng300.network.message.Payload.Request;
+import ca.ucalgary.seng300.network.message.Payload.Response;
 
 public class Client {
     private Socket socket;
-    private PrintWriter out;
+    private ObjectOutputStream out;
     private final static Logger logger = Logging.getLogger("NetworkClient");
+    private final InetAddress serverAddress;
 
-    public InetAddress discoverServerBroadcast() throws IOException {
+    public final ClientRouter router = new ClientRouter();
+
+    public Client(String serverIP) throws UnknownHostException {
+        this.serverAddress = InetAddress.getByName(serverIP);
+        registerRouters();
+    }
+
+    public Client() throws IOException {
+        this.serverAddress = switch (Config.DISCOVERY_METHOD) {
+            case BROADCAST      -> discoverServerBroadcast();
+            case SUBNET_SCAN    -> discoverServerSubnetScan();
+            case MULTICAST      -> throw new UnsupportedOperationException("Multicast discovery not implemented yet");
+        };
+        registerRouters();
+    }
+
+    private void registerRouters() {
+        this.router.register(new GameHandler());
+        this.router.register(new LobbyHandler());
+
+        this.router.wireAll(this::send);
+    }
+
+    private InetAddress discoverServerBroadcast() throws IOException {
         // We need to find the server ip
         try (DatagramSocket udp = new DatagramSocket()) {
             udp.setBroadcast(true);
@@ -46,7 +77,7 @@ public class Client {
         }
     }
 
-    public InetAddress discoverServerSubnetScan() throws IOException {
+    private InetAddress discoverServerSubnetScan() throws IOException {
         try (DatagramSocket udp = new DatagramSocket()) {
             udp.setSoTimeout(5000);
 
@@ -100,43 +131,72 @@ public class Client {
         }
     }
 
-    public void connect(InetAddress serverAddr) throws IOException {
-        socket = new Socket(serverAddr, Config.GAME_PORT);
-        out = new PrintWriter(socket.getOutputStream(), true);
-        logger.info("Connected to server at " + serverAddr);
-
-        // lets see what server has to say
-        new Thread(() -> {
-            try {
-                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-                String line;
-                while ((line = in.readLine()) != null) {
-                    logger.info("Server: " + line);
+    private void handleServerMessage() {
+        try (ObjectInputStream in = new ObjectInputStream(socket.getInputStream())) {
+            while (true) {
+                Object obj = in.readObject();
+                if (obj instanceof Response res) {
+                    logger.info("Received response from server: " + res);
                 }
-            } catch (IOException e) {
-                logger.warning("Disconnected from server");
+                // Temporary just to test with console
+                if (obj instanceof Payload.Lobby.Res.ChatSync chat) {
+                    logger.info("Received chat message from server: " + chat.message());
+                }
             }
-        }, "tcp-listener").start();
+        } catch (IOException | ClassNotFoundException e) {
+            logger.warning("Connection to server lost: " + e.getMessage());
+        }
     }
 
-    public void send(String msg) { out.println(msg); }
+    // Default to validate before connect
+    public void connect() {
+        connect(false);
+    }
+
+    public void connect(Boolean skipValidation) {
+        try {
+            socket = new Socket(this.serverAddress, Config.GAME_PORT);
+            out = new ObjectOutputStream(socket.getOutputStream());
+            logger.info("Connected to server at " + this.serverAddress);
+
+            if (!skipValidation) {
+                this.router.validateAll();
+            }
+
+            // Listen to response from server and update state or do something
+            new Thread(this::handleServerMessage, "tcp-listener").start();
+        } catch (IOException e) {
+            logger.severe("Failed to connect to server: " + e.getMessage());
+            return;
+        }
+    }
+
+    public void send(Request req) { 
+        try {
+            out.writeObject(req);
+        } catch (IOException e) {
+            logger.warning("Failed to send request to server");
+        }
+    }
 
     public static void main(String[] args) throws Exception {
-        Client client = new Client();
-        InetAddress server;
-
-        // Can do 127.0.0.1 or localhost for running the same machine
+        Client client;
         if (args.length > 0) {
-            server = InetAddress.getByName(args[0]);
+            InetAddress addr = InetAddress.getByName(args[0]);
+            client = new Client(addr.getHostAddress());
         } else {
-            server = client.discoverServerSubnetScan();
+            client = new Client();
         }
-        client.connect(server);
-
-        BufferedReader stdin = new BufferedReader(new InputStreamReader(System.in));
-        String line;
-        while ((line = stdin.readLine()) != null) {
-            client.send(line);
+        Scanner sc = new Scanner(System.in);
+        while (true) {
+            String message = sc.nextLine();
+            if (message.equalsIgnoreCase("exit")) {
+                break;
+            }
+            Request req = new Payload.Lobby.Req.Chat("123", message);
+            client.send(req);
         }
+        sc.close();
+        client.socket.close();
     }
 }

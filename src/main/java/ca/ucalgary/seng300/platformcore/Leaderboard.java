@@ -28,4 +28,14 @@ public class Leaderboard implements Serializable {
         return playerStatsMap;
     }
 
+    /**
+     * Retrieves the top N players from the leaderboard based on their ELO ratings.
+     * @param topN The number of top players to retrieve.
+     * @return An ArrayList of PlayerStats representing the top players.
+     */
+    public ArrayList<PlayerStats> getTopPlayers(int topN) {
+        ArrayList<PlayerStats> topPlayers = new ArrayList<>(this.getPlayerStatsMap().values());
+        topPlayers.sort((a, b) -> Integer.compare(b.getEloRating(), a.getEloRating()));
+        return new ArrayList<>(topPlayers.subList(0, Math.min(topN, topPlayers.size())));
+    }
 }

@@ -71,6 +71,7 @@ public class Lobby {
     }
   }
   public ArrayList<Player> getPlayers() {return players;}
+  public Player getPlayer(String playerID) {return playerMap.get(playerID);}
   public void setPublicity(boolean publicity) {isPublic = publicity;}
   public void setState(LobbyState newState) {state = newState;}
   public String getJoinCode() {return joinCode;}
@@ -140,5 +141,9 @@ public class Lobby {
       throw new IllegalArgumentException("Player with ID " + playerID + " not found in lobby.");
     }
     this.returnDashboard(playerMap.get(playerID));
+  }
+
+  public Boolean hasPlayer(String playerID) {
+    return playerMap.containsKey(playerID);
   }
 }

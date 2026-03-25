@@ -1,6 +1,10 @@
 package ca.ucalgary.seng300.network;
 
 import ca.ucalgary.seng300.Config;
+import ca.ucalgary.seng300.database.AccountDatabase;
+import ca.ucalgary.seng300.database.Database;
+import ca.ucalgary.seng300.database.LobbyDatabase;
+
 import java.io.*;
 import java.net.*;
 import java.util.Set;
@@ -10,14 +14,64 @@ import java.util.concurrent.Executors;
 import java.util.logging.Logger;
 
 import ca.ucalgary.seng300.logger.Logging;
+import ca.ucalgary.seng300.network.handler.server.AuthHandler;
+import ca.ucalgary.seng300.network.handler.server.ErrorHandler;
+import ca.ucalgary.seng300.network.handler.server.LobbyHandler;
+import ca.ucalgary.seng300.network.message.ServerRouter;
+import ca.ucalgary.seng300.platformcore.LobbyManager;
+import ca.ucalgary.seng300.network.message.Payload.Request;
+import ca.ucalgary.seng300.network.message.Payload.Broadcast;
+import ca.ucalgary.seng300.network.message.Payload.Response;
 
 public class Server {
-    private final Set<PrintWriter> clients = ConcurrentHashMap.newKeySet();
+    private final Set<ClientData> clients = ConcurrentHashMap.newKeySet();
     private final static Logger logger = Logging.getLogger("NetworkServer");
+    private final ServerRouter router = new ServerRouter();
+
+    public Server() {
+        try {
+            String ip = Util.getLocalIP();
+            if (!ip.isEmpty()) {
+                logger.info("Server public IP: " + ip);
+            } else {
+                logger.warning("Could not determine server IP address");
+            }
+        } catch (IOException e) {
+            logger.warning("Error determining server IP address: " + e.getMessage());
+        }
+
+        AccountDatabase accountDatabase = Database.getInstance(AccountDatabase.class);
+        LobbyDatabase lobbyDatabase = Database.getInstance(LobbyDatabase.class);
+
+        accountDatabase.connect();
+        lobbyDatabase.connect();
+
+        router.register(new AuthHandler(accountDatabase));
+        router.register(new LobbyHandler(lobbyDatabase));
+        router.register(new ErrorHandler());
+    }
 
     public void start() throws Exception {
         new Thread(this::runDiscovery, "udp-discovery").start();
         runGameServer();
+    }
+
+    public void send(ObjectOutputStream out, Response res) throws IOException {
+        out.writeObject(res);
+        out.flush();
+    }
+
+    private void broadcast(String lobbyId, Response payload, ObjectOutputStream exclude) {
+        LobbyManager lobbyManager = Database.getInstance(LobbyDatabase.class).getData();
+        for (ClientData client : clients) {
+            if (
+                client.getOutStream() != exclude &&
+                lobbyManager.IsPlayerInLobby(lobbyId, client.getPlayer().getID())
+            ) {
+                try { send(client.getOutStream(), payload); }
+                catch (IOException e) { logger.warning("Failed to broadcast to a client"); }
+            }
+        }
     }
 
     private void runDiscovery() {
@@ -52,53 +106,57 @@ public class Server {
             while (true) {
                 Socket client = server.accept();
                 logger.info("Client connected: " + client.getInetAddress());
-                pool.execute(() -> handleClient(client));
+                pool.execute(() -> {
+                    Thread.currentThread().setName("client-" + client.getInetAddress());
+                    handleClient(client);
+                });
             }
         }
     }
 
     private void handleClient(Socket client) {
-        PrintWriter out = null;
+        ObjectOutputStream out = null;
+        ObjectInputStream in = null;
         try {
-            BufferedReader in = new BufferedReader(new InputStreamReader(client.getInputStream()));
-            out = new PrintWriter(client.getOutputStream(), true);
-            clients.add(out);
+            in = new ObjectInputStream(client.getInputStream());
+            out = new ObjectOutputStream(client.getOutputStream());
+            ClientData clientData = new ClientData(out);
+            AuthHandler authHandler = router.getHandler(AuthHandler.class);
+            authHandler.setOnLogin(player -> {
+                clientData.setPlayer(player);
+            });
 
-            // Tell the rest people what that guy just said
-            String line;
-            while ((line = in.readLine()) != null) {
-                logger.info("Received from " + client.getInetAddress() + ": " + line);
-                broadcast(line, out);
+            clients.add(clientData);
+            Object obj;
+            while ((obj = in.readObject()) != null) {
+                if (!(obj instanceof Request req)){
+                    logger.warning("Received invalid payload from client: " + obj.getClass());
+                    continue;
+                }
+                logger.info("Received: " + req);
+                Response res = router.route(req);
+                send(out, res);
+                if (req instanceof Broadcast) {
+                    logger.info("Detected broadcast request, forwarding to other clients in the lobby...");
+                    Broadcast b = (Broadcast) req;
+                    broadcast(b.lobbyId(), b.toOthersPayload(), out);
+                }
             }
-        } catch (IOException e) {
+        } catch (EOFException e) {
+            logger.info("Client disconnected: " + client.getInetAddress());
+        } catch (Exception e) {
             e.printStackTrace();
         } finally {
-            if (out != null)
-                clients.remove(out);
-            try {
-                client.close();
-            } catch (IOException e) {
+            if (out != null) {
+                final ObjectOutputStream outFinal = out;
+                clients.removeIf(c -> c.getOutStream() == outFinal);
             }
-            logger.info("Client disconnected: " + client.getInetAddress());
-        }
-    }
-
-    private void broadcast(String msg, PrintWriter sender) {
-        for (PrintWriter client : clients) {
-            if (client != sender) {
-                client.println(msg);
-            }
+            try { client.close(); } catch (IOException e) {}
         }
     }
 
     public static void main(String[] args) throws Exception { 
         Server server = new Server();
-        String ip = Util.getLocalIP();
-        if (!ip.isEmpty()) {
-            logger.info("Server public IP: " + ip);
-        } else {
-            logger.warning("Could not determine server IP address");
-        }
         server.start();
     }
 }
