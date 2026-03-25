@@ -7,7 +7,7 @@ import ca.ucalgary.seng300.network.message.Payload.Auth.Req;
 import ca.ucalgary.seng300.network.message.Payload.Auth.Res;
 import ca.ucalgary.seng300.platformcore.Player;
 
-public class AuthHandler implements ServerHandler<Req, Res> {
+public class AuthHandler extends ServerHandler<Req, Res> {
     private final AccountDatabase accountDatabase;
     private Consumer<Player> onLogin;
 

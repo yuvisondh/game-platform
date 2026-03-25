@@ -43,6 +43,9 @@ public class Server {
         AccountDatabase accountDatabase = Database.getInstance(AccountDatabase.class);
         LobbyDatabase lobbyDatabase = Database.getInstance(LobbyDatabase.class);
 
+        accountDatabase.connect();
+        lobbyDatabase.connect();
+
         router.register(new AuthHandler(accountDatabase));
         router.register(new LobbyHandler(lobbyDatabase));
         router.register(new ErrorHandler());

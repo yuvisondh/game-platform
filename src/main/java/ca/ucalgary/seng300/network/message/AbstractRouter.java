@@ -9,15 +9,21 @@ import java.util.HashMap;
 import java.util.Map;
 
 public abstract class AbstractRouter<H>{
+    // Payload type to handler mapping.
     protected final Map<Class<?>, H> handlers = new HashMap<>();
+
+    // Handler class to handler instance mapping.
+    protected final Map<Class<?>, H> handlerInstances = new HashMap<>();
+    
     protected final static Logger logger = Logging.getLogger("MessageRouter");
 
     public void register(H handler) {
         Type generic = ((ParameterizedType) handler
                             .getClass()
-                            .getGenericInterfaces()[0])
+                            .getGenericSuperclass())
                             .getActualTypeArguments()[0];
         handlers.put((Class<?>) generic, handler);
+        handlerInstances.put(handler.getClass(), handler);
     }
 
     protected H resolveUnknown(Class<?> payloadType) {
@@ -34,6 +40,11 @@ public abstract class AbstractRouter<H>{
             }
         }
         return resolveUnknown(payloadType.getSuperclass());
+    }
+
+    @SuppressWarnings("unchecked")
+    public <E extends H> E getHandler(Class<?> type) { 
+        return (E) handlerInstances.get(type);
     }
 }
 

@@ -9,6 +9,7 @@ import java.util.Scanner;
 import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.logger.Logging;
 import ca.ucalgary.seng300.network.handler.client.GameHandler;
+import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
 import ca.ucalgary.seng300.network.message.ClientRouter;
 import ca.ucalgary.seng300.network.message.Payload;
 import ca.ucalgary.seng300.network.message.Payload.Request;
@@ -38,6 +39,7 @@ public class Client {
 
     private void registerRouters() {
         this.router.register(new GameHandler());
+        this.router.register(new LobbyHandler());
 
         this.router.wireAll(this::send);
     }
