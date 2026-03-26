@@ -1,4 +1,4 @@
-package gamePC;
+package main.java.ca.ucalgary.seng300.gamePC;
 
 public abstract class Game {
     private final int ROW_SIZE;

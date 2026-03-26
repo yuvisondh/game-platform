@@ -1,4 +1,4 @@
-package gamePC.connect4;
+package main.java.ca.ucalgary.seng300.gamePC.connect4;
 
 import gamePC.Game;
 import gamePC.Player;
@@ -16,7 +16,7 @@ public class connect4Game extends Game {
     private MoveValidationResult mvr;
     private WinValidationResult wvr;
     private GridSpace destination;
-    private GridSpace origin;
+    private GridSpace origin = new GridSpace(0,0);
     private GameMove move;
 
     public connect4Game(int rowSize, int colSize, Player p1, Player p2) {
@@ -41,7 +41,6 @@ public class connect4Game extends Game {
             current = getCurrentPlayer();
             moveCol = getMove();
 
-            origin = new GridSpace(0, 0); // I dont know why we even need this
             destination = new GridSpace(0, moveCol);
             move = new GameMove(current, destination, origin, playerPieceMapping.get(current)); //player ID instead of current player
             mvr = validator.validateMove(gameType, gameState, current, move); //player ID required
