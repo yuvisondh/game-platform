@@ -58,7 +58,7 @@ class GameValidationTest {
 
     // TODO: CREATE BASIC TESTS LIKE VALID MOVES (FOR EACH GAME), OUT OF BOUNDS CHECKS, CHECKING FOR WINNER, VALID MOVE SEQUENCES, ETC
 
-    // Test for a valid tic-tac-toe move, SHOULD RETURN TRUE.
+    // Test for a(ny) valid tic-tac-toe move (in board bounds, open cell, correct player move, etc.), SHOULD RETURN TRUE.
     @Test
     void validateMove_validMove_ticTacToe1() {
         GamePiece[][] board = emptyBoard(3, 3);
@@ -72,6 +72,9 @@ class GameValidationTest {
         assertEquals("Move Accepted", result.getMessage());
 
     }
+
+
+
 
 
 
