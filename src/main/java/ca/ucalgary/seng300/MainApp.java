@@ -6,13 +6,27 @@ import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import javafx.stage.Stage;
 
+import java.util.logging.Logger;
+
+import ca.ucalgary.seng300.logger.Logging;
+import ca.ucalgary.seng300.network.Client;
+
 public class MainApp extends Application {
     boolean loggedIn = false;
+    private Client client;
+    private static final Logger logger = Logging.getLogger("MainApp");
 
     @Override
     public void start(Stage stage) {
         WebView webView = new WebView();
         WebEngine engine = webView.getEngine();
+
+        try {
+            client = new Client();
+        } catch (Exception e) {
+            logger.severe("Failed to initialize network client: " + e.getMessage());
+            return;
+        }
 
         // Load HTML file from resources
         String url;
@@ -31,8 +45,8 @@ public class MainApp extends Application {
             // call error handler and try again
         }
 
-        Bridge bridge = new Bridge(engine);
-        PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine);
+        Bridge bridge = new Bridge(engine, client);
+        PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client);
 
         // Inject Java bridge once the page finishes loading
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {

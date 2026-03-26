@@ -4,6 +4,7 @@ import ca.ucalgary.seng300.leaderboard.LeaderboardEntry;
 import ca.ucalgary.seng300.leaderboard.LeaderboardStubData;
 import ca.ucalgary.seng300.leaderboard.SeasonProgress;
 import ca.ucalgary.seng300.leaderboard.UserStats;
+import ca.ucalgary.seng300.network.Client;
 import javafx.application.Platform;
 import javafx.scene.web.WebEngine;
 
@@ -11,9 +12,11 @@ import java.util.List;
 
 public class Bridge {
     private final WebEngine engine;
+    private Client client;
 
-    public Bridge(WebEngine engine) {
+    public Bridge(WebEngine engine, Client client) {
         this.engine = engine;
+        this.client = client;
     }
 
     // Called from JavaScript

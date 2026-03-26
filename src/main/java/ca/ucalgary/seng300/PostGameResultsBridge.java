@@ -2,12 +2,16 @@ package ca.ucalgary.seng300;
 
 import javafx.scene.web.WebEngine;
 
+import ca.ucalgary.seng300.network.Client;
+
 public class PostGameResultsBridge {
 
     private WebEngine engine;
+    private Client client;
 
-    public PostGameResultsBridge(WebEngine engine) {
+    public PostGameResultsBridge(WebEngine engine, Client client) {
         this.engine = engine;
+        this.client = client;
     }
 
     // Called from JavaScript - handles navigation
