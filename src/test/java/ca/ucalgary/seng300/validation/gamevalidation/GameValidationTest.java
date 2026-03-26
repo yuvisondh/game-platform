@@ -109,6 +109,21 @@ class GameValidationTest {
         assertEquals("This move is out of bounds", result.getMessage());
     }
 
+    // Test to see if a cell is occupied by any piece in tic-tac-toe
+    @Test
+    void validateMove_invalidMove_cellOccupied_ticTacToe() {
+        GamePiece[][] board = emptyBoard(3, 3);
+        GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
+        board[1][1] = GamePiece.O;
+        GameMove testMove = new GameMove(1, new GridSpace(1, 1), new GridSpace(-1, -1), GamePiece.X);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, testState, 1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals("This cell is already taken", result.getMessage());
+    }
+
+
 
 
 
