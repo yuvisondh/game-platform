@@ -1,6 +1,7 @@
-package main.java.ca.ucalgary.seng300.gamePC.tictactoe;
+package ca.ucalgary.seng300.platformcore.game.tictactoe;
 
-import main.java.ca.ucalgary.seng300.gamePC.Piece;
+
+import ca.ucalgary.seng300.platformcore.game.Piece;
 
 public enum tictactoePiece implements Piece {
     X,

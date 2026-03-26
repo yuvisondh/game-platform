@@ -1,4 +1,4 @@
-package main.java.ca.ucalgary.seng300.platformcore.game;
+package ca.ucalgary.seng300.platformcore.game;
 
 public abstract class Game {
     private final int ROW_SIZE;

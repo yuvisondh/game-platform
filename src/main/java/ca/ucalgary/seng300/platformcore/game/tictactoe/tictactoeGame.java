@@ -1,7 +1,8 @@
-package main.java.ca.ucalgary.seng300.platformcore.game.tictactoe;
+package ca.ucalgary.seng300.platformcore.game.tictactoe;
 
-import gamePC.Game;
-import gamePC.Player;
+
+import ca.ucalgary.seng300.platformcore.game.Game;
+import ca.ucalgary.seng300.platformcore.game.Player;
 
 public class tictactoeGame extends Game {
     private State state;
