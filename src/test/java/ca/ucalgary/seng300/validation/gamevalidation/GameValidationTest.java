@@ -210,6 +210,7 @@ class GameValidationTest {
         assertEquals("Move Accepted", result.getMessage());
     }
 
+    // Two tests that check for out-of-bounds moves for both large and negative indexes in connect 4
     @Test
     void validateMove_invalidMove_outOfBounds_largeIndex_connect4() {
         GamePiece[][] board = emptyBoard(6, 7);
@@ -234,6 +235,7 @@ class GameValidationTest {
         assertEquals("This move is out of bounds", result.getMessage());
     }
 
+    // Test that checks for an invalid move regarding an occupied cell in connect 4
     @Test
     void validateMove_invalidMove_cellOccupied_connect4() {
         GamePiece[][] board = emptyBoard(6, 7);
@@ -247,6 +249,7 @@ class GameValidationTest {
         assertEquals("This cell is already taken", result.getMessage());
     }
 
+    // Two tests that check for invalid player turns for players 1 and 2 in connect 4
     @Test
     void validateMove_invalidMove_wrongPlayerTurn1_connect4() {
         GamePiece[][] board = emptyBoard(6, 7);
@@ -271,6 +274,7 @@ class GameValidationTest {
         assertEquals("It is not your turn", result.getMessage());
     }
 
+    // Two tests that check for the wrong piece being placed down by players 1 and 2 in connect 4
     @Test
     void validateMove_invalidMove_wrongPieceForPlayer1_connect4() {
         GamePiece[][] board = emptyBoard(6, 7);
@@ -295,6 +299,7 @@ class GameValidationTest {
         assertEquals("You cannot place your opponent's piece", result.getMessage());
     }
 
+    // Test that checks for gravity violation (e.g. floating piece) in connect 4
     @Test
     void validateMove_invalidMove_gravityViolation_connect4() {
         GamePiece[][] board = emptyBoard(6, 7);
