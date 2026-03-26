@@ -29,6 +29,7 @@ public class connect4Game extends Game {
                 p1,
                 p2
         );
+        clear();
         state = State.ONGOING;
         current = p1;
         playerPieceMapping.put(p1.getID(), connect4Piece.RED);
@@ -69,8 +70,8 @@ public class connect4Game extends Game {
     }
 
     private void clear() {
-        for (int i = 0; i < getRowSize; i++) {
-            for (int j = 0; j < getColSize; j++) {
+        for (int i = 0; i < getRowSize(); i++) {
+            for (int j = 0; j < getColSize(); j++) {
                 board.updateCell(i,j,connect4Piece.EMPTY);
             }
         }
