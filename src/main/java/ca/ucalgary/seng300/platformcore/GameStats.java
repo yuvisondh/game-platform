@@ -21,6 +21,20 @@ public class GameStats
     {
         return eloRating;
     }
+    
+    public int getTotalGamesPlayed()
+    {
+        return wins + losses + draws;
+    }
+
+    public double getWinRate()
+    {
+        int totalGames = getTotalGamesPlayed();
+        if (totalGames == 0) {
+            return 0.0; // Avoid division by zero, can also return a default value or throw an exception
+        }
+        return (double) wins / totalGames;
+    }
 
     public int getWins()
     {
