@@ -88,7 +88,7 @@ html, body {
     width: var(--popup-w);
     height: var(--popup-h);
     background: var(--navy-800);
-    border-radius: 16px;
+    border-radius: 14px;
     border: 1px solid var(--border);
     display: flex;
     flex-direction: column;
