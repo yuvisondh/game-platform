@@ -38,17 +38,35 @@
         </select>
     </div>
 
-    <button id="main-action" class="create-trigger" onclick="handleCreate()">
+    <button id="main-action" class="create-trigger" onclick="sendAction('WAITINGROOM')">
         HOST MATCH
     </button>
 </main>
 
 <script>
-    function setGame(gameId, gameName) {
+    let selectedGame = '';
+
+    function setGame(gameId, element) {
+        selectedGame = gameId;
+        document.querySelectorAll('.game-btn').forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
     }
 
-    function handleCreate() {
+    function sendAction(action) {
+        const visibility = document.getElementById('visibility').value;
+
+        if (!selectedGame) {
+            alert("Please select a game first!");
+            return;
+        }
+
+        if (typeof javaApp !== 'undefined') {
+            javaApp.log("Creating " + selectedGame + " match with " + visibility + " visibility.");
+            javaApp.handleNavigation(action);
+        }
     }
+
+
 
 </script>
 

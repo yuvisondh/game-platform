@@ -46,6 +46,12 @@ public class Bridge {
                 case "LOGOUT":
                     navigateTo("login-signup.html");
                     break;
+                case "WAITINGROOM":
+                    navigateTo("waitingRoom.html");
+                    break;
+                case "CANCEL":
+                    navigateTo("lobbyCreateMatch.html");
+                    break;
                 default:
                     System.out.println("Unknown action: " + action);
             }

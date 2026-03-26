@@ -35,14 +35,19 @@
   </div>
 
   <div class="action-area">
-    <button class="cancel-trigger" onclick="cancelMatch()">
+    <button class="cancel-trigger" onclick="sendAction('CANCEL')">
       CANCEL MATCH
     </button>
   </div>
 </main>
 
 <script>
-  function cancelMatch() {
+  function sendAction(action) {
+    if (typeof javaApp !== 'undefined') {
+      javaApp.handleNavigation(action);
+    } else {
+      console.log("Not in Java environment. Action: " + action);
+    }
   }
 
 </script>
