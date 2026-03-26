@@ -25,7 +25,7 @@ public class AccountDatabaseManager {
             return AccountCreationResult.failure(vr.errorCode, vr.message);
         }
         String userID = UUID.randomUUID().toString();
-        userProfile profile = new userProfile(userID, username); // here i fixed lowercase u for userprofile.
+        UserProfile profile = new UserProfile(userID, username); // here i fixed lowercase u for userprofile.
         String hashedPassword = credentialsStore.hashPassword(password);
         UserCredentials credentials = new UserCredentials(userID, username, hashedPassword, profile);
 
@@ -51,7 +51,7 @@ public class AccountDatabaseManager {
                 credentials.userID,
                 newUsername,
                 credentials.hashedPassword,
-                new userProfile(credentials.userID, newUsername)
+                new UserProfile(credentials.userID, newUsername)
         );
         credentialsStore.deleteCredentials(username);
         credentialsStore.saveCredentials(updatedCreds);
