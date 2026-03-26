@@ -214,48 +214,97 @@ class GameValidationTest {
     void validateMove_invalidMove_outOfBounds_largeIndex_connect4() {
         GamePiece[][] board = emptyBoard(6, 7);
         GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+        GameMove testMove = new GameMove(1, new GridSpace(10, 10), new GridSpace(-1, -1), GamePiece.RED);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals("This move is out of bounds", result.getMessage());
     }
 
     @Test
     void validateMove_invalidMove_outOfBounds_negativeIndex_connect4() {
         GamePiece[][] board = emptyBoard(6, 7);
         GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+        GameMove testMove = new GameMove(1, new GridSpace(-1, -1), new GridSpace(-1, -1), GamePiece.RED);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals("This move is out of bounds", result.getMessage());
     }
 
     @Test
     void validateMove_invalidMove_cellOccupied_connect4() {
         GamePiece[][] board = emptyBoard(6, 7);
         GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+        board[5][1] = GamePiece.YELLOW;
+        GameMove testMove = new GameMove(1, new GridSpace(5, 1), new GridSpace(-1, -1), GamePiece.RED);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals("This cell is already taken", result.getMessage());
     }
 
     @Test
     void validateMove_invalidMove_wrongPlayerTurn1_connect4() {
         GamePiece[][] board = emptyBoard(6, 7);
         GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+        GameMove testMove = new GameMove(1, new GridSpace(5, 1), new GridSpace(-1, -1), GamePiece.RED);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 2, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals("It is not your turn", result.getMessage());
     }
 
     @Test
     void validateMove_invalidMove_wrongPlayerTurn2_connect4() {
         GamePiece[][] board = emptyBoard(6, 7);
         GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+        GameMove testMove = new GameMove(2, new GridSpace(5, 1), new GridSpace(-1, -1), GamePiece.YELLOW);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals("It is not your turn", result.getMessage());
     }
 
     @Test
     void validateMove_invalidMove_wrongPieceForPlayer1_connect4() {
         GamePiece[][] board = emptyBoard(6, 7);
         GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+        GameMove testMove = new GameMove(1, new GridSpace(5, 1), new GridSpace(-1, -1), GamePiece.YELLOW);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals("You cannot place your opponent's piece", result.getMessage());
     }
 
     @Test
     void validateMove_invalidMove_wrongPieceForPlayer2_connect4() {
         GamePiece[][] board = emptyBoard(6, 7);
         GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+        GameMove testMove = new GameMove(2, new GridSpace(5, 1), new GridSpace(-1, -1), GamePiece.RED);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 2, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals("You cannot place your opponent's piece", result.getMessage());
     }
 
     @Test
     void validateMove_invalidMove_gravityViolation_connect4() {
         GamePiece[][] board = emptyBoard(6, 7);
         GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+        GameMove testMove = new GameMove(1, new GridSpace(1, 1), new GridSpace(-1, -1), GamePiece.RED);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals("Connect 4 piece MUST fall to the bottom or rest on another piece", result.getMessage());
     }
 
 
