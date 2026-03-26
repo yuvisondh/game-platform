@@ -4,7 +4,6 @@ import ca.ucalgary.seng300.validation.account.enums.AccountErrorCode;
 import ca.ucalgary.seng300.validation.account.stubs.userProfile;
 
 public class AccountCreationResult extends OperationResult {
-    public String userID;
     public String token;
     public userProfile userProfile;
 
