@@ -141,12 +141,37 @@ class GameValidationTest {
     void validateMove_invalidMove_wrongPlayerTurn2_ticTacToe() {
         GamePiece[][] board = emptyBoard(3, 3);
         GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
-        GameMove testMove = new GameMove(2, new GridSpace(1, 1), new GridSpace(-1, -1), GamePiece.X);
+        GameMove testMove = new GameMove(2, new GridSpace(1, 1), new GridSpace(-1, -1), GamePiece.O);
 
         MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, testState, 1, testMove);
 
         assertFalse(result.isValid());
         assertEquals("It is not your turn", result.getMessage());
+    }
+
+    // Two tests that check for the wrong piece being placed down by players 1 and 2 in tic-tac-toe
+    @Test
+    void validateMove_invalidMove_wrongPieceForPlayer1_ticTacToe() {
+        GamePiece[][] board = emptyBoard(3, 3);
+        GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
+        GameMove testMove = new GameMove(1, new GridSpace(1, 1), new GridSpace(-1, -1), GamePiece.O);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, testState, 1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals("You cannot place your opponent's piece", result.getMessage());
+    }
+
+    @Test
+    void validateMove_invalidMove_wrongPieceForPlayer2_ticTacToe() {
+        GamePiece[][] board = emptyBoard(3, 3);
+        GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
+        GameMove testMove = new GameMove(2, new GridSpace(1, 1), new GridSpace(-1, -1), GamePiece.X);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, testState, 2, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals("You cannot place your opponent's piece", result.getMessage());
     }
 
 
