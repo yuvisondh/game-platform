@@ -47,11 +47,27 @@ public class tictactoeGame extends Game {
         }
     }
 
+    public void handleMove(){
+
+    }
+
+    public void handleMoveError(){
+
+    }
+
     public void quit() {
         //
     }
 
     public void finish() {
         //
+    }
+
+    public Player getCurrentPlayer() {
+
+    }
+
+    private void switchPlayer() {
+
     }
 }
