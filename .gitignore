@@ -18,3 +18,9 @@ out/
 
 # --- Logs ---
 *.log
+
+.settings/
+.classpath
+.project
+
+database/
