@@ -127,6 +127,10 @@
         }
     }
 
+    function sendMove() {
+
+    }
+
     // Called by Java after validation passes
     function applyMove(index) {
         if (gameOver || board[index]) return;
@@ -152,6 +156,7 @@
             checkWinLocal();
         }
         // TODO: send move to Platform Core
+
         currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
         updateActiveCard();
     }

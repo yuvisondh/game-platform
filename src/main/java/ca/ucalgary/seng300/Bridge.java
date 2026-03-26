@@ -48,6 +48,8 @@ public class Bridge {
                     navigateTo("login-signup.html");
                     break;
                 default:
+                    navigateTo("dashboard.html");
+                    engine.executeScript("window.alert('The page you want to go to doesnt exist')");
                     System.out.println("Unknown action: " + action);
             }
         });
@@ -62,6 +64,13 @@ public class Bridge {
                              int row, int column,
                              String playerIds, String currentTurnId) {
         engine.executeScript("applyMove(" + (row * 3 + column) + ")");
+    }
+
+    public void receiveMove(String gameType, String gameState,
+                            int row, int column,
+                            String playerIds, String currentTurnId) {
+        // TODO: Send move to platform core
+
     }
 
     public void validateWinState(String gameType, String gameState) {

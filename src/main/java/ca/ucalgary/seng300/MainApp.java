@@ -7,7 +7,7 @@ import javafx.scene.web.WebView;
 import javafx.stage.Stage;
 
 public class MainApp extends Application {
-    boolean loggedIn = false;
+    boolean loggedIn = false; // TODO: actually calls validation to get token
 
     @Override
     public void start(Stage stage) {
