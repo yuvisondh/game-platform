@@ -45,6 +45,7 @@
                 placeholder="Type a message..."
                 maxlength="200"
                 autocomplete="off"
+                onkeypress="if(event.keyCode === 13) handleSend()"
         />
         <button class="chat-send-btn" onclick="handleSend()">
             <i class="fa-solid fa-paper-plane"></i>
@@ -135,7 +136,7 @@
             }
         }
 
-        input.addEventListener("keydown", e => { if (e.key === "Enter") handleSend(); });
+
 </script>
 
 </body>
