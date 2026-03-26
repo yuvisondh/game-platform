@@ -14,9 +14,7 @@
     <span class="chat-unread-badge" id="unreadBadge" style="display:none;">1</span>
 </button>
 
-
 <div class="chat-popup" id="chatPopup">
-
     <div class="chat-header">
         <div class="chat-header-left">
             <div class="chat-header-icon-wrap">
@@ -55,6 +53,70 @@
 
     <div class="chat-input-hint">Press Enter to send</div>
 </div>
+
+<script>
+    const popup      = document.getElementById("chatPopup");
+    const fabIcon    = document.getElementById("fabIcon");
+    const input      = document.getElementById("chatInput");
+    const badge      = document.getElementById("unreadBadge");
+    const messages   = document.getElementById("chatMessages");
+    const emptyState = document.getElementById("emptyState");
+
+    let isOpen = false;
+    let unread = 0;
+
+    function toggleChat() {
+        isOpen = !isOpen;
+        popup.classList.toggle("chat-popup--open", isOpen);
+        fabIcon.className = isOpen ? "fa-solid fa-xmark" : "fa-solid fa-message";
+        if (isOpen) {
+            unread = 0;
+            badge.style.display = "none";
+            input.focus();
+        }
+    }
+
+    function appendMessage(sender, text, type) {
+        if (emptyState) emptyState.style.display = "none";
+
+        const row = document.createElement("div");
+        row.className = "msg-row " + (type === "self" ? "msg-row--self" : "msg-row--other");
+
+        const avatar = document.createElement("div");
+        avatar.className = "msg-avatar";
+        avatar.textContent = sender.charAt(0).toUpperCase();
+
+        const col = document.createElement("div");
+        col.className = "msg-col";
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        meta.innerHTML = `<span class="msg-name">${sender}</span><span class="msg-time">${getTime()}</span>`;
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+        bubble.textContent = text;
+
+        col.appendChild(meta);
+        col.appendChild(bubble);
+
+        if (type === "self") {
+            row.appendChild(col);
+            row.appendChild(avatar);
+        } else {
+            row.appendChild(avatar);
+            row.appendChild(col);
+        }
+
+        messages.appendChild(row);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function getTime() {
+        const n = new Date();
+        return String(n.getHours()).padStart(2,"0") + ":" + String(n.getMinutes()).padStart(2,"0");
+    }
+</script>
 
 </body>
 </html>
