@@ -56,13 +56,11 @@ class GameValidationTest {
         gameValidation = new GameValidation();
     }
 
-    // TODO: CREATE BASIC TESTS LIKE VALID MOVES (FOR EACH GAME), OUT OF BOUNDS CHECKS, CHECKING FOR WINNER, VALID MOVE SEQUENCES, ETC
 
     /**
-     * VALIDATION TESTS FOR NULL GAME STATE OR BAD INPUT(S)
+     * TODO: VALIDATION TESTS FOR NULL GAME STATE OR BAD INPUT(S)
      */
-    // TODO: ^^
-    // gonna do this in the morning :thumbs_up: -S
+    // going to do this in the morning :thumbs_up: -S
 
     /**
      * MOVE VALIDATION TESTS FOR TIC-TAC-TOE GAMES
@@ -312,6 +310,10 @@ class GameValidationTest {
         assertEquals("Connect 4 piece MUST fall to the bottom or rest on another piece", result.getMessage());
     }
 
+    /**
+     * TODO: VALIDATION TESTS FOR CHECKING WINNER(S)
+     */
+    // going to do this in the morning :thumbs_up: -S
 
 
 
