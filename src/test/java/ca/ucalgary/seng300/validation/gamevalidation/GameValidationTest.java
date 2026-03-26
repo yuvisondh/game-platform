@@ -60,6 +60,8 @@ class GameValidationTest {
     /**
      * TODO: VALIDATION TESTS FOR NULL GAME STATE OR BAD INPUT(S)
      */
+    @Test
+    void checkNullState() {}
     // going to do this in the morning :thumbs_up: -S
 
     /**
@@ -313,6 +315,8 @@ class GameValidationTest {
     /**
      * TODO: VALIDATION TESTS FOR CHECKING WINNER(S)
      */
+    @Test
+    void checkWinnerPlaceHolder() {}
     // going to do this in the morning :thumbs_up: -S
 
 
