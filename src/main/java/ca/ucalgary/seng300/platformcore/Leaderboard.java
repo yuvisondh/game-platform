@@ -1,41 +1,42 @@
 package ca.ucalgary.seng300.platformcore;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.io.Serializable;
 
 /**
- * Class representing the leaderboard, which maintains player statistics and rankings.
+ * Class representing the leaderboard, which maintains player statistics and
+ * rankings.
  */
 public class Leaderboard implements Serializable {
+    // Map of player IDs to their corresponding GameStats
     private HashMap<String, PlayerStats> playerStatsMap;
 
-    public Leaderboard() {
-        this.playerStatsMap = new HashMap<>();
+    public Leaderboard() { this.playerStatsMap = new HashMap<>(); }
+
+    public void updateGameStats(String playerId, PlayerStats playerStatsList) {
+        playerStatsMap.put(playerId, playerStatsList);
     }
+
+    public HashMap<String, PlayerStats> getPlayerStatsMap() { return playerStatsMap; }
 
     /**
-     * Updates the player statistics in the leaderboard with a list of PlayerStats.
-     * @param playerStatsList An ArrayList of PlayerStats to update the leaderboard with.
-     */
-    public void updatePlayerStats(ArrayList<PlayerStats> playerStatsList) {
-        for(PlayerStats stats : playerStatsList) {
-            playerStatsMap.put(stats.getPlayerID(), stats);
-        }
-    }
-
-    public HashMap<String, PlayerStats> getPlayerStatsMap() {
-        return playerStatsMap;
-    }
-
-    /**
-     * Retrieves the top N players from the leaderboard based on their ELO ratings.
+     * Retrieves the top N players from the leaderboard based on their ELO
+     * ratings.
+     *
      * @param topN The number of top players to retrieve.
-     * @return An ArrayList of PlayerStats representing the top players.
+     * @return An ArrayList of GameStats representing the top players.
      */
-    public ArrayList<PlayerStats> getTopPlayers(int topN) {
-        ArrayList<PlayerStats> topPlayers = new ArrayList<>(this.getPlayerStatsMap().values());
-        topPlayers.sort((a, b) -> Integer.compare(b.getEloRating(), a.getEloRating()));
+    public ArrayList<LeaderboardExport> getTopPlayers(int topN, GameType gameType) {
+        final ArrayList<LeaderboardExport> topPlayers = new ArrayList<>();
+        for (String playerId : playerStatsMap.keySet()) {
+            PlayerStats stats = playerStatsMap.get(playerId);
+            topPlayers.add(new LeaderboardExport(playerId, stats));
+        }
+        topPlayers.sort((a, b) -> Integer.compare(
+            b.getPlayerStats().getStatsForGame(gameType).getEloRating(),
+            a.getPlayerStats().getStatsForGame(gameType).getEloRating())
+        );
         return new ArrayList<>(topPlayers.subList(0, Math.min(topN, topPlayers.size())));
     }
 }

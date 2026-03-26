@@ -12,30 +12,18 @@ import ca.ucalgary.seng300.platformcore.MatchResult;
 public class Player implements Serializable {
     private PlayerState state;
     private String ID;
-
-
-    private static final int DEFAULT_ELO = 1000;
-    private final Map<GameType, GameStats> statsPerGame;
-
-    private void init() {
-        for (GameType type : GameType.values())
-        {
-            statsPerGame.put(type, new GameStats(DEFAULT_ELO));
-        }
-    }
+    private PlayerStats stats;
 
     public Player() {
         // Temporary before merging with validation
         this.ID = UUID.randomUUID().toString();
-        this.statsPerGame = new EnumMap<>(GameType.class);
-        init();
+        this.stats = new PlayerStats();
     }
 
     public Player (String id)
     {
         this.ID = id;
-        this.statsPerGame = new EnumMap<>(GameType.class);
-        init();
+        this.stats = new PlayerStats();
     }
 
     public String getID() {
@@ -46,9 +34,8 @@ public class Player implements Serializable {
 		ID = iD;
 	}
 
-	public Player(Map<GameType, GameStats> statsPerGame) {
-        this.statsPerGame = statsPerGame;
-        this.state = PlayerState.DASHBOARD;
+	public Player(PlayerStats statsPerGame) {
+	    this.stats = statsPerGame;
     }
 
     public PlayerState getState() {
@@ -78,17 +65,30 @@ public class Player implements Serializable {
         this.state = state;
     }
 
+    public PlayerStats getStats() {
+        return stats;
+    }
+
 
     // returns stats for a specific game type.
     public GameStats getGameStats(GameType gameType)
     {
-        return statsPerGame.get(gameType);
+        return stats.getStatsForGame(gameType);
+    }
+
+    public void setGameStats(GameType gameType, GameStats stats)
+    {
+        this.stats.updateStatsForGame(gameType, stats);
+    }
+
+    public void setStats(PlayerStats stats) {
+        this.stats = stats;
     }
 
     // recods the outcome of a completed match for the given game type. ELO recalc should be done externally by an EloCalc before calling this!!!
     public void recordResult(GameType gameType, MatchResult result, int newElo)
     {
-        GameStats stats = statsPerGame.get(gameType);
+        GameStats stats = getGameStats(gameType);
 
         switch (result)
         {
