@@ -6,6 +6,7 @@ import ca.ucalgary.seng300.validation.account.stubs.UserProfile;
 public class AccountCreationResult extends OperationResult {
     public String token;
     public UserProfile userProfile;
+    public String userID;
 
     private AccountCreationResult(boolean success, String message, AccountErrorCode errorCode, String userID, String token, UserProfile userProfile) {
         super(success, message, errorCode);
