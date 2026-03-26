@@ -181,7 +181,7 @@ class GameValidationTest {
      * 2 tests for valid move, 2 for out-of-bounds, 1 for cell occupied, 2 for wrong player turn, 2 for wrong player piece, 1 for gravity
      */
 
-
+    // Test that checks for a valid move at the bottom of the board in connect 4
     @Test
     void validateMove_validMove_bottomOfBoard_connect4() {
         GamePiece[][] board = emptyBoard(6, 7);
@@ -195,10 +195,19 @@ class GameValidationTest {
         assertEquals("Move Accepted", result.getMessage());
     }
 
+    // Test that checks for a valid move on top of a piece in connect 4
     @Test
     void validateMove_validMove_topOfPiece_connect4() {
         GamePiece[][] board = emptyBoard(6, 7);
         GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+        board[5][1] = GamePiece.YELLOW;
+        GameMove testMove = new GameMove(1, new GridSpace(4, 1), new GridSpace(-1, -1), GamePiece.RED);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 1, testMove);
+
+        assertTrue(result.isValid());
+        assertNull(result.getErrorCode());
+        assertEquals("Move Accepted", result.getMessage());
     }
 
     @Test
