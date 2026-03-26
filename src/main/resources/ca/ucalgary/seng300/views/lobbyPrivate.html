@@ -30,17 +30,11 @@
 <script>
 
     function sendAction(action) {
-
-        if (!selectedGame) {
-            alert("Please select a game first!");
-            return;
-        }
-
         if (typeof javaApp !== 'undefined') {
-            javaApp.log("Creating " + selectedGame + " match with " + visibility + " visibility.");
             javaApp.handleNavigation(action);
         }
-    }</script>
+    }
+</script>
 
 </body>
 </html>
