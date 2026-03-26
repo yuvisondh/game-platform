@@ -2,7 +2,10 @@ package ca.ucalgary.seng300.validation.gamevalidation;
 
 import ca.ucalgary.seng300.validation.gamevalidation.enums.GamePiece;
 import ca.ucalgary.seng300.validation.gamevalidation.enums.GameType;
+import ca.ucalgary.seng300.validation.gamevalidation.results.MoveValidationResult;
+import ca.ucalgary.seng300.validation.gamevalidation.stubs.GameMove;
 import ca.ucalgary.seng300.validation.gamevalidation.stubs.GameState;
+import ca.ucalgary.seng300.validation.gamevalidation.stubs.GridSpace;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -29,8 +32,8 @@ class GameValidationTest {
     // Initialized Player -> GamePiece hashmap for Tic-Tac-Toe for tests
     private HashMap<Integer, GamePiece> ticTacToePlayers() {
         HashMap<Integer, GamePiece> players = new HashMap<>();
-        players.put(1, GamePiece.O);
-        players.put(2, GamePiece.X);
+        players.put(1, GamePiece.X);
+        players.put(2, GamePiece.O);
         return players;
     }
 
@@ -54,4 +57,22 @@ class GameValidationTest {
     }
 
     // TODO: CREATE BASIC TESTS LIKE VALID MOVES (FOR EACH GAME), OUT OF BOUNDS CHECKS, CHECKING FOR WINNER, VALID MOVE SEQUENCES, ETC
+
+    // Test for a valid tic-tac-toe move, SHOULD RETURN TRUE.
+    @Test
+    void validateMove_validMove_ticTacToe1() {
+        GamePiece[][] board = emptyBoard(3, 3);
+        GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
+        GameMove testMove = new GameMove(1, new GridSpace(1, 1), new GridSpace(-1, -1), GamePiece.X);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, testState, 1, testMove);
+
+        assertTrue(result.isValid());
+        assertNull(result.getErrorCode());
+        assertEquals("Move Accepted", result.getMessage());
+
+    }
+
+
+
 }
