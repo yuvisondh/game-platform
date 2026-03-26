@@ -58,6 +58,16 @@ class GameValidationTest {
 
     // TODO: CREATE BASIC TESTS LIKE VALID MOVES (FOR EACH GAME), OUT OF BOUNDS CHECKS, CHECKING FOR WINNER, VALID MOVE SEQUENCES, ETC
 
+    /**
+     * VALIDATION TESTS FOR NULL GAME STATE OR BAD INPUT(S)
+     */
+    // TODO: ^^
+    // gonna do this in the morning :thumbs_up: -S
+
+    /**
+     * MOVE VALIDATION TESTS FOR TIC-TAC-TOE GAMES
+     * Tests that check for: valid moves, invalid moves: out of bounds, cell occupied, wrong player turn, wrong piece placed
+     */
     // Test for a(ny) valid tic-tac-toe move (in board bounds, open cell, correct player move, etc.), SHOULD RETURN TRUE.
     @Test
     void validateMove_validMove_ticTacToe1() {
@@ -71,6 +81,19 @@ class GameValidationTest {
         assertNull(result.getErrorCode());
         assertEquals("Move Accepted", result.getMessage());
 
+    }
+
+    // Test to see if a move is out of bounds (larger index) in tic-tac-toe
+    @Test
+    void validateMove_invalidMove_outOfBounds_ticTacToe1() {
+        GamePiece[][] board = emptyBoard(3, 3);
+        GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
+        GameMove testMove = new GameMove(1, new GridSpace(4, 4), new GridSpace(-1, -1), GamePiece.X);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, testState, 1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals("This move is out of bounds", result.getMessage());
     }
 
 
