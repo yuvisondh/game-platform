@@ -1,4 +1,4 @@
-package gamePC;
+package main.java.ca.ucalgary.seng300.gamePC;
 
 public class Board {
     private final int ROW_SIZE;
@@ -6,9 +6,6 @@ public class Board {
     private final Piece[][] grid;
 
     public Board(int rowSize, int colSize) {
-        if (rowSize < 2 || colSize <2) {
-            throw new IllegalArgumentException("Cannot have boards of this size");
-        }
         ROW_SIZE = rowSize;
         COL_SIZE = colSize;
         this.grid = new Piece[ROW_SIZE][COL_SIZE];

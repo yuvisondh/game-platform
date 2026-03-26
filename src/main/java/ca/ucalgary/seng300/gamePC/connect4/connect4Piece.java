@@ -1,6 +1,6 @@
-package gamePC.connect4;
+package main.java.ca.ucalgary.seng300.gamePC.connect4;
 
-import gamePC.Piece;
+import main.java.ca.ucalgary.seng300.gamePC.Piece;
 
 public enum connect4Piece implements Piece {
     RED,
