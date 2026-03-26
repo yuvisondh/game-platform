@@ -1,5 +1,8 @@
 package ca.ucalgary.seng300.validation.gamevalidation;
 
+import ca.ucalgary.seng300.validation.gamevalidation.enums.GamePiece;
+import ca.ucalgary.seng300.validation.gamevalidation.enums.GameType;
+import ca.ucalgary.seng300.validation.gamevalidation.stubs.GameState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
