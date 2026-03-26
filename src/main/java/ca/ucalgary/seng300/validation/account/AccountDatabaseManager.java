@@ -51,7 +51,7 @@ public class AccountDatabaseManager {
                 credentials.userID,
                 newUsername,
                 credentials.hashedPassword,
-                new UserProfile(credentials.userID, newUsername)
+                new userProfile(credentials.userID, newUsername)
         );
         credentialsStore.deleteCredentials(username);
         credentialsStore.saveCredentials(updatedCreds);
