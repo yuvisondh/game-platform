@@ -155,11 +155,10 @@ public class GameValidation {
             }
         }
         // check the two diagonals
-        if (board[0][0] != GamePiece.EMPTY && board[0][0] == board[1][1] && board[1][1] == board[2][2]) {
-            return new WinValidationResult(true, getPlayerFromPiece(board[0][0], playerIDToPiece));
-        }
-        if (board[0][2] != GamePiece.EMPTY && board[0][2] == board[1][1] && board[1][1] == board[2][0]) {
-            return new WinValidationResult(true, getPlayerFromPiece(board[0][2], playerIDToPiece));
+        if (board[1][1] != GamePiece.EMPTY) {
+            if (board[0][0] == board[1][1] && board[1][1] == board[2][2] || board[0][2] == board[1][1] && board[1][1] == board[2][0]){
+                return new WinValidationResult(true, getPlayerFromPiece(board[1][1], playerIDToPiece));
+            }
         }
         return new WinValidationResult(false, -1);
     }
