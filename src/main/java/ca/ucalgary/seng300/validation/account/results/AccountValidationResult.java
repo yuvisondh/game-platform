@@ -7,8 +7,7 @@ public class AccountValidationResult extends ValidationResult {
     public UserProfile userProfile;
     public String token;
 
-    public AccountValidationResult(boolean isValid, AccountErrorCode errorCode, String message,
-                                   userProfile userProfile, String token) {
+    public AccountValidationResult(boolean isValid, AccountErrorCode errorCode, String message, UserProfile userProfile, String token) {
         super(isValid, errorCode, message);
         this.userProfile = userProfile;
         this.token = token;

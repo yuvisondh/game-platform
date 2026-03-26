@@ -26,7 +26,7 @@ public class CredentialsStoreStub {
     }
 
     // this removes credentials for the given username and returns false if not found
-    public boolean removeCredentials(String username){
+    public boolean deleteCredentials(String username){
         if (!credentialsStore.containsKey(username)) {
             return false;
         }
