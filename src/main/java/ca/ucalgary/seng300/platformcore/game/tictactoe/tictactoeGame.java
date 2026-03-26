@@ -2,9 +2,11 @@ package ca.ucalgary.seng300.platformcore.game.tictactoe;
 
 
 import ca.ucalgary.seng300.platformcore.GameType;
-import ca.ucalgary.seng300.platformcore.game.Board;
 import ca.ucalgary.seng300.platformcore.game.Game;
 import ca.ucalgary.seng300.platformcore.game.Player;
+import ca.ucalgary.seng300.platformcore.game.validationstubs.GameState;
+import ca.ucalgary.seng300.platformcore.game.validationstubs.GameValidation;
+import ca.ucalgary.seng300.platformcore.game.validationstubs.GridSpace;
 
 import java.util.HashMap;
 import java.util.concurrent.SynchronousQueue;
@@ -36,7 +38,19 @@ public class tictactoeGame extends Game {
     }
 
     public void start() {
-        //
+        while (state == State.ONGOING) {
+            currentPlayer = getCurrentPlayer();
+
+            int moveCol = getMove();
+        }
+
+        GridSpace destination = new GridSpace(0, moveCol);
+        GridSpace origin = new GridSpace(0,0);
+
+        switchPlayer();
+    }
+
+    private int getMove() {
     }
 
     private void clear() {
@@ -64,10 +78,15 @@ public class tictactoeGame extends Game {
     }
 
     public Player getCurrentPlayer() {
-
+        return currentPlayer;
     }
 
     private void switchPlayer() {
-
+        if (currentPlayer == players[0]) {
+            currentPlayer = players[1];
+        }
+        else {
+            currentPlayer = players[0];
+        }
     }
 }
