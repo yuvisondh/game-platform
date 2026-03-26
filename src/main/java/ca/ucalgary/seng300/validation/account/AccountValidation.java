@@ -7,7 +7,6 @@ import ca.ucalgary.seng300.validation.account.stubs.CredentialsStoreStub;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import ca.ucalgary.seng300.validation.account.stubs.TokenManager;
 import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
-import ca.ucalgary.seng300.validation.account.stubs.userProfile;
 
 
 import java.security.MessageDigest;
