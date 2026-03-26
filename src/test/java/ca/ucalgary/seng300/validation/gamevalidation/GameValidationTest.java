@@ -181,11 +181,20 @@ class GameValidationTest {
      * 2 tests for valid move, 2 for out-of-bounds, 1 for cell occupied, 2 for wrong player turn, 2 for wrong player piece, 1 for gravity
      */
 
+    /** CURRENTLY WRITTEN OUT, MISSING VALID MOVE CHECK(?)
     @Test
     void validateMove_validMove_bottomOfBoard_connect4() {
         GamePiece[][] board = emptyBoard(6, 7);
         GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+        GameMove testMove = new GameMove(1, new GridSpace(6, 1), new GridSpace(-1, -1), GamePiece.RED);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 1, testMove);
+
+        assertTrue(result.isValid());
+        assertNull(result.getMessage());
+        assertEquals("This cell is already taken", result.getMessage());
     }
+     */
 
     @Test
     void validateMove_validMove_topOfPiece_connect4() {
@@ -240,6 +249,8 @@ class GameValidationTest {
         GamePiece[][] board = emptyBoard(6, 7);
         GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
     }
+
+
 
 
 
