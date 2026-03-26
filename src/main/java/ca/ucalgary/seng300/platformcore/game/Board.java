@@ -1,4 +1,4 @@
-package main.java.ca.ucalgary.seng300.gamePC;
+package main.java.ca.ucalgary.seng300.platformcore.game;
 
 public class Board {
     private final int ROW_SIZE;

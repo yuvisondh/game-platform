@@ -1,4 +1,4 @@
-package gamePC.tictactoe;
+package main.java.ca.ucalgary.seng300.platformcore.game.tictactoe;
 
 import gamePC.Game;
 import gamePC.Player;

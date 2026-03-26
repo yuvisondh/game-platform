@@ -1,26 +1,26 @@
-package main.java.ca.ucalgary.seng300.gamePC.connect4;
+package main.java.ca.ucalgary.seng300.platformcore.game.connect4;
 
-import main.java.ca.ucalgary.seng300.gamePC.Game;
-import main.java.ca.ucalgary.seng300.gamePC.Player;
-import main.java.ca.ucalgary.seng300.gamePC.connect4.connect4Piece;
-import main.java.ca.ucalgary.seng300.gamePC.connect4.State;
+import ca.ucalgary.seng300.platformcore.GameType;
+import main.java.ca.ucalgary.seng300.platformcore.game.Game;
+import main.java.ca.ucalgary.seng300.platformcore.game.Player;
+import main.java.ca.ucalgary.seng300.platformcore.game.connect4.connect4Piece;
+import main.java.ca.ucalgary.seng300.platformcore.game.connect4.State;
 
 
 import java.util.HashMap;
+import java.util.concurrent.SynchronousQueue;
 
 public class connect4Game extends Game {
     private State state;
     private Player current;
-    private final HashMap<Integer, connect4Piece> playerPieceMapping = new HashMap<>(); //Should be Integer ID to Piece
+    private final HashMap<Integer, connect4Piece> playerPieceMapping = new HashMap<>();
 
-    private GameValidation validator;
+    private final GameValidation validator = new GameValidation();
     private GameState gameState;
-    private final GameType gameType = CONNECT_4;
-    private MoveValidationResult mvr;
-    private WinValidationResult wvr;
-    private GridSpace destination;
-    private GridSpace origin = new GridSpace(0,0);
-    private GameMove move;
+    private final GameType gameType = GameType.CONNECTFOUR;
+
+    // The channel between network thread and game loop
+    private final SynchronousQueue<String> moveChannel = new SynchronousQueue<>();
 
     public connect4Game(int rowSize, int colSize, Player p1, Player p2) {
         super(
@@ -34,34 +34,47 @@ public class connect4Game extends Game {
         current = p1;
         playerPieceMapping.put(p1.getID(), connect4Piece.RED);
         playerPieceMapping.put(p2.getID(), connect4Piece.YELLOW);
-
-        gameState = new GameState(gameType, players, playerPieceMapping, board); // again should be player IDs
+        gameState = new GameState(gameType, new int[]{p1.getID(), p2.getID()}, playerPieceMapping, board); // again should be player IDs
     }
 
     public void start() {
-        int moveCol;
+
         while (state == State.ONGOING) {
             current = getCurrentPlayer();
-            moveCol = getMove();
 
-            destination = new GridSpace(0, moveCol);
-            move = new GameMove(current, destination, origin, playerPieceMapping.get(current.getID())); //player ID instead of current player
-            mvr = validator.validateMove(gameType, gameState, current.getID(), move); //player ID required
-
-            if (! mvr.isValid()) {
-                handleMoveError(mvr);
-                continue;
+            int moveCol = getMove();
+            if (moveCol == -1) {
+                // interrupted, game was quit mid-wait
+                break;
             }
 
-            int i = 0;
-            while (i < getRowSize() - 1 && board.getCellPiece(i, moveCol) == connect4Piece.EMPTY) i++;
-            board.updateCell(i, moveCol, playerPieceMapping.get(current.getID()));
+            GridSpace destination = new GridSpace(0, moveCol);
+            GridSpace origin = new GridSpace(0, 0);
+            GameMove move = new GameMove(
+                    current, destination, origin,
+                    playerPieceMapping.get(current.getID())
+            );
 
-            wvr = validator.validateWin(gameState, playerPieceMapping);
+            MoveValidationResult mvr = validator.validateMove(gameType, gameState, current.getID(), move);
+            if (!mvr.isValid()) {
+                handleMoveError(mvr);
+                continue; // ask for another move, don't switch player
+            }
+
+            // Drop piece to lowest empty row in that column
+            int row = getRowSize() - 1;
+            while (row > 0 && board.getCellPiece(row, moveCol) != connect4Piece.EMPTY) {
+                row--;
+            }
+            board.updateCell(row, moveCol, playerPieceMapping.get(current.getID()));
+
+            WinValidationResult wvr = validator.validateWin(gameState, playerPieceMapping);
             if (wvr.hasWinner()) {
                 finish();
-                // state = ...
+                break;
             }
+
+            switchPlayer();
         }
     }
 

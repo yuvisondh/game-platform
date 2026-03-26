@@ -1,4 +1,4 @@
-package main.java.ca.ucalgary.seng300.gamePC.connect4;
+package main.java.ca.ucalgary.seng300.platformcore.game.connect4;
 
 import main.java.ca.ucalgary.seng300.gamePC.Piece;
 
