@@ -67,6 +67,7 @@ class GameValidationTest {
     /**
      * MOVE VALIDATION TESTS FOR TIC-TAC-TOE GAMES
      * Tests that check for: valid moves, invalid moves: out of bounds, cell occupied, wrong player turn, wrong piece placed
+     * 1 test for valid move, 2 for out-of-bounds, 1 for cell occupied, 2 for wrong player turn, 2 for wrong player piece
      */
     // Test for a(ny) valid tic-tac-toe move (in board bounds, open cell, correct player move, etc.), SHOULD RETURN TRUE.
     @Test
@@ -85,7 +86,7 @@ class GameValidationTest {
 
     // Test to see if a move is out of bounds (larger index) in tic-tac-toe
     @Test
-    void validateMove_invalidMove_outOfBounds_ticTacToe_largeIndex() {
+    void validateMove_invalidMove_outOfBounds_largeIndex_ticTacToe() {
         GamePiece[][] board = emptyBoard(3, 3);
         GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
         GameMove testMove = new GameMove(1, new GridSpace(4, 4), new GridSpace(-1, -1), GamePiece.X);
@@ -98,7 +99,7 @@ class GameValidationTest {
 
     // Test to see if a move is out of bounds (negative index) in tic-tac-toe
     @Test
-    void validateMove_invalidMove_outOfBounds_ticTacToe_negativeIndex() {
+    void validateMove_invalidMove_outOfBounds_negativeIndex_ticTacToe() {
         GamePiece[][] board = emptyBoard(3, 3);
         GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
         GameMove testMove = new GameMove(1, new GridSpace(-2, -2), new GridSpace(-1, -1), GamePiece.X);
@@ -173,6 +174,43 @@ class GameValidationTest {
         assertFalse(result.isValid());
         assertEquals("You cannot place your opponent's piece", result.getMessage());
     }
+
+    /**
+     * MOVE VALIDATION TESTS FOR CONNECT-4 GAMES
+     * Tests that check for: valid moves, invalid moves: out of bounds, cell occupied, wrong player turn, wrong piece placed, gravity
+     * 2 tests for valid move, 2 for out-of-bounds, 1 for cell occupied, 2 for wrong player turn, 2 for wrong player piece, 1 for gravity
+     */
+
+    @Test
+    void validateMove_validMove_bottomOfBoard_connect4() {}
+
+    @Test
+    void validateMove_validMove_topOfPiece_connect4() {}
+
+    @Test
+    void validateMove_invalidMove_outOfBounds_largeIndex_connect4() {}
+
+    @Test
+    void validateMove_invalidMove_outOfBounds_negativeIndex_connect4() {}
+
+    @Test
+    void validateMove_invalidMove_cellOccupied_connect4() {}
+
+    @Test
+    void validateMove_invalidMove_wrongPlayerTurn1_connect4() {}
+
+    @Test
+    void validateMove_invalidMove_wrongPlayerTurn2_connect4() {}
+
+    @Test
+    void validateMove_invalidMove_wrongPieceForPlayer1_connect4() {}
+
+    @Test
+    void validateMove_invalidMove_wrongPieceForPlayer2_connect4() {}
+
+    @Test
+    void validateMove_invalidMove_gravityViolation_connect4() {}
+
 
 
 
