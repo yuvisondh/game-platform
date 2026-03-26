@@ -52,6 +52,9 @@ public class Bridge {
                 case "CANCEL":
                     navigateTo("lobbyCreateMatch.html");
                     break;
+                case "RETURNPRIVATE":
+                    navigateTo("lobbyPrivate.html");
+                    break;
                 default:
                     System.out.println("Unknown action: " + action);
             }
