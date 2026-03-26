@@ -3,6 +3,13 @@ package ca.ucalgary.seng300.platformcore;
 import ca.ucalgary.seng300.validation.account.AccountValidation;
 import ca.ucalgary.seng300.validation.account.results.AccountValidationResult;
 
+
+/**
+ * THIS MAY ALL CHANGE OR NOT BE NEEDED IF I DECIDE TO JUAT USE THE authHandler
+ */
+
+
+
 public class Login {
 
     // Tracks the current state of the login flow
