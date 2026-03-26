@@ -15,7 +15,9 @@ public class TokenManager {
     }
 
     public boolean removeToken(String username) {
-        if (!tokenStore.containsKey(username)) return false;
+        if (!tokenStore.containsKey(username)) {
+            return false;
+        }
         tokenStore.remove(username);
         return true;
     }
