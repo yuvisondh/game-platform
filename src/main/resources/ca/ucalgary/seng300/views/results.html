@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Game Results</title>
+    <link rel="stylesheet" href="../styles/results.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<div class="results-wrapper">
+
+    <!-- Header Section -->
+    <div class="header-section">
+        <div class="trophy-icon">
+            <i class="fa-solid fa-trophy"></i>
+        </div>
+        <h1>Match Over</h1>
+        <p class="subtitle">The game has ended</p>
+    </div>
+
+    <!-- Results Dropdown Section -->
+    <div class="results-section">
+        <div class="results-toggle" onclick="toggleResults()">
+            <span>Hide Results</span>
+            <span class="arrow" id="arrow">∧</span>
+        </div>
+
+        <div class="results-content" id="resultsContent">
+            <div class="winner-badge">Winner</div>
+            <h2 class="winner-name" id="winnerName">Player 1</h2>
+            <hr class="divider">
+            <h3 class="final-score-label">Final Score</h3>
+            <div class="score-cards">
+                <div class="score-card">
+                    <p class="score-player-label">Player 1</p>
+                    <p class="score-value" id="score1">--</p>
+                </div>
+                <div class="score-card">
+                    <p class="score-player-label">Player 2</p>
+                    <p class="score-value" id="score2">--</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Buttons Section -->
+    <div class="buttons-section">
+        <button class="btn rematch-btn" onclick="rematch()">↺ Rematch</button>
+        <button class="btn lobby-btn" onclick="returnToLobby()">⌂ Go to Lobby</button>
+        <button class="btn dashboard-btn" onclick="returnToDashboard()">⊞ Go to Dashboard</button>
+    </div>
+
+</div>
+
+<script>
+    function toggleResults() {
+        const content = document.getElementById('resultsContent');
+        const arrow = document.getElementById('arrow');
+        if (content.style.display === 'none') {
+            content.style.display = 'block';
+            arrow.textContent = '∧';
+        } else {
+            content.style.display = 'none';
+            arrow.textContent = '∨';
+        }
+    }
+
+    function rematch() {
+        if (typeof javaApp !== 'undefined') {
+            javaApp.rematch();
+        } else {
+            console.log("Rematch clicked - no Java bridge");
+        }
+    }
+
+    function returnToLobby() {
+        if (typeof javaApp !== 'undefined') {
+            javaApp.returnToLobby();
+        } else {
+            console.log("Return to lobby clicked - no Java bridge");
+        }
+    }
+
+    function returnToDashboard() {
+        if (typeof javaApp !== 'undefined') {
+            javaApp.returnToDashboard();
+        } else {
+            console.log("Return to dashboard clicked - no Java bridge");
+        }
+    }
+</script>
+
+</body>
+</html>

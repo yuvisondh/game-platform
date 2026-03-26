@@ -1,4 +1,14 @@
 package ca.ucalgary.seng300.database;
 
-public class LobbyDatabase {
+import ca.ucalgary.seng300.Config;
+import ca.ucalgary.seng300.platformcore.Lobby;
+import ca.ucalgary.seng300.platformcore.LobbyManager;
+
+public class LobbyDatabase extends Database<LobbyManager> {
+    private LobbyDatabase() { super(Config.LOBBY_FILE); }
+
+    @Override
+    protected LobbyManager getDefaultData() {
+        return LobbyManager.getInstance();
+    }
 }

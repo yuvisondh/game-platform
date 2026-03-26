@@ -1,0 +1,149 @@
+package ca.ucalgary.seng300.platformcore;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+
+public class Lobby {
+  private String ID;
+  private GameType game;
+  private boolean isPublic;
+  private String joinCode;
+  private ArrayList<Player> players;
+  private HashMap<String, Player> playerMap;
+  private Player host;
+  private int capacity;
+  private LobbyState state;
+  private int readyPlayers;
+
+  public Lobby(String ID, GameType game, int capacity, String joinCode) {
+    this.ID = ID;
+    this.game = game;
+    isPublic = true;
+    players = new ArrayList<>();
+    this.playerMap = new HashMap<>();
+    host = null;
+    this.capacity = capacity;
+    this.readyPlayers = 0;
+    this.state = LobbyState.WAITING_FOR_PLAYERS;
+    this.joinCode = joinCode;
+  }
+
+  public String toString() {
+    return ID;
+  }
+
+  public String getID() {return ID;}
+  public void setID(String ID) {this.ID = ID;}
+
+  public LobbyJoinResponse admitPlayer(Player player, String codeInput) {
+    if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //lobby must be waiting for players to add players
+      assert players.size() < capacity; //waiting for players state assumes there is space
+
+      if (!isPublic) {
+        if (codeInput.isEmpty()) { //no access code entered
+          return new LobbyJoinResponse(false, "Access code required", LobbyResponseType.PRIVATE);
+        }
+        else if (!codeInput.equals(joinCode)) {
+          return new LobbyJoinResponse(false, "Incorrect access code", LobbyResponseType.PRIVATE);
+        }
+      }
+      //user join attempt valid
+      player.setState(PlayerState.IN_LOBBY);
+      if (players.isEmpty()) { //player is first in the lobby, set as host
+        setHost(player);
+      }
+      players.add(player);
+      return new LobbyJoinResponse(true, "Successfully joined lobby " + ID, LobbyResponseType.SUCCESS);
+    }
+    else if (state.equals(LobbyState.FULL)) {
+      return new LobbyJoinResponse(false, "Lobby is full", LobbyResponseType.FAILURE);
+    }
+    else { //lobby's game session is active
+      return new LobbyJoinResponse(false, "Game is in progress", LobbyResponseType.FAILURE);
+    }
+  }
+
+  public void removePlayer(Player player) {
+    if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //only removes player if lobby is not in a game
+      player.setState(PlayerState.DASHBOARD);
+      players.remove(player);
+      playerMap.remove(player.getID());
+    }
+  }
+  public ArrayList<Player> getPlayers() {return players;}
+  public Player getPlayer(String playerID) {return playerMap.get(playerID);}
+  public void setPublicity(boolean publicity) {isPublic = publicity;}
+  public void setState(LobbyState newState) {state = newState;}
+  public String getJoinCode() {return joinCode;}
+
+  private void setHost(Player newHost) {host = newHost;}
+  public GameType getGameType() {return game;}
+
+  /**
+   * Starts the game for all players in the lobby.
+   * @return A new Game object representing the started game.
+   */
+  public Game startGame() {
+    this.readyPlayers = 0;
+    for (Player player : players) {
+      player.playGame();
+    }
+    this.state = LobbyState.IN_GAME;
+
+      return new Game(new ArrayList<>(players), game);
+  }
+
+  public int getRemainingSpots() {
+    return capacity - players.size();
+  }
+
+  /**
+   * Allows a player to request a rematch after a game has ended. If the player is not already marked as ready for a rematch, they will be marked as ready and the number of ready players will be incremented. If all players in the lobby are ready for a rematch, the game will automatically start.
+   * @param player The player requesting the rematch.
+   */
+  public void requestRematch(Player player) {
+    if (player.isReadyForMatch()) return;
+    player.readyForMatch();
+
+    this.readyPlayers++;
+
+    // Auto start if all players are ready, idk or we could let the host manually start the game
+    if (this.readyPlayers == this.players.size()) {
+      startGame();
+    }
+  }
+  public void requestRematch(String playerID) {
+    if (!playerMap.containsKey(playerID)) {
+      throw new IllegalArgumentException("Player with ID " + playerID + " not found in lobby.");
+    }
+    requestRematch(playerMap.get(playerID));
+  }
+
+  public void returnLobby(Player player) {
+    player.setState(PlayerState.IN_LOBBY);
+  }
+
+  public void returnLobby(String playerID) {
+    if (!playerMap.containsKey(playerID)) {
+      throw new IllegalArgumentException("Player with ID " + playerID + " not found in lobby.");
+    }
+    this.returnLobby(playerMap.get(playerID));
+  }
+
+  public void returnDashboard(Player player) {
+    player.redirectToDashboard();
+    players.remove(player);
+    playerMap.remove(player.getID());
+  }
+
+  public void returnDashboard(String playerID) {
+    if (!playerMap.containsKey(playerID)) {
+      throw new IllegalArgumentException("Player with ID " + playerID + " not found in lobby.");
+    }
+    this.returnDashboard(playerMap.get(playerID));
+  }
+
+  public Boolean hasPlayer(String playerID) {
+    return playerMap.containsKey(playerID);
+  }
+}
