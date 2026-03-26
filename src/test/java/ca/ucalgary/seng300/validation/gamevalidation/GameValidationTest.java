@@ -182,34 +182,64 @@ class GameValidationTest {
      */
 
     @Test
-    void validateMove_validMove_bottomOfBoard_connect4() {}
+    void validateMove_validMove_bottomOfBoard_connect4() {
+        GamePiece[][] board = emptyBoard(6, 7);
+        GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+    }
 
     @Test
-    void validateMove_validMove_topOfPiece_connect4() {}
+    void validateMove_validMove_topOfPiece_connect4() {
+        GamePiece[][] board = emptyBoard(6, 7);
+        GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+    }
 
     @Test
-    void validateMove_invalidMove_outOfBounds_largeIndex_connect4() {}
+    void validateMove_invalidMove_outOfBounds_largeIndex_connect4() {
+        GamePiece[][] board = emptyBoard(6, 7);
+        GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+    }
 
     @Test
-    void validateMove_invalidMove_outOfBounds_negativeIndex_connect4() {}
+    void validateMove_invalidMove_outOfBounds_negativeIndex_connect4() {
+        GamePiece[][] board = emptyBoard(6, 7);
+        GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+    }
 
     @Test
-    void validateMove_invalidMove_cellOccupied_connect4() {}
+    void validateMove_invalidMove_cellOccupied_connect4() {
+        GamePiece[][] board = emptyBoard(6, 7);
+        GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+    }
 
     @Test
-    void validateMove_invalidMove_wrongPlayerTurn1_connect4() {}
+    void validateMove_invalidMove_wrongPlayerTurn1_connect4() {
+        GamePiece[][] board = emptyBoard(6, 7);
+        GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+    }
 
     @Test
-    void validateMove_invalidMove_wrongPlayerTurn2_connect4() {}
+    void validateMove_invalidMove_wrongPlayerTurn2_connect4() {
+        GamePiece[][] board = emptyBoard(6, 7);
+        GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+    }
 
     @Test
-    void validateMove_invalidMove_wrongPieceForPlayer1_connect4() {}
+    void validateMove_invalidMove_wrongPieceForPlayer1_connect4() {
+        GamePiece[][] board = emptyBoard(6, 7);
+        GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+    }
 
     @Test
-    void validateMove_invalidMove_wrongPieceForPlayer2_connect4() {}
+    void validateMove_invalidMove_wrongPieceForPlayer2_connect4() {
+        GamePiece[][] board = emptyBoard(6, 7);
+        GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+    }
 
     @Test
-    void validateMove_invalidMove_gravityViolation_connect4() {}
+    void validateMove_invalidMove_gravityViolation_connect4() {
+        GamePiece[][] board = emptyBoard(6, 7);
+        GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+    }
 
 
 
