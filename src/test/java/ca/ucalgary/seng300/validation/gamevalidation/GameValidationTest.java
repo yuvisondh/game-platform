@@ -70,7 +70,7 @@ class GameValidationTest {
      */
     // Test for a(ny) valid tic-tac-toe move (in board bounds, open cell, correct player move, etc.), SHOULD RETURN TRUE.
     @Test
-    void validateMove_validMove_ticTacToe1() {
+    void validateMove_validMove_ticTacToe() {
         GamePiece[][] board = emptyBoard(3, 3);
         GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
         GameMove testMove = new GameMove(1, new GridSpace(1, 1), new GridSpace(-1, -1), GamePiece.X);
@@ -85,10 +85,23 @@ class GameValidationTest {
 
     // Test to see if a move is out of bounds (larger index) in tic-tac-toe
     @Test
-    void validateMove_invalidMove_outOfBounds_ticTacToe1() {
+    void validateMove_invalidMove_outOfBounds_ticTacToe_largeIndex() {
         GamePiece[][] board = emptyBoard(3, 3);
         GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
         GameMove testMove = new GameMove(1, new GridSpace(4, 4), new GridSpace(-1, -1), GamePiece.X);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, testState, 1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals("This move is out of bounds", result.getMessage());
+    }
+
+    // Test to see if a move is out of bounds (negative index) in tic-tac-toe
+    @Test
+    void validateMove_invalidMove_outOfBounds_ticTacToe_negativeIndex() {
+        GamePiece[][] board = emptyBoard(3, 3);
+        GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
+        GameMove testMove = new GameMove(1, new GridSpace(-2, -2), new GridSpace(-1, -1), GamePiece.X);
 
         MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, testState, 1, testMove);
 
