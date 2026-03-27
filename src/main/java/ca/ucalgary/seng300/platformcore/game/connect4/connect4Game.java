@@ -5,12 +5,14 @@ import main.java.ca.ucalgary.seng300.platformcore.game.Game;
 import main.java.ca.ucalgary.seng300.platformcore.game.Player;
 import main.java.ca.ucalgary.seng300.platformcore.game.connect4.connect4Piece;
 import main.java.ca.ucalgary.seng300.platformcore.game.connect4.State;
-
+import main.java.ca.ucalgary.seng300.network.handler.client.GameHandler;
 
 import java.util.HashMap;
 import java.util.concurrent.SynchronousQueue;
 
 public class connect4Game extends Game {
+    private String lobbyID;
+
     private State state;
     private Player current;
     private final HashMap<Integer, connect4Piece> playerPieceMapping = new HashMap<>();
@@ -20,7 +22,7 @@ public class connect4Game extends Game {
     private final GameType gameType = GameType.CONNECTFOUR;
 
     // The channel between network thread and game loop
-    private final SynchronousQueue<String> moveChannel = new SynchronousQueue<>();
+    private final SynchronousQueue<String> moveChannel;
 
     public connect4Game(int rowSize, int colSize, Player p1, Player p2) {
         super(
@@ -35,10 +37,10 @@ public class connect4Game extends Game {
         playerPieceMapping.put(p1.getID(), connect4Piece.RED);
         playerPieceMapping.put(p2.getID(), connect4Piece.YELLOW);
         gameState = new GameState(gameType, new int[]{p1.getID(), p2.getID()}, playerPieceMapping, board); // again should be player IDs
+        moveChannel = new SynchronousQueue<>();
     }
 
     public void start() {
-
         while (state == State.ONGOING) {
             current = getCurrentPlayer();
 
@@ -79,7 +81,7 @@ public class connect4Game extends Game {
     }
 
     public void handleMoveError(MoveValidationResult mvr) {
-        // forward errorCode to UI
+        onMoveError.accept(mvr.getErrorCode());
     }
 
     private void clear() {
@@ -92,14 +94,23 @@ public class connect4Game extends Game {
 
     public void quit() {
         //
+        Thread.currentThread().interrupt();
     }
 
     public void finish() {
         //
     }
 
-    public int getMove() { // stub, need info from ui
-        //
+    public int getMove() {
+        try {
+            String raw = moveChannel.take(); // blocks until network delivers a move
+            return Integer.parseInt(raw);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return -1; // signals start() to break out of the loop
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 
     public Player getCurrentPlayer() {

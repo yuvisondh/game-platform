@@ -40,7 +40,6 @@ public class Client {
     private void registerRouters() {
         this.router.register(new GameHandler());
         this.router.register(new LobbyHandler());
-
         this.router.wireAll(this::send);
     }
 
