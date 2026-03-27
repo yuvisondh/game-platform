@@ -27,7 +27,6 @@ public class AccountValidationTests {
 
     // Tests for ValidateLogin
 
-
     @Test
     void loginValidCredentialsShouldSucceed() {
         AccountValidationResult result = validation.validateLogin(VALID_USER, VALID_PASSWORD);
@@ -41,12 +40,11 @@ public class AccountValidationTests {
         validation.validateLogin(VALID_USER, VALID_PASSWORD);
         assertNotNull(tokenManager.getToken(VALID_USER));
     }
-
     @Test
     void loginWrongPasswordShouldFail() {
         AccountValidationResult result = validation.validateLogin(VALID_USER, "WrongPass9");
         assertFalse(result.isValid);
-        assertEquals(AccountErrorCode.INVALID_CREDENTIALS, result.errorCode);
+        assertEquals(AccountErrorCode.INVALID_CREDENTIALS,result.errorCode);
     }
 
     @Test
@@ -66,6 +64,48 @@ public class AccountValidationTests {
     @Test
     void loginNullInputShouldFail() {
         AccountValidationResult result = validation.validateLogin(null, null);
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
+    }
+
+    // Tests for validateRegistration
+
+    @Test
+    void registrationValidInputShouldSucceed() {
+        ValidationResult result = validation.validateRegistration("new_user1","Secure99");
+        assertTrue(result.isValid);
+    }
+
+    @Test
+    void registrationUsernameTakenShouldFail() {
+        ValidationResult result = validation.validateRegistration(VALID_USER,"Secure99");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.USERNAME_TAKEN, result.errorCode);
+    }
+
+    @Test
+    void registrationInvalidFormatUsernameShouldFail() {
+        ValidationResult result = validation.validateRegistration("ab", "Secure99");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.INVALID_FORMAT,result.errorCode);
+    }
+
+    @Test
+    void registrationInvalidFormatPasswordNoDigitShouldFail() {
+        ValidationResult result = validation.validateRegistration("new_user1", "NoDigitsHere");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
+    }
+    @Test
+    void registrationInvalidFormatPasswordNoLetterShouldFail() {
+        ValidationResult result = validation.validateRegistration("new_user1","12345678");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
+    }
+
+    @Test
+    void registrationInvalidFormatEmptyInputShouldFail() {
+        ValidationResult result = validation.validateRegistration("","");
         assertFalse(result.isValid);
         assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
     }
