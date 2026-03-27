@@ -121,6 +121,14 @@
                 JSON.stringify(moveData.playerIds),
                 moveData.currentTurnId
             );
+            javaApp.receiveMove(
+                moveData.gameType,
+                moveData.gameState,
+                moveData.row,
+                moveData.column,
+                JSON.stringify(moveData.playerIds),
+                moveData.currentTurnId
+            )
         } else {
             // Fallback for browser testing without Java
             applyMove(index);
