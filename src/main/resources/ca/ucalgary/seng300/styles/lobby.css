@@ -1,0 +1,84 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    background-color: #1a1a2e;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.quickjoin-section {
+    display: flex;
+    gap: 20px;
+}
+.quickjoin-card{
+
+    background-color:#2e335e;
+    border-radius:12px;
+    padding:30px 40px 30px 30px;
+    text-align: center;
+    min-width: 400px;
+    min-height: 200px;
+}
+.quickjoin-header{
+    font-size: 26px;
+}
+.public-lobbies {
+    background-color: #16213e;
+    border-radius: 12px;
+    padding: 30px 40px;
+    text-align: center;
+    min-width: 900px;
+    min-height:200px;
+    overflow-y:auto;
+    border: 1px solid #CCC;
+}
+.lobby-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+
+}
+.lobby{
+    text-align:left;
+}
+.lobby-table{
+
+    background:#262e5c;
+    min-width:700px;
+    min-height:100px;
+    border-radius:6px;
+}
+.lobby-row{
+
+}
+.btn {
+    padding: 15px 35px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: bold;
+    background-color:#4343e0;
+    color: white
+}
+.public-btn{
+    font-size:16px;
+    font-weight: bold;
+    border-radius: 8px;
+    padding:6px 12px;
+    background-color:#4343e0;
+    color: white;
+    border: none;
+
+    cursor:pointer;
+}
+.btn:hover {
+    opacity: 0.85;
+}

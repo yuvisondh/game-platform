@@ -6,8 +6,8 @@
     <meta name = "viewport" content="width=device-width, initial-scale=1.0"/>
 
     <title>Lobby</title>
-    <link rel="stylesheet" href="../styles/game.css"/>
-</head>>
+    <link rel="stylesheet" href="../styles/lobby.css"/>
+</head>
 <body>
 <div class="lobby-container">
     <div class="quickjoin-section">
@@ -24,15 +24,14 @@
     <div class="public-lobbies">
         <h1 class = "lobby">Open Public Lobbies</h1>
         <table class="lobby-table">
-            <tr class = "lobby-row">
-                <th>Lobby 1</th>
-                <th>Game type 1</th>
-                <td><button class="public-btn" onclick="sendAction()"> Join -> </button></td>
-            </tr>
-            <tr>
-                <th>Lobby 2 </th>
-                <th>Game type 2</th>
-            </tr>
+            <thead>
+                <tr class = "lobby-row">
+                    <th>Lobby 1</th>
+                    <th>Game type 1</th>
+                    <td><button class="public-btn" onclick="sendAction()"> Join -> </button></td>
+                </tr>
+            </thead>
+            <tbody id = "lobbyTableBody"></tbody>
 
         </table>
 
@@ -42,9 +41,44 @@
 </div>
 
 <script>
-    function sendAction(action){
+    function renderLobbies(lobbies){
+        const tbody = document.getElementById('lobbyTableBody');
 
+        tbody.innerHTML = '';
+        // removes old rows. Like a fresh table.
+
+        lobbies.forEach(entry =>{
+            const row = document.createElement('tr');
+
+            row.innerHTML = `
+                <td>${entry.id}</td>
+                <td>${entry.capacity}</td>
+                <td>
+                <button class="lobby-btn" data-id="${entry.id}">JOIN</button>
+                </td>
+            `;
+
+            tbody.appendChild(row);
+        });
+
+        // button
+        // finds all buttons with the class .lobby-btn, and essentially loops the following code for each one.
+        tbody.querySelectorAll('.lobby-btn').forEach(button =>{
+            //attaches a new event handler for button
+            button.addEventListener('click', () => {
+                const lobbyID = button.getAttribute('data-id');
+
+                // console.log(`Joining lobby ${lobbyID}`);
+                alert(`Joining lobby ${lobbyID}`);
+                javaApp.log(`test ${lobbyID}`);
+
+            });
+        })
     }
+    renderLobbies([
+        { id: 1, capacity: 4 },
+        { id: 2, capacity: 2 }
+    ]);
 </script>
 </body>
 </html>
