@@ -36,6 +36,14 @@ public class AccountValidation {
         this.tokenStore = tokenStore;
     }
 
+    public CredentialsStoreStub getCredentialsStore() {
+        return credentialsStore;
+    }
+
+    public TokenManager getTokenStore() {
+        return tokenStore;
+    }
+
 
     /**
      * Validates login attempt. On success: creates session token, stores it and returns it with the userProfile.

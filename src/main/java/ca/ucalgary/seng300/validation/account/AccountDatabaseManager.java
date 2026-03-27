@@ -6,17 +6,18 @@ import ca.ucalgary.seng300.validation.account.results.OperationResult;
 import ca.ucalgary.seng300.validation.account.results.ValidationResult;
 import ca.ucalgary.seng300.validation.account.stubs.*;
 
+import java.io.Serializable;
 import java.util.UUID;
 
-public class AccountDatabaseManager {
+public class AccountDatabaseManager implements Serializable {
     private CredentialsStoreStub credentialsStore;
     private TokenManager tokenStore;
     private AccountValidation validation;
 
-    public AccountDatabaseManager(CredentialsStoreStub credentialsStore, TokenManager tokenStore, AccountValidation validation) {
-        this.credentialsStore = credentialsStore;
-        this.tokenStore = tokenStore;
+    public AccountDatabaseManager(AccountValidation validation) {
         this.validation = validation;
+        this.credentialsStore = validation.getCredentialsStore();
+        this.tokenStore = validation.getTokenStore();
     }
 
     public AccountCreationResult createAccount(String username, String password) {
