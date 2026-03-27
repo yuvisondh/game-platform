@@ -47,6 +47,27 @@ public class AccountDatabaseManagerTests {
         assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
     }
 
+    @Test
+    void createAccountNullUsernameShouldFail() {
+        AccountCreationResult result = manager.createAccount(null, "Password1");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
+    }
+
+    @Test
+    void createAccountNullPasswordShouldFail() {
+        AccountCreationResult result = manager.createAccount("Ronin", null);
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
+    }
+
+    @Test
+    void createAccountBothNullShouldFail() {
+        AccountCreationResult result = manager.createAccount(null, null);
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
+    }
+
     //updateUsername tests
 
     @Test
@@ -105,6 +126,36 @@ public class AccountDatabaseManagerTests {
         assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
     }
 
+    @Test
+    void updateUsernameNullUsernameShouldFail() {
+        manager.createAccount("Ronin", "Password1");
+        OperationResult result = manager.updateUsername(null, "Password1", "Risha");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.USER_NOT_FOUND, result.errorCode);
+    }
+
+    @Test
+    void updateUsernameNullPasswordShouldFail() {
+        manager.createAccount("Ronin", "Password1");
+        OperationResult result = manager.updateUsername("Ronin", null, "Risha");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.INVALID_CREDENTIALS, result.errorCode);
+    }
+
+    @Test
+    void updateUsernameNullNewUsernameShouldFail() {
+        manager.createAccount("Ronin", "Password1");
+        OperationResult result = manager.updateUsername("Ronin", "Password1", null);
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
+    }
+
+    @Test
+    void updateUsernameAllNullShouldFail() {
+        OperationResult result = manager.updateUsername(null, null, null);
+        assertFalse(result.success);
+    }
+
     //updatePassword tests
 
     @Test
@@ -160,6 +211,36 @@ public class AccountDatabaseManagerTests {
         OperationResult result =  manager.updatePassword("Ronin", "password1", "password1");
         assertFalse(result.success);
         assertEquals(AccountErrorCode.PASSWORD_MISMATCH, result.errorCode);
+    }
+
+    @Test
+    void updatePasswordNullUsernameShouldFail() {
+        manager.createAccount("Ronin", "Password1");
+        OperationResult result = manager.updatePassword(null, "Password1", "NewerPass1");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.USER_NOT_FOUND, result.errorCode);
+    }
+
+    @Test
+    void updatePasswordNullOldPasswordShouldFail() {
+        manager.createAccount("Ronin", "Password1");
+        OperationResult result = manager.updatePassword("Ronin", null, "NewerPass1");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.INVALID_CREDENTIALS, result.errorCode);
+    }
+
+    @Test
+    void updatePasswordNullNewPasswordShouldFail() {
+        manager.createAccount("Ronin", "Password1");
+        OperationResult result = manager.updatePassword("Ronin", "Password1", null);
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
+    }
+
+    @Test
+    void updatePasswordAllNullShouldFail() {
+        OperationResult result = manager.updatePassword(null, null, null);
+        assertFalse(result.success);
     }
 
     //DeleteAccount tests
@@ -224,6 +305,29 @@ public class AccountDatabaseManagerTests {
         manager.deleteAccount("Ronin", "password1");
         // trying to delete again should fail since user no longer exists
         OperationResult result = manager.deleteAccount("Ronin", "password1");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.USER_NOT_FOUND, result.errorCode);
+    }
+
+    @Test
+    void deleteAccountNullUsernameShouldFail() {
+        manager.createAccount("Ronin", "Password1");
+        OperationResult result = manager.deleteAccount(null, "Password1");
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.USER_NOT_FOUND, result.errorCode);
+    }
+
+    @Test
+    void deleteAccountNullPasswordShouldFail() {
+        manager.createAccount("Ronin", "Password1");
+        OperationResult result = manager.deleteAccount("Ronin", null);
+        assertFalse(result.success);
+        assertEquals(AccountErrorCode.INVALID_CREDENTIALS, result.errorCode);
+    }
+
+    @Test
+    void deleteAccountBothNullShouldFail() {
+        OperationResult result = manager.deleteAccount(null, null);
         assertFalse(result.success);
         assertEquals(AccountErrorCode.USER_NOT_FOUND, result.errorCode);
     }
