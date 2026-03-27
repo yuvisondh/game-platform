@@ -109,3 +109,49 @@ public class AccountValidationTests {
         assertFalse(result.isValid);
         assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
     }
+
+    // Tests for validateToken
+
+    @Test
+    void validateTokenValidShouldSucceed() {
+        AccountValidationResult loginResult = validation.validateLogin(VALID_USER, VALID_PASSWORD);
+        ValidationResult result = validation.validateToken(VALID_USER, loginResult.token);
+        assertTrue(result.isValid);
+    }
+
+
+    @Test
+    void validateTokenWrongValueShouldFail() {
+        validation.validateLogin(VALID_USER, VALID_PASSWORD);
+        ValidationResult result = validation.validateToken(VALID_USER,"wrong_token");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.INVALID_TOKEN, result.errorCode);
+    }
+
+    @Test
+    void validateTokenNoSessionShouldFail() {
+        ValidationResult result =validation.validateToken(VALID_USER, "any_token");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.SESSION_NOT_FOUND,result.errorCode);
+    }
+
+    @Test
+    void validateTokenExpiredShouldFail() {
+        SessionToken expiredToken = new SessionToken("expired_value");
+        expiredToken.createdAt = System.currentTimeMillis() - (31 *60 * 1000L);
+        tokenManager.writeToken(VALID_USER, expiredToken);
+
+        ValidationResult result = validation.validateToken(VALID_USER,"expired_value");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.TOKEN_EXPIRED, result.errorCode);
+    }
+
+    @Test
+    void validateTokenExpiredShouldRemoveToken() {
+        SessionToken expiredToken = new SessionToken("expired_value");
+        expiredToken.createdAt = System.currentTimeMillis() -(31 * 60 * 1000L);
+        tokenManager.writeToken(VALID_USER, expiredToken);
+
+        validation.validateToken(VALID_USER, "expired_value");
+        assertNull(tokenManager.getToken(VALID_USER));
+    }
