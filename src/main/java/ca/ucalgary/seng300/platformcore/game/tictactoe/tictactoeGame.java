@@ -4,9 +4,7 @@ package ca.ucalgary.seng300.platformcore.game.tictactoe;
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.game.Game;
 import ca.ucalgary.seng300.platformcore.game.Player;
-import ca.ucalgary.seng300.platformcore.game.validationstubs.GameState;
-import ca.ucalgary.seng300.platformcore.game.validationstubs.GameValidation;
-import ca.ucalgary.seng300.platformcore.game.validationstubs.GridSpace;
+import ca.ucalgary.seng300.platformcore.game.validationstubs.*;
 
 import java.util.HashMap;
 import java.util.concurrent.SynchronousQueue;
@@ -41,16 +39,46 @@ public class tictactoeGame extends Game {
         while (state == State.ONGOING) {
             currentPlayer = getCurrentPlayer();
 
-            int moveCol = getMove();
+            int[] moveCoords = getMove();
+            GridSpace destination = new GridSpace(moveCoords[0], moveCoords[1]);
+            GridSpace origin = new GridSpace(0,0);
+            GameMove move = new GameMove(currentPlayer.getID(), destination, origin, playerPieceMapping.get(currentPlayer.getID()));
+
+            MoveValidationResult mvr = validator.validateMove(gameType, gameState, currentPlayer.getID(), move);
+
+            if (!mvr.isValid()){
+                handleMoveError(mvr);
+                continue; //ask for another move and don't switch player
+            }
+
+            //applying move to board.
+            board.updateCell(moveCoords[0], moveCoords[1],
+                    playerPieceMapping.get(currentPlayer.getID()));
+
+            //updating game state after move is applied.
+            gameState = new GameState(gameType, new int[]{players[0].getID(), players[1].getID()}, playerPieceMapping, board);
+
+            //check for win after move is applied.
+            winValidationResult wvr = validator.validateWin(gameState, playerPieceMapping);
+            if (wvr.hasWinner()) {
+                finish();
+                break;
+            }
+
+            if (isBoardFull()){ //validation method
+                state = state.DRAW;
+                break;
+            }
+
+            switchPlayer();
+        }
         }
 
-        GridSpace destination = new GridSpace(0, moveCol);
-        GridSpace origin = new GridSpace(0,0);
 
-        switchPlayer();
-    }
 
-    private int getMove() {
+    private int[] getMove() {
+        //TODO: get actual row and col from UI via SynchronousQueue
+        return new int[]{0,0};
     }
 
     private void clear() {
@@ -61,11 +89,7 @@ public class tictactoeGame extends Game {
         }
     }
 
-    public void handleMove(){
-
-    }
-
-    public void handleMoveError(){
+    public void handleMoveError(MoveValidationResult mvr) {
 
     }
 
@@ -74,7 +98,12 @@ public class tictactoeGame extends Game {
     }
 
     public void finish() {
-        //
+      if (playerPieceMapping.get(wvr.getWinnerID()) == tictactoePiece.X){
+          state = State.X_WON;
+      }
+      else {
+          state = State.O_WON;
+      }
     }
 
     public Player getCurrentPlayer() {
