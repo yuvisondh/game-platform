@@ -47,6 +47,15 @@ public class Bridge {
                 case "LOGOUT":
                     navigateTo("login-signup.html");
                     break;
+                case "WAITINGROOM":
+                    navigateTo("waitingRoom.html");
+                    break;
+                case "CANCEL":
+                    navigateTo("lobbyCreateMatch.html");
+                    break;
+                case "RETURNPRIVATE":
+                    navigateTo("lobbyPrivate.html");
+                    break;
                 default:
                     navigateTo("dashboard.html");
                     engine.executeScript("window.alert('The page you want to go to doesnt exist')");
