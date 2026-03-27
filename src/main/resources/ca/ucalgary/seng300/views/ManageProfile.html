@@ -46,17 +46,19 @@
                 <label for="currentPassword">Current Password</label>
                 <div class="input-wrap">
                     <input id="currentPassword" type="password" placeholder="Enter current password">
-                    <button class="toggle-btn" type="button" onclick="togglePassword('currentPassword', this)">
+                    <button class="toggle-btn" type="button" onclick="togglePassword('newPassword', this)"
+                            onclick="togglePassword('confirmPassword', this)"
                         <img src="../images/eye-closed.png" alt="toggle password" class="eye-icon">
                     </button>
             </div>
-
+            </div>
             <div class="grid two-col">
                 <div class="field">
                     <label for="newPassword">New Password</label>
                     <div class="input-wrap">
                         <input id="newPassword" type="password" placeholder="Enter new password">
-                        <button class="toggle-btn" type="button" onclick="togglePassword('currentPassword', this)">
+                        <button class="toggle-btn" type="button" onclick="togglePassword('newPassword', this)"
+                                onclick="togglePassword('confirmPassword', this)"
                             <img src="../images/eye-closed.png" alt="toggle password" class="eye-icon">
                         </button>
                 </div>
@@ -65,7 +67,8 @@
                     <label for="confirmPassword">Confirm New Password</label>
                     <div class="input-wrap">
                         <input id="confirmPassword" type="password" placeholder="Confirm new password">
-                        <button class="toggle-btn" type="button" onclick="togglePassword('currentPassword', this)">
+                        <button class="toggle-btn" type="button" onclick="togglePassword('newPassword', this)"
+                                onclick="togglePassword('confirmPassword', this)"
                             <img src="../images/eye-closed.png" alt="toggle password" class="eye-icon">
                         </button>
                     </div>

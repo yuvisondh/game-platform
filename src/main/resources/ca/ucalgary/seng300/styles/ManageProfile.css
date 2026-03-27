@@ -27,7 +27,19 @@ body {
     margin-bottom: 24px;
     opacity: 0.92;
 }
-
+.card {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 34px 44px 42px;
+    border-radius: 28px;
+    background:
+            radial-gradient(circle at center, rgba(104, 89, 255, 0.08), transparent 45%),
+            linear-gradient(180deg, rgba(18, 27, 69, 0.96), rgba(12, 18, 52, 0.96));
+    border: 1px solid rgba(151, 162, 255, 0.18);
+    box-shadow:
+            0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+            0 24px 80px rgba(0, 0, 0, 0.4);
+}
 .toggle-btn {
     background: none;
     border: none;
