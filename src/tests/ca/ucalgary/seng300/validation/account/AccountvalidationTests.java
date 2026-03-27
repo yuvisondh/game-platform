@@ -1,0 +1,71 @@
+package ca.ucalgary.seng300.validation.account;
+
+
+public class AccountValidationTests {
+
+    private AccountValidation validation;
+    private CredentialsStoreStub credentialsStore;
+    private TokenManager tokenManager;
+
+    // valid format credentials used across tests
+    private static final String VALID_USER     = "Risha";
+    private static final String VALID_PASSWORD = "Password1";
+    private static final String VALID_USER_ID  = "risha-001";
+
+    @BeforeEach
+    void setup() {
+        credentialsStore = new CredentialsStoreStub();
+        tokenManager     = new TokenManager();
+        validation       = new AccountValidation(credentialsStore, tokenManager);
+
+        //seed one registered user so login / edit tests have something to work with
+        String hashed = AccountValidation.hashPassword(VALID_PASSWORD);
+        userProfile profile = new userProfile(VALID_USER_ID, VALID_USER);
+        UserCredentials creds = new UserCredentials(VALID_USER_ID, VALID_USER, hashed, profile);
+        credentialsStore.saveCredentials(creds);
+    }
+
+    // Tests for ValidateLogin
+
+
+    @Test
+    void loginValidCredentialsShouldSucceed() {
+        AccountValidationResult result = validation.validateLogin(VALID_USER, VALID_PASSWORD);
+        assertTrue(result.isValid);
+        assertNotNull(result.token);
+        assertNotNull(result.userProfile);
+    }
+
+    @Test
+    void loginShouldStoreTokenInTokenManager() {
+        validation.validateLogin(VALID_USER, VALID_PASSWORD);
+        assertNotNull(tokenManager.getToken(VALID_USER));
+    }
+
+    @Test
+    void loginWrongPasswordShouldFail() {
+        AccountValidationResult result = validation.validateLogin(VALID_USER, "WrongPass9");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.INVALID_CREDENTIALS, result.errorCode);
+    }
+
+    @Test
+    void loginUserNotFoundShouldFail() {
+        AccountValidationResult result = validation.validateLogin("ghost_user", "Password1");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.USER_NOT_FOUND, result.errorCode);
+    }
+
+    @Test
+    void loginInvalidFormatShouldFail() {
+        AccountValidationResult result = validation.validateLogin("ab", "Password1");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
+    }
+
+    @Test
+    void loginNullInputShouldFail() {
+        AccountValidationResult result = validation.validateLogin(null, null);
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
+    }
