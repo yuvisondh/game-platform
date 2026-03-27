@@ -155,3 +155,35 @@ public class AccountValidationTests {
         validation.validateToken(VALID_USER, "expired_value");
         assertNull(tokenManager.getToken(VALID_USER));
     }
+
+    // Tests for endSessionToken
+
+    @Test
+    void endSessionValidTokenShouldSucceed() {
+        AccountValidationResult loginResult = validation.validateLogin(VALID_USER, VALID_PASSWORD);
+        ValidationResult result = validation.endSessionToken(VALID_USER, loginResult.token);
+        assertTrue(result.isValid);
+    }
+
+    @Test
+    void endSessionShouldRemoveToken() {
+        AccountValidationResult loginResult = validation.validateLogin(VALID_USER, VALID_PASSWORD);
+        validation.endSessionToken(VALID_USER, loginResult.token);
+        assertNull(tokenManager.getToken(VALID_USER));
+    }
+
+    @Test
+    void endSessionWrongTokenShouldFail() {
+        validation.validateLogin(VALID_USER, VALID_PASSWORD);
+        ValidationResult result = validation.endSessionToken(VALID_USER, "wrong_token");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.INVALID_TOKEN, result.errorCode);
+    }
+
+    @Test
+    void endSessionNoSessionShouldFail() {
+        ValidationResult result = validation.endSessionToken(VALID_USER, "any_token");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.SESSION_NOT_FOUND, result.errorCode);
+    }
+
