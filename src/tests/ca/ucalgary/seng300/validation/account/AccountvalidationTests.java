@@ -187,3 +187,50 @@ public class AccountValidationTests {
         assertEquals(AccountErrorCode.SESSION_NOT_FOUND, result.errorCode);
     }
 
+    // Tests for validateProfileEditUsername
+
+    @Test
+    void editUsernameIsValidShouldSucceed() {
+        ValidationResult result = validation.validateProfileEditUsername(VALID_USER, VALID_PASSWORD,"new_name1");
+        assertTrue(result.isValid);
+    }
+
+    @Test
+    void editUsernameNotValidUserNotFound() {
+        ValidationResult result = validation.validateProfileEditUsername("nobody",VALID_PASSWORD, "new_name1");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.USER_NOT_FOUND,result.errorCode);
+    }
+
+    @Test
+    void editUsernameNotValidWrongPassword() {
+        ValidationResult result = validation.validateProfileEditUsername(VALID_USER,  "WrongPass9", "new_name1");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.INVALID_CREDENTIALS,result.errorCode);
+    }
+
+    @Test
+    void editUsernameNotValidNewNameTaken() {
+        String hashed = AccountValidation.hashPassword("Password2");
+        userProfile p2 = new userProfile("user-002","taken_name");
+        credentialsStore.saveCredentials(new UserCredentials("user-002", "taken_name",hashed, p2));
+
+        ValidationResult result = validation.validateProfileEditUsername(VALID_USER, VALID_PASSWORD, "taken_name");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.USERNAME_TAKEN, result.errorCode);
+    }
+
+
+    @Test
+    void editUsernameNotValidSameUsername() {
+        ValidationResult result= validation.validateProfileEditUsername(VALID_USER, VALID_PASSWORD, VALID_USER);
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.USERNAME_TAKEN,result.errorCode);
+    }
+
+    @Test
+    void editUsernameNotValidEmptyNewUsername() {
+        ValidationResult result =validation.validateProfileEditUsername(VALID_USER, VALID_PASSWORD, "");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.INVALID_FORMAT,result.errorCode);
+    }
