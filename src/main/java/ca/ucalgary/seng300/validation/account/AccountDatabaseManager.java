@@ -72,7 +72,7 @@ public class AccountDatabaseManager {
                 newHashedPassword,
                 credentials.profile
         );
-        credentialsStore.saveCredentials(updatedCreds);
+        credentialsStore.updatePassword(username, newHashedPassword);
         return OperationResult.success();
     }
 
