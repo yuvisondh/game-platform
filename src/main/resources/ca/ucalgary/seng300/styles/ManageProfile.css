@@ -65,9 +65,11 @@ body {
 }
 
 .section {
-    margin-top: 6px;
+    margin-top: 12px;
 }
-
+.section .field {
+    margin-bottom: 8px;
+}
 .section-title {
     display: flex;
     align-items: center;
