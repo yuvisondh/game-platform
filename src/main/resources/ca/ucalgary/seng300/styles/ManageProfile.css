@@ -16,7 +16,10 @@ body {
 .page {
     width: 100%;
     min-height: 100vh;
-    padding: 12px 28px 26px;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .page-subtitle {
@@ -134,10 +137,11 @@ input:focus {
 }
 .input-wrap {
     position: relative;
+    width: 100%;
 }
 
 .input-wrap input {
-    padding-right: 60px;
+    padding-right: 56px;
 }
 
 .toggle-btn {
