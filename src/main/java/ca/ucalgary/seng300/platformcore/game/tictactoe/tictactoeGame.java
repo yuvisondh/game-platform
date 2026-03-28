@@ -39,13 +39,12 @@ public class tictactoeGame extends Game {
         while (state == State.ONGOING) {
             currentPlayer = getCurrentPlayer();
 
-            //check if player has quit.
-            if (state == State.QUIT) {
+            int[] moveCoords = getMove();
+            if (moveCoords[0] == -1){
                 quit();
                 break;
             }
 
-            int[] moveCoords = getMove();
             GridSpace destination = new GridSpace(moveCoords[0], moveCoords[1]);
             GridSpace origin = new GridSpace(0,0);
             GameMove move = new GameMove(currentPlayer.getID(), destination, origin, playerPieceMapping.get(currentPlayer.getID()));
@@ -60,6 +59,8 @@ public class tictactoeGame extends Game {
             //applying move to board.
             board.updateCell(moveCoords[0], moveCoords[1],
                     playerPieceMapping.get(currentPlayer.getID()));
+
+            notifyUI(moveCoords[0], moveCoords[1]);
 
             //updating game state after move is applied.
             gameState = new GameState(gameType, new int[]{players[0].getID(), players[1].getID()}, playerPieceMapping, board);
@@ -80,11 +81,22 @@ public class tictactoeGame extends Game {
         }
         }
 
+    private void notifyUI(int row, int col) {
+        //TODO: UI team will hook into this
+    }
 
 
     private int[] getMove() {
-        //TODO: get actual row and col from UI via SynchronousQueue
-        return new int[]{0,0};
+        try{
+            String raw = moveChanges.take();
+            String[] parts = raw.split(",");
+            return new int[]{Integer.parseInt(parts[0]), Integer.parseInt(parts[1])};
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return new int[]{-1, -1};
+        } catch (NumberFormatException e) {
+            return new int[]{-1, -1};
+        }
     }
 
     private void clear() {
@@ -100,7 +112,6 @@ public class tictactoeGame extends Game {
     }
 
     public void quit() {
-        state = State.QUIT;
     }
 
     public void finish() {
