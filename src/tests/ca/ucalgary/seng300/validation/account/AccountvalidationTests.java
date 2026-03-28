@@ -234,3 +234,49 @@ public class AccountValidationTests {
         assertFalse(result.isValid);
         assertEquals(AccountErrorCode.INVALID_FORMAT,result.errorCode);
     }
+
+    // Tests for validateProfileEditPassword
+
+    @Test
+    void editPasswordIsValidShouldSucceed() {
+        ValidationResult result = validation.validateProfileEditPassword(VALID_USER, VALID_PASSWORD,"NewPass99");
+        assertTrue(result.isValid);
+    }
+
+    @Test
+    void editPasswordNotValidUserNotFound() {
+        ValidationResult result = validation.validateProfileEditPassword("nobody", VALID_PASSWORD,"NewPass99");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.USER_NOT_FOUND, result.errorCode);
+    }
+
+    @Test
+    void editPasswordNotValidWrongCurrentPassword() {
+        ValidationResult result =validation.validateProfileEditPassword(VALID_USER,"WrongPass9", "NewPass99");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.INVALID_CREDENTIALS, result.errorCode);
+    }
+
+    @Test
+    void editPasswordNotValidSamePassword() {
+        ValidationResult result = validation.validateProfileEditPassword(VALID_USER,VALID_PASSWORD, VALID_PASSWORD);
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.PASSWORD_MISMATCH,result.errorCode);
+    }
+
+
+    @Test
+    void editPasswordNotValidEmptyNewPassword() {
+        ValidationResult result = validation.validateProfileEditPassword(VALID_USER,VALID_PASSWORD, "");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
+    }
+
+
+    @Test
+    void editPasswordNotValidNoDigit() {
+        ValidationResult result = validation.validateProfileEditPassword(VALID_USER, VALID_PASSWORD,"NoDigitsHere");
+        assertFalse(result.isValid);
+        assertEquals(AccountErrorCode.INVALID_FORMAT, result.errorCode);
+    }
+}
