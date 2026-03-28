@@ -147,16 +147,17 @@ input:focus {
 .toggle-btn {
     position: absolute;
     top: 50%;
-    right: 12px;
+    right: 14px;
     transform: translateY(-50%);
-    width: 36px;
-    height: 36px;
-    border: none;
-    border-radius: 10px;
+    width: 28px;
+    height: 28px;
     background: transparent;
-    color: #9aa6c6;
+    border: none;
+    padding: 0;
     cursor: pointer;
-    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .toggle-btn:hover {
