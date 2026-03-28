@@ -87,9 +87,12 @@
         const input = document.getElementById(inputId);
         const img = button.querySelector("img");
 
+        const openSrc = img.dataset.open;
+        const closedSrc = img.dataset.closed;
+
         if (input.type === "password") {
             input.type = "text";
-            img.src = "../images/eye-opened.png";
+            img.src = "../images/eye-open.png";
         } else {
             input.type = "password";
             img.src = "../images/eye-closed.png";
