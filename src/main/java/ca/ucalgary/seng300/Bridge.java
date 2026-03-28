@@ -36,7 +36,7 @@ public class Bridge {
         Platform.runLater(() -> {
             switch (action) {
                 case "PROFILE":
-                    navigateTo("profile.html");
+                    navigateTo("view-profile.html");
                     break;
                 case "LOBBY":
                     navigateTo("lobby.html");
