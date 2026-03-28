@@ -224,5 +224,6 @@ input:focus {
 .eye-icon {
     width: 22px;
     height: 22px;
+    display: block;
     object-fit: contain;
 }
