@@ -55,6 +55,12 @@ public class Bridge {
                 case "RETURNPRIVATE":
                     navigateTo("lobbyPrivate.html");
                     break;
+                case "TICTACTOE":
+                    navigateTo("tictactoe.html");
+                    break;
+                case "CONNECT4":
+                    navigateTo("connect4.html");
+                    break;
                 default:
                     System.out.println("Unknown action: " + action);
             }
