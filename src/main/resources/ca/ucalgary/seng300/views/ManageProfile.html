@@ -75,7 +75,7 @@
             </div>
         </section>
 
-        <button class="save-btn" type="button">
+        <button class="save-btn" type="button" onclick="saveProfile()">
             <span class="save-icon">💾</span>
             <span>Save Changes</span>
         </button>
@@ -87,15 +87,30 @@
         const input = document.getElementById(inputId);
         const img = button.querySelector("img");
 
-        const openSrc = img.dataset.open;
-        const closedSrc = img.dataset.closed;
-
         if (input.type === "password") {
             input.type = "text";
             img.src = "../images/eye-open.png";
         } else {
             input.type = "password";
             img.src = "../images/eye-closed.png";
+        }
+    }
+
+    function saveProfile() {
+        const username = document.getElementById('username').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const currentPassword = document.getElementById('currentPassword').value.trim();
+        const newPassword = document.getElementById('newPassword').value.trim();
+        const confirmPassword = document.getElementById('confirmPassword').value.trim();
+
+        if (window.bridge) {
+            window.bridge.onSaveProfile(
+                username,
+                email,
+                currentPassword,
+                newPassword,
+                confirmPassword
+            );
         }
     }
 </script>
