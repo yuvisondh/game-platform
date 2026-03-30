@@ -6,10 +6,13 @@ public class Config {
     public static final int DEFAULT_ELO = 1000;
     public static final int joinCodeLength = 6;
 
-    public static final String DATABASE_FOLDER = "database";
+    public static final String DATABASE_FOLDER = "database_files";
     public static final String LEADERBOARD_FILE = "leaderboard";
     public static final String LOBBY_FILE = "lobby";
     public static final String ACCOUNT_FILE = "accounts";
+
+    // This is stored locally on the client
+    public static final String SESSION_FILE = "sessions";
 
     public static int GAME_PORT = 2005;
     public static int DISCOVERY_PORT = 2006;
