@@ -17,7 +17,7 @@ public class MainApp extends Application {
         String url = getClass().getResource("/ca/ucalgary/seng300/views/tictactoe.html").toExternalForm();
         engine.load(url);
 
-        Bridge bridge = new Bridge(webEngine);
+        Bridge bridge = new Bridge(engine);
         bridge.attachBridge();
         bridge.renderLoginUI();
 
