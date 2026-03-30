@@ -3,18 +3,25 @@ package ca.ucalgary.seng300.network.handler.server;
 import java.util.function.Consumer;
 
 import ca.ucalgary.seng300.database.AccountDatabase;
+import ca.ucalgary.seng300.database.LeaderboardDatabase;
 import ca.ucalgary.seng300.network.message.Payload.Auth.Req;
 import ca.ucalgary.seng300.network.message.Payload.Auth.Res;
 import ca.ucalgary.seng300.platformcore.Player;
 
 public class AuthHandler extends ServerHandler<Req, Res> {
     private final AccountDatabase accountDatabase;
+    private final LeaderboardDatabase leaderboardDatabase;
+
     private Consumer<Player> onLogin;
 
     public void setOnLogin(Consumer<Player> cb) { this.onLogin = cb; }
     
-    public AuthHandler(AccountDatabase accountDatabase) {
+    public AuthHandler(
+        AccountDatabase accountDatabase,
+        LeaderboardDatabase leaderboardDatabase
+    ) {
         this.accountDatabase = accountDatabase;
+        this.leaderboardDatabase = leaderboardDatabase;
     }
     
     @Override

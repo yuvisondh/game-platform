@@ -7,6 +7,8 @@ import java.util.logging.Logger;
 import java.util.Scanner;
 
 import ca.ucalgary.seng300.Config;
+import ca.ucalgary.seng300.database.Database;
+import ca.ucalgary.seng300.database.SessionStore;
 import ca.ucalgary.seng300.logger.Logging;
 import ca.ucalgary.seng300.network.handler.client.GameHandler;
 import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
@@ -20,6 +22,7 @@ public class Client {
     private ObjectOutputStream out;
     private final static Logger logger = Logging.getLogger("NetworkClient");
     private final InetAddress serverAddress;
+    private final SessionStore sessionStore = Database.getInstance(SessionStore.class);        
 
     public final ClientRouter router = new ClientRouter();
 

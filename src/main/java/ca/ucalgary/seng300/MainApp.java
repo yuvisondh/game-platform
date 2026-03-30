@@ -13,8 +13,9 @@ import ca.ucalgary.seng300.network.Client;
 
 public class MainApp extends Application {
     boolean loggedIn = false;
-    private Client client;
+    private static Client client;
     private static final Logger logger = Logging.getLogger("MainApp");
+    private static Boolean runLocal = true;
 
     @Override
     public void start(Stage stage) {
@@ -22,7 +23,11 @@ public class MainApp extends Application {
         WebEngine engine = webView.getEngine();
 
         try {
-            client = new Client();
+            if (runLocal) {
+                client = new Client("localhost");
+            } else {
+                client = new Client();
+            }
         } catch (Exception e) {
             logger.severe("Failed to initialize network client: " + e.getMessage());
             return;
@@ -72,6 +77,10 @@ public class MainApp extends Application {
     }
 
     public static void main(String[] args) {
+        if (args.length > 0 && args[0].equals("--local")) {
+            logger.info("Running in local mode");
+            runLocal = true;
+        }
         launch(args);
     }
 }

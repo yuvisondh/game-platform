@@ -3,6 +3,7 @@ package ca.ucalgary.seng300.network;
 import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.database.AccountDatabase;
 import ca.ucalgary.seng300.database.Database;
+import ca.ucalgary.seng300.database.LeaderboardDatabase;
 import ca.ucalgary.seng300.database.LobbyDatabase;
 
 import java.io.*;
@@ -28,6 +29,10 @@ public class Server {
     private final static Logger logger = Logging.getLogger("NetworkServer");
     private final ServerRouter router = new ServerRouter();
 
+    private final AccountDatabase accountDatabase           = Database.getInstance(AccountDatabase.class);
+    private final LeaderboardDatabase leaderboardDatabase   = Database.getInstance(LeaderboardDatabase.class);
+    private final LobbyDatabase lobbyDatabase               = Database.getInstance(LobbyDatabase.class);
+
     public Server() {
         try {
             String ip = Util.getLocalIP();
@@ -40,13 +45,11 @@ public class Server {
             logger.warning("Error determining server IP address: " + e.getMessage());
         }
 
-        AccountDatabase accountDatabase = Database.getInstance(AccountDatabase.class);
-        LobbyDatabase lobbyDatabase = Database.getInstance(LobbyDatabase.class);
-
         accountDatabase.connect();
         lobbyDatabase.connect();
+        leaderboardDatabase.connect();
 
-        router.register(new AuthHandler(accountDatabase));
+        router.register(new AuthHandler(accountDatabase, leaderboardDatabase));
         router.register(new LobbyHandler(lobbyDatabase));
         router.register(new ErrorHandler());
     }
