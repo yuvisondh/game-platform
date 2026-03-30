@@ -1,3 +1,4 @@
+// Bridge Between JS and Java
 package ca.ucalgary.seng300;
 
 import javafx.application.Platform;
@@ -11,7 +12,7 @@ public class Bridge {
     public Bridge(WebEngine engine) {
         this.engine = engine;
     }
-
+    // Called from JavaScript
     public void attachBridge() {
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
             if (newState == Worker.State.SUCCEEDED) {
@@ -45,9 +46,14 @@ public class Bridge {
                              int row, int column,
                              String playerIds, String currentTurnId) {
         engine.executeScript("applyMove(" + (row * 3 + column) + ")");
+        // if invalid:
+        // engine.executeScript("onInvalidMove('reason')");
     }
 
     public void validateWinState(String gameType, String gameState) {
+        // call validation logic here
+        // if win: engine.executeScript("onWinDetected('username')");
+        // if draw: engine.executeScript("onDrawDetected()");
         // validation logic later
     }
 
