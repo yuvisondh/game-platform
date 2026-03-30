@@ -4,8 +4,23 @@
     <meta charset="UTF-8">
     <title>View Profile</title>
     <link rel="stylesheet" href="../styles/view-profile.css">
+    <link rel="stylesheet" href="../styles/leaderboard.css">
 </head>
 <body>
     <h1 class="title">View Profile</h1>
+    <div class="header-left">
+        <button class="back-button" onclick="goBack()">←</button>
+        <h1 class="title">View Profile</h1>
+    </div>
+    <div class="profile">
+
+    </div>
 </body>
+<script>
+    function goBack() {
+        if (typeof javaApp !== 'undefined') {
+            javaApp.navigateTo('dashboard.html');
+        }
+    }
+</script>
 </html>
