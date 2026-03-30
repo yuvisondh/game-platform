@@ -70,10 +70,8 @@ public class tictactoeGame extends Game {
             if (wvr.hasWinner()) {
                 finish();
                 break;
-            }
-
-            if (isBoardFull()){ //validation method
-                state = state.DRAW;
+            } else if (wvr.getWinnerID() == -1 && !wvr.hasWinner()) {
+                state = State.DRAW;
                 break;
             }
 
