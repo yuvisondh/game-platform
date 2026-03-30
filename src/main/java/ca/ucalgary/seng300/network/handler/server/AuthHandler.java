@@ -20,9 +20,10 @@ public class AuthHandler extends ServerHandler<Req, Res> {
     @Override
     public Res handle(Req req) {
         return switch (req) {
-            case Req.Login  r -> handleLogin(r);
-            case Req.Logout r -> handleLogout(r);
-            case Req.Signup r -> handleSignUp(r);
+            case Req.Login          r -> handleLogin(r);
+            case Req.Logout         r -> handleLogout(r);
+            case Req.Signup         r -> handleSignUp(r);
+            case Req.ValidateToken  r -> handleValidateToken(r);
         };
     }
 
@@ -31,4 +32,6 @@ public class AuthHandler extends ServerHandler<Req, Res> {
     private Res.Logout handleLogout(Req.Logout logout) { return null; }
 
     private Res.Signup handleSignUp(Req.Signup signIn) { return null; }
+
+    private Res.ValidateToken handleValidateToken(Req.ValidateToken validate) { return null; }
 }

@@ -18,10 +18,10 @@ public class CredentialsStoreStub {
 
     // it saves the credentials. returns false if username already exists.
     public boolean saveCredentials(UserCredentials credentials) {
-        if (credentialsStore.containsKey(credentials.username)){
+        if (credentialsStore.containsKey(credentials.profile.username)){
             return false;
         }
-        credentialsStore.put(credentials.username,credentials);
+        credentialsStore.put(credentials.profile.username,credentials);
         return true;
     }
 
@@ -39,7 +39,7 @@ public class CredentialsStoreStub {
         UserCredentials creds =credentialsStore.get(oldUsername);
         if (creds == null) return false;
         credentialsStore.remove(oldUsername);
-        creds.username =newUsername;
+        creds.profile.username = newUsername;
         credentialsStore.put(newUsername, creds);
         return true;
     }

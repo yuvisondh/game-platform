@@ -28,7 +28,7 @@ public class AccountDatabaseManager implements Serializable {
         String userID = UUID.randomUUID().toString();
         UserProfile profile = new UserProfile(userID, username); // here i fixed lowercase u for userprofile.
         String hashedPassword = credentialsStore.hashPassword(password);
-        UserCredentials credentials = new UserCredentials(userID, username, hashedPassword, profile);
+        UserCredentials credentials = new UserCredentials(profile, hashedPassword);
 
         boolean credsSaved = credentialsStore.saveCredentials(credentials);
         if (!credsSaved) {
@@ -49,10 +49,8 @@ public class AccountDatabaseManager implements Serializable {
         }
         UserCredentials credentials = validation.getUserCredentials(username);
         UserCredentials updatedCreds = new UserCredentials(
-                credentials.userID,
-                newUsername,
-                credentials.hashedPassword,
-                new UserProfile(credentials.userID, newUsername)
+                new UserProfile(credentials.profile.userID, newUsername),
+                credentials.hashedPassword
         );
         credentialsStore.deleteCredentials(username);
         credentialsStore.saveCredentials(updatedCreds);
@@ -68,10 +66,8 @@ public class AccountDatabaseManager implements Serializable {
         UserCredentials credentials = validation.getUserCredentials(username);
         String newHashedPassword = validation.hashPassword(newPassword);
         UserCredentials updatedCreds = new UserCredentials(
-                credentials.userID,
-                credentials.username,
-                newHashedPassword,
-                credentials.profile
+                credentials.profile,
+                newHashedPassword
         );
         credentialsStore.saveCredentials(updatedCreds);
         return OperationResult.success();

@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.LobbyJoinResponse;
+import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 
 /**
  * An interface for all payloads sent between client and server.
@@ -33,19 +34,23 @@ public sealed interface Payload extends Serializable permits
     sealed interface Auth extends Payload permits Auth.Req, Auth.Res {
 
         sealed interface Req extends Auth, Request permits
-            Auth.Req.Login, Auth.Req.Logout, Auth.Req.Signup
+            Auth.Req.Login, Auth.Req.Logout, 
+            Auth.Req.Signup, Auth.Req.ValidateToken
         {
             record Login(String username, String password) implements Req {}
             record Logout(String token) implements Req {}
             record Signup(String username, String password) implements Req {}
+            record ValidateToken(String token) implements Req {}
         }
 
         sealed interface Res extends Auth, Response permits
-            Auth.Res.Login, Auth.Res.Logout, Auth.Res.Signup, Error
+            Auth.Res.Login, Auth.Res.Logout, Auth.Res.ValidateToken,
+            Auth.Res.Signup, Error
         {
-            record Login(String token) implements Res {}
+            record Login(SessionToken token) implements Res {}
             record Logout() implements Res {}
             record Signup() implements Res {}
+            record ValidateToken() implements Res {}
         }
     }
 

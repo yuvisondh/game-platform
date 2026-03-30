@@ -69,7 +69,7 @@ public class AccountValidation {
         }
 
         // Issue session token and store it
-        String tokenValue = generateSessionToken(creds.userID);
+        String tokenValue = generateSessionToken(creds.profile.userID);
         tokenStore.writeToken(username, new SessionToken(tokenValue));
 
         return new AccountValidationResult(true, null,
