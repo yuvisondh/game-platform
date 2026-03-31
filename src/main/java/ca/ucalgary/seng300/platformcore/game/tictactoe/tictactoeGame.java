@@ -8,6 +8,7 @@ import ca.ucalgary.seng300.platformcore.game.validationstubs.*;
 
 import java.util.HashMap;
 import java.util.concurrent.SynchronousQueue;
+import java.util.function.Consumer;
 
 public class tictactoeGame extends Game {
     private State state;
@@ -19,6 +20,7 @@ public class tictactoeGame extends Game {
     private final GameType gameType = GameType.TICTACTOE;
 
     private final SynchronousQueue<String> moveChanges = new SynchronousQueue<>();
+    private Consumer<ValidationErrorCode> onMoveError;
 
     public tictactoeGame(int rowSize, int colSize, Player p1, Player p2) {
         super(
@@ -68,7 +70,7 @@ public class tictactoeGame extends Game {
             //check for win after move is applied.
             WinValidationResult wvr = validator.validateWin(gameState, playerPieceMapping);
             if (wvr.hasWinner()) {
-                finish();
+                finish(wvr);
                 break;
             } else if (wvr.getWinnerID() == -1 && !wvr.hasWinner()) {
                 state = State.DRAW;
@@ -105,14 +107,21 @@ public class tictactoeGame extends Game {
         }
     }
 
+    public void setOnMoveError(Consumer<ValidationErrorCode> callback) {
+        this.onMoveError = callback;
+    }
+
     public void handleMoveError(MoveValidationResult mvr) {
-        onMoveError.accept(mvr.getErrorCode());
+        if (onMoveError != null) {
+            onMoveError.accept(mvr.getErrorCode());
+        }
     }
 
     public void quit() {
+        state = State.QUIT;
     }
 
-    public void finish() {
+    public void finish(WinValidationResult wvr) {
       if (playerPieceMapping.get(wvr.getWinnerID()) == tictactoePiece.X){
           state = State.X_WON;
       }
