@@ -35,8 +35,8 @@ public class AccountDatabaseManager implements Serializable {
             return AccountCreationResult.failure(AccountErrorCode.SESSION_NOT_FOUND, "Database error!");
         }
 
-        String token = validation.generateSessionToken(userID);
-        tokenStore.writeToken(username, new SessionToken(token));
+        SessionToken token = validation.generateSessionToken(userID);
+        tokenStore.writeToken(username, token);
 
         return AccountCreationResult.success(userID, token, profile);
 

@@ -8,6 +8,9 @@ import ca.ucalgary.seng300.network.message.Payload.Auth.Req;
 import ca.ucalgary.seng300.network.message.Payload.Auth.Res;
 import ca.ucalgary.seng300.network.message.Payload.Error;
 import ca.ucalgary.seng300.platformcore.Player;
+import ca.ucalgary.seng300.validation.account.AccountDatabaseManager;
+import ca.ucalgary.seng300.validation.account.results.AccountCreationResult;
+import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
 
 public class AuthHandler extends ServerHandler<Req, Res> {
     private final AccountDatabase accountDatabase;
@@ -56,7 +59,17 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         // 2.call onLogin.accept(player)
         // 3.return new Res.Login(token)
 
-        return new Error("Login validation not integrated yet.");
+        AccountDatabaseManager manager = accountDatabase.getData();
+        AccountCreationResult result = manager.createAccount(username, password);
+        if (!result.success) {
+            return new Error(result.message);
+        }
+        Player player = new Player(result.userID);
+        // TODO: Load player profile and stats from the database and set it to the player object here.
+
+        this.onLogin.accept(player);
+
+        return new Res.Login(result.token);
     }
 
     private Res handleLogout(Req.Logout logout) {

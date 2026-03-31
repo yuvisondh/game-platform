@@ -69,8 +69,8 @@ public class AccountValidation {
         }
 
         // Issue session token and store it
-        String tokenValue = generateSessionToken(creds.profile.userID);
-        tokenStore.writeToken(username, new SessionToken(tokenValue));
+        SessionToken tokenValue = generateSessionToken(creds.profile.userID);
+        tokenStore.writeToken(username, tokenValue);
 
         return new AccountValidationResult(true, null,
                 "Login successful.", creds.profile, tokenValue);
@@ -247,10 +247,11 @@ public class AccountValidation {
 
     // public helpers
 
-    public String generateSessionToken(String userID) {
+    public SessionToken generateSessionToken(String userID) {
         // generates random token using userID and current time, hashed with SHA-256
         String rawToken = userID + System.currentTimeMillis();
-        return hashPassword(rawToken);
+        String hashedPassword = hashPassword(rawToken);
+        return new SessionToken(hashedPassword);
     }
 
     public static String hashPassword(String plainText) {

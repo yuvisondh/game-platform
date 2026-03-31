@@ -1,14 +1,15 @@
 package ca.ucalgary.seng300.validation.account.results;
 
 import ca.ucalgary.seng300.validation.account.enums.AccountErrorCode;
+import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import ca.ucalgary.seng300.validation.account.stubs.UserProfile;
 
 public class AccountCreationResult extends OperationResult {
-    public String token;
+    public SessionToken token;
     public UserProfile userProfile;
     public String userID;
 
-    private AccountCreationResult(boolean success, String message, AccountErrorCode errorCode, String userID, String token, UserProfile userProfile) {
+    private AccountCreationResult(boolean success, String message, AccountErrorCode errorCode, String userID, SessionToken token, UserProfile userProfile) {
         super(success, message, errorCode);
         this.userID = userID;
         this.token = token;
@@ -16,7 +17,7 @@ public class AccountCreationResult extends OperationResult {
     }
 
     // its called on happy path: AccountCreationResult.success(token,profile)
-    public static AccountCreationResult success(String userID, String token, UserProfile userProfile) {
+    public static AccountCreationResult success(String userID, SessionToken token, UserProfile userProfile) {
         return new AccountCreationResult(true, "Account created successfully.", null, userID, token, userProfile);
     }
 
