@@ -12,7 +12,7 @@ import ca.ucalgary.seng300.logger.Logging;
 import ca.ucalgary.seng300.network.Client;
 
 public class MainApp extends Application {
-    boolean loggedIn = false;
+    boolean loggedIn = false; // TODO: actually calls validation to get token
     private static Client client;
     private static final Logger logger = Logging.getLogger("MainApp");
     private static Boolean runLocal = true;

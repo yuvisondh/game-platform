@@ -50,7 +50,18 @@ public class Bridge {
                 case "LOGOUT":
                     navigateTo("login-signup.html");
                     break;
+                case "WAITINGROOM":
+                    navigateTo("waitingRoom.html");
+                    break;
+                case "CANCEL":
+                    navigateTo("lobbyCreateMatch.html");
+                    break;
+                case "RETURNPRIVATE":
+                    navigateTo("lobbyPrivate.html");
+                    break;
                 default:
+                    navigateTo("dashboard.html");
+                    engine.executeScript("window.alert('The page you want to go to doesnt exist')");
                     System.out.println("Unknown action: " + action);
             }
         });
@@ -65,6 +76,13 @@ public class Bridge {
                              int row, int column,
                              String playerIds, String currentTurnId) {
         engine.executeScript("applyMove(" + (row * 3 + column) + ")");
+    }
+
+    public void receiveMove(String gameType, String gameState,
+                            int row, int column,
+                            String playerIds, String currentTurnId) {
+        // TODO: Send move to platform core
+
     }
 
     public void validateWinState(String gameType, String gameState) {
