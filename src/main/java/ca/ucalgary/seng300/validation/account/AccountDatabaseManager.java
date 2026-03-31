@@ -69,7 +69,7 @@ public class AccountDatabaseManager implements Serializable {
                 credentials.profile,
                 newHashedPassword
         );
-        credentialsStore.saveCredentials(updatedCreds);
+        credentialsStore.updatePassword(username, newHashedPassword);
         return OperationResult.success();
     }
 
@@ -78,7 +78,7 @@ public class AccountDatabaseManager implements Serializable {
        if (credentials == null) {
            return OperationResult.failure("User not found", AccountErrorCode.USER_NOT_FOUND);
        }
-       if (!validation.hashPassword(password).equals(credentials.hashedPassword)) {
+       if (password == null || !validation.hashPassword(password).equals(credentials.hashedPassword)) {
            return OperationResult.failure("Wrong password", AccountErrorCode.INVALID_CREDENTIALS);
        }
        credentialsStore.deleteCredentials(username);

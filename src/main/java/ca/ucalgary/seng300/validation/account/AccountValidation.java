@@ -153,7 +153,7 @@ public class AccountValidation {
         if (!authCheck.isValid) return authCheck;
 
         // validate the new username format
-        if (!USERNAME_PATTERN.matcher(newUsername).matches()) {
+        if (newUsername == null || !USERNAME_PATTERN.matcher(newUsername).matches()) {
             return new ValidationResult(false, AccountErrorCode.INVALID_FORMAT,
                     "New username must be 3–20 alphanumeric/underscore characters.");
         }
@@ -179,7 +179,7 @@ public class AccountValidation {
         if (!authCheck.isValid) return authCheck;
 
         // validate the new password format
-        if (!PASSWORD_PATTERN.matcher(newPassword).matches()) {
+        if (newPassword == null || !PASSWORD_PATTERN.matcher(newPassword).matches()) {
             return new ValidationResult(false, AccountErrorCode.INVALID_FORMAT,
                     "New password must be 8–64 characters with at least one letter and one digit.");
         }
@@ -229,6 +229,10 @@ public class AccountValidation {
 
     // Verifies a user exists and their password is correct. Used by profile-edit methods. */
     private ValidationResult authenticateUser(String username, String password) {
+        if (password == null) {
+            return new ValidationResult(false, AccountErrorCode.INVALID_CREDENTIALS, "Incorrect password.");
+        }
+
         UserCredentials creds = getUserCredentials(username);
         if (creds == null) {
             return new ValidationResult(false, AccountErrorCode.USER_NOT_FOUND,
