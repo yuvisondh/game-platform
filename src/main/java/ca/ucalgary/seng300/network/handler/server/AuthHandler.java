@@ -3,21 +3,21 @@ package ca.ucalgary.seng300.network.handler.server;
 import java.util.function.Consumer;
 
 import ca.ucalgary.seng300.database.AccountDatabase;
-import ca.ucalgary.seng300.network.message.Payload;
 import ca.ucalgary.seng300.network.message.Payload.Auth.Req;
 import ca.ucalgary.seng300.network.message.Payload.Auth.Res;
+import ca.ucalgary.seng300.network.message.Payload.Error;
 import ca.ucalgary.seng300.platformcore.Player;
 
 public class AuthHandler extends ServerHandler<Req, Res> {
     private final AccountDatabase accountDatabase;
     private Consumer<Player> onLogin;
 
-    public void setOnLogin(Consumer<Player> cb) {
-        this.onLogin = cb;
-    }
-
     public AuthHandler(AccountDatabase accountDatabase) {
         this.accountDatabase = accountDatabase;
+    }
+
+    public void setOnLogin(Consumer<Player> cb) {
+        this.onLogin = cb;
     }
 
     @Override
@@ -33,40 +33,33 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         String username = login.username();
         String password = login.password();
 
-        // TODO:
-        // Call validation here once the validation branch is merged.
-        // Example flow:
-        // 1. validate username/password
-        // 2. if invalid -> return new Payload.Error(...)
-        // 3. if valid -> create/load player
-        // 4. call onLogin.accept(player)
-        // 5. return new Res.Login(token)
-
+        // Basic request sanity checks for now.
+        // Real validation should be plugged in later.
         if (username == null || password == null) {
-            return new Payload.Error("Username and password are required.");
+            return new Error("Username and password are required.");
         }
 
         if (username.isBlank() || password.isBlank()) {
-            return new Payload.Error("Username and password cannot be empty.");
+            return new Error("Username and password cannot be empty.");
         }
 
-        Player player = accountDatabase.getData();
+        // TODO:
+        // Later, call the merged validation/account classes here.
+        // On successful validation:
+        // 1.load/create the correct Player
+        // 2.call onLogin.accept(player)
+        // 3.return new Res.Login(token)
 
-        if (player != null && onLogin != null) {
-            onLogin.accept(player);
-        }
-
-        // Temporary placeholder until validation/token logic is merged
-        return new Payload.Error("Login validation not integrated yet.");
+        return new Error("Login validation not integrated yet.");
     }
 
-    private Res.Logout handleLogout(Req.Logout logout) {
-        // TODO: integrate logout validation/token ending
-        return null;
+    private Res handleLogout(Req.Logout logout) {
+        // TODO: integrate logout flow later
+        return new Error("Logout not integrated yet.");
     }
 
-    private Res.Signup handleSignUp(Req.Signup signUp) {
-        // TODO: integrate signup validation/account creation
-        return null;
+    private Res handleSignUp(Req.Signup signUp) {
+        // TODO: integrate signup flow later
+        return new Error("Signup not integrated yet.");
     }
 }
