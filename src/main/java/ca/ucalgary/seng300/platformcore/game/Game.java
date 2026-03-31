@@ -1,5 +1,7 @@
 package ca.ucalgary.seng300.platformcore.game;
 
+import ca.ucalgary.seng300.platformcore.Player;
+
 public abstract class Game {
     private final int ROW_SIZE;
     private final int COL_SIZE;

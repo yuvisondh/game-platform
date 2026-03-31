@@ -3,7 +3,7 @@ package ca.ucalgary.seng300.platformcore.game.tictactoe;
 
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.game.Game;
-import ca.ucalgary.seng300.platformcore.game.Player;
+import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.platformcore.game.validationstubs.*;
 
 import java.util.HashMap;
@@ -32,9 +32,9 @@ public class tictactoeGame extends Game {
         clear();
         state = State.ONGOING;
         currentPlayer = p1;
-        playerPieceMapping.put(p1.getID(), tictactoePiece.X);
-        playerPieceMapping.put(p2.getID(), tictactoePiece.O);
-        gameState = new GameState(gameType, new int[]{p1.getID(), p2.getID()}, playerPieceMapping, board);
+        playerPieceMapping.put(Integer.parseInt(p1.getID()), tictactoePiece.X);
+        playerPieceMapping.put(Integer.parseInt(p2.getID()), tictactoePiece.O);
+        gameState = new GameState(gameType, new int[]{Integer.parseInt(p1.getID()), Integer.parseInt(p2.getID())}, playerPieceMapping, board);
     }
 
     public void start() {
@@ -49,9 +49,9 @@ public class tictactoeGame extends Game {
 
             GridSpace destination = new GridSpace(moveCoords[0], moveCoords[1]);
             GridSpace origin = new GridSpace(0,0);
-            GameMove move = new GameMove(currentPlayer.getID(), destination, origin, playerPieceMapping.get(currentPlayer.getID()));
+            GameMove move = new GameMove(Integer.parseInt(currentPlayer.getID()), destination, origin, playerPieceMapping.get(Integer.parseInt(currentPlayer.getID())));
 
-            MoveValidationResult mvr = validator.validateMove(gameType, gameState, currentPlayer.getID(), move);
+            MoveValidationResult mvr = validator.validateMove(gameType, gameState, Integer.parseInt(currentPlayer.getID()), move);
 
             if (!mvr.isValid()){
                 handleMoveError(mvr);
@@ -60,12 +60,12 @@ public class tictactoeGame extends Game {
 
             //applying move to board.
             board.updateCell(moveCoords[0], moveCoords[1],
-                    playerPieceMapping.get(currentPlayer.getID()));
+                    playerPieceMapping.get(Integer.parseInt(currentPlayer.getID())));
 
             notifyUI(moveCoords[0], moveCoords[1]);
 
             //updating game state after move is applied.
-            gameState = new GameState(gameType, new int[]{players[0].getID(), players[1].getID()}, playerPieceMapping, board);
+            gameState = new GameState(gameType, new int[]{Integer.parseInt(players[0].getID()), Integer.parseInt(players[1].getID())}, playerPieceMapping, board);
 
             //check for win after move is applied.
             WinValidationResult wvr = validator.validateWin(gameState, playerPieceMapping);
