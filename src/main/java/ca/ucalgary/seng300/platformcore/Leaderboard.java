@@ -20,6 +20,13 @@ public class Leaderboard implements Serializable {
 
     public HashMap<String, PlayerStats> getPlayerStatsMap() { return playerStatsMap; }
 
+    public PlayerStats getPlayerStats(String playerId) {
+        if (!playerStatsMap.containsKey(playerId)) {
+            throw new IllegalArgumentException("Player ID not found in leaderboard: " + playerId);
+        }
+        return playerStatsMap.get(playerId);
+    }
+
     /**
      * Retrieves the top N players from the leaderboard based on their ELO
      * ratings.

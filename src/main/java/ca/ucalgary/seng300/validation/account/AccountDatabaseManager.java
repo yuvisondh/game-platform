@@ -20,6 +20,20 @@ public class AccountDatabaseManager implements Serializable {
         this.tokenStore = validation.getTokenStore();
     }
 
+    public UserCredentials getUserCredentials(String username) {
+        return credentialsStore.getCredentials(username);
+    }
+
+    public SessionToken getSessionToken(String username) {
+        SessionToken token = tokenStore.getToken(username);
+        if (token == null || tokenStore.isExpired(token)) {
+            SessionToken newToken = validation.generateSessionToken(validation.getUserCredentials(username).profile.userID);
+            tokenStore.writeToken(username, newToken);
+            return newToken;
+        }
+        return tokenStore.getToken(username);
+    }
+    
     public AccountCreationResult createAccount(String username, String password) {
         ValidationResult vr = validation.validateRegistration(username, password);
         if (!vr.isValid) {

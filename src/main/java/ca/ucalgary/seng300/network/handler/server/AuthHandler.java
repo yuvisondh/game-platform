@@ -7,10 +7,14 @@ import ca.ucalgary.seng300.database.LeaderboardDatabase;
 import ca.ucalgary.seng300.network.message.Payload.Auth.Req;
 import ca.ucalgary.seng300.network.message.Payload.Auth.Res;
 import ca.ucalgary.seng300.network.message.Payload.Error;
+import ca.ucalgary.seng300.platformcore.Leaderboard;
 import ca.ucalgary.seng300.platformcore.Player;
+import ca.ucalgary.seng300.platformcore.PlayerStats;
 import ca.ucalgary.seng300.validation.account.AccountDatabaseManager;
 import ca.ucalgary.seng300.validation.account.results.AccountCreationResult;
+import ca.ucalgary.seng300.validation.account.stubs.CredentialsStoreStub;
 import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
+import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 
 public class AuthHandler extends ServerHandler<Req, Res> {
     private final AccountDatabase accountDatabase;
@@ -51,25 +55,17 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         if (username.isBlank() || password.isBlank()) {
             return new Error("Username and password cannot be empty.");
         }
+        UserCredentials creds = accountDatabase.getData().getUserCredentials(username);
+        SessionToken token = accountDatabase.getData().getSessionToken(username);
 
-        // TODO:
-        // Later, call the merged validation/account classes here.
-        // On successful validation:
-        // 1.load/create the correct Player
-        // 2.call onLogin.accept(player)
-        // 3.return new Res.Login(token)
-
-        AccountDatabaseManager manager = accountDatabase.getData();
-        AccountCreationResult result = manager.createAccount(username, password);
-        if (!result.success) {
-            return new Error(result.message);
-        }
-        Player player = new Player(result.userID);
-        // TODO: Load player profile and stats from the database and set it to the player object here.
+        Player player = new Player(creds.profile.userID);
+        Leaderboard leaderboard = leaderboardDatabase.getData();
+        PlayerStats stat = leaderboard.getPlayerStats(creds.profile.userID);
+        player.setStats(stat);
 
         this.onLogin.accept(player);
 
-        return new Res.Login(result.token);
+        return new Res.Login(token);
     }
 
     private Res handleLogout(Req.Logout logout) {
@@ -78,8 +74,16 @@ public class AuthHandler extends ServerHandler<Req, Res> {
     }
 
     private Res handleSignUp(Req.Signup signUp) {
-        // TODO: integrate signup flow later
-        return new Error("Signup not integrated yet.");
+        String username = signUp.username();
+        String password = signUp.password();
+        
+        AccountCreationResult result = accountDatabase.getData().createAccount(username, password);
+        if (!result.success) {
+            return new Error(result.message);
+        }
+
+        accountDatabase.save();
+        return new Res.Signup();
     }
 
     private Res handleValidateToken(Req.ValidateToken validate) {
