@@ -23,9 +23,4 @@ public class TokenManager {
         tokenStore.remove(username);
         return true;
     }
-
-    public boolean isExpired(SessionToken token) {
-        long currentTime = System.currentTimeMillis();
-        return (currentTime - token.createdAt) > Config.TOKEN_EXPIRE_DAY * 24 * 60 * 60 * 1000L;
-    }
 }

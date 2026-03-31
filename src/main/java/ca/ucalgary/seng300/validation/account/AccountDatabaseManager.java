@@ -26,7 +26,7 @@ public class AccountDatabaseManager implements Serializable {
 
     public SessionToken getSessionToken(String username) {
         SessionToken token = tokenStore.getToken(username);
-        if (token == null || tokenStore.isExpired(token)) {
+        if (token == null || token.isExpired()) {
             SessionToken newToken = validation.generateSessionToken(validation.getUserCredentials(username).profile.userID);
             tokenStore.writeToken(username, newToken);
             return newToken;

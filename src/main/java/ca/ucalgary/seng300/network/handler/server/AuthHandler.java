@@ -10,9 +10,7 @@ import ca.ucalgary.seng300.network.message.Payload.Error;
 import ca.ucalgary.seng300.platformcore.Leaderboard;
 import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.platformcore.PlayerStats;
-import ca.ucalgary.seng300.validation.account.AccountDatabaseManager;
 import ca.ucalgary.seng300.validation.account.results.AccountCreationResult;
-import ca.ucalgary.seng300.validation.account.stubs.CredentialsStoreStub;
 import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 
@@ -81,12 +79,19 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         if (!result.success) {
             return new Error(result.message);
         }
+        Leaderboard leaderboard = leaderboardDatabase.getData();
+        leaderboard.addPlayer(result.userProfile.userID);
 
         accountDatabase.save();
+        leaderboardDatabase.save();
         return new Res.Signup();
     }
 
     private Res handleValidateToken(Req.ValidateToken validate) {
-        return new Error("Token validation not integrated yet.");
+        SessionToken token = validate.token();
+        if (token == null || token.isExpired()) {
+            return new Error("Token is invalid or expired.");
+        }
+        return new Res.ValidateToken();
     }
 }

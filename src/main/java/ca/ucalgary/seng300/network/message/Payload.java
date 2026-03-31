@@ -40,7 +40,7 @@ public sealed interface Payload extends Serializable permits
             record Login(String username, String password) implements Req {}
             record Logout(String token) implements Req {}
             record Signup(String username, String password) implements Req {}
-            record ValidateToken(String token) implements Req {}
+            record ValidateToken(SessionToken token) implements Req {}
         }
 
         sealed interface Res extends Auth, Response permits

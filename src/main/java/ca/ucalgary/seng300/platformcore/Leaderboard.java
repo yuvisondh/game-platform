@@ -17,6 +17,12 @@ public class Leaderboard implements Serializable {
     public void updateGameStats(String playerId, PlayerStats playerStatsList) {
         playerStatsMap.put(playerId, playerStatsList);
     }
+    public void addPlayer(String playerId) {
+        if (!playerStatsMap.containsKey(playerId)) {
+            playerStatsMap.put(playerId, new PlayerStats());
+        }
+        throw new IllegalArgumentException("Player ID already exists in leaderboard: " + playerId);
+    }
 
     public HashMap<String, PlayerStats> getPlayerStatsMap() { return playerStatsMap; }
 
