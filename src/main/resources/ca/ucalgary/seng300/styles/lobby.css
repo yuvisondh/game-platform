@@ -1,12 +1,13 @@
-* {
+*
+{
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 body {
     background-color: #1a1a2e;
     color: white;
-    font-family: Arial, sans-serif;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -17,26 +18,124 @@ body {
     gap: 20px;
 }
 .quickjoin-card{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
 
     background-color:#2e335e;
     border-radius:12px;
-    padding:30px 40px 30px 30px;
     text-align: center;
     min-width: 400px;
     min-height: 200px;
+
 }
 .quickjoin-header{
     font-size: 26px;
 }
+.extra-section{
+
+}
+.extra-panel{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding:10px 10px;
+
+    background-color: #2e335e;
+    border-radius: 12px;
+    width:250px;
+}
+.extra-header{
+    font-size: 16px;
+    padding: 10px 10px;
+    color: #e6b5ff
+}
+.extra-btn{
+    font-size:16px;
+    font-weight: bold;
+    border-radius: 8px;
+    padding:15px 40px;
+    background: linear-gradient(135deg, #7c3aed, #e040fb);
+    color: white;
+    border: none;
+
+    cursor:pointer;
+}
+.create-header{
+    font-size: 16px;
+    padding: 10px 10px;
+    color: #e6b5ff
+}
+.create-btn{
+    font-size:16px;
+    font-weight: bold;
+    border-radius: 8px;
+    padding:15px 40px;
+    background: linear-gradient(135deg, #7c3aed, #e040fb);
+    color: white;
+    border: none;
+
+    cursor:pointer;
+}
+.create-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding:10px 10px;
+
+    background-color: #2e335e;
+    border-radius: 12px;
+}
+
+.ranked-header{
+    font-size: 16px;
+    padding: 10px 10px;
+    color: #e6b5ff
+}
+.ranked-btn{
+    font-size:16px;
+    font-weight: bold;
+    border-radius: 8px;
+    padding:15px 40px;
+    background: linear-gradient(135deg, #7c3aed, #e040fb);
+    color: white;
+    border: none;
+
+    cursor:pointer;
+}
+.ranked-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding:10px 10px;
+
+    background-color: #2e335e;
+    border-radius: 12px;
+}
+.extra-section{
+    display: flex;
+    gap: 20px;
+}
+
 .public-lobbies {
     background-color: #16213e;
     border-radius: 12px;
-    padding: 30px 40px;
+    padding: 0 20px;
     text-align: center;
-    min-width: 900px;
-    min-height:200px;
-    overflow-y:auto;
-    border: 1px solid #CCC;
+    min-width: 800px;
+    width: 800px;
+    min-height: 200px;
+
+
+    border: 1px solid #16213e;
 }
 .lobby-container {
     display: flex;
@@ -45,17 +144,40 @@ body {
     gap: 30px;
 
 }
-.lobby{
+.lobby-title{
     text-align:left;
+    margin:10px;
 }
 .lobby-table{
 
     background:#262e5c;
     min-width:700px;
     min-height:100px;
+    border-collapse: collapse;
+
+    display:flex;
+    flex-direction: column;
+    margin: 20px 0 20px 0;
     border-radius:6px;
+    max-height: 200px;
+    overflow-y: auto;
+
+
 }
 .lobby-row{
+    display:flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    border-radius: 6px;
+
+
+    padding: 18px 20px;
+    font-size: 16px;
+    font-weight: 700;
+
+}
+.lobby-cell{
 
 }
 .btn {
@@ -65,7 +187,7 @@ body {
     font-size: 16px;
     cursor: pointer;
     font-weight: bold;
-    background-color:#4343e0;
+    background: linear-gradient(135deg, #7c3aed, #e040fb);
     color: white
 }
 .public-btn{
@@ -73,12 +195,24 @@ body {
     font-weight: bold;
     border-radius: 8px;
     padding:6px 12px;
-    background-color:#4343e0;
+    background: linear-gradient(135deg, #7c3aed, #e040fb);
     color: white;
     border: none;
 
     cursor:pointer;
 }
+.quick-btn{
+    font-size:16px;
+    font-weight: bold;
+    border-radius: 8px;
+    padding:15px 140px;
+    background: linear-gradient(135deg, #7c3aed, #e040fb);
+    color: white;
+    border: none;
+
+    cursor:pointer;
+}
+
 .btn:hover {
     opacity: 0.85;
 }

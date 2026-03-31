@@ -10,26 +10,38 @@
 </head>
 <body>
 <div class="lobby-container">
+    <h1>Game Library</h1>
     <div class="quickjoin-section">
+
+
         <div class="quickjoin-card">
             <h1 class="quickjoin-header">Connect Four</h1>
-            <button class="btn quickmatch-btn" onclick="sendAction()">Play</button>
+            <button class="quick-btn" onclick="sendAction()">Play</button>
         </div>
         <div class="quickjoin-card">
             <h1 class="quickjoin-header">Tic-Tac-Toe</h1>
-            <button class="btn quickmatch-btn" onclick="sendAction()">Play</button>
+            <button class="quick-btn" onclick="sendAction()">Play</button>
         </div>
     </div>
+    <div class="extra-section">
+        <div class="extra-panel create-section">
+            <h1 class="extra-header create-header">Create a lobby of your own!</h1>
+            <button class="extra-btn create-btn" onclick="sendAction('CANCEL')"> Create Lobby</button>
+        </div>
+        <div class="extra-panel ranked-section">
+            <h1 class="extra-header ranked-header">Join Ranked Match Queue!</h1>
+            <button class="extra-btn ranked-btn" onclick="sendAction('RANKED')"> Join Ranked</button>
+        </div>
+        <div class="extra-panel private-section">
+            <h1 class="extra-header private-header">Join a private lobby!</h1>
+            <button class="extra-btn private-btn" onclick="sendAction('RETURNPRIVATE')"> Join Private</button>
+        </div>
 
+    </div>
     <div class="public-lobbies">
-        <h1 class = "lobby">Open Public Lobbies</h1>
+        <h1 class = "lobby-title">Open Public Lobbies</h1>
         <table class="lobby-table">
             <thead>
-                <tr class = "lobby-row">
-                    <th>Lobby 1</th>
-                    <th>Game type 1</th>
-                    <td><button class="public-btn" onclick="sendAction()"> Join -> </button></td>
-                </tr>
             </thead>
             <tbody id = "lobbyTableBody"></tbody>
 
@@ -49,12 +61,14 @@
 
         lobbies.forEach(entry =>{
             const row = document.createElement('tr');
+            row.classList.add("lobby-row");
 
             row.innerHTML = `
-                <td>${entry.id}</td>
-                <td>${entry.capacity}</td>
+                <td class="lobby-cell">Game Type ${entry.game}</td>
+                <td class="lobby-cell">${entry.capacity}</td>
+
                 <td>
-                <button class="lobby-btn" data-id="${entry.id}">JOIN</button>
+                <button class="public-btn" data-id="${entry.id}">Join</button>
                 </td>
             `;
 
@@ -63,7 +77,7 @@
 
         // button
         // finds all buttons with the class .lobby-btn, and essentially loops the following code for each one.
-        tbody.querySelectorAll('.lobby-btn').forEach(button =>{
+        tbody.querySelectorAll('.public-btn').forEach(button =>{
             //attaches a new event handler for button
             button.addEventListener('click', () => {
                 const lobbyID = button.getAttribute('data-id');
@@ -77,7 +91,7 @@
     }
     renderLobbies([
         { id: 1, capacity: 4 },
-        { id: 2, capacity: 2 }
+        { id: 2, capacity: 6 }
     ]);
 </script>
 </body>

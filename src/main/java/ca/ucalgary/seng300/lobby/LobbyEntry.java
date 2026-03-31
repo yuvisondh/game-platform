@@ -3,20 +3,42 @@ package ca.ucalgary.seng300.lobby;
 public class LobbyEntry {
     // ID shouldn't change after lobby creation?
     private final String id;
+    private final GameType game;
+    private boolean isPublic;
+    private String joinCode;
+    // private ArrayList<Player> players;
+    // private Player host;
     private int capacity;
+    // private LobbyState state;
+    private int readyPlayers;
 
-    public LobbyEntry(String id, int capacity){
+
+
+    public LobbyEntry(String id, GameType game, int capacity, String joinCode){
         this.id = id;
+        this.game = game;
         this.capacity = capacity;
+        this.joinCode = joinCode;
     }
 
     public String getID(){
         return id;
     }
+    public GameType getGame() {
+        return game;
+    }
 
+    public boolean isPublic() {
+        return isPublic;
+    }
+    public String getJoinCode() {
+        return joinCode;
+    }
     public int getCapacity(){
         return capacity;
     }
-
+    public int getReadyPlayers() {
+        return readyPlayers;
+    }
 }
 

@@ -3,9 +3,12 @@ package ca.ucalgary.seng300;
 
 import ca.ucalgary.seng300.lobby.LobbyEntry;
 import ca.ucalgary.seng300.lobby.LobbyStubData;
+import javafx.application.Platform;
 import javafx.scene.web.WebEngine;
 
 import java.util.List;
+import static ca.ucalgary.seng300.lobby.GameType.CONNECTFOUR;
+import static ca.ucalgary.seng300.lobby.GameType.TICTACTOE;
 
 public class Bridge {
     private WebEngine engine;
@@ -49,12 +52,13 @@ public class Bridge {
     public void offerDraw(String gameType, String gameState, String player) {
         System.out.println("Opponent is offering Draw");
     }
+
     /* Calls resign PC and Validation Logic */
     public void resign(String gameType, String player) {
 
     }
 
-    public void sendLobbyData(){
+    public void sendLobbyData() {
         // pulls data from LobbyStubData to the variable "entries"
         List<LobbyEntry> entries = LobbyStubData.getLobbyEntries();
 
@@ -62,24 +66,72 @@ public class Bridge {
         engine.executeScript("renderLobbies(" + convertEntriesToJsArray(entries) + ");");
     }
 
-// tool to turn Lobby entries into javaScript arrays.
+    // tool to turn Lobby entries into JavaScript arrays.
     private String convertEntriesToJsArray(List<LobbyEntry> entries) {
         StringBuilder sb = new StringBuilder("[");
-        for(int i = 0; i< entries.size(); i++){
+        for (int i = 0; i < entries.size(); i++) {
             LobbyEntry entry = entries.get(i);
 
             sb.append("{")
-                    .append("id:").append(entry.getID()).append(",")
-                    .append("capacity:").append(entry.getCapacity())
+                    .append("id:\"").append(escapeJs(entry.getID())).append("\",");
+                    if(entry.getGame() == TICTACTOE){
+                        sb.append("game:\"").append("TICTACTOE").append("\",");
+                    } else if (entry.getGame() == CONNECTFOUR) {
+                        sb.append("game:\"").append("CONNECTFOUR").append("\",");
+                    }
+                    sb.append("capacity:").append(entry.getCapacity())
                     .append("}");
 
-            if (i < entries.size() - 1){
+            if (i < entries.size() - 1) {
                 sb.append(",");
             }
         }
         sb.append("]");
         return sb.toString();
     }
+    private String escapeJs(String value) {
+        return value
+                .replace("\\", "\\\\")
+                .replace("\"", "\\\"");
+    }
 
+
+
+    public void handleNavigation(String action) {
+        Platform.runLater(() -> {
+            switch (action) {
+                case "PROFILE":
+                    navigateTo("view-profile.html");
+                    break;
+                case "LOBBY":
+                    navigateTo("lobby.html");
+                    break;
+                case "LEADERBOARD":
+                    navigateTo("leaderboard.html");
+                    break;
+                case "LOGOUT":
+                    navigateTo("login-signup.html");
+                    break;
+                case "WAITINGROOM":
+                    navigateTo("waitingRoom.html");
+                    break;
+                case "CANCEL":
+                    navigateTo("lobbyCreateMatch.html");
+                    break;
+                case "RETURNPRIVATE":
+                    navigateTo("lobbyPrivate.html");
+                    break;
+                case "RANKED":
+                    navigateTo("lobbyRanked.html");
+                    break;
+                default:
+                    navigateTo("dashboard.html");
+                    engine.executeScript("window.alert('The page you want to go to doesnt exist')");
+                    System.out.println("Unknown action: " + action);
+            }
+        });
+
+
+    }
 }
 
