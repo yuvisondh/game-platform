@@ -176,7 +176,8 @@ public class tictactoeGame extends Game {
         return state == State.DRAW;
     }
 
-    public void sendData(){
+    public void sendData(tictactoeMove result){
+        gameHandler.receive(result);
 
     }
 
