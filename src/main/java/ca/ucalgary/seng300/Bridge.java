@@ -22,6 +22,30 @@ public class Bridge {
         this.engine = engine;
         this.client = client;
         this.authHandler = client.router.getHandler(AuthHandler.class);
+        setUpAuth();
+    }
+
+    public void setUpAuth() {
+        authHandler.setOnSignup(res -> {
+            Platform.runLater(() -> {
+                // Call back into JS with the result
+                engine.executeScript("onSignupResult(true, '')");
+            });
+        });
+
+        authHandler.setOnLogin(res -> {
+            Platform.runLater(() -> {
+                // Call back into JS with the result
+                engine.executeScript("onLoginResult(true, '')");
+            });
+        });
+
+        authHandler.setOnError(err -> {
+            Platform.runLater(() -> {
+                String msg = escapeJs(err.message());
+                engine.executeScript("onAuthResult(false, '" + msg + "')");
+            });
+        });
     }
 
     // Called from JavaScript
@@ -32,21 +56,11 @@ public class Bridge {
 
     // Called from login/signup JavaScript
     public void createAccount(String username, String password) {
-        authHandler.setOnSignup(res -> {
-            Platform.runLater(() -> {
-                // Call back into JS with the result
-                engine.executeScript("onSignupResult(true, '')");
-            });
-        });
-
-        authHandler.setOnError(err -> {
-            Platform.runLater(() -> {
-                String msg = escapeJs(err.message());
-                engine.executeScript("onSignupResult(false, '" + msg + "')");
-            });
-        });
-
         authHandler.createAccount(username, password);
+    }
+
+    public void login(String username, String password) {
+        authHandler.login(username, password);
     }
 
     public void setUsername(String username){

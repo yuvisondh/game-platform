@@ -35,6 +35,11 @@ public class AuthHandler extends ClientHandler<Res>{
         this.sender.accept(req);
     }
 
+    public void login(String username, String password) {
+        Req.Login req = new Req.Login(username, password);
+        this.sender.accept(req);
+    }
+
 	@Override
 	public void validate() {
 	    Objects.requireNonNull(onLogin,         "AuthHandler: onLogin not set");

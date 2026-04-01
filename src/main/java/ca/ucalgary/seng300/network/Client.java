@@ -144,6 +144,7 @@ public class Client {
                     logger.warning("Received unknown message type from server: " + obj.getClass().getName());
                     continue;
                 }
+                logger.info("Received response from server: " + obj);
                 Response res = (Response) obj;
                 router.route(res);
             }
