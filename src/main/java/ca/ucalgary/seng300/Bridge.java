@@ -5,24 +5,48 @@ import ca.ucalgary.seng300.leaderboard.LeaderboardStubData;
 import ca.ucalgary.seng300.leaderboard.SeasonProgress;
 import ca.ucalgary.seng300.leaderboard.UserStats;
 import ca.ucalgary.seng300.network.Client;
+import ca.ucalgary.seng300.network.handler.client.AuthHandler;
 import javafx.application.Platform;
 import javafx.scene.web.WebEngine;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public class Bridge {
     private final WebEngine engine;
     private Client client;
 
+    private AuthHandler authHandler;
+
     public Bridge(WebEngine engine, Client client) {
         this.engine = engine;
         this.client = client;
+        this.authHandler = client.router.getHandler(AuthHandler.class);
     }
 
     // Called from JavaScript
     public void navigateTo(String page) {
         String url = getClass().getResource("/ca/ucalgary/seng300/views/" + page).toExternalForm();
         Platform.runLater(() -> engine.load(url));
+    }
+
+    // Called from login/signup JavaScript
+    public void createAccount(String username, String password) {
+        authHandler.setOnSignup(res -> {
+            Platform.runLater(() -> {
+                // Call back into JS with the result
+                engine.executeScript("onSignupResult(true, '')");
+            });
+        });
+
+        authHandler.setOnError(err -> {
+            Platform.runLater(() -> {
+                String msg = escapeJs(err.message());
+                engine.executeScript("onSignupResult(false, '" + msg + "')");
+            });
+        });
+
+        authHandler.createAccount(username, password);
     }
 
     public void setUsername(String username){

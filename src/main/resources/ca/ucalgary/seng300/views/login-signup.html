@@ -82,7 +82,7 @@
                     </div>
                 </div>
 
-                <button class="primary-btn" onclick="createAccount()">Create Account</button>
+                <button id="createAccountBtn" class="primary-btn" onclick="createAccount()">Create Account</button>
 
                 <div id="createMessage" class="message"></div>
 
@@ -166,9 +166,22 @@
             showMessage('createMessage', 'Password must be at least 6 characters.', 'error');
             return;
         }
+        
+        // Make a request to client and add callbacks
+        document.getElementById("createAccountBtn").disabled = true;
+        showMessage('createMessage', 'Creating account...', '');
+        javaApp.createAccount(username, password);
+    }
 
-        showMessage('createMessage', 'Account created successfully.', 'success');
-        javaApp.navigateTo("dashboard.html");
+    // This function will be called by the Java backend after receive the response from server
+    function onSignupResult(success, errorMessage) {
+        document.querySelector("createAccountBtn").disabled = false;
+        if (success) {
+            showMessage('createMessage', 'Account created successfully.', 'success');
+            javaApp.navigateTo("dashboard.html");
+        } else {
+            showMessage('createMessage', errorMessage || 'Account creation failed.', 'error');
+        }
     }
 </script>
 </body>
