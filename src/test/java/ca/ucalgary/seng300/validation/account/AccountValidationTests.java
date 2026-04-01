@@ -1,6 +1,7 @@
 package ca.ucalgary.seng300.validation.account;
 
 import ca.ucalgary.seng300.validation.account.enums.AccountErrorCode;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.results.AccountValidationResult;
 import ca.ucalgary.seng300.validation.account.results.ValidationResult;
 import ca.ucalgary.seng300.validation.account.stubs.CredentialsStoreStub;
@@ -33,7 +34,7 @@ public class AccountValidationTests {
 
         //seed one registered user so login / edit tests have something to work with
         String hashed = AccountValidation.hashPassword(VALID_PASSWORD);
-        UserProfile profile = new UserProfile(VALID_USER_ID, VALID_USER);
+        UserProfile profile = new UserProfile(new UserID(VALID_USER_ID), VALID_USER);
         UserCredentials creds = new UserCredentials(profile, hashed);
         credentialsStore.saveCredentials(creds);
     }
@@ -50,8 +51,10 @@ public class AccountValidationTests {
 
     @Test
     void loginShouldStoreTokenInTokenManager() {
-        validation.validateLogin(VALID_USER, VALID_PASSWORD);
-        assertNotNull(tokenManager.getToken(VALID_USER));
+        AccountValidationResult res = validation.validateLogin(VALID_USER, VALID_PASSWORD);
+        UserID userId = res.userProfile.userID;
+        assertTrue(res.isValid);
+        assertNotNull(tokenManager.getToken(userId));
     }
     @Test
     void loginWrongPasswordShouldFail() {

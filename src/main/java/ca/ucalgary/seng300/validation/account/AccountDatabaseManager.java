@@ -25,6 +25,10 @@ public class AccountDatabaseManager implements Serializable {
         return credentialsStore.getCredentials(username);
     }
 
+    public CredentialsStoreStub getCredentialsStore() {
+        return credentialsStore;
+    }
+
     public TokenManager getTokenManager() {
         return tokenStore;
     }

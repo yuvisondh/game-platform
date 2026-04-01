@@ -86,7 +86,7 @@ public sealed interface Payload extends Serializable permits
             Lobby.Res.Create,   Lobby.Res.ChatSync, Lobby.Res.Chat,
             Error
         {
-            record Create() implements Res {}
+            record Create(String lobbyId, String joinCode) implements Res {}
             record Join(LobbyJoinResponse joinRes) implements Res {}
             record List(String[] lobbyIds) implements Res {}
             record Chat() implements Res {}

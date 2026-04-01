@@ -36,9 +36,9 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
     private Res joinLobbyHandler(Req.Join join) {
         LobbyManager lobbyManager = lobbyDatabase.getData();
 
-        GameType gameType = join.gameType();
-        String lobbyID = join.lobbyId();
-        String joinCode = join.joinCode();
+        GameType gameType   = join.gameType();
+        String lobbyID      = join.lobbyId();
+        String joinCode     = join.joinCode();
 
         Player player = clientData.getPlayer();
         LobbyJoinResponse res = lobbyManager.joinLobby(player, lobbyID, gameType, joinCode);
@@ -52,16 +52,20 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
     private Res.List listLobbiesHandler(Req.List list) { return null; }
 
     private Res.Create createLobbyHandler(Req.Create create) {
-        GameType gameType   = create.gameType();
+        GameType gameType           = create.gameType();
         
-        LobbyManager lobbyManager = lobbyDatabase.getData();
-        Lobby newLobby = lobbyManager.newLobby(gameType, Config.DEFAULT_MAX_CAPACITY_LOBBY);
-        Player player = clientData.getPlayer();
+        LobbyManager lobbyManager   = lobbyDatabase.getData();
+        Lobby newLobby              = lobbyManager.newLobby(gameType, Config.DEFAULT_MAX_CAPACITY_LOBBY);
+        Player player               = clientData.getPlayer();
+
         newLobby.addHost(player);
         lobbyManager.addLobby(newLobby);
 
+        String lobbyID = newLobby.getID();
+        String joinCode = newLobby.getJoinCode();
+        
         lobbyDatabase.save();
-        return new Res.Create();
+        return new Res.Create(lobbyID, joinCode);
     }
 
     private Res.Chat chatMessageHandler(Req.Chat chat) {

@@ -7,6 +7,8 @@ import ca.ucalgary.seng300.leaderboard.SeasonProgress;
 import ca.ucalgary.seng300.leaderboard.UserStats;
 import ca.ucalgary.seng300.network.Client;
 import ca.ucalgary.seng300.network.handler.client.AuthHandler;
+import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
+import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import javafx.application.Platform;
 import javafx.scene.web.WebEngine;
@@ -16,23 +18,48 @@ import java.util.function.Consumer;
 
 public class Bridge {
     private final WebEngine engine;
-    private Client client;
 
     private AuthHandler authHandler;
+    private LobbyHandler lobbyHandler;
     private SessionStore sessionDb;
 
     public Bridge(WebEngine engine, Client client, SessionStore sessionDb) {
         this.engine = engine;
-        this.client = client;
         this.authHandler = client.router.getHandler(AuthHandler.class);
+        this.lobbyHandler = client.router.getHandler(LobbyHandler.class);
         this.sessionDb = sessionDb;
+        setUpHandlers();
+    }
+
+    public void setUpHandlers() {
         setUpAuth();
+        setUpLobby();
+    }
+
+    public void setUpLobby(){
+        lobbyHandler.setOnCreate(res -> {
+            Platform.runLater(() -> {
+                engine.executeScript("onLobbyCreate(" + res.lobbyId() + "," + res.joinCode() + ")");
+            });
+        });
+
+        lobbyHandler.setOnJoin(res -> {
+            Platform.runLater(() -> {
+                engine.executeScript("onLobbyJoin()");
+            });
+        });
+
+        lobbyHandler.setOnError(err -> {
+            Platform.runLater(() -> {
+                String msg = escapeJs(err.message());
+                engine.executeScript("onLobbyError('" + msg + "')");
+            });
+        });
     }
 
     public void setUpAuth() {
         authHandler.setOnSignup(res -> {
             Platform.runLater(() -> {
-                // Call back into JS with the result
                 engine.executeScript("onSignup()");
             });
         });
@@ -54,6 +81,10 @@ public class Bridge {
                 engine.executeScript("onAuthFail('" + msg + "')");
             });
         });
+    }
+
+    public void createLobby(String gameType, String visibility) {
+        lobbyHandler.createLobby(GameType.valueOf(gameType));
     }
 
     // Called from JavaScript
@@ -88,7 +119,7 @@ public class Bridge {
                     navigateTo("profile.html");
                     break;
                 case "LOBBY":
-                    navigateTo("lobby.html");
+                    navigateTo("lobbyCreateMatch.html");
                     break;
                 case "LEADERBOARD":
                     navigateTo("leaderboard.html");

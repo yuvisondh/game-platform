@@ -5,8 +5,10 @@ import ca.ucalgary.seng300.database.Database;
 import ca.ucalgary.seng300.database.SessionStore;
 import ca.ucalgary.seng300.validation.account.AccountDatabaseManager;
 import ca.ucalgary.seng300.validation.account.records.UserID;
+import ca.ucalgary.seng300.validation.account.stubs.CredentialsStoreStub;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import ca.ucalgary.seng300.validation.account.stubs.TokenManager;
+import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
 
 public class Inspect {
     private static AccountDatabase accountDb = Database.getInstance(AccountDatabase.class);
@@ -38,11 +40,25 @@ public class Inspect {
         }
     }
 
+    public static void inspectAccounts() {
+        AccountDatabaseManager manager = accountDb.getData();
+        System.out.println("Registered accounts:");
+        CredentialsStoreStub credsStore = manager.getCredentialsStore();
+        
+        for (String username: credsStore.getCredentialsStore().keySet()) {
+            UserCredentials creds = credsStore.getCredentials(username);
+            System.out.println("    User ID: " + creds.profile.userID);
+            System.out.println("    Username: " + creds.profile.username);
+            System.out.println("    Hashed Password: " + creds.hashedPassword);
+        }
+    }
+
     public static void main(String[] args) {
         accountDb.connect();
         sessionStore.connect();
 
-        inspectActiveSessions();
-        inspectCurrentSession();
+        // inspectActiveSessions();
+        // inspectCurrentSession();
+        inspectAccounts();
     }
 }

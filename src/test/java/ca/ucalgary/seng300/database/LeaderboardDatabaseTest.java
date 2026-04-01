@@ -12,6 +12,7 @@ import ca.ucalgary.seng300.platformcore.Leaderboard;
 import ca.ucalgary.seng300.platformcore.LeaderboardExport;
 import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.platformcore.PlayerStats;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.platformcore.GameStats;
 
 public class LeaderboardDatabaseTest {
@@ -36,9 +37,9 @@ public class LeaderboardDatabaseTest {
 
     public static ArrayList<Player> createSamplePlayerStats() {
         ArrayList<Player> playerStatsList = new ArrayList<>();
-        Player player1 = new Player("player1");
-        Player player2 = new Player("player2");
-        Player player3 = new Player("player3");
+        Player player1 = new Player(new UserID("player1"));
+        Player player2 = new Player(new UserID("player2"));
+        Player player3 = new Player(new UserID("player3"));
         
         PlayerStats stats1 = new PlayerStats();
         stats1.setGameStats(TEST_GAME_TYPE, new GameStats(1500));
@@ -68,9 +69,12 @@ public class LeaderboardDatabaseTest {
         leaderboardDatabase.save();
         
         Leaderboard updatedLeaderboard = leaderboardDatabase.getData();
-        int actualEloPlayer1 = updatedLeaderboard.getPlayerStatsMap().get("player1").getStatsForGame(TEST_GAME_TYPE).getEloRating();
-        int actualEloPlayer2 = updatedLeaderboard.getPlayerStatsMap().get("player2").getStatsForGame(TEST_GAME_TYPE).getEloRating();
-        int actualEloPlayer3 = updatedLeaderboard.getPlayerStatsMap().get("player3").getStatsForGame(TEST_GAME_TYPE).getEloRating();
+        UserID playerId1 = new UserID("player1");
+        UserID playerId2 = new UserID("player2");
+        UserID playerId3 = new UserID("player3");
+        int actualEloPlayer1 = updatedLeaderboard.getPlayerStatsMap().get(playerId1).getStatsForGame(TEST_GAME_TYPE).getEloRating();
+        int actualEloPlayer2 = updatedLeaderboard.getPlayerStatsMap().get(playerId2).getStatsForGame(TEST_GAME_TYPE).getEloRating();
+        int actualEloPlayer3 = updatedLeaderboard.getPlayerStatsMap().get(playerId3).getStatsForGame(TEST_GAME_TYPE).getEloRating();
 
         assertEquals(3, updatedLeaderboard.getPlayerStatsMap().size());
         assertEquals(1500, actualEloPlayer1);
@@ -88,8 +92,8 @@ public class LeaderboardDatabaseTest {
 
         ArrayList<LeaderboardExport> top2Players = leaderboard.getTopPlayers(2, TEST_GAME_TYPE);
 
-        String actualTopPlayer1 = top2Players.get(0).getPlayerId();
-        String actualTopPlayer2 = top2Players.get(1).getPlayerId();
+        String actualTopPlayer1 = top2Players.get(0).getPlayerId().id();
+        String actualTopPlayer2 = top2Players.get(1).getPlayerId().id();
 
         assertEquals(2, top2Players.size());
         assertEquals("player2", actualTopPlayer1);
