@@ -64,11 +64,12 @@
             row.classList.add("lobby-row");
 
             row.innerHTML = `
+                <td class="lobby-cell lobby-id"> ID ${entry.id}</td>
                 <td class="lobby-cell">Game Type ${entry.game}</td>
                 <td class="lobby-cell">${entry.capacity}</td>
 
                 <td>
-                <button class="public-btn" data-id="${entry.id}">Join</button>
+                <button class="lobby-cell public-btn" data-id="${entry.id}">Join</button>
                 </td>
             `;
 
@@ -90,8 +91,8 @@
         })
     }
     renderLobbies([
-        { id: 1, capacity: 4 },
-        { id: 2, capacity: 6 }
+        { id: 1, game: "TICTACTOE", capacity: 4 },
+        { id: 2, game: "CONNECTFOUR", capacity: 6 }
     ]);
 </script>
 </body>

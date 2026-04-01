@@ -168,17 +168,22 @@ body {
     display:flex;
     flex-direction: row;
     flex-wrap: wrap;
-    justify-content: space-around;
+    justify-content: center;
     border-radius: 6px;
 
-
-    padding: 18px 20px;
     font-size: 16px;
     font-weight: 700;
 
+
 }
 .lobby-cell{
-
+    flex:1;
+    margin: 10px;
+    text-align: center;
+    border-right:1px solid #eee;
+}
+.lobby-id{
+    color: hotpink;
 }
 .btn {
     padding: 15px 35px;
@@ -198,6 +203,7 @@ body {
     background: linear-gradient(135deg, #7c3aed, #e040fb);
     color: white;
     border: none;
+    margin-right: 20px;
 
     cursor:pointer;
 }
