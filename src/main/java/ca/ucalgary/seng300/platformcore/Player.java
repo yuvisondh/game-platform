@@ -6,31 +6,26 @@ import java.util.Map;
 import java.util.UUID;
 
 import ca.ucalgary.seng300.platformcore.MatchResult;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 
 // Serializable just temporarily for account database
 // Tends to change
 public class Player implements Serializable {
     private PlayerState state;
-    private String ID;
+    private UserID ID;
     private PlayerStats stats;
 
-    public Player() {
-        // Temporary before merging with validation
-        this.ID = UUID.randomUUID().toString();
-        this.stats = new PlayerStats();
-    }
-
-    public Player (String id)
+    public Player (UserID id)
     {
         this.ID = id;
         this.stats = new PlayerStats();
     }
 
-    public String getID() {
+    public UserID getID() {
 		return ID;
 	}
 
-	public void setID(String iD) {
+	public void setID(UserID iD) {
 		ID = iD;
 	}
 

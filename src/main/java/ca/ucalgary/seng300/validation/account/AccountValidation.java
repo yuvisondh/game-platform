@@ -1,13 +1,14 @@
 package ca.ucalgary.seng300.validation.account;
 
 import ca.ucalgary.seng300.validation.account.enums.AccountErrorCode;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.results.AccountValidationResult;
 import ca.ucalgary.seng300.validation.account.results.ValidationResult;
 import ca.ucalgary.seng300.validation.account.stubs.CredentialsStoreStub;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import ca.ucalgary.seng300.validation.account.stubs.TokenManager;
 import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
-
+import ca.ucalgary.seng300.validation.account.stubs.UserProfile;
 
 import java.security.MessageDigest;
 import java.util.regex.Pattern;
@@ -71,7 +72,8 @@ public class AccountValidation implements Serializable {
 
         // Issue session token and store it
         SessionToken tokenValue = generateSessionToken(creds.profile.userID);
-        tokenStore.writeToken(username, tokenValue);
+        UserProfile profile = creds.profile;
+        tokenStore.writeToken(profile.userID, tokenValue);
 
         return new AccountValidationResult(true, null,
                 "Login successful.", creds.profile, tokenValue);
@@ -246,9 +248,9 @@ public class AccountValidation implements Serializable {
 
     // public helpers
 
-    public SessionToken generateSessionToken(String userID) {
+    public SessionToken generateSessionToken(UserID userID) {
         // generates random token using userID and current time, hashed with SHA-256
-        String rawToken = userID + System.currentTimeMillis();
+        String rawToken = userID.id() + System.currentTimeMillis();
         String hashedPassword = hashPassword(rawToken);
         return new SessionToken(hashedPassword, userID);
     }

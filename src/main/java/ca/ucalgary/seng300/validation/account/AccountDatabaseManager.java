@@ -1,6 +1,7 @@
 package ca.ucalgary.seng300.validation.account;
 
 import ca.ucalgary.seng300.validation.account.enums.AccountErrorCode;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.results.AccountCreationResult;
 import ca.ucalgary.seng300.validation.account.results.OperationResult;
 import ca.ucalgary.seng300.validation.account.results.ValidationResult;
@@ -33,15 +34,15 @@ public class AccountDatabaseManager implements Serializable {
     }
 
     
-    public SessionToken getSessionToken(String userID) {
-        SessionToken token = tokenStore.getToken(userID);
+    public SessionToken getSessionToken(UserID userId) {
+        SessionToken token = tokenStore.getToken(userId);
         ValidationResult result = validation.validateToken(token);
         if (!result.isValid) {
-            SessionToken newToken = validation.generateSessionToken(validation.getUserCredentials(userID).profile.userID);
-            tokenStore.writeToken(userID, newToken);
+            SessionToken newToken = validation.generateSessionToken(userId);
+            tokenStore.writeToken(userId, newToken);
             return newToken;
         }
-        return tokenStore.getToken(userID);
+        return tokenStore.getToken(userId);
     }
 
     public AccountCreationResult createAccount(String username, String password) {
@@ -50,7 +51,8 @@ public class AccountDatabaseManager implements Serializable {
             return AccountCreationResult.failure(vr.errorCode, vr.message);
         }
         String userID = UUID.randomUUID().toString();
-        UserProfile profile = new UserProfile(userID, username); // here i fixed lowercase u for userprofile.
+        UserID uid = new UserID(userID);
+        UserProfile profile = new UserProfile(uid, username); // here i fixed lowercase u for userprofile.
         String hashedPassword = credentialsStore.hashPassword(password);
         UserCredentials credentials = new UserCredentials(profile, hashedPassword);
 
@@ -59,8 +61,8 @@ public class AccountDatabaseManager implements Serializable {
             return AccountCreationResult.failure(AccountErrorCode.SESSION_NOT_FOUND, "Database error!");
         }
 
-        SessionToken token = validation.generateSessionToken(userID);
-        tokenStore.writeToken(username, token);
+        SessionToken token = validation.generateSessionToken(uid);
+        tokenStore.writeToken(uid, token);
 
         return AccountCreationResult.success(userID, token, profile);
 
@@ -98,15 +100,19 @@ public class AccountDatabaseManager implements Serializable {
     }
 
     public OperationResult deleteAccount(String username, String password) {
-       UserCredentials credentials = validation.getUserCredentials(username);
-       if (credentials == null) {
-           return OperationResult.failure("User not found", AccountErrorCode.USER_NOT_FOUND);
-       }
-       if (password == null || !AccountValidation.hashPassword(password).equals(credentials.hashedPassword)) {
-           return OperationResult.failure("Wrong password", AccountErrorCode.INVALID_CREDENTIALS);
-       }
-       credentialsStore.deleteCredentials(username);
-       tokenStore.removeToken(username);
-       return OperationResult.success();
+        UserCredentials credentials = validation.getUserCredentials(username);
+        if (credentials == null) {
+            return OperationResult.failure("User not found", AccountErrorCode.USER_NOT_FOUND);
+        }
+        if (password == null || !AccountValidation.hashPassword(password).equals(credentials.hashedPassword)) {
+            return OperationResult.failure("Wrong password", AccountErrorCode.INVALID_CREDENTIALS);
+        }
+
+        UserProfile profile = credentials.profile;
+        UserID userId = profile.userID;
+            
+        credentialsStore.deleteCredentials(username);
+        tokenStore.removeToken(userId);
+        return OperationResult.success();
     }
 }

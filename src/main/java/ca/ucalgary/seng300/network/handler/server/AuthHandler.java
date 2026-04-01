@@ -12,6 +12,7 @@ import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.platformcore.PlayerStats;
 import ca.ucalgary.seng300.validation.account.AccountDatabaseManager;
 import ca.ucalgary.seng300.validation.account.AccountValidation;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.results.AccountCreationResult;
 import ca.ucalgary.seng300.validation.account.results.AccountValidationResult;
 import ca.ucalgary.seng300.validation.account.results.ValidationResult;
@@ -44,7 +45,7 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         };
     }
 
-    private void loadOnLogin(String id) {
+    private void loadOnLogin(UserID id) {
         Player player = new Player(id);
         Leaderboard leaderboard = leaderboardDatabase.getData();
         PlayerStats stat = leaderboard.getPlayerStats(id);
@@ -65,9 +66,11 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         
         AccountDatabaseManager manager = accountDatabase.getData();
         UserCredentials creds = manager.getUserCredentials(username);
-        SessionToken token = manager.getSessionToken(username);
+        SessionToken token = manager.getSessionToken(creds.profile.userID);
 
         loadOnLogin(creds.profile.userID);
+
+        accountDatabase.save();
 
         return new Res.Login(token);
     }

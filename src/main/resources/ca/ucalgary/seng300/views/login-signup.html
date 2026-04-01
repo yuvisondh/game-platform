@@ -182,14 +182,19 @@
     }
 
     // This function will be called by the Java backend after receive the response from server
-    function onAuthResult(success, errorMessage) {
+    function onSignup() {
         document.getElementById("createAccountBtn").disabled = false;
-        if (success) {
-            showMessage('createMessage', 'Auth successfully', 'success');
-            javaApp.navigateTo("dashboard.html");
-        } else {
-            showMessage('createMessage', errorMessage, 'error');
-        }
+        showMessage('createMessage', 'Auth successfully', 'success');
+        javaApp.navigateTo("login-signup.html");
+    }
+
+    function onLogin() {
+        showMessage('signinMessage', 'Signing in...', '');
+        javaApp.navigateTo("dashboard.html");
+    }
+
+    function onAuthFail(errorMessage) {
+        showMessage('signinMessage', errorMessage, 'error');
     }
 </script>
 </body>

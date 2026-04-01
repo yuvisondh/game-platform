@@ -1,15 +1,17 @@
 package ca.ucalgary.seng300.platformcore;
 
+import ca.ucalgary.seng300.validation.account.records.UserID;
+
 public class LeaderboardExport {
-    private String playerId;
+    private UserID playerId;
     private PlayerStats playerStats;
 
-    public LeaderboardExport(String playerId, PlayerStats playerStats) {
+    public LeaderboardExport(UserID playerId, PlayerStats playerStats) {
         this.playerId = playerId;
         this.playerStats = playerStats;
     }
 
-    public String getPlayerId() {
+    public UserID getPlayerId() {
         return playerId;
     }
     public PlayerStats getPlayerStats() {

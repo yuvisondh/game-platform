@@ -4,6 +4,7 @@ import ca.ucalgary.seng300.database.AccountDatabase;
 import ca.ucalgary.seng300.database.Database;
 import ca.ucalgary.seng300.database.SessionStore;
 import ca.ucalgary.seng300.validation.account.AccountDatabaseManager;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import ca.ucalgary.seng300.validation.account.stubs.TokenManager;
 
@@ -21,7 +22,7 @@ public class Inspect {
     public static void inspectActiveSessions() {
         AccountDatabaseManager manager = accountDb.getData();
         TokenManager tokenManager = manager.getTokenManager();
-        for (String userId : tokenManager.getTokenStore().keySet()) {
+        for (UserID userId : tokenManager.getTokenStore().keySet()) {
             System.out.println("Active session for user: " + userId);
             printSession(tokenManager.getToken(userId));
         }

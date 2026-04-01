@@ -8,6 +8,10 @@ import java.util.HashMap;
 public class CredentialsStoreStub implements Serializable {
     private HashMap<String, UserCredentials> credentialsStore = new HashMap<>();
 
+    public HashMap<String, UserCredentials> getCredentialsStore() {
+        return credentialsStore;
+    }
+
     // this returns credentials for the given username or null if not found
     public UserCredentials getCredentials(String username) {
         return credentialsStore.get(username);

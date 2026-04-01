@@ -33,14 +33,14 @@ public class Bridge {
         authHandler.setOnSignup(res -> {
             Platform.runLater(() -> {
                 // Call back into JS with the result
-                engine.executeScript("onSignupResult(true, '')");
+                engine.executeScript("onSignup()");
             });
         });
 
         authHandler.setOnLogin(res -> {
             Platform.runLater(() -> {
                 // Call back into JS with the result
-                engine.executeScript("onLoginResult(true, '')");
+                engine.executeScript("onLogin()");
                 SessionToken token = sessionDb.getData();
                 SessionToken returnToken = res.token();
                 token.setToken(returnToken);
@@ -51,7 +51,7 @@ public class Bridge {
         authHandler.setOnError(err -> {
             Platform.runLater(() -> {
                 String msg = escapeJs(err.message());
-                engine.executeScript("onAuthResult(false, '" + msg + "')");
+                engine.executeScript("onAuthFail('" + msg + "')");
             });
         });
     }

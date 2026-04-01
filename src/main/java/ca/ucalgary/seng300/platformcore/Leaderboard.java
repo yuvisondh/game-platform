@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import ca.ucalgary.seng300.logger.Logging;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 
 /**
  * Class representing the leaderboard, which maintains player statistics and
@@ -13,24 +14,24 @@ import ca.ucalgary.seng300.logger.Logging;
  */
 public class Leaderboard implements Serializable {
     // Map of player IDs to their corresponding GameStats
-    private HashMap<String, PlayerStats> playerStatsMap;
+    private HashMap<UserID, PlayerStats> playerStatsMap;
     private static final Logger logger = Logging.getLogger("Leaderboard");
 
     public Leaderboard() { this.playerStatsMap = new HashMap<>(); }
 
-    public void updateGameStats(String playerId, PlayerStats playerStatsList) {
+    public void updateGameStats(UserID playerId, PlayerStats playerStatsList) {
         playerStatsMap.put(playerId, playerStatsList);
     }
-    public void addPlayer(String playerId) {
+    public void addPlayer(UserID playerId) {
         if (playerStatsMap.containsKey(playerId)) {
             throw new IllegalArgumentException("Player ID already exists in leaderboard: " + playerId);
         }
         playerStatsMap.put(playerId, new PlayerStats());
     }
 
-    public HashMap<String, PlayerStats> getPlayerStatsMap() { return playerStatsMap; }
+    public HashMap<UserID, PlayerStats> getPlayerStatsMap() { return playerStatsMap; }
 
-    public PlayerStats getPlayerStats(String playerId) {
+    public PlayerStats getPlayerStats(UserID playerId) {
         if (!playerStatsMap.containsKey(playerId)) {
             throw new IllegalArgumentException("Player ID not found in leaderboard: " + playerId);
         }
@@ -46,7 +47,7 @@ public class Leaderboard implements Serializable {
      */
     public ArrayList<LeaderboardExport> getTopPlayers(int topN, GameType gameType) {
         final ArrayList<LeaderboardExport> topPlayers = new ArrayList<>();
-        for (String playerId : playerStatsMap.keySet()) {
+        for (UserID playerId : playerStatsMap.keySet()) {
             PlayerStats stats = playerStatsMap.get(playerId);
             topPlayers.add(new LeaderboardExport(playerId, stats));
         }

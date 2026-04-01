@@ -3,13 +3,15 @@ package ca.ucalgary.seng300.platformcore;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import ca.ucalgary.seng300.validation.account.records.UserID;
+
 public class Lobby {
   private String ID;
   private GameType game;
   private boolean isPublic;
   private String joinCode;
   private ArrayList<Player> players;
-  private HashMap<String, Player> playerMap;
+  private HashMap<UserID, Player> playerMap;
   private Player host;
   private int capacity;
   private LobbyState state;
@@ -143,7 +145,7 @@ public class Lobby {
     this.returnDashboard(playerMap.get(playerID));
   }
 
-  public Boolean hasPlayer(String playerID) {
+  public Boolean hasPlayer(UserID playerID) {
     return playerMap.containsKey(playerID);
   }
 }

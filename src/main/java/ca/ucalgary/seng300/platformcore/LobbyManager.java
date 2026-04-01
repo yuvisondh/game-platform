@@ -1,6 +1,7 @@
 package ca.ucalgary.seng300.platformcore;
 
 import ca.ucalgary.seng300.Config;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 
 import java.io.Serializable;
 import java.util.HashMap;
@@ -27,7 +28,7 @@ public class LobbyManager implements Serializable {
         usedJoinCodes.clear();
     }
 
-    public Boolean IsPlayerInLobby(String lobbyID, String playerId) {
+    public Boolean IsPlayerInLobby(String lobbyID, UserID playerId) {
         for (HashMap<String, Lobby> lobbies : lobbiesByGameType.values()) {
             if (lobbies.containsKey(lobbyID)) {
                 Lobby lobby = lobbies.get(lobbyID);

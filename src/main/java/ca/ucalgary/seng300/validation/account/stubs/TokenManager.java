@@ -3,23 +3,25 @@ package ca.ucalgary.seng300.validation.account.stubs;
 import java.io.Serializable;
 import java.util.HashMap;
 
-public class TokenManager implements Serializable {
-    private HashMap<String, SessionToken> tokenStore = new HashMap<>();
+import ca.ucalgary.seng300.validation.account.records.UserID;
 
-    public HashMap<String, SessionToken> getTokenStore() {
+public class TokenManager implements Serializable {
+    private HashMap<UserID, SessionToken> tokenStore = new HashMap<>();
+
+    public HashMap<UserID, SessionToken> getTokenStore() {
         return tokenStore;
     }
 
-    public SessionToken getToken(String userId) {
+    public SessionToken getToken(UserID userId) {
         return tokenStore.get(userId);
     }
 
-    public boolean writeToken(String userId, SessionToken token) {
+    public boolean writeToken(UserID userId, SessionToken token) {
         tokenStore.put(userId, token);
         return true;
     }
 
-    public boolean removeToken(String userId) {
+    public boolean removeToken(UserID userId) {
         if (!tokenStore.containsKey(userId)) {
             return false;
         }
