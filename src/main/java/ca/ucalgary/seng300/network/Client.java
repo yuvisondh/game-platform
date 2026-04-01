@@ -135,13 +135,12 @@ public class Client {
         try (ObjectInputStream in = new ObjectInputStream(socket.getInputStream())) {
             while (true) {
                 Object obj = in.readObject();
-                if (obj instanceof Response res) {
-                    logger.info("Received response from server: " + res);
+                if (!(obj instanceof Response)) {
+                    logger.warning("Received unknown message type from server: " + obj.getClass().getName());
+                    continue;
                 }
-                // Temporary just to test with console
-                if (obj instanceof Payload.Lobby.Res.ChatSync chat) {
-                    logger.info("Received chat message from server: " + chat.message());
-                }
+                Response res = (Response) obj;
+                router.route(res);
             }
         } catch (IOException | ClassNotFoundException e) {
             logger.warning("Connection to server lost: " + e.getMessage());
