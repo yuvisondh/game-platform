@@ -1,4 +1,5 @@
 package ca.ucalgary.seng300.validation.account;
+
 import ca.ucalgary.seng300.validation.account.enums.AccountErrorCode;
 import ca.ucalgary.seng300.validation.account.results.AccountCreationResult;
 import ca.ucalgary.seng300.validation.account.results.OperationResult;
@@ -19,7 +20,7 @@ public class AccountDatabaseManagerTests {
         credentialsStore = new CredentialsStoreStub();
         tokenManager = new TokenManager();
         validation = new AccountValidation(credentialsStore, tokenManager);
-        manager = new AccountDatabaseManager(credentialsStore, tokenManager, validation);
+        manager = new AccountDatabaseManager(validation);
     }
 
     //CreateAccount tests

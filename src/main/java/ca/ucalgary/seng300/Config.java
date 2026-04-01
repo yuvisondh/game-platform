@@ -5,7 +5,6 @@ import ca.ucalgary.seng300.network.DiscoveryType;
 public class Config {
     public static final int DEFAULT_ELO = 1000;
     public static final int joinCodeLength = 6;
-    public static final int TOKEN_EXPIRE_DAY = 7;
 
     public static final String DATABASE_FOLDER = "database_files";
     public static final String LEADERBOARD_FILE = "leaderboard";

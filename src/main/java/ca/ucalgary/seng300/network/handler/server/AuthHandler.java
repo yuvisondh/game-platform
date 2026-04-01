@@ -11,10 +11,11 @@ import ca.ucalgary.seng300.platformcore.Leaderboard;
 import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.platformcore.PlayerStats;
 import ca.ucalgary.seng300.validation.account.AccountDatabaseManager;
+import ca.ucalgary.seng300.validation.account.AccountValidation;
 import ca.ucalgary.seng300.validation.account.results.AccountCreationResult;
+import ca.ucalgary.seng300.validation.account.results.ValidationResult;
 import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
-import ca.ucalgary.seng300.validation.account.stubs.TokenManager;
 
 public class AuthHandler extends ServerHandler<Req, Res> {
     private final AccountDatabase accountDatabase;
@@ -100,9 +101,10 @@ public class AuthHandler extends ServerHandler<Req, Res> {
 
     private Res handleLoginToken(Req.LoginToken loginToken) {
         SessionToken token = loginToken.token();
-        TokenManager tokenManager = accountDatabase.getData().getTokenManager();
-        if (!tokenManager.validToken(token)) {
-            return new Error("Invalid or expired token.");
+        AccountValidation tokenManager = accountDatabase.getData().getAccountValidation();
+        ValidationResult result = tokenManager.validateToken(token);
+        if (!result.isValid) {
+            return new Error(result.message);
         }
         
         loadOnLogin(token.userID);

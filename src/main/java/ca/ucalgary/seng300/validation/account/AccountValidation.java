@@ -106,21 +106,19 @@ public class AccountValidation implements Serializable {
      * Validates that the given token belongs to the user and has not expired.
      * its used in platformCore / other services to authorise read only actions.
      */
-    public ValidationResult validateToken(String username, String token) {
-        SessionToken stored = tokenStore.getToken(username);
-
-        if (stored == null) {
+    public ValidationResult validateToken(SessionToken token) {
+        if (token == null) {
             return new ValidationResult(false, AccountErrorCode.SESSION_NOT_FOUND,
                     "No active session found for this user.");
         }
 
-        if (!stored.tokenValue.equals(token)) {
+        if (!token.tokenValue.equals(token.tokenValue)) {
             return new ValidationResult(false, AccountErrorCode.INVALID_TOKEN,
                     "Token does not match the active session.");
         }
 
-        if (isTokenExpired(stored)) {
-            tokenStore.removeToken(username);
+        if (isTokenExpired(token)) {
+            tokenStore.removeToken(token.userID);
             return new ValidationResult(false, AccountErrorCode.TOKEN_EXPIRED,
                     "Session has expired. Please log in again.");
         }
@@ -132,13 +130,13 @@ public class AccountValidation implements Serializable {
      * Validates the token first to ensure the caller owns the session.
      */
 
-    public ValidationResult endSessionToken(String username, String token) {
-        ValidationResult check = validateToken(username, token);
+    public ValidationResult endSessionToken(SessionToken token) {
+        ValidationResult check = validateToken(token);
         if (!check.isValid) {
             return check; // propagate the specific error
         }
 
-        tokenStore.removeToken(username);
+        tokenStore.removeToken(token.userID);
         return new ValidationResult(true, null, "Session ended successfully.");
     }
 

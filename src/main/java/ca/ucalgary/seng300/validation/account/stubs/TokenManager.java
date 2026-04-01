@@ -22,14 +22,4 @@ public class TokenManager implements Serializable {
         tokenStore.remove(userId);
         return true;
     }
-
-    public boolean validToken(SessionToken token) {
-        if (token == null || token.isExpired()) {
-            return false;
-        }
-        if (!tokenStore.containsKey(token.userID)) {
-            return false;
-        }
-        return true;
-    }
 }

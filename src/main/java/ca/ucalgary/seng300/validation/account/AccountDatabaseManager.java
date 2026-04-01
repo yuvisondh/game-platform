@@ -28,14 +28,20 @@ public class AccountDatabaseManager implements Serializable {
         return tokenStore;
     }
 
-    public SessionToken getSessionToken(String username) {
-        SessionToken token = tokenStore.getToken(username);
-        if (token == null || token.isExpired()) {
-            SessionToken newToken = validation.generateSessionToken(validation.getUserCredentials(username).profile.userID);
-            tokenStore.writeToken(username, newToken);
+    public AccountValidation getAccountValidation() {
+        return validation;
+    }
+
+    
+    public SessionToken getSessionToken(String userID) {
+        SessionToken token = tokenStore.getToken(userID);
+        ValidationResult result = validation.validateToken(token);
+        if (result.isValid) {
+            SessionToken newToken = validation.generateSessionToken(validation.getUserCredentials(userID).profile.userID);
+            tokenStore.writeToken(userID, newToken);
             return newToken;
         }
-        return tokenStore.getToken(username);
+        return tokenStore.getToken(userID);
     }
 
     public boolean validateAuth(String username, String password) {
