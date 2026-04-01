@@ -2,16 +2,11 @@ package ca.ucalgary.seng300.validation.gamevalidation.stubs;
 
 public class GridSpace {
 
-    private int row;
-    private int column;
+    public int row;
+    public int column;
 
     public GridSpace(int row, int column) {
         this.row = row;
         this.column = column;
     }
-
-    public int getRow() { return row; }
-
-    public int getColumn() { return column; }
-
 }

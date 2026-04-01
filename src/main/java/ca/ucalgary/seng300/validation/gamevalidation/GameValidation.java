@@ -93,8 +93,8 @@ public class GameValidation {
     // Checks if target row and column indices of a move exists within the current game board array
     private boolean isWithinBounds(GameState gameState, GameMove move) {
         GamePiece[][] board = gameState.getGameBoard();
-        int r = move.getDestination().getRow(); // r is destination's row
-        int c = move.getDestination().getColumn();  // c is destination's col
+        int r = move.getDestination().row; // r is destination's row
+        int c = move.getDestination().column;  // c is destination's col
         return (r >= 0 && r < board.length && c >= 0 && c < board[0].length); // check if it is within the parameters of the gameBoard
     }
 
@@ -102,7 +102,7 @@ public class GameValidation {
     private boolean isCellOccupied(GameState gameState, GameMove move) {
         GamePiece[][] board = gameState.getGameBoard();
         // return true if clicked cell isn't empty
-        return board[move.getDestination().getRow()][move.getDestination().getColumn()] != GamePiece.EMPTY;
+        return board[move.getDestination().row][move.getDestination().column] != GamePiece.EMPTY;
     }
 
 
@@ -167,8 +167,8 @@ public class GameValidation {
 
     // Verifies Connect 4 piece is being placed in the lowest possible row of a column (whether at the bottom or right on top of another piece)
     private MoveValidationResult validateConnect4Gravity(GameState gameState, GameMove move) {
-        int r = move.getDestination().getRow();
-        int c = move.getDestination().getColumn();
+        int r = move.getDestination().row;
+        int c = move.getDestination().column;
         GamePiece[][] board = gameState.getGameBoard();
         //check if it is the bottom row or if there is a piece directly below
         if (r < board.length - 1 && board[r + 1][c] == GamePiece.EMPTY) {
