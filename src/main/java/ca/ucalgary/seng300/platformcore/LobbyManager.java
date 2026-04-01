@@ -6,6 +6,7 @@ import ca.ucalgary.seng300.validation.account.records.UserID;
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.UUID;
 
 public class LobbyManager implements Serializable {
     private static LobbyManager instance = null;
@@ -53,15 +54,16 @@ public class LobbyManager implements Serializable {
         return instance;
     }
 
-    public Lobby newLobby(String ID, GameType game, int capacity){
+    public Lobby newLobby(GameType game, int capacity){
         String joinCode = this.generateJoinCode();
+        String ID = game.toString() + UUID.randomUUID().toString();
         Lobby lobby = new Lobby(ID, game, capacity, joinCode);
-        this.createLobby(lobby);
+        this.addLobby(lobby);
         this.addJoinCode(joinCode);
         return lobby;
     }
 
-    public Player getPlayer(GameType gameType, String lobbyID, String playerID) {
+    public Player getPlayer(GameType gameType, String lobbyID, UserID playerID) {
         if (!lobbiesByGameType.containsKey(gameType) || !lobbiesByGameType.get(gameType).containsKey(lobbyID)) {
             throw new IllegalArgumentException("Lobby not found: " + lobbyID + " for game type: " + gameType);
         }
@@ -69,7 +71,7 @@ public class LobbyManager implements Serializable {
         return lobby.getPlayer(playerID);
     }
 
-    public void createLobby(Lobby lobby) {
+    public void addLobby(Lobby lobby) {
         lobbiesByGameType.putIfAbsent(lobby.getGameType(), new HashMap<>());
         lobbiesByGameType.get(lobby.getGameType()).put(lobby.getID(), lobby);
     }
@@ -103,7 +105,7 @@ public class LobbyManager implements Serializable {
                                                                                                // for join
                                                                                                // code
         while (true) {
-            for (int i = 0; i < Config.joinCodeLength; i++) {
+            for (int i = 0; i < Config.JOIN_CODE_LENGTH; i++) {
                 newCode.append(characters[Misc.random(0, characters.length)]);
             }
             if (this.validJoinCode(newCode.toString())) { // join code is not in lobby database, valid

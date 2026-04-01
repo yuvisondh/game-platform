@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.LobbyJoinResponse;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 
 /**
@@ -64,8 +65,8 @@ public sealed interface Payload extends Serializable permits
             Lobby.Req.Join,     Lobby.Req.List, 
             Lobby.Req.Create,   Lobby.Req.Chat
         {
-            record Create(String playerId) implements Req {}
-            record Join(String playerId, String lobbyId, GameType gameType, String joinCode) implements Req {}
+            record Create(GameType gameType) implements Req {}
+            record Join(String lobbyId, GameType gameType, String joinCode) implements Req {}
             record List() implements Req {}
             record Chat(String lobbyId, String message) implements Req, Broadcast {
                 @Override

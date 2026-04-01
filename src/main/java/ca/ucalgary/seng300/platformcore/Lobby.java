@@ -37,6 +37,14 @@ public class Lobby {
   public String getID() {return ID;}
   public void setID(String ID) {this.ID = ID;}
 
+  public void addHost(Player player) {
+    // WARNING: This bypass all the checks
+    // Only use this for the host when creating the lobby, not for admitting players
+    setHost(player);
+    players.add(player);
+    playerMap.put(player.getID(), player);
+  }
+
   public LobbyJoinResponse admitPlayer(Player player, String codeInput) {
     if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //lobby must be waiting for players to add players
       assert players.size() < capacity; //waiting for players state assumes there is space
@@ -73,7 +81,7 @@ public class Lobby {
     }
   }
   public ArrayList<Player> getPlayers() {return players;}
-  public Player getPlayer(String playerID) {return playerMap.get(playerID);}
+  public Player getPlayer(UserID playerID) {return playerMap.get(playerID);}
   public void setPublicity(boolean publicity) {isPublic = publicity;}
   public void setState(LobbyState newState) {state = newState;}
   public String getJoinCode() {return joinCode;}
