@@ -1,5 +1,6 @@
 package ca.ucalgary.seng300.platformcore;
 
+import java.io.Serializable;
 import java.util.Map;
 
 import ca.ucalgary.seng300.Config;

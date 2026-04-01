@@ -1,5 +1,7 @@
 package ca.ucalgary.seng300.platformcore;
 
+import java.io.Serializable;
+
 // holds a player's stats for a specific game type
 // tracks ELO rating, wins, losses, and total games player
 

@@ -1,8 +1,11 @@
 package ca.ucalgary.seng300.platformcore;
 
 import java.io.Serializable;
+import java.util.logging.Logger;
 import java.util.ArrayList;
 import java.util.HashMap;
+
+import ca.ucalgary.seng300.logger.Logging;
 
 /**
  * Class representing the leaderboard, which maintains player statistics and
@@ -11,6 +14,7 @@ import java.util.HashMap;
 public class Leaderboard implements Serializable {
     // Map of player IDs to their corresponding GameStats
     private HashMap<String, PlayerStats> playerStatsMap;
+    private static final Logger logger = Logging.getLogger("Leaderboard");
 
     public Leaderboard() { this.playerStatsMap = new HashMap<>(); }
 
@@ -18,10 +22,10 @@ public class Leaderboard implements Serializable {
         playerStatsMap.put(playerId, playerStatsList);
     }
     public void addPlayer(String playerId) {
-        if (!playerStatsMap.containsKey(playerId)) {
-            playerStatsMap.put(playerId, new PlayerStats());
+        if (playerStatsMap.containsKey(playerId)) {
+            throw new IllegalArgumentException("Player ID already exists in leaderboard: " + playerId);
         }
-        throw new IllegalArgumentException("Player ID already exists in leaderboard: " + playerId);
+        playerStatsMap.put(playerId, new PlayerStats());
     }
 
     public HashMap<String, PlayerStats> getPlayerStatsMap() { return playerStatsMap; }
