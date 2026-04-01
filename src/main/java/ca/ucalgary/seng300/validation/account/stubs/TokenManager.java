@@ -6,20 +6,30 @@ import java.util.HashMap;
 public class TokenManager implements Serializable {
     private HashMap<String, SessionToken> tokenStore = new HashMap<>();
 
-    public SessionToken getToken(String username) {
-        return tokenStore.get(username);
+    public SessionToken getToken(String userId) {
+        return tokenStore.get(userId);
     }
 
-    public boolean writeToken(String username, SessionToken token) {
-        tokenStore.put(username, token);
+    public boolean writeToken(String userId, SessionToken token) {
+        tokenStore.put(userId, token);
         return true;
     }
 
-    public boolean removeToken(String username) {
-        if (!tokenStore.containsKey(username)) {
+    public boolean removeToken(String userId) {
+        if (!tokenStore.containsKey(userId)) {
             return false;
         }
-        tokenStore.remove(username);
+        tokenStore.remove(userId);
+        return true;
+    }
+
+    public boolean validToken(SessionToken token) {
+        if (token == null || token.isExpired()) {
+            return false;
+        }
+        if (!tokenStore.containsKey(token.userID)) {
+            return false;
+        }
         return true;
     }
 }

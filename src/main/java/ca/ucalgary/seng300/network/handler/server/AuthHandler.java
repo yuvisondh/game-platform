@@ -10,9 +10,11 @@ import ca.ucalgary.seng300.network.message.Payload.Error;
 import ca.ucalgary.seng300.platformcore.Leaderboard;
 import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.platformcore.PlayerStats;
+import ca.ucalgary.seng300.validation.account.AccountDatabaseManager;
 import ca.ucalgary.seng300.validation.account.results.AccountCreationResult;
 import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
+import ca.ucalgary.seng300.validation.account.stubs.TokenManager;
 
 public class AuthHandler extends ServerHandler<Req, Res> {
     private final AccountDatabase accountDatabase;
@@ -62,8 +64,13 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         if (username.isBlank() || password.isBlank()) {
             return new Error("Username and password cannot be empty.");
         }
-        UserCredentials creds = accountDatabase.getData().getUserCredentials(username);
-        SessionToken token = accountDatabase.getData().getSessionToken(username);
+        AccountDatabaseManager manager = accountDatabase.getData();
+
+        if (!manager.validateAuth(username, password)) {
+            return new Error("Invalid username or password.");
+        }
+        UserCredentials creds = manager.getUserCredentials(username);
+        SessionToken token = manager.getSessionToken(username);
 
         loadOnLogin(creds.profile.userID);
 
@@ -93,9 +100,11 @@ public class AuthHandler extends ServerHandler<Req, Res> {
 
     private Res handleLoginToken(Req.LoginToken loginToken) {
         SessionToken token = loginToken.token();
-        if (token == null || token.isExpired()) {
-            return new Error("Token is invalid or expired.");
+        TokenManager tokenManager = accountDatabase.getData().getTokenManager();
+        if (!tokenManager.validToken(token)) {
+            return new Error("Invalid or expired token.");
         }
+        
         loadOnLogin(token.userID);
         return new Res.LoginToken();
     }

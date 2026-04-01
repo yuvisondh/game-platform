@@ -28,6 +28,7 @@ public class MainApp extends Application {
             } else {
                 client = new Client();
             }
+            client.connect(true);
         } catch (Exception e) {
             logger.severe("Failed to initialize network client: " + e.getMessage());
             return;

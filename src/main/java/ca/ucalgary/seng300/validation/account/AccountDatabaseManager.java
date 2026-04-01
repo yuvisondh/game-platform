@@ -24,6 +24,10 @@ public class AccountDatabaseManager implements Serializable {
         return credentialsStore.getCredentials(username);
     }
 
+    public TokenManager getTokenManager() {
+        return tokenStore;
+    }
+
     public SessionToken getSessionToken(String username) {
         SessionToken token = tokenStore.getToken(username);
         if (token == null || token.isExpired()) {
@@ -32,6 +36,15 @@ public class AccountDatabaseManager implements Serializable {
             return newToken;
         }
         return tokenStore.getToken(username);
+    }
+
+    public boolean validateAuth(String username, String password) {
+        UserCredentials credentials = credentialsStore.getCredentials(username);
+        if (credentials == null) {
+            return false;
+        }
+        String hashedPassword = AccountValidation.hashPassword(password);
+        return hashedPassword.equals(credentials.hashedPassword);
     }
     
     public AccountCreationResult createAccount(String username, String password) {
@@ -78,7 +91,7 @@ public class AccountDatabaseManager implements Serializable {
         }
 
         UserCredentials credentials = validation.getUserCredentials(username);
-        String newHashedPassword = validation.hashPassword(newPassword);
+        String newHashedPassword = AccountValidation.hashPassword(newPassword);
         UserCredentials updatedCreds = new UserCredentials(
                 credentials.profile,
                 newHashedPassword
@@ -92,7 +105,7 @@ public class AccountDatabaseManager implements Serializable {
        if (credentials == null) {
            return OperationResult.failure("User not found", AccountErrorCode.USER_NOT_FOUND);
        }
-       if (password == null || !validation.hashPassword(password).equals(credentials.hashedPassword)) {
+       if (password == null || !AccountValidation.hashPassword(password).equals(credentials.hashedPassword)) {
            return OperationResult.failure("Wrong password", AccountErrorCode.INVALID_CREDENTIALS);
        }
        credentialsStore.deleteCredentials(username);

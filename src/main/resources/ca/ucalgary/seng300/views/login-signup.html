@@ -175,7 +175,7 @@
 
     // This function will be called by the Java backend after receive the response from server
     function onSignupResult(success, errorMessage) {
-        document.querySelector("createAccountBtn").disabled = false;
+        document.getElementById("createAccountBtn").disabled = false;
         if (success) {
             showMessage('createMessage', 'Account created successfully.', 'success');
             javaApp.navigateTo("dashboard.html");
