@@ -1,0 +1,23 @@
+package ca.ucalgary.seng300.platformcore.game.connect4;
+
+import ca.ucalgary.seng300.platformcore.game.Piece;
+
+public enum ConnectFourPiece implements Piece {
+    RED,
+    YELLOW,
+    EMPTY;
+
+    @Override
+    public boolean isEmpty() {
+        return this == EMPTY;
+    }
+
+    @Override
+    public Piece opposite() {
+        return switch (this) {
+            case RED -> YELLOW;
+            case YELLOW -> RED;
+            default -> EMPTY;
+        };
+    }
+}
