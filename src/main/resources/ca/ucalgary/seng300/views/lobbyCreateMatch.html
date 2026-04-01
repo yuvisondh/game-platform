@@ -61,12 +61,12 @@
             return;
         }
 
-        if (typeof javaApp !== 'undefined') {
+        if (typeof javaLobby !== 'undefined') {
             if (visibility === 'local') {
                 const gameLocal = selectedGame.toUpperCase().replace(/\s+/g, '');
-                javaApp.handleNavigation(gameLocal);
+                javaLobby.handleNavigation(gameLocal);
             } else {
-                javaApp.handleNavigation(action);
+                javaLobby.handleNavigation(action);
             }
         }
     }
