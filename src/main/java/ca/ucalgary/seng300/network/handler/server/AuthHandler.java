@@ -33,11 +33,20 @@ public class AuthHandler extends ServerHandler<Req, Res> {
     @Override
     public Res handle(Req req) {
         return switch (req) {
-            case Req.Login          r -> handleLogin(r);
-            case Req.Logout         r -> handleLogout(r);
-            case Req.Signup         r -> handleSignUp(r);
-            case Req.ValidateToken  r -> handleValidateToken(r);
+            case Req.Login      r -> handleLogin(r);
+            case Req.Logout     r -> handleLogout(r);
+            case Req.Signup     r -> handleSignUp(r);
+            case Req.LoginToken r -> handleLoginToken(r);
         };
+    }
+
+    private void loadOnLogin(String id) {
+        Player player = new Player(id);
+        Leaderboard leaderboard = leaderboardDatabase.getData();
+        PlayerStats stat = leaderboard.getPlayerStats(id);
+        player.setStats(stat);
+
+        this.onLogin.accept(player);
     }
 
     private Res handleLogin(Req.Login login) {
@@ -56,12 +65,7 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         UserCredentials creds = accountDatabase.getData().getUserCredentials(username);
         SessionToken token = accountDatabase.getData().getSessionToken(username);
 
-        Player player = new Player(creds.profile.userID);
-        Leaderboard leaderboard = leaderboardDatabase.getData();
-        PlayerStats stat = leaderboard.getPlayerStats(creds.profile.userID);
-        player.setStats(stat);
-
-        this.onLogin.accept(player);
+        loadOnLogin(creds.profile.userID);
 
         return new Res.Login(token);
     }
@@ -87,11 +91,12 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         return new Res.Signup();
     }
 
-    private Res handleValidateToken(Req.ValidateToken validate) {
-        SessionToken token = validate.token();
+    private Res handleLoginToken(Req.LoginToken loginToken) {
+        SessionToken token = loginToken.token();
         if (token == null || token.isExpired()) {
             return new Error("Token is invalid or expired.");
         }
-        return new Res.ValidateToken();
+        loadOnLogin(token.userID);
+        return new Res.LoginToken();
     }
 }

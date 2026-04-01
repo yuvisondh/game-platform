@@ -35,22 +35,22 @@ public sealed interface Payload extends Serializable permits
 
         sealed interface Req extends Auth, Request permits
             Auth.Req.Login, Auth.Req.Logout, 
-            Auth.Req.Signup, Auth.Req.ValidateToken
+            Auth.Req.Signup, Auth.Req.LoginToken
         {
             record Login(String username, String password) implements Req {}
             record Logout(String token) implements Req {}
             record Signup(String username, String password) implements Req {}
-            record ValidateToken(SessionToken token) implements Req {}
+            record LoginToken(SessionToken token) implements Req {}
         }
 
         sealed interface Res extends Auth, Response permits
-            Auth.Res.Login, Auth.Res.Logout, Auth.Res.ValidateToken,
+            Auth.Res.Login, Auth.Res.Logout, Auth.Res.LoginToken,
             Auth.Res.Signup, Error
         {
             record Login(SessionToken token) implements Res {}
             record Logout() implements Res {}
             record Signup() implements Res {}
-            record ValidateToken() implements Res {}
+            record LoginToken() implements Res {}
         }
     }
 

@@ -252,7 +252,7 @@ public class AccountValidation implements Serializable {
         // generates random token using userID and current time, hashed with SHA-256
         String rawToken = userID + System.currentTimeMillis();
         String hashedPassword = hashPassword(rawToken);
-        return new SessionToken(hashedPassword);
+        return new SessionToken(hashedPassword, userID);
     }
 
     public static String hashPassword(String plainText) {
