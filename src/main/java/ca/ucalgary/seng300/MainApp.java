@@ -32,8 +32,8 @@ public class MainApp extends Application {
         }
 
         Bridge bridge = new Bridge(engine);
-        PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine);
-        GameBridge gameBridge = new GameBridge(engine);
+        bridge.attachBridge();
+        bridge.renderLoginUI();
 
         // Inject Java bridge once the page finishes loading
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {

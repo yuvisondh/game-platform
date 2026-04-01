@@ -96,14 +96,18 @@
 
 </div>
 <script>
-
     function showPage(page) {
         const signInPage = document.getElementById('signin');
         const createPage = document.getElementById('create');
         const signInTab = document.getElementById('signInTab');
         const createTab = document.getElementById('createTab');
 
-        if(page === 'signin') {
+        if (!signInPage || !createPage || !signInTab || !createTab) {
+            console.error("Page/tab elements not found");
+            return;
+        }
+
+        if (page === 'signin') {
             signInPage.classList.add('active');
             createPage.classList.remove('active');
             signInTab.classList.add('active');
@@ -119,6 +123,12 @@
     function togglePassword(inputId, eyeId) {
         const password = document.getElementById(inputId);
         const eye = document.getElementById(eyeId);
+
+        if (!password || !eye) {
+            console.error("Password input or eye image not found");
+            return;
+        }
+
         if (password.type === "password") {
             password.type = "text";
             eye.src = "../images/eye-open.png";
@@ -130,45 +140,75 @@
 
     function showMessage(id, text, type) {
         const box = document.getElementById(id);
+        if (!box) {
+            console.error("Message box not found:", id);
+            return;
+        }
+
         box.className = 'message ' + type;
         box.textContent = text;
     }
 
     function signIn() {
-        const username = document.getElementById('signinUsername').value.trim();
-        const password = document.getElementById('signinPassword').value.trim();
+        const usernameEl = document.getElementById('signinUsername');
+        const passwordEl = document.getElementById('signinPassword');
 
-        if(username === '' || password === ''){
+        if (!usernameEl || !passwordEl) {
+            console.error("Sign in fields not found");
+            return;
+        }
+
+        const username = usernameEl.value.trim();
+        const password = passwordEl.value.trim();
+
+        if (username === '' || password === '') {
             showMessage('signinMessage', 'Please enter both username and password.', 'error');
             return;
         }
 
-        showMessage('signinMessage', 'Signed in successfully.', 'success');
-        javaApp.navigateTo("dashboard.html");
+        if (window.bridge && typeof window.bridge.onLogin === 'function') {
+            window.bridge.onLogin(username, password);
+            showMessage('signinMessage', 'Login request sent.', 'success');
+        } else {
+            showMessage('signinMessage', 'Bridge is not connected.', 'error');
+        }
     }
 
     function createAccount() {
-        const username = document.getElementById('createUsername').value.trim();
-        const password = document.getElementById('createPassword').value.trim();
-        const confirmPassword = document.getElementById('confirmPassword').value.trim();
+        const usernameEl = document.getElementById('createUsername');
+        const passwordEl = document.getElementById('createPassword');
+        const confirmEl = document.getElementById('confirmPassword');
 
-        if(username === '' || password === '' || confirmPassword === ''){
+        if (!usernameEl || !passwordEl || !confirmEl) {
+            console.error("Create account fields not found");
+            return;
+        }
+
+        const username = usernameEl.value.trim();
+        const password = passwordEl.value.trim();
+        const confirmPassword = confirmEl.value.trim();
+
+        if (username === '' || password === '' || confirmPassword === '') {
             showMessage('createMessage', 'Please fill in all fields.', 'error');
             return;
         }
 
-        if(password !== confirmPassword){
+        if (password !== confirmPassword) {
             showMessage('createMessage', 'Passwords do not match.', 'error');
             return;
         }
 
-        if(password.length < 6){
+        if (password.length < 6) {
             showMessage('createMessage', 'Password must be at least 6 characters.', 'error');
             return;
         }
 
-        showMessage('createMessage', 'Account created successfully.', 'success');
-        javaApp.navigateTo("dashboard.html");
+        if (window.bridge && typeof window.bridge.onCreateAccount === 'function') {
+            window.bridge.onCreateAccount(username, password, confirmPassword);
+            showMessage('createMessage', 'Create account request sent.', 'success');
+        } else {
+            showMessage('createMessage', 'Bridge is not connected.', 'error');
+        }
     }
 </script>
 </body>
