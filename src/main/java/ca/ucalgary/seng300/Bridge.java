@@ -56,6 +56,12 @@ public class Bridge {
                 case "RETURNPRIVATE":
                     navigateTo("lobbyPrivate.html");
                     break;
+                case "TICTACTOE":
+                    navigateTo("tictactoe.html");
+                    break;
+                case "CONNECT4":
+                    navigateTo("connect4.html");
+                    break;
                 default:
                     navigateTo("dashboard.html");
                     engine.executeScript("window.alert('The page you want to go to doesnt exist')");
