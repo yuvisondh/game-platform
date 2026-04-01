@@ -1,14 +1,15 @@
 package ca.ucalgary.seng300.platformcore.game.tictactoe;
 
-
+import ca.ucalgary.seng300.network.handler.client.GameHandler;
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.game.Game;
 import ca.ucalgary.seng300.platformcore.Player;
+import ca.ucalgary.seng300.platformcore.game.Piece;
 import ca.ucalgary.seng300.platformcore.game.validationstubs.*;
 
 import java.util.HashMap;
-import java.util.concurrent.SynchronousQueue;
-import java.util.function.Consumer;
+import java.util.Objects;
+
 
 public class tictactoeGame extends Game {
     private State state;
@@ -16,11 +17,11 @@ public class tictactoeGame extends Game {
     private final HashMap<Integer, tictactoePiece> playerPieceMapping = new HashMap<>();
 
     private final GameValidation validator = new GameValidation();
+    private final GameHandler gameHandler = new GameHandler();
     private GameState gameState;
     private final GameType gameType = GameType.TICTACTOE;
+    private String lastMoverError;
 
-    private final SynchronousQueue<String> moveChanges = new SynchronousQueue<>();
-    private Consumer<ValidationErrorCode> onMoveError;
 
     public tictactoeGame(int rowSize, int colSize, Player p1, Player p2) {
         super(
@@ -32,12 +33,25 @@ public class tictactoeGame extends Game {
         clear();
         state = State.ONGOING;
         currentPlayer = p1;
+        Piece[][] gameBoard = copyBoard();
         playerPieceMapping.put(Integer.parseInt(p1.getID()), tictactoePiece.X);
         playerPieceMapping.put(Integer.parseInt(p2.getID()), tictactoePiece.O);
         gameState = new GameState(gameType, new int[]{Integer.parseInt(p1.getID()), Integer.parseInt(p2.getID())}, playerPieceMapping, board);
     }
 
-    public void start() {
+    private Piece[][] copyBoard() {
+        int m = getRowSize();
+        int n = getColSize();
+        Piece[][] board = new Piece[m][n];
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                copy[i][j] = board.getCellPiece(i,j);
+            }
+        }
+        return copy;
+    }
+
+   /* public void start() {
         while (state == State.ONGOING) {
             currentPlayer = getCurrentPlayer();
 
@@ -79,7 +93,7 @@ public class tictactoeGame extends Game {
 
             switchPlayer();
         }
-        }
+        }*/
 
     private void notifyUI(int row, int col) {
         //TODO: UI team will hook into this
@@ -118,16 +132,33 @@ public class tictactoeGame extends Game {
     }
 
     public void quit() {
-        state = State.QUIT;
+        switchPlayer();
+            WinValidationResult wvr = new WinValidationResult(true, Integer.parseInt(currentPlayer.getID()));
+            //TODO: Send this to handler
+            clear();
     }
 
     public void finish(WinValidationResult wvr) {
-      if (playerPieceMapping.get(wvr.getWinnerID()) == tictactoePiece.X){
-          state = State.X_WON;
-      }
-      else {
-          state = State.O_WON;
-      }
+        Player winner = currentPlayer;
+        String winID = winner.getID();
+
+        switchPlayer();
+        Player loser = currentPlayer;
+        String loserID = loser.getID();
+        //TODO: Send (winnerID, loserID)
+    }
+
+    public Player hasWin(){
+        if (state == State.X_WON){
+            return players[0];
+        }else if (state == State.O_WON){
+            return players[1];
+        }
+        return null;
+    }
+
+    public boolean isDraw(){
+        return state == State.DRAW;
     }
 
     public Player getCurrentPlayer() {
