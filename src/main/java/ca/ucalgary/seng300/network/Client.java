@@ -17,6 +17,7 @@ import ca.ucalgary.seng300.network.message.ClientRouter;
 import ca.ucalgary.seng300.network.message.Payload;
 import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Response;
+import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 
 public class Client {
     private Socket socket;
@@ -193,6 +194,8 @@ public class Client {
             client = new Client();
         }
         client.connect(true);
+        SessionStore store = Database.getInstance(SessionStore.class);
+        store.connect();
         
         AuthHandler authHandler = client.router.getHandler(AuthHandler.class);
         authHandler.setOnSignup(res -> {
@@ -200,6 +203,12 @@ public class Client {
         });
         authHandler.setOnLogin(res -> {
             System.out.println("Login successful! Token: " + res.token());
+            SessionToken current = store.getData();
+            current.setToken(res.token());
+            store.save();
+        });
+        authHandler.setOnLoginToken(res -> {
+            System.out.println("Login with token successful!");
         });
         authHandler.setOnError(res -> {
             System.out.println("Error: " + res.message());
@@ -233,6 +242,12 @@ public class Client {
                 String username = parts[1];
                 String password = parts[2];
                 Request req = new Payload.Auth.Req.Login(username, password);
+                client.send(req);
+                continue;
+            }
+            if (message.startsWith("tokenlogin")) {
+                SessionToken myToken = store.getData();
+                Request req = new Payload.Auth.Req.LoginToken(myToken);
                 client.send(req);
                 continue;
             }

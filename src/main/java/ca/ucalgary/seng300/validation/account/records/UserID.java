@@ -1,3 +1,5 @@
 package ca.ucalgary.seng300.validation.account.records;
 
-public record UserID(String id) {}
+import java.io.Serializable;
+
+public record UserID(String id) implements Serializable {}

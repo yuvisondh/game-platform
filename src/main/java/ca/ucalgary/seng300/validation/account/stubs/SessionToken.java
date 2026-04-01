@@ -25,4 +25,12 @@ public class SessionToken implements Serializable {
         this.createdAt = other.createdAt;
         this.userID = other.userID;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        SessionToken that = (SessionToken) obj;
+        return tokenValue.equals(that.tokenValue);
+    }
 }
