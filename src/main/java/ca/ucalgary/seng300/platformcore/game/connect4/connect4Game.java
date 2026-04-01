@@ -1,6 +1,7 @@
 package main.java.ca.ucalgary.seng300.platformcore.game.connect4;
 
 import ca.ucalgary.seng300.platformcore.GameType;
+import main.java.ca.ucalgary.seng300.network.handler.server.GameHandler;
 import main.java.ca.ucalgary.seng300.platformcore.game.Game;
 import main.java.ca.ucalgary.seng300.platformcore.game.Player;
 import main.java.ca.ucalgary.seng300.platformcore.game.connect4.connect4Piece;
@@ -8,6 +9,7 @@ import main.java.ca.ucalgary.seng300.platformcore.game.connect4.State;
 import main.java.ca.ucalgary.seng300.network.handler.client.GameHandler;
 
 import java.util.HashMap;
+import java.util.Objects;
 import java.util.concurrent.SynchronousQueue;
 
 public class connect4Game extends Game {
@@ -18,8 +20,11 @@ public class connect4Game extends Game {
     private final HashMap<Integer, connect4Piece> playerPieceMapping = new HashMap<>();
 
     private final GameValidation validator = new GameValidation();
+    private final GameHandler handler = new GameHandler();
     private GameState gameState;
     private final GameType gameType = GameType.CONNECTFOUR;
+
+    private boolean available = false;
 
     // The channel between network thread and game loop
     private final SynchronousQueue<String> moveChannel;
@@ -81,7 +86,7 @@ public class connect4Game extends Game {
     }
 
     public void handleMoveError(MoveValidationResult mvr) {
-        onMoveError.accept(mvr.getErrorCode());
+        //onMoveError.accept(mvr.getErrorCode());
     }
 
     private void clear() {
@@ -102,15 +107,11 @@ public class connect4Game extends Game {
     }
 
     public int getMove() {
-        try {
-            String raw = moveChannel.take(); // blocks until network delivers a move
-            return Integer.parseInt(raw);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return -1; // signals start() to break out of the loop
-        } catch (NumberFormatException e) {
+        String move_ = handler.getMove();
+        if (Objects.equals(move_, "")) {
             return -1;
         }
+        else return move_.charAt(0);
     }
 
     public Player getCurrentPlayer() {

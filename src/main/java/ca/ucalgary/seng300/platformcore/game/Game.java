@@ -5,10 +5,8 @@ public abstract class Game {
     private final int COL_SIZE;
     protected Board board;
     protected final Player[] players;
-    protected String lobbyId;
 
-    protected Game(String lobbyID, int rowSize, int colSize, Player p1, Player p2) {
-        this.lobbyId = lobbyID;
+    protected Game(int rowSize, int colSize, Player p1, Player p2) {
         ROW_SIZE = rowSize;
         COL_SIZE = colSize;
         players = new Player[]{p1, p2};

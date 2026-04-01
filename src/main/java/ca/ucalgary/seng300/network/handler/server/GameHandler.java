@@ -4,38 +4,38 @@ import ca.ucalgary.seng300.network.message.Payload;
 import main.java.ca.ucalgary.seng300.network.message.Payload.Game.Req;
 import main.java.ca.ucalgary.seng300.network.message.Payload.Game.Res;
 import main.java.ca.ucalgary.seng300.network.handler.server.ServerHandler;
+import main.java.ca.ucalgary.seng300.platformcore.game.Game;
 
 import java.util.function.Consumer;
 
 public class GameHandler extends ServerHandler<Req, Res> {
-    private Consumer<Req.Move>     fromMove; //not expecting any other kind of requests
-    private Consumer<Res.Move>     onMove;
-    private Consumer<Res.Error>    onError; //not going to send any other kind of response
-    private boolean approved = false;
+    private String move;
+    private boolean available;
 
     //assuming handle() only follows approveMove()
     @Override
-    public void handle(Req move) {
+    public Res handle(Req move) {
         if (move instanceof Req.Move) {
-            fromMove.accept(move);
-            if (approved) {
-                onMove.accept(new Res.Move());
+            this.move = move.move();
+            if (!available) {
+                available = true;
+                return new Res.Move(); //showing move data received
             }
             else {
-                onError.accept(new Res.Error("Move rejected"));
+                return new Res.Error("Move data is sent too early");
             }
         }
         else {
-            onError.accept(new Res.Error("Unexpected request"));
+            return new Res.Error("Unexpected request");
         }
     }
 
-    public boolean approveMove(String move) {
-        approved = true;
-    }
-
-    public boolean disapproveMove(String move) {
-        approved = false;
+    public String getMove() { //expecting string of length 2 specifying the position of the cell only
+        if (available) {
+            available = false;
+            return move;
+        }
+        else return "";
     }
     
 }

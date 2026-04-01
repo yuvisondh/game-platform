@@ -14,6 +14,7 @@ import java.util.concurrent.Executors;
 import java.util.logging.Logger;
 
 import ca.ucalgary.seng300.logger.Logging;
+import ca.ucalgary.seng300.network.handler.client.GameHandler;
 import ca.ucalgary.seng300.network.handler.server.AuthHandler;
 import ca.ucalgary.seng300.network.handler.server.ErrorHandler;
 import ca.ucalgary.seng300.network.handler.server.LobbyHandler;
@@ -49,6 +50,7 @@ public class Server {
         router.register(new AuthHandler(accountDatabase));
         router.register(new LobbyHandler(lobbyDatabase));
         router.register(new ErrorHandler());
+        router.register(new GameHandler());
     }
 
     public void start() throws Exception {
