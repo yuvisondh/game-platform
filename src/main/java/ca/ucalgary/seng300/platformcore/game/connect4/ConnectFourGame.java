@@ -109,15 +109,22 @@ public class ConnectFourGame extends Game {
         switchPlayer();
         WinValidationResult wvr = new WinValidationResult(true, Integer.parseInt(current.getID()));
         // send this data to handler
+        clear();
     }
 
     public void finish() {
-        //
+        Player winner = current;
+        String winID = winner.getID();
+        // send (winnerID, loserID)
+        switchPlayer();
+        Player loser = current;
+        String losID = loser.getID();
+        //exit the game object
     }
 
     // -1 signals quitting
     // positive integers or zero mean index
-    public void getData(String data) {
+    public void receiveData(String data) {
         if (Objects.equals(data, "-1")) {
             quit();
         }
@@ -131,13 +138,27 @@ public class ConnectFourGame extends Game {
         }
     }
 
-    private boolean updateState() {
+    //Assuming if there is a win, it was the player who just made the move
+    private void updateState() {
         Piece[][] gameBoard = copyBoard();
         gameState = new GameState(gameType, new int[]{Integer.parseInt(players[0].getID()),
                                                       Integer.parseInt(players[1].getID())},
                 playerPieceMapping, gameBoard); // again should be player IDs
         WinValidationResult wvr = validator.validateWin(gameState, playerPieceMapping);
-
+        if (wvr.hasWinner() && current == players[0]) {
+            state = State.RED_WON;
+            finish();
+        }
+        else if (wvr.hasWinner() && current == players[1]) {
+            state = State.YELLOW_WON;
+            finish();
+        }
+        /*
+        else if (draw) {
+            state = State.DRAW;
+            finish();
+        }
+         */
     }
 
     private boolean handleMove(int col) {
@@ -157,6 +178,7 @@ public class ConnectFourGame extends Game {
                 row--;
             }
             board.updateCell(row, col, playerPieceMapping.get(Integer.parseInt(current.getID())));
+            updateState();
             // send data to handler
             return true;
         }
@@ -164,6 +186,10 @@ public class ConnectFourGame extends Game {
             // send error - e.g mvr itself;
             return false;
         }
+    }
+
+    public String sendData(String data) {
+        // send string to handler
     }
 
     public Player getCurrentPlayer() {
