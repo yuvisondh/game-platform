@@ -1,5 +1,16 @@
 package ca.ucalgary.seng300.validation.account;
 
+import ca.ucalgary.seng300.validation.account.enums.AccountErrorCode;
+import ca.ucalgary.seng300.validation.account.results.AccountValidationResult;
+import ca.ucalgary.seng300.validation.account.results.ValidationResult;
+import ca.ucalgary.seng300.validation.account.stubs.CredentialsStoreStub;
+import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
+import ca.ucalgary.seng300.validation.account.stubs.TokenManager;
+import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
+import ca.ucalgary.seng300.validation.account.stubs.UserProfile;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class AccountValidationTests {
 
@@ -20,7 +31,7 @@ public class AccountValidationTests {
 
         //seed one registered user so login / edit tests have something to work with
         String hashed = AccountValidation.hashPassword(VALID_PASSWORD);
-        userProfile profile = new userProfile(VALID_USER_ID, VALID_USER);
+        UserProfile profile = new UserProfile(VALID_USER_ID, VALID_USER);
         UserCredentials creds = new UserCredentials(VALID_USER_ID, VALID_USER, hashed, profile);
         credentialsStore.saveCredentials(creds);
     }
@@ -212,7 +223,7 @@ public class AccountValidationTests {
     @Test
     void editUsernameNotValidNewNameTaken() {
         String hashed = AccountValidation.hashPassword("Password2");
-        userProfile p2 = new userProfile("user-002","taken_name");
+        UserProfile p2 = new UserProfile("user-002","taken_name");
         credentialsStore.saveCredentials(new UserCredentials("user-002", "taken_name",hashed, p2));
 
         ValidationResult result = validation.validateProfileEditUsername(VALID_USER, VALID_PASSWORD, "taken_name");
