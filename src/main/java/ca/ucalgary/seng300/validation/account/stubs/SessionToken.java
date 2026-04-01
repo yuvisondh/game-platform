@@ -9,9 +9,20 @@ public class SessionToken implements Serializable {
     public long createdAt;
     public String userID;
 
-    public SessionToken(String tokenValue, String userID) {
+
+    public void init(String tokenValue, String userID) {
         this.tokenValue = tokenValue;
         this.createdAt = System.currentTimeMillis();
         this.userID = userID;
+    }
+
+    public SessionToken(String tokenValue, String userID) {
+        init(tokenValue, userID);
+    }
+
+    public void setToken(SessionToken other) {
+        this.tokenValue = other.tokenValue;
+        this.createdAt = other.createdAt;
+        this.userID = other.userID;
     }
 }

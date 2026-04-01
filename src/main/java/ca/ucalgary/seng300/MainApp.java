@@ -1,6 +1,7 @@
 package ca.ucalgary.seng300;
 
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
@@ -8,19 +9,29 @@ import javafx.stage.Stage;
 
 import java.util.logging.Logger;
 
+import ca.ucalgary.seng300.database.Database;
+import ca.ucalgary.seng300.database.SessionStore;
 import ca.ucalgary.seng300.logger.Logging;
 import ca.ucalgary.seng300.network.Client;
+import ca.ucalgary.seng300.network.handler.client.AuthHandler;
+import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 
 public class MainApp extends Application {
-    boolean loggedIn = false; // TODO: actually calls validation to get token
+    private static boolean loggedIn = false;
     private static Client client;
     private static final Logger logger = Logging.getLogger("MainApp");
     private static Boolean runLocal = true;
+    private static SessionStore sessionDb = Database.getInstance(SessionStore.class);
+
+    private static WebView webView;
+    private static WebEngine engine;
+    private static Stage primaryStage;
 
     @Override
     public void start(Stage stage) {
-        WebView webView = new WebView();
-        WebEngine engine = webView.getEngine();
+        webView = new WebView();
+        engine = webView.getEngine();
+        primaryStage = stage;
 
         try {
             if (runLocal) {
@@ -34,6 +45,37 @@ public class MainApp extends Application {
             return;
         }
 
+        sessionDb.connect();
+
+        SessionToken token = sessionDb.getData();
+        AuthHandler authHandler = client.router.getHandler(AuthHandler.class);
+        authHandler.loginWithToken(token);
+
+        // Could show loading screen here while waiting for response
+        
+        authHandler.setOnLoginToken(r -> {
+            logger.info("Login with token successful");
+            loggedIn = true;
+            Platform.runLater(() -> {
+                loadAndInit();
+            });
+        });
+
+        authHandler.setOnError(e -> {
+            logger.warning("Token is invalid, login manually, " + e.message());
+            loggedIn = false;
+            // clear error handler to used for others failure
+            // could be making different errors for different handler but this is simpler for now
+            authHandler.setOnError(null); 
+
+            Platform.runLater(() -> {
+                loadAndInit();
+            });
+
+        });
+    }
+
+    public void loadAndInit() {
         // Load HTML file from resources
         String url;
         try {
@@ -51,7 +93,7 @@ public class MainApp extends Application {
             // call error handler and try again
         }
 
-        Bridge bridge = new Bridge(engine, client);
+        Bridge bridge = new Bridge(engine, client, sessionDb);
         PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client);
 
         // Inject Java bridge once the page finishes loading
@@ -72,9 +114,9 @@ public class MainApp extends Application {
         });
 
         Scene scene = new Scene(webView, 1200, 800);
-        stage.setTitle("SENG300 App");
-        stage.setScene(scene);
-        stage.show();
+        primaryStage.setTitle("SENG300 App");
+        primaryStage.setScene(scene);
+        primaryStage.show();
     }
 
     public static void main(String[] args) {

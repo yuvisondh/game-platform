@@ -112,9 +112,9 @@ public class AccountValidation implements Serializable {
                     "No active session found for this user.");
         }
 
-        if (!token.tokenValue.equals(token.tokenValue)) {
+        if (!tokenStore.hasToken(token)) {
             return new ValidationResult(false, AccountErrorCode.INVALID_TOKEN,
-                    "Token does not match the active session.");
+                    "Token does not match any active sessions.");
         }
 
         if (isTokenExpired(token)) {

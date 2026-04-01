@@ -1,11 +1,13 @@
 package ca.ucalgary.seng300;
 
+import ca.ucalgary.seng300.database.SessionStore;
 import ca.ucalgary.seng300.leaderboard.LeaderboardEntry;
 import ca.ucalgary.seng300.leaderboard.LeaderboardStubData;
 import ca.ucalgary.seng300.leaderboard.SeasonProgress;
 import ca.ucalgary.seng300.leaderboard.UserStats;
 import ca.ucalgary.seng300.network.Client;
 import ca.ucalgary.seng300.network.handler.client.AuthHandler;
+import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import javafx.application.Platform;
 import javafx.scene.web.WebEngine;
 
@@ -17,11 +19,13 @@ public class Bridge {
     private Client client;
 
     private AuthHandler authHandler;
+    private SessionStore sessionDb;
 
-    public Bridge(WebEngine engine, Client client) {
+    public Bridge(WebEngine engine, Client client, SessionStore sessionDb) {
         this.engine = engine;
         this.client = client;
         this.authHandler = client.router.getHandler(AuthHandler.class);
+        this.sessionDb = sessionDb;
         setUpAuth();
     }
 
@@ -37,6 +41,10 @@ public class Bridge {
             Platform.runLater(() -> {
                 // Call back into JS with the result
                 engine.executeScript("onLoginResult(true, '')");
+                SessionToken token = sessionDb.getData();
+                SessionToken returnToken = res.token();
+                token.setToken(returnToken);
+                sessionDb.save();
             });
         });
 

@@ -22,4 +22,8 @@ public class TokenManager implements Serializable {
         tokenStore.remove(userId);
         return true;
     }
+
+    public boolean hasToken(SessionToken token) {
+        return tokenStore.containsValue(token);
+    }
 }

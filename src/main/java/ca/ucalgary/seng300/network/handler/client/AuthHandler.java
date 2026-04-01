@@ -4,6 +4,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 import ca.ucalgary.seng300.network.message.Payload.Auth.Res;
+import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import ca.ucalgary.seng300.network.message.Payload.Auth.Req;
 
 public class AuthHandler extends ClientHandler<Res>{
@@ -37,6 +38,11 @@ public class AuthHandler extends ClientHandler<Res>{
 
     public void login(String username, String password) {
         Req.Login req = new Req.Login(username, password);
+        this.sender.accept(req);
+    }
+
+    public void loginWithToken(SessionToken token) {
+        Req.LoginToken req = new Req.LoginToken(token);
         this.sender.accept(req);
     }
 

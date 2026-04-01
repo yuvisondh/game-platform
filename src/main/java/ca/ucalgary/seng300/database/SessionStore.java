@@ -8,7 +8,8 @@ public class SessionStore extends Database<SessionToken> {
 
 	@Override
 	protected SessionToken getDefaultData() {
-	    return null;
+	    // Just placeholder invalid token
+	    return new SessionToken("", "");
 	}
 }
 
