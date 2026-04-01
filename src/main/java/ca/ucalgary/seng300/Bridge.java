@@ -11,6 +11,8 @@ import netscape.javascript.JSObject;
 
 import java.util.List;
 
+import java.util.List;
+
 public class Bridge {
     private final WebEngine engine;
 
@@ -54,7 +56,7 @@ public class Bridge {
         Platform.runLater(() -> {
             switch (action) {
                 case "PROFILE":
-                    navigateTo("profile.html");
+                    navigateTo("view-profile.html");
                     break;
                 case "LOBBY":
                     navigateTo("lobby.html");
@@ -73,6 +75,12 @@ public class Bridge {
                     break;
                 case "RETURNPRIVATE":
                     navigateTo("lobbyPrivate.html");
+                    break;
+                case "TICTACTOE":
+                    navigateTo("tictactoe.html");
+                    break;
+                case "CONNECT4":
+                    navigateTo("connect4.html");
                     break;
                 default:
                     navigateTo("dashboard.html");
@@ -118,7 +126,25 @@ public class Bridge {
         SeasonProgress progress = LeaderboardStubData.getSeasonProgress();
         engine.executeScript("setSeasonProgress(" + convertSeasonProgressToJsObject(progress) + ");");
     }
+    /**
+     * This is the real non-mockup methods
+    public void sendLeaderboardData() {
+        List<LeaderboardEntry> entries = getLeaderboardEntries();
+        engine.executeScript("renderLeaderboard(" + convertEntriesToJsArray(entries) + ");");
+    }
 
+    public void sendUserStats() {
+        UserStats stats = getUserStats();
+        engine.executeScript("setUserStats(" + convertUserStatsToJsObject(stats) + ");");
+    }
+
+    public void sendSeasonProgress() {
+        SeasonProgress progress = getSeasonProgress();
+        engine.executeScript("setSeasonProgress(" + convertSeasonProgressToJsObject(progress) + ");");
+    }
+    **/
+
+    // Platform core integration stubs
     private List<LeaderboardEntry> getLeaderboardEntries() {
         throw new UnsupportedOperationException("TODO: implement leaderboard entries retrieval from platform core");
     }

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Match</title>
+    <link rel="stylesheet" href="../styles/lobbyCreateMatch.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">GAME PLATFORM</div>
+    <div class="player-chip">Player User</div>
+</header>
+
+<main>
+    <div class="title-group">
+        <h1>Create a Match</h1>
+    </div>
+
+    <div class="btn-grid">
+        <button class="game-btn" onclick="setGame('Tic Tac Toe', this)">
+            <div class="btn-icon">❌</div>
+            Tic Tac Toe
+        </button>
+
+        <button class="game-btn" onclick="setGame('Connect 4', this)">
+            <div class="btn-icon">🔵</div>
+            Connect 4
+        </button>
+
+    </div>
+
+    <div class="config-section">
+        <label for="visibility">Match Visibility</label>
+        <select id="visibility">
+            <option value="public">Public Lobby</option>
+            <option value="private">Private (Join Code)</option>
+            <option value ="local">Local Lobby</option>
+        </select>
+    </div>
+
+    <button id="main-action" class="create-trigger" onclick="sendAction('WAITINGROOM')">
+        HOST MATCH
+    </button>
+</main>
+
+<script>
+    let selectedGame = '';
+
+    function setGame(gameId, element) {
+        selectedGame = gameId;
+        document.querySelectorAll('.game-btn').forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
+    }
+
+    function sendAction(action) {
+        const visibility = document.getElementById('visibility').value;
+
+        if (!selectedGame) {
+            alert("Please select a game first!");
+            return;
+        }
+
+        if (typeof javaApp !== 'undefined') {
+            if (visibility === 'local') {
+                const gameLocal = selectedGame.toUpperCase().replace(/\s+/g, '');
+                javaApp.handleNavigation(gameLocal);
+            } else {
+                javaApp.handleNavigation(action);
+            }
+        }
+    }
+
+
+
+</script>
+
+</body>
+</html>

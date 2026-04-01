@@ -7,6 +7,7 @@ import javafx.scene.web.WebView;
 import javafx.stage.Stage;
 
 public class MainApp extends Application {
+    boolean loggedIn = false; // TODO: actually calls validation to get token
 
     @Override
     public void start(Stage stage) {
@@ -14,8 +15,21 @@ public class MainApp extends Application {
         WebEngine engine = webView.getEngine();
 
         // Load HTML file from resources
-        String url = getClass().getResource("/ca/ucalgary/seng300/views/tictactoe.html").toExternalForm();
-        engine.load(url);
+        String url;
+        try {
+            if (!loggedIn) {
+                url = getClass().getResource("/ca/ucalgary/seng300/views/login-signup.html").toExternalForm();
+                engine.load(url);
+            } else {
+                url = getClass().getResource("/ca/ucalgary/seng300/views/dashboard.html").toExternalForm();
+                engine.load(url);
+            }
+        } catch (Exception e) {
+            url = getClass().getResource("/ca/ucalgary/seng300/views/404.html").toExternalForm();
+            engine.load(url);
+            System.err.println("File not found.");
+            // call error handler and try again
+        }
 
         Bridge bridge = new Bridge(engine);
         bridge.attachBridge();
@@ -27,6 +41,12 @@ public class MainApp extends Application {
                 netscape.javascript.JSObject window = (netscape.javascript.JSObject) engine.executeScript("window");
                 window.setMember("javaApp", bridge);
 
+                bridge.sendLeaderboardData();
+                bridge.sendUserStats();
+                bridge.sendSeasonProgress();
+
+                // TODO: call platform core to get usernames to display
+                // call send usernames
                 bridge.sendUsernames("theGuy01", "phantomx2023");
 
             }
@@ -42,4 +62,3 @@ public class MainApp extends Application {
         launch(args);
     }
 }
-
