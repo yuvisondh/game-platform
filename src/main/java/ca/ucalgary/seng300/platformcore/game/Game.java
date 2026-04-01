@@ -1,6 +1,9 @@
 package ca.ucalgary.seng300.platformcore.game;
 
+import ca.ucalgary.seng300.platformcore.Lobby;
+import ca.ucalgary.seng300.platformcore.LobbyState;
 import ca.ucalgary.seng300.platformcore.Player;
+import ca.ucalgary.seng300.platformcore.PlayerState;
 
 public abstract class Game {
     private final int ROW_SIZE;
@@ -20,5 +23,13 @@ public abstract class Game {
 
     public int getRowSize() {
         return ROW_SIZE;
+    }
+
+    public void gameOver(Lobby lobby) {
+        lobby.setState(LobbyState.GAME_OVER);
+        for (Player player : lobby.getPlayers()) {
+            player.setState(PlayerState.POST_GAME);
+            // TODO: Show results to player, rematch or return to dashboard options
+        }
     }
 }
