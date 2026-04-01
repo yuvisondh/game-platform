@@ -42,7 +42,7 @@ public class AccountValidation {
      *  and On failure: returns an appropriate error code.
      */
 
-    public AccountValidationResult validateLogin(String username, String password) {
+    public static AccountValidationResult validateLogin(String username, String password) {
 
         // check format first
         if (!checkFormat(username, password)) {
@@ -62,7 +62,7 @@ public class AccountValidation {
 
         // Issue session token and store it
         String tokenValue = generateSessionToken(creds.userID);
-        tokenStore.writeToken(username, new SessionToken(tokenValue));
+        TokenManager.writeToken(username, new SessionToken(tokenValue));
 
         return new AccountValidationResult(true, null,
                 "Login successful.", creds.profile, tokenValue);
@@ -74,7 +74,7 @@ public class AccountValidation {
     * it does NOT create the account. (AccountDatabaseManager does that after this returns success.)
     */
 
-    public ValidationResult validateRegistration(String username, String password) {
+    public static ValidationResult validateRegistration(String username, String password) {
 
         //first format check
         if (!checkFormat(username, password)) {
@@ -97,8 +97,8 @@ public class AccountValidation {
      * Validates that the given token belongs to the user and has not expired.
      * its used in platformCore / other services to authorise read only actions.
      */
-    public ValidationResult validateToken(String username, String token) {
-        SessionToken stored = tokenStore.getToken(username);
+    public static ValidationResult validateToken(String username, String token) {
+        SessionToken stored = TokenManager.getToken(username);
 
         if (stored == null) {
             return new ValidationResult(false, AccountErrorCode.SESSION_NOT_FOUND,
@@ -111,7 +111,7 @@ public class AccountValidation {
         }
 
         if (isTokenExpired(stored)) {
-            tokenStore.removeToken(username);
+            TokenManager.removeToken(username);
             return new ValidationResult(false, AccountErrorCode.TOKEN_EXPIRED,
                     "Session has expired. Please log in again.");
         }
@@ -123,13 +123,13 @@ public class AccountValidation {
      * Validates the token first to ensure the caller owns the session.
      */
 
-    public ValidationResult endSessionToken(String username, String token) {
+    public static ValidationResult endSessionToken(String username, String token) {
         ValidationResult check = validateToken(username, token);
         if (!check.isValid) {
             return check; // propagate the specific error
         }
 
-        tokenStore.removeToken(username);
+        TokenManager.removeToken(username);
         return new ValidationResult(true, null, "Session ended successfully.");
     }
 
@@ -138,7 +138,7 @@ public class AccountValidation {
      * it will Check: active token, correct password, new username format and availability.
      */
 
-    public ValidationResult validateProfileEditUsername(String username, String password, String newUsername) {
+    public static ValidationResult validateProfileEditUsername(String username, String password, String newUsername) {
 
         // verify the user exists and password is correct
         ValidationResult authCheck = authenticateUser(username, password);
@@ -164,7 +164,7 @@ public class AccountValidation {
      * it will checks: user exists, old password correct, new password meets format rules.
      */
 
-    public ValidationResult validateProfileEditPassword(String username, String password, String newPassword) {
+    public static ValidationResult validateProfileEditPassword(String username, String password, String newPassword) {
 
         // Verify the user exists and current password is correct
         ValidationResult authCheck = authenticateUser(username,password);
@@ -189,24 +189,24 @@ public class AccountValidation {
     // Private helpers
 
     // Looks up credentials by username. Returns null if not found.
-    public UserCredentials getUserCredentials(String username) {
-        return credentialsStore.getCredentials(username);
+    public static UserCredentials getUserCredentials(String username) {
+        return CredentialsStoreStub.getCredentials(username);
     }
 
     // Returns true if the username is not yet registered
-    private boolean isUsernameAvailable(String username) {
-        return !credentialsStore.containsUsername(username);
+    private static boolean isUsernameAvailable(String username) {
+        return !CredentialsStoreStub.containsUsername(username);
     }
 
     // Hashes the plain-text input and compares it to the stored hash. never compares plain text directly, always hash first.
-    private boolean compareHashedPassword(String input, String storedHash) {
+    private static boolean compareHashedPassword(String input, String storedHash) {
         String hashedInput = hashPassword(input);
         if (hashedInput == null) return false;
         return hashedInput.equals(storedHash);
     }
 
     // checks both username and password meet format requirements
-    private boolean checkFormat(String username, String password) {
+    private static boolean checkFormat(String username, String password) {
         if (username == null || password == null) return false;
         return USERNAME_PATTERN.matcher(username).matches()
                 && PASSWORD_PATTERN.matcher(password).matches();
@@ -214,13 +214,13 @@ public class AccountValidation {
     // it returns true if the token was issued more than TOKEN_EXPIRY_MS ago,
     // sessionToken stores its creation time so we can check age.
 
-    private boolean isTokenExpired(SessionToken token) {
+    private static boolean isTokenExpired(SessionToken token) {
         return (System.currentTimeMillis() - token.createdAt) > TOKEN_EXPIRY_MS;
     }
 
 
     // Verifies a user exists and their password is correct. Used by profile-edit methods. */
-    private ValidationResult authenticateUser(String username, String password) {
+    private static ValidationResult authenticateUser(String username, String password) {
         if (password == null) {
             return new ValidationResult(false, AccountErrorCode.INVALID_CREDENTIALS, "Incorrect password.");
         }
@@ -239,7 +239,7 @@ public class AccountValidation {
 
     // public helpers
 
-    public String generateSessionToken(String userID) {
+    public static String generateSessionToken(String userID) {
         // generates random token using userID and current time, hashed with SHA-256
         String rawToken = userID + System.currentTimeMillis();
         return hashPassword(rawToken);
