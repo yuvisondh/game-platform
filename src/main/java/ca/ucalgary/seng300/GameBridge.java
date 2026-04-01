@@ -14,7 +14,7 @@ public class GameBridge {
     public boolean sendData(int[][] grid, int playerID) {
         boolean success = true;
 
-        // send to server
+        // TODO: send to server
         return false;
     }
 
