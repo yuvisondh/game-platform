@@ -5,7 +5,7 @@ import java.util.Map;
 
 import ca.ucalgary.seng300.Config;
 
-public class PlayerStats {
+public class PlayerStats implements Serializable {
     private final Map<GameType, GameStats> statsPerGame;
 
     public PlayerStats() {

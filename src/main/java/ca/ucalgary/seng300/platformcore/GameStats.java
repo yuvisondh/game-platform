@@ -7,7 +7,7 @@ import java.io.Serializable;
 
 // this is stub too!
 
-public class GameStats
+public class GameStats implements Serializable
 {
     private int eloRating;
     private int wins;
