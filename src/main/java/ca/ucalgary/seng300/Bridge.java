@@ -22,49 +22,9 @@ public class Bridge {
         Platform.runLater(() -> engine.load(url));
     }
 
-    public void setUsername(String username){
-        //call function from platform core to get username
-        engine.executeScript("updateDashboardUI('" + username + "')");    }
-
     // Called from JavaScript
     public void log(String message) {
         System.out.println("[JS]: " + message);
-    }
-
-    public void handleNavigation(String action) {
-        Platform.runLater(() -> {
-            switch (action) {
-                case "PROFILE":
-                    navigateTo("profile.html");
-                    break;
-                case "LOBBY":
-                    navigateTo("lobby.html");
-                    break;
-                case "LEADERBOARD":
-                    navigateTo("leaderboard.html");
-                    break;
-                case "LOGOUT":
-                    navigateTo("login-signup.html");
-                    break;
-                case "WAITINGROOM":
-                    navigateTo("waitingRoom.html");
-                    break;
-                case "CANCEL":
-                    navigateTo("lobbyCreateMatch.html");
-                    break;
-                case "RETURNPRIVATE":
-                    navigateTo("lobbyPrivate.html");
-                    break;
-                case "TICTACTOE":
-                    navigateTo("tictactoe.html");
-                    break;
-                case "CONNECT4":
-                    navigateTo("connect4.html");
-                    break;
-                default:
-                    System.out.println("Unknown action: " + action);
-            }
-        });
     }
 
 
