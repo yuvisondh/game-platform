@@ -1,5 +1,6 @@
 package ca.ucalgary.seng300.network.handler.server;
 
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import ca.ucalgary.seng300.database.AccountDatabase;
@@ -23,9 +24,9 @@ public class AuthHandler extends ServerHandler<Req, Res> {
     private final AccountDatabase accountDatabase;
     private final LeaderboardDatabase leaderboardDatabase;
 
-    private Consumer<Player> onLogin;
+    private BiConsumer<Player, SessionToken> onLogin;
 
-    public void setOnLogin(Consumer<Player> cb) { this.onLogin = cb; }
+    public void setOnLogin(BiConsumer<Player, SessionToken> cb) { this.onLogin = cb; }
     
     public AuthHandler(
         AccountDatabase accountDatabase,
@@ -45,13 +46,13 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         };
     }
 
-    private void loadOnLogin(UserID id) {
-        Player player = new Player(id);
+    private void loadOnLogin(SessionToken token) {
+        Player player = new Player(token.userID);
         Leaderboard leaderboard = leaderboardDatabase.getData();
-        PlayerStats stat = leaderboard.getPlayerStats(id);
+        PlayerStats stat = leaderboard.getPlayerStats(token.userID);
         player.setStats(stat);
 
-        this.onLogin.accept(player);
+        this.onLogin.accept(player, token);
     }
 
     private Res handleLogin(Req.Login login) {
@@ -68,7 +69,7 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         UserCredentials creds = manager.getUserCredentials(username);
         SessionToken token = manager.getSessionToken(creds.profile.userID);
 
-        loadOnLogin(creds.profile.userID);
+        loadOnLogin(token);
 
         accountDatabase.save();
 
@@ -104,7 +105,7 @@ public class AuthHandler extends ServerHandler<Req, Res> {
             return new Error(result.message);
         }
         
-        loadOnLogin(token.userID);
+        loadOnLogin(token);
         return new Res.LoginToken();
     }
 }
