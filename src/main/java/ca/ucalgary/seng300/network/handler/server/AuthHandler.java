@@ -13,6 +13,7 @@ import ca.ucalgary.seng300.platformcore.PlayerStats;
 import ca.ucalgary.seng300.validation.account.AccountDatabaseManager;
 import ca.ucalgary.seng300.validation.account.AccountValidation;
 import ca.ucalgary.seng300.validation.account.results.AccountCreationResult;
+import ca.ucalgary.seng300.validation.account.results.AccountValidationResult;
 import ca.ucalgary.seng300.validation.account.results.ValidationResult;
 import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
@@ -56,20 +57,13 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         String username = login.username();
         String password = login.password();
 
-        // Basic request sanity checks for now.
-        // Real validation should be plugged in later.
-        if (username == null || password == null) {
-            return new Error("Username and password are required.");
-        }
+        AccountValidationResult result = accountDatabase.getData().getAccountValidation().validateLogin(username, password);
 
-        if (username.isBlank() || password.isBlank()) {
-            return new Error("Username and password cannot be empty.");
+        if (!result.isValid) {
+            return new Error(result.message);
         }
+        
         AccountDatabaseManager manager = accountDatabase.getData();
-
-        if (!manager.validateAuth(username, password)) {
-            return new Error("Invalid username or password.");
-        }
         UserCredentials creds = manager.getUserCredentials(username);
         SessionToken token = manager.getSessionToken(username);
 

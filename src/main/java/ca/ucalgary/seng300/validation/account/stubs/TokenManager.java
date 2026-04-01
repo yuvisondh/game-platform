@@ -6,6 +6,10 @@ import java.util.HashMap;
 public class TokenManager implements Serializable {
     private HashMap<String, SessionToken> tokenStore = new HashMap<>();
 
+    public HashMap<String, SessionToken> getTokenStore() {
+        return tokenStore;
+    }
+
     public SessionToken getToken(String userId) {
         return tokenStore.get(userId);
     }

@@ -36,7 +36,7 @@ public class AccountDatabaseManager implements Serializable {
     public SessionToken getSessionToken(String userID) {
         SessionToken token = tokenStore.getToken(userID);
         ValidationResult result = validation.validateToken(token);
-        if (result.isValid) {
+        if (!result.isValid) {
             SessionToken newToken = validation.generateSessionToken(validation.getUserCredentials(userID).profile.userID);
             tokenStore.writeToken(userID, newToken);
             return newToken;
@@ -44,15 +44,6 @@ public class AccountDatabaseManager implements Serializable {
         return tokenStore.getToken(userID);
     }
 
-    public boolean validateAuth(String username, String password) {
-        UserCredentials credentials = credentialsStore.getCredentials(username);
-        if (credentials == null) {
-            return false;
-        }
-        String hashedPassword = AccountValidation.hashPassword(password);
-        return hashedPassword.equals(credentials.hashedPassword);
-    }
-    
     public AccountCreationResult createAccount(String username, String password) {
         ValidationResult vr = validation.validateRegistration(username, password);
         if (!vr.isValid) {
