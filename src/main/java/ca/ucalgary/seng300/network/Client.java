@@ -10,6 +10,7 @@ import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.database.Database;
 import ca.ucalgary.seng300.database.SessionStore;
 import ca.ucalgary.seng300.logger.Logging;
+import ca.ucalgary.seng300.network.handler.client.AuthHandler;
 import ca.ucalgary.seng300.network.handler.client.GameHandler;
 import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
 import ca.ucalgary.seng300.network.message.ClientRouter;
@@ -43,6 +44,7 @@ public class Client {
     private void registerRouters() {
         this.router.register(new GameHandler());
         this.router.register(new LobbyHandler());
+        this.router.register(new AuthHandler());
 
         this.router.wireAll(this::send);
     }
@@ -189,14 +191,52 @@ public class Client {
         } else {
             client = new Client();
         }
+        client.connect(true);
+        
+        AuthHandler authHandler = client.router.getHandler(AuthHandler.class);
+        authHandler.setOnSignup(res -> {
+            System.out.println("Signup successful!");
+        });
+        authHandler.setOnLogin(res -> {
+            System.out.println("Login successful! Token: " + res.token());
+        });
+        authHandler.setOnError(res -> {
+            System.out.println("Error: " + res.message());
+        });
+        
         Scanner sc = new Scanner(System.in);
         while (true) {
+            System.out.print("> ");
             String message = sc.nextLine();
             if (message.equalsIgnoreCase("exit")) {
                 break;
             }
-            Request req = new Payload.Lobby.Req.Chat("123", message);
-            client.send(req);
+            if (message.startsWith("signup")) {
+                String[] parts = message.split(" ");
+                if (parts.length != 3) {
+                    System.out.println("Usage: signup <username> <password>");
+                    continue;
+                }
+                String username = parts[1];
+                String password = parts[2];
+                Request req = new Payload.Auth.Req.Signup(username, password);
+                client.send(req);
+                continue;
+            }
+            if (message.startsWith("login")) {
+                String[] parts = message.split(" ");
+                if (parts.length != 3) {
+                    System.out.println("Usage: login <username> <password>");
+                    continue;
+                }
+                String username = parts[1];
+                String password = parts[2];
+                Request req = new Payload.Auth.Req.Login(username, password);
+                client.send(req);
+                continue;
+            }
+            // Request req = new Payload.Lobby.Req.Chat("123", message);
+            // client.send(req);
         }
         sc.close();
         client.socket.close();

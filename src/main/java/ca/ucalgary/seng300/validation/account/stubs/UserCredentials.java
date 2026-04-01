@@ -1,6 +1,8 @@
 package ca.ucalgary.seng300.validation.account.stubs;
 
-public class UserCredentials {
+import java.io.Serializable;
+
+public class UserCredentials implements Serializable {
     public UserProfile profile;
     public String hashedPassword;
     private long createdTime;

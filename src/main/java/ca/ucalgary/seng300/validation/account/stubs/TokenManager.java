@@ -1,10 +1,9 @@
 package ca.ucalgary.seng300.validation.account.stubs;
 
-import ca.ucalgary.seng300.Config;
-
+import java.io.Serializable;
 import java.util.HashMap;
 
-public class TokenManager {
+public class TokenManager implements Serializable {
     private HashMap<String, SessionToken> tokenStore = new HashMap<>();
 
     public SessionToken getToken(String username) {

@@ -1,6 +1,8 @@
 package ca.ucalgary.seng300.validation.account.stubs;
 
-public class UserProfile {
+import java.io.Serializable;
+
+public class UserProfile implements Serializable {
     public String userID;
     public String username;
 

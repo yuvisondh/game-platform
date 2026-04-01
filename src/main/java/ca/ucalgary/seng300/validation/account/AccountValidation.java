@@ -11,11 +11,12 @@ import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
 
 import java.security.MessageDigest;
 import java.util.regex.Pattern;
+import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 
-public class AccountValidation {
+public class AccountValidation implements Serializable {
 
     //token expiry: 30 minutes in milliseconds
     private static final long TOKEN_EXPIRY_MS = 30 * 60 * 1000L;
