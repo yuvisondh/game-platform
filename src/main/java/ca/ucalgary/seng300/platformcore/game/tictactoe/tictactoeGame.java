@@ -39,17 +39,6 @@ public class tictactoeGame extends Game {
         gameState = new GameState(gameType, new int[]{Integer.parseInt(p1.getID()), Integer.parseInt(p2.getID())}, playerPieceMapping, board);
     }
 
-    private Piece[][] copyBoard() {
-        int m = getRowSize();
-        int n = getColSize();
-        Piece[][] board = new Piece[m][n];
-        for (int i = 0; i < m; i++) {
-            for (int j = 0; j < n; j++) {
-                copy[i][j] = board.getCellPiece(i,j);
-            }
-        }
-        return copy;
-    }
 
    /* public void start() {
         while (state == State.ONGOING) {
@@ -95,23 +84,58 @@ public class tictactoeGame extends Game {
         }
         }*/
 
-    private void notifyUI(int row, int col) {
-        //TODO: UI team will hook into this
+
+    public void receiveData(){
+
     }
 
+    private boolean handleMove(int row, int col) {
+        GridSpace destination = new GridSpace(moveCoords[0], moveCoords[1]);
+        GridSpace origin = new GridSpace(0,0);
+        GameMove move = new GameMove(Integer.parseInt(currentPlayer.getID()), destination, origin, playerPieceMapping.get(Integer.parseInt(currentPlayer.getID())));
 
-    private int[] getMove() {
-        try{
-            String raw = moveChanges.take();
-            String[] parts = raw.split(",");
-            return new int[]{Integer.parseInt(parts[0]), Integer.parseInt(parts[1])};
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return new int[]{-1, -1};
-        } catch (NumberFormatException e) {
-            return new int[]{-1, -1};
+        MoveValidationResult mvr = validator.validateMove(gameType, gameState, Integer.parseInt(currentPlayer.getID()), move);
+        if (mvr.isValid()) {
+            board.updateCell(row, col, playerPieceMapping.get(Integer.parseInt(currentPlayer.getID())));
+            updateState();
+            return true;
+        } else {
+            lastMoverError = mvr.getMessage();
+            return false;
         }
     }
+
+    private void updateState() {
+        Piece[][] gameBoard = copyBoard();
+        gameState = new GameState(gameType,
+                new int[]{Integer.parseInt(players[0].getID()),
+                        Integer.parseInt(players[1].getID())},
+                playerPieceMapping, gameBoard);
+
+        WinValidationResult wvr = validator.validateWin(gameState, playerPieceMapping);
+        if (wvr.hasWinner() && current == players[0]) {
+            state = State.X_WON;
+            finish();
+        } else if (wvr.hasWinner() && current == players[1]) {
+            state = State.O_WON;
+            finish();
+        } else {
+            switchPlayer();
+        }
+    }
+
+    private Piece[][] copyBoard() {
+        int m = getRowSize();
+        int n = getColSize();
+        Piece[][] board = new Piece[m][n];
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                copy[i][j] = board.getCellPiece(i,j);
+            }
+        }
+        return copy;
+    }
+
 
     private void clear() {
         for (int i = 0; i < getRowSize(); i++) {
@@ -121,15 +145,6 @@ public class tictactoeGame extends Game {
         }
     }
 
-    public void setOnMoveError(Consumer<ValidationErrorCode> callback) {
-        this.onMoveError = callback;
-    }
-
-    public void handleMoveError(MoveValidationResult mvr) {
-        if (onMoveError != null) {
-            onMoveError.accept(mvr.getErrorCode());
-        }
-    }
 
     public void quit() {
         switchPlayer();
@@ -138,7 +153,7 @@ public class tictactoeGame extends Game {
             clear();
     }
 
-    public void finish(WinValidationResult wvr) {
+    public void finish() {
         Player winner = currentPlayer;
         String winID = winner.getID();
 
@@ -159,6 +174,10 @@ public class tictactoeGame extends Game {
 
     public boolean isDraw(){
         return state == State.DRAW;
+    }
+
+    public void sendData(){
+
     }
 
     public Player getCurrentPlayer() {
