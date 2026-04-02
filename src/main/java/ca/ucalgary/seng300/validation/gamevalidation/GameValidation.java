@@ -18,7 +18,7 @@ public class GameValidation {
     public MoveValidationResult validateMove(GameType gameType, GameState gameState, int currentPlayerID, GameMove move) {
         //NULL SAFETY
         // QUICK POLISH: NEW NULL CHECK THAT CHECKS FOR NULL PLAYER ID TO PIECE, OR THERE IS NO PLAYER ID TO THE PIECE BEING PLAYED
-        if (gameState == null || move == null || gameState.getGameBoard() == null || gameState.getPlayerIDToPiece().get(currentPlayerID) == null) {
+        if (gameState == null || move == null || gameState.getGameBoard() == null || gameState.getPlayerIDToPiece() == null || gameState.getPlayerIDToPiece().get(currentPlayerID) == null) {
             return new MoveValidationResult(false, ValidationErrorCode.ILLEGAL_MOVE, "Missing game data");
         }
 
