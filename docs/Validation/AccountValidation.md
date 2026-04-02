@@ -6,6 +6,8 @@ Also, look at docs/02 structure/Validation for a structure diagram of this. Most
 ## Basic Overview
 There are only **two classes** you need to interact with, `AccountValidation` and `AccountDatabaseManager`. For most inquires, you will call methods on `AccountValidation`, but for editing, creating, or deleting accounts/profiles, you will use `AccountDatabaseManager`.
 
+All of the methods on the classes you will call are **static**. This means you do not need to create an `AccountValidation` object. Rather, just call it directly via: `AccountValidation.validateLogin()` 
+
 Most methods have descriptions commented above them. These automatically appear if you type the method and hover your mouth above the method name.
 
 ## Return values
