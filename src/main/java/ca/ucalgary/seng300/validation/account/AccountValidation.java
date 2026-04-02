@@ -178,38 +178,38 @@ public class AccountValidation {
 
     // Private helpers
 
-    // Looks up credentials by username. Returns null if not found.
+    /// Looks up credentials by username. Returns null if not found.
     private static UserCredentials getUserCredentials(String username) {
         return CredentialsStoreStub.getCredentials(username);
     }
 
-    // Returns true if the username is not yet registered
+    /// Returns true if the username is not yet registered
     private static boolean isUsernameAvailable(String username) {
         return !CredentialsStoreStub.containsUsername(username);
     }
 
-    // Hashes the plain-text input and compares it to the stored hash. never compares plain text directly, always hash first.
+    /// Hashes the plain-text input and compares it to the stored hash. never compares plain text directly, always hash first.
     private static boolean compareHashedPassword(String input, String storedHash) {
         String hashedInput = hashPassword(input);
         if (hashedInput == null) return false;
         return hashedInput.equals(storedHash);
     }
 
-    // checks both username and password meet format requirements
+    /// checks both username and password meet format requirements
     private static boolean checkFormat(String username, String password) {
         if (username == null || password == null) return false;
         return USERNAME_PATTERN.matcher(username).matches()
                 && PASSWORD_PATTERN.matcher(password).matches();
     }
-    // it returns true if the token was issued more than TOKEN_EXPIRY_MS ago,
-    // sessionToken stores its creation time so we can check age.
+    /// it returns true if the token was issued more than TOKEN_EXPIRY_MS ago,
+    /// sessionToken stores its creation time so we can check age.
 
     private static boolean isTokenExpired(SessionToken token) {
         return (System.currentTimeMillis() - token.createdAt) > TOKEN_EXPIRY_MS;
     }
 
 
-    // Verifies a user exists and their password is correct. Used by profile-edit methods. */
+    /// Verifies a user exists and their password is correct. Used by profile-edit methods. */
     private static ValidationResult authenticateUser(String username, String password) {
         if (password == null) {
             return new ValidationResult(false, AccountErrorCode.INVALID_CREDENTIALS, "Incorrect password.");
@@ -229,12 +229,16 @@ public class AccountValidation {
 
     // public helpers
 
+    /// Generates a sessionToken using the userID and current time
+    /// ONLY to be used by Validation
     public static String generateSessionToken(String userID) {
         // generates random token using userID and current time, hashed with SHA-256
         String rawToken = userID + System.currentTimeMillis();
         return hashPassword(rawToken);
     }
 
+    /// Hashes passwords using SHA-256
+    /// ONLY to be used by Validation
     public static String hashPassword(String plainText) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
