@@ -1,5 +1,9 @@
 package ca.ucalgary.seng300;
 
+import ca.ucalgary.seng300.leaderboard.LeaderboardEntry;
+import ca.ucalgary.seng300.leaderboard.LeaderboardStubData;
+import ca.ucalgary.seng300.leaderboard.SeasonProgress;
+import ca.ucalgary.seng300.leaderboard.UserStats;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
