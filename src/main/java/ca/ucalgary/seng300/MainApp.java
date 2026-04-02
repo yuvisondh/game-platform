@@ -32,14 +32,14 @@ public class MainApp extends Application {
         }
 
         Bridge bridge = new Bridge(engine);
-        bridge.attachBridge();
-        bridge.renderLoginUI();
+        lobbyBridge lobbyBridge = new lobbyBridge(engine);
 
         // Inject Java bridge once the page finishes loading
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
             if (newState == javafx.concurrent.Worker.State.SUCCEEDED) {
                 netscape.javascript.JSObject window = (netscape.javascript.JSObject) engine.executeScript("window");
                 window.setMember("javaApp", bridge);
+                window.setMember("javaLobby", lobbyBridge);
 
                 bridge.sendLeaderboardData();
                 bridge.sendUserStats();
