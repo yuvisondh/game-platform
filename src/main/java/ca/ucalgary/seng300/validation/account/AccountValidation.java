@@ -179,7 +179,7 @@ public class AccountValidation {
     // Private helpers
 
     // Looks up credentials by username. Returns null if not found.
-    public static UserCredentials getUserCredentials(String username) {
+    private static UserCredentials getUserCredentials(String username) {
         return CredentialsStoreStub.getCredentials(username);
     }
 

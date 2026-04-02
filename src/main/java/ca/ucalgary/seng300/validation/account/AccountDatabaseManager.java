@@ -36,7 +36,7 @@ public class AccountDatabaseManager {
         if (!vr.isValid) {
             return AccountCreationResult.failure(vr.errorCode, vr.message);
         }
-        UserCredentials credentials = AccountValidation.getUserCredentials(username);
+        UserCredentials credentials = CredentialsStoreStub.getCredentials(username);
         UserCredentials updatedCreds = new UserCredentials(
                 credentials.userID,
                 newUsername,
@@ -54,7 +54,7 @@ public class AccountDatabaseManager {
             return OperationResult.failure(vr.message, vr.errorCode);
         }
 
-        UserCredentials credentials = AccountValidation.getUserCredentials(username);
+        UserCredentials credentials = CredentialsStoreStub.getCredentials(username);
         String newHashedPassword = AccountValidation.hashPassword(newPassword);
         UserCredentials updatedCreds = new UserCredentials(
                 credentials.userID,
@@ -67,7 +67,7 @@ public class AccountDatabaseManager {
     }
 
     public OperationResult deleteAccount(String username, String password) {
-       UserCredentials credentials = AccountValidation.getUserCredentials(username);
+       UserCredentials credentials = CredentialsStoreStub.getCredentials(username);
        if (credentials == null) {
            return OperationResult.failure("User not found", AccountErrorCode.USER_NOT_FOUND);
        }
