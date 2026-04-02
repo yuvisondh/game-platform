@@ -35,6 +35,7 @@ public class MainApp extends Application {
 
         Bridge bridge = new Bridge(engine);
         lobbyBridge lobbyBridge = new lobbyBridge(engine);
+        lobbyBridge.attachBridge();
 
         // Inject Java bridge once the page finishes loading
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
