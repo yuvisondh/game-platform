@@ -454,7 +454,7 @@ class GameValidationTest {
      * DRAW CHECKS AND CONDITIONS
      * Tests that check for: A full board with no winners, resulting in a draw
      */
-    // Test that checks for a draw result in a full board with no winners.
+    // Test that checks for a draw result in a full board with no winners in tic tac toe (9 total moves).
     @Test
     void validateDraw_ticTacToe_fullBoard1() {
         GamePiece[][] board = emptyBoard(3, 3);
@@ -462,14 +462,89 @@ class GameValidationTest {
         // 5 total moves for player 1 (X)
         board[0][0] = GamePiece.X;
         board[0][1] = GamePiece.X;
+
         board[1][2] = GamePiece.X;
+
         board[2][0] = GamePiece.X;
         board[2][2] = GamePiece.X;
+
         // 4 total moves for player 2 (O)
         board[0][2] = GamePiece.O;
+
         board[1][0] = GamePiece.O;
         board[1][1] = GamePiece.O;
+
         board[2][1] = GamePiece.O;
+
+        WinValidationResult result = gameValidation.validateWin(testState, ticTacToePlayers());
+
+        assertFalse(result.hasWinner());
+        assertEquals(-1, result.getWinnerID());
+
+
+
+    }
+
+    // Test that checks for a draw result in a full board with no winners in connect 4 (42 total moves).
+    @Test
+    void validateDraw_connect4_fullBoard1() {
+        GamePiece[][] board = emptyBoard(6, 7);
+        GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+        // 21 total moves for RED
+        board[0][1] = GamePiece.RED;
+        board[0][2] = GamePiece.RED;
+        board[0][4] = GamePiece.RED;
+        board[0][5] = GamePiece.RED;
+
+        board[1][0] = GamePiece.RED;
+        board[1][3] = GamePiece.RED;
+
+        board[2][0] = GamePiece.RED;
+        board[2][2] = GamePiece.RED;
+        board[2][3] = GamePiece.RED;
+        board[2][4] = GamePiece.RED;
+        board[2][6] = GamePiece.RED;
+
+        board[3][0] = GamePiece.RED;
+        board[3][2] = GamePiece.RED;
+        board[3][3] = GamePiece.RED;
+        board[3][4] = GamePiece.RED;
+        board[3][6] = GamePiece.RED;
+
+        board[4][1] = GamePiece.RED;
+        board[4][2] = GamePiece.RED;
+        board[4][4] = GamePiece.RED;
+        board[4][5] = GamePiece.RED;
+
+        board[5][3] = GamePiece.RED;
+
+        // 21 total moves for YELLOW
+        board[0][0] = GamePiece.YELLOW;
+        board[0][3] = GamePiece.YELLOW;
+        board[0][6] = GamePiece.YELLOW;
+
+        board[1][1] = GamePiece.YELLOW;
+        board[1][2] = GamePiece.YELLOW;
+        board[1][4] = GamePiece.YELLOW;
+        board[1][5] = GamePiece.YELLOW;
+        board[1][6] = GamePiece.YELLOW;
+
+        board[2][1] = GamePiece.YELLOW;
+        board[2][5] = GamePiece.YELLOW;
+
+        board[3][1] = GamePiece.YELLOW;
+        board[3][5] = GamePiece.YELLOW;
+
+        board[4][0] = GamePiece.YELLOW;
+        board[4][3] = GamePiece.YELLOW;
+        board[4][6] = GamePiece.YELLOW;
+
+        board[5][0] = GamePiece.YELLOW;
+        board[5][1] = GamePiece.YELLOW;
+        board[5][2] = GamePiece.YELLOW;
+        board[5][4] = GamePiece.YELLOW;
+        board[5][5] = GamePiece.YELLOW;
+        board[5][6] = GamePiece.YELLOW;
 
         WinValidationResult result = gameValidation.validateWin(testState, ticTacToePlayers());
 
