@@ -13,7 +13,7 @@ import java.util.List;
 
 import java.util.List;
 
-public class Bridge {
+public class Bridge implements BridgeBase {
     private final WebEngine engine;
 
     public Bridge(WebEngine engine) {
