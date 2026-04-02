@@ -2,7 +2,7 @@ package ca.ucalgary.seng300;
 
 import javafx.scene.web.WebEngine;
 
-public class PostGameResultsBridge {
+public class PostGameResultsBridge implements BridgeBase{
 
     private WebEngine engine;
 
