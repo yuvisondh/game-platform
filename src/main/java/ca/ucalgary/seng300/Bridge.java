@@ -55,22 +55,6 @@ public class Bridge {
         engine.executeScript("startGame('" + u1 + "', '" + u2 + "')");
     }
 
-    public void validateMove(String gameType, String gameState,
-                             int row, int column,
-                             String playerIds, String currentTurnId) {
-        engine.executeScript("applyMove(" + (row * 3 + column) + ")");
-    }
-
-    public void receiveMove(String gameType, String gameState,
-                            int row, int column,
-                            String playerIds, String currentTurnId) {
-        // TODO: Send move to platform core
-    }
-
-    public void validateWinState(String gameType, String gameState) {
-        // TODO: hook real win validation here
-    }
-
     // ---------------- Leaderboard ----------------
 
     public void sendLeaderboardData() {

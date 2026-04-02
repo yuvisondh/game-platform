@@ -26,6 +26,23 @@ public class GameBridge {
         this.localPlayerId = localPlayerId;
     }
 
+    public void receiveMove(String gameType, String gameState,
+                            int row, int column,
+                            String playerIds, String currentTurnId) {
+        // TODO: Get updated move from other player from platform core to render
+    }
+
+    public void validateWinState(String gameType, String gameState) {
+        // TODO: hook real win validation here
+    }
+    /* Send Move to Platform core */
+    public void sendGameMove(String gameType, int[][] grid, int row, int column, String playerID) {
+        boolean handler = false; // get
+        if (handler) {
+            engine.executeScript("applyMove(" + (row * 3 + column) + ")");
+        }
+    }
+
     /**
      * Called by platform core when both players are present and gameplay can begin.
      */

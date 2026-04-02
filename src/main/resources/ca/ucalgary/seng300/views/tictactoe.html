@@ -113,17 +113,16 @@
 
         if (typeof javaApp !== 'undefined') {
             // Ask Java to validate — Java calls back applyMove() if valid
-            javaApp.validateMove(
+            javaApp.sendMove(
                 moveData.gameType,
-                moveData.gameState,
+                board,
                 moveData.row,
                 moveData.column,
-                JSON.stringify(moveData.playerIds),
-                moveData.currentTurnId
+                moveData.playerIds.at(0)
             );
             javaApp.receiveMove(
                 moveData.gameType,
-                moveData.gameState,
+                board,
                 moveData.row,
                 moveData.column,
                 JSON.stringify(moveData.playerIds),
@@ -133,10 +132,6 @@
             // Fallback for browser testing without Java
             applyMove(index);
         }
-    }
-
-    function sendMove() {
-
     }
 
     // Called by Java after validation passes
@@ -250,6 +245,14 @@
     // Offer Draw button
     document.getElementById('offer-draw-btn').onclick = function() {
         javaApp.offerDraw();
+    }
+    /* Functions for game move success/fail. Called by engineExecuteScript */
+    function onGameMoveSuccess() {
+
+    }
+
+    function onGameMoveFail() {
+
     }
 </script>
 
