@@ -94,6 +94,8 @@ public class MainApp extends Application {
         }
 
         Bridge bridge = new Bridge(engine, client, sessionDb);
+        bridge.attachBridge();
+        bridge.renderLoginUI();
         PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client);
 
         // Inject Java bridge once the page finishes loading

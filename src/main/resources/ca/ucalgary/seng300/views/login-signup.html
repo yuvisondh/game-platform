@@ -85,6 +85,24 @@
                 <button id="createAccountBtn" class="primary-btn" onclick="createAccount()">Create Account</button>
 
                 <div id="createMessage" class="message"></div>
+             <!-- Requirements Box -->
+             <div class="requirements-box">
+                 <div class="req-section">
+                     <span class="req-title">Username</span>
+                     <ul class="req-list">
+                         <li class="req-item" id="req-length">A unique 3–20 character string</li>
+                     </ul>
+                 </div>
+                 <div class="req-divider"></div>
+                 <div class="req-section">
+                     <span class="req-title">Password</span>
+                     <ul class="req-list">
+                         <li class="req-item" id="req-pw-length">8–64 characters</li>
+                         <li class="req-item" id="req-pw-letter">At least one letter</li>
+                         <li class="req-item" id="req-pw-digit">At least one digit</li>
+                     </ul>
+                 </div>
+             </div>
 
              <div class="footer">
                  Already have an account?
@@ -96,14 +114,34 @@
 
 </div>
 <script>
+    /* Live Tick as user types password */
+    document.getElementById('usernameInput').addEventListener('input', function() {
+        const v = this.value;
+        toggle('req-length', v.length >= 3 && v.length <= 20);
+    });
 
+    document.getElementById('passwordInput').addEventListener('input', function() {
+        const v = this.value;
+        toggle('req-pw-length', v.length >= 8 && v.length <= 64);
+        toggle('req-pw-letter', /[a-zA-Z]/.test(v));
+        toggle('req-pw-digit',  /[0-9]/.test(v));
+    });
+
+    function toggle(id, met) {
+        document.getElementById(id).classList.toggle('met', met);
+    }
     function showPage(page) {
         const signInPage = document.getElementById('signin');
         const createPage = document.getElementById('create');
         const signInTab = document.getElementById('signInTab');
         const createTab = document.getElementById('createTab');
 
-        if(page === 'signin') {
+        if (!signInPage || !createPage || !signInTab || !createTab) {
+            console.error("Page/tab elements not found");
+            return;
+        }
+
+        if (page === 'signin') {
             signInPage.classList.add('active');
             createPage.classList.remove('active');
             signInTab.classList.add('active');
@@ -119,6 +157,12 @@
     function togglePassword(inputId, eyeId) {
         const password = document.getElementById(inputId);
         const eye = document.getElementById(eyeId);
+
+        if (!password || !eye) {
+            console.error("Password input or eye image not found");
+            return;
+        }
+
         if (password.type === "password") {
             password.type = "text";
             eye.src = "../images/eye-open.png";
@@ -130,15 +174,28 @@
 
     function showMessage(id, text, type) {
         const box = document.getElementById(id);
+        if (!box) {
+            console.error("Message box not found:", id);
+            return;
+        }
+
         box.className = 'message ' + type;
         box.textContent = text;
     }
 
     function signIn() {
-        const username = document.getElementById('signinUsername').value.trim();
-        const password = document.getElementById('signinPassword').value.trim();
+        const usernameEl = document.getElementById('signinUsername');
+        const passwordEl = document.getElementById('signinPassword');
 
-        if(username === '' || password === ''){
+        if (!usernameEl || !passwordEl) {
+            console.error("Sign in fields not found");
+            return;
+        }
+
+        const username = usernameEl.value.trim();
+        const password = passwordEl.value.trim();
+
+        if (username === '' || password === '') {
             showMessage('signinMessage', 'Please enter both username and password.', 'error');
             return;
         }
@@ -156,21 +213,30 @@
     }
 
     function createAccount() {
-        const username = document.getElementById('createUsername').value.trim();
-        const password = document.getElementById('createPassword').value.trim();
-        const confirmPassword = document.getElementById('confirmPassword').value.trim();
+        const usernameEl = document.getElementById('createUsername');
+        const passwordEl = document.getElementById('createPassword');
+        const confirmEl = document.getElementById('confirmPassword');
 
-        if(username === '' || password === '' || confirmPassword === ''){
+        if (!usernameEl || !passwordEl || !confirmEl) {
+            console.error("Create account fields not found");
+            return;
+        }
+
+        const username = usernameEl.value.trim();
+        const password = passwordEl.value.trim();
+        const confirmPassword = confirmEl.value.trim();
+
+        if (username === '' || password === '' || confirmPassword === '') {
             showMessage('createMessage', 'Please fill in all fields.', 'error');
             return;
         }
 
-        if(password !== confirmPassword){
+        if (password !== confirmPassword) {
             showMessage('createMessage', 'Passwords do not match.', 'error');
             return;
         }
 
-        if(password.length < 6){
+        if (password.length < 6) {
             showMessage('createMessage', 'Password must be at least 6 characters.', 'error');
             return;
         }
