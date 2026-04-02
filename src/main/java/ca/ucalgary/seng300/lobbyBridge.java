@@ -10,7 +10,7 @@ import netscape.javascript.JSObject;
 
 import java.util.List;
 
-public class lobbyBridge {
+public class lobbyBridge implements BridgeBase {
     private final WebEngine engine;
 
     public lobbyBridge(WebEngine engine) {
