@@ -3,12 +3,18 @@ import ca.ucalgary.seng300.leaderboard.LeaderboardEntry;
 import ca.ucalgary.seng300.leaderboard.LeaderboardStubData;
 import ca.ucalgary.seng300.leaderboard.SeasonProgress;
 import ca.ucalgary.seng300.leaderboard.UserStats;
+import ca.ucalgary.seng300.lobby.LobbyEntry;
+
+import ca.ucalgary.seng300.lobby.LobbyStubData;
 import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
 import netscape.javascript.JSObject;
 
 import java.util.List;
+
+import static ca.ucalgary.seng300.lobby.GameType.CONNECTFOUR;
+import static ca.ucalgary.seng300.lobby.GameType.TICTACTOE;
 
 public class lobbyBridge {
     private final WebEngine engine;
@@ -95,6 +101,46 @@ public class lobbyBridge {
 
     public void sendUsernames(String u1, String u2) {
         engine.executeScript("startGame('" + u1 + "', '" + u2 + "')");
+    }
+
+    public void sendLobbyData() {
+        // pulls data from LobbyStubData to the variable "entries"
+        List<LobbyEntry> entries = LobbyStubData.getLobbyEntries();
+
+        // performs some kind of action on "entries"
+        engine.executeScript("renderLobbies(" + convertEntriesToJsArray(entries) + ");");
+    }
+
+    private String convertEntriesToJsArray(List<LobbyEntry> entries) {
+    StringBuilder sb = new StringBuilder("[");
+
+        for (int i = 0; i < entries.size(); i++) {
+            LobbyEntry entry = entries.get(i);
+
+
+            sb.append("{")
+                    .append("id:\"").append(escapeJs(entry.getID())).append("\",");
+            if(entry.getGame() == TICTACTOE){
+                sb.append("game:\"").append("TICTACTOE").append("\",");
+            } else if (entry.getGame() == CONNECTFOUR) {
+                sb.append("game:\"").append("CONNECTFOUR").append("\",");
+            }
+            sb.append("capacity:").append(entry.getCapacity())
+                    .append("}");
+
+            if (i < entries.size() - 1) {
+                sb.append(",");
+            }
+        }
+
+        sb.append("]");
+        return sb.toString();
+    }
+
+    private String escapeJs(String value) {
+        return value
+                .replace("\\", "\\\\")
+                .replace("\"", "\\\"");
     }
 
 }

@@ -44,6 +44,8 @@ public class MainApp extends Application {
                 window.setMember("javaApp", bridge);
                 window.setMember("javaLobby", lobbyBridge);
 
+                lobbyBridge.sendLobbyData();
+
                 bridge.sendLeaderboardData();
                 bridge.sendUserStats();
                 bridge.sendSeasonProgress();
