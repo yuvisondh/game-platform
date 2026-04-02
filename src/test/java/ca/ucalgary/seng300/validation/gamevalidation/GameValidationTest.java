@@ -383,7 +383,7 @@ class GameValidationTest {
 
     // Test that checks for a straight vertical win in column 1 for player 1 (RED)
     @Test
-    void validateWin_connect4_verticalX() {
+    void validateWin_connect4_verticalRed() {
         GamePiece[][] board = emptyBoard(6, 7);
         GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
         board[5][0] = GamePiece.RED;
@@ -397,6 +397,25 @@ class GameValidationTest {
         assertEquals(1, result.getWinnerID());
 
     }
+
+    // Test that checks for a straight vertical win in column 1 for player 1 (RED)
+    @Test
+    void validateWin_connect4_horizontalRed() {
+        GamePiece[][] board = emptyBoard(6, 7);
+        GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+        board[5][0] = GamePiece.RED;
+        board[5][1] = GamePiece.RED;
+        board[5][2] = GamePiece.RED;
+        board[5][3] = GamePiece.RED;
+
+        WinValidationResult result = gameValidation.validateWin(testState, connect4Players());
+
+        assertTrue(result.hasWinner());
+        assertEquals(1, result.getWinnerID());
+
+    }
+
+
 
 
 
