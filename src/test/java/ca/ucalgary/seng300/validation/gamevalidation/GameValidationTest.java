@@ -555,6 +555,18 @@ class GameValidationTest {
      * INCOMPLETE WIN CHECKS AND CONDITIONS
      * Tests that check for: Either a game in progress/no winner yet
      */
+    // Empty board test. Should have no winner in tic-tac-toe
+    @Test
+    void emptyBoard_ticTacToe() {
+        GamePiece[][] board = emptyBoard(3, 3);
+        GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
+
+        WinValidationResult result = gameValidation.validateWin(testState, ticTacToePlayers());
+
+        assertFalse(result.hasWinner());
+        assertEquals(-1, result.getWinnerID());
+
+    }
     // Test that checks for an incomplete win for player 1 (X) in tic-tac-toe
     @Test
     void partialGame_ticTacToe1() {
