@@ -88,6 +88,12 @@ public class AccountDatabaseManager {
         return OperationResult.success();
     }
 
+    /**
+     * Takes in a username and password, and deletes the corresponding account
+     * @param username Current Username
+     * @param password Current password (must be correct)
+     * @return The results of the account deletion process. If it fails, this will detail why.
+     */
     public OperationResult deleteAccount(String username, String password) {
        UserCredentials credentials = CredentialsStoreStub.getCredentials(username);
        if (credentials == null) {
