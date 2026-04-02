@@ -26,4 +26,13 @@ public enum tictactoePiece implements Piece {
         }
     }
 
+    @Override
+    public boolean isEmpty() {
+        return false;
+    }
+
+    @Override
+    public Piece opposite() {
+        return null;
+    }
 }

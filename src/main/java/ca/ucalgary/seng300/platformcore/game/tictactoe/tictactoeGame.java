@@ -8,7 +8,6 @@ import ca.ucalgary.seng300.platformcore.game.Piece;
 import ca.ucalgary.seng300.platformcore.game.validationstubs.*;
 
 import java.util.HashMap;
-import java.util.Objects;
 
 
 public class tictactoeGame extends Game {
@@ -20,7 +19,7 @@ public class tictactoeGame extends Game {
     private final GameHandler gameHandler = new GameHandler();
     private GameState gameState;
     private final GameType gameType = GameType.TICTACTOE;
-    private String lastMoverError;
+    private String lastMoveError;
 
 
     public tictactoeGame(int rowSize, int colSize, Player p1, Player p2) {
@@ -36,61 +35,34 @@ public class tictactoeGame extends Game {
         Piece[][] gameBoard = copyBoard();
         playerPieceMapping.put(Integer.parseInt(p1.getID()), tictactoePiece.X);
         playerPieceMapping.put(Integer.parseInt(p2.getID()), tictactoePiece.O);
-        gameState = new GameState(gameType, new int[]{Integer.parseInt(p1.getID()), Integer.parseInt(p2.getID())}, playerPieceMapping, board);
+        gameState = new GameState(gameType, new int[]{Integer.parseInt(p1.getID()), Integer.parseInt(p2.getID())}, playerPieceMapping, gameBoard);
     }
 
 
-   /* public void start() {
-        while (state == State.ONGOING) {
-            currentPlayer = getCurrentPlayer();
 
-            int[] moveCoords = getMove();
-            if (moveCoords[0] == -1){
-                quit();
-                break;
+    public void receiveData(tictactoeMove move){
+        if (move.getRow() == -1){
+            quit();
+        } else {
+            if(handleMove(move.getRow(), move.getCol())){
+                if(hasWin() == null){
+                    //valid move with no winner
+                    sendData(new tictactoeMove(move.getRow(), move.getCol(),
+                            currentPlayer.getID()));
+                }
+            } else {
+                //invalid move
+                sendData(new tictactoeMove(move.getRow(), move.getCol(),
+                        currentPlayer.getID(), lastMoveError));
             }
-
-            GridSpace destination = new GridSpace(moveCoords[0], moveCoords[1]);
-            GridSpace origin = new GridSpace(0,0);
-            GameMove move = new GameMove(Integer.parseInt(currentPlayer.getID()), destination, origin, playerPieceMapping.get(Integer.parseInt(currentPlayer.getID())));
-
-            MoveValidationResult mvr = validator.validateMove(gameType, gameState, Integer.parseInt(currentPlayer.getID()), move);
-
-            if (!mvr.isValid()){
-                handleMoveError(mvr);
-                continue; //ask for another move and don't switch player
-            }
-
-            //applying move to board.
-            board.updateCell(moveCoords[0], moveCoords[1],
-                    playerPieceMapping.get(Integer.parseInt(currentPlayer.getID())));
-
-            notifyUI(moveCoords[0], moveCoords[1]);
-
-            //updating game state after move is applied.
-            gameState = new GameState(gameType, new int[]{Integer.parseInt(players[0].getID()), Integer.parseInt(players[1].getID())}, playerPieceMapping, board);
-
-            //check for win after move is applied.
-            WinValidationResult wvr = validator.validateWin(gameState, playerPieceMapping);
-            if (wvr.hasWinner()) {
-                finish(wvr);
-                break;
-            } else if (wvr.getWinnerID() == -1 && !wvr.hasWinner()) {
-                state = State.DRAW;
-                break;
-            }
-
-            switchPlayer();
         }
-        }*/
-
-
-    public void receiveData(){
 
     }
+
+
 
     private boolean handleMove(int row, int col) {
-        GridSpace destination = new GridSpace(moveCoords[0], moveCoords[1]);
+        GridSpace destination = new GridSpace(row, col);
         GridSpace origin = new GridSpace(0,0);
         GameMove move = new GameMove(Integer.parseInt(currentPlayer.getID()), destination, origin, playerPieceMapping.get(Integer.parseInt(currentPlayer.getID())));
 
@@ -100,7 +72,7 @@ public class tictactoeGame extends Game {
             updateState();
             return true;
         } else {
-            lastMoverError = mvr.getMessage();
+            lastMoveError = mvr.getMessage();
             return false;
         }
     }
@@ -113,10 +85,10 @@ public class tictactoeGame extends Game {
                 playerPieceMapping, gameBoard);
 
         WinValidationResult wvr = validator.validateWin(gameState, playerPieceMapping);
-        if (wvr.hasWinner() && current == players[0]) {
+        if (wvr.hasWinner() && currentPlayer == players[0]) {
             state = State.X_WON;
             finish();
-        } else if (wvr.hasWinner() && current == players[1]) {
+        } else if (wvr.hasWinner() && currentPlayer == players[1]) {
             state = State.O_WON;
             finish();
         } else {
@@ -127,7 +99,7 @@ public class tictactoeGame extends Game {
     private Piece[][] copyBoard() {
         int m = getRowSize();
         int n = getColSize();
-        Piece[][] board = new Piece[m][n];
+        Piece[][] copy = new Piece[m][n]; //renamed from board to copy
         for (int i = 0; i < m; i++) {
             for (int j = 0; j < n; j++) {
                 copy[i][j] = board.getCellPiece(i,j);
@@ -148,19 +120,20 @@ public class tictactoeGame extends Game {
 
     public void quit() {
         switchPlayer();
-            WinValidationResult wvr = new WinValidationResult(true, Integer.parseInt(currentPlayer.getID()));
-            //TODO: Send this to handler
+        String winnerID = currentPlayer.getID();
+        switchPlayer();
+        String loserID = currentPlayer.getID();
+
+        sendData(new tictactoeMove(-1,-1,currentPlayer.getID(), winnerID, loserID));
             clear();
     }
 
     public void finish() {
         Player winner = currentPlayer;
-        String winID = winner.getID();
 
         switchPlayer();
         Player loser = currentPlayer;
-        String loserID = loser.getID();
-        //TODO: Send (winnerID, loserID)
+        sendData(new tictactoeMove(-1, -1, winner.getID(), winner.getID(), loser.getID()));
     }
 
     public Player hasWin(){
@@ -171,6 +144,7 @@ public class tictactoeGame extends Game {
         }
         return null;
     }
+
 
     public boolean isDraw(){
         return state == State.DRAW;
