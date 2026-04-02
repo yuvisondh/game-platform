@@ -1,6 +1,5 @@
 package ca.ucalgary.seng300.platformcore.game.tictactoe;
 
-import ca.ucalgary.seng300.network.handler.client.GameHandler;
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.game.Game;
 import ca.ucalgary.seng300.platformcore.Player;
@@ -16,19 +15,18 @@ import ca.ucalgary.seng300.validation.gamevalidation.stubs.GridSpace;
 import java.util.HashMap;
 
 
-public class tictactoeGame extends Game {
+public class TicTacToeGame extends Game {
     private State state;
     private Player currentPlayer;
     private final HashMap<Integer, GamePiece> playerPieceMapping = new HashMap<>();
 
     private final GameValidation validator = new GameValidation();
-    private final GameHandler gameHandler = new GameHandler();
     private GameState gameState;
     private final GameType gameType = GameType.TICTACTOE;
     private String lastMoveError;
 
 
-    public tictactoeGame(int rowSize, int colSize, Player p1, Player p2) {
+    public TicTacToeGame(int rowSize, int colSize, Player p1, Player p2) {
         super(
                 rowSize < 1 ? 3 : rowSize,
                 colSize < 1 ? 3 : colSize,
@@ -46,22 +44,25 @@ public class tictactoeGame extends Game {
 
 
 
-    public void receiveData(tictactoeMove move){
+    public TicTacToeMove makeMove(TicTacToeMove move){
         if (move.getRow() == -1){
-            quit();
+            return quit();
         } else {
             if(handleMove(move.getRow(), move.getCol())){
                 if(hasWin() == null){
                     //valid move with no winner
-                    sendData(new tictactoeMove(move.getRow(), move.getCol(),
-                            currentPlayer.getID()));
+                    return new TicTacToeMove(move.getRow(), move.getCol(),
+                            currentPlayer.getID());
+                } else {
+                    //valid move & a winner
+                    return finish();
                 }
             } else {
                 //invalid move
-                sendData(new tictactoeMove(move.getRow(), move.getCol(),
-                        currentPlayer.getID(), lastMoveError));
+                return new TicTacToeMove(move.getRow(), move.getCol(),
+                        currentPlayer.getID(), lastMoveError);
             }
-        }
+            }
 
     }
 
@@ -124,22 +125,23 @@ public class tictactoeGame extends Game {
     }
 
 
-    public void quit() {
+    public TicTacToeMove quit() {
         switchPlayer();
         String winnerID = currentPlayer.getID();
         switchPlayer();
         String loserID = currentPlayer.getID();
 
-        sendData(new tictactoeMove(-1,-1,currentPlayer.getID(), winnerID, loserID));
-            clear();
+        clear();
+        return new TicTacToeMove(-1,-1,currentPlayer.getID(), winnerID, loserID);
+
     }
 
-    public void finish() {
+    public TicTacToeMove finish() {
         Player winner = currentPlayer;
 
         switchPlayer();
         Player loser = currentPlayer;
-        sendData(new tictactoeMove(-1, -1, winner.getID(), winner.getID(), loser.getID()));
+        return new TicTacToeMove(-1, -1, winner.getID(), winner.getID(), loser.getID());
     }
 
     public Player hasWin(){
@@ -151,14 +153,6 @@ public class tictactoeGame extends Game {
         return null;
     }
 
-    public void sendData(tictactoeMove result){
-        //gameHandler.receive(result);
-
-    }
-
-    public Player getCurrentPlayer() {
-        return currentPlayer;
-    }
 
     private void switchPlayer() {
         if (currentPlayer == players[0]) {

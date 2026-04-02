@@ -2,13 +2,13 @@ package ca.ucalgary.seng300.platformcore.game.tictactoe;
 
 import ca.ucalgary.seng300.platformcore.game.MoveResult;
 
-public class tictactoeMove extends MoveResult {
+public class TicTacToeMove extends MoveResult {
     private final int row;
     private final int col;
     private final String playerID;
 
     // invalid move
-    public tictactoeMove(int row, int col, String playerID, String errorMessage) {
+    public TicTacToeMove(int row, int col, String playerID, String errorMessage) {
         super(false, errorMessage, false, null, null);
         this.row = row;
         this.col = col;
@@ -16,7 +16,7 @@ public class tictactoeMove extends MoveResult {
     }
 
     // valid move, no winner
-    public tictactoeMove(int row, int col, String playerID) {
+    public TicTacToeMove(int row, int col, String playerID) {
         super(true, null, false, null, null);
         this.row = row;
         this.col = col;
@@ -24,7 +24,7 @@ public class tictactoeMove extends MoveResult {
     }
 
     // valid move, winner found
-    public tictactoeMove(int row, int col, String playerID,
+    public TicTacToeMove(int row, int col, String playerID,
                          String winnerID, String loserID) {
         super(true, null, true, winnerID, loserID);
         this.row = row;
