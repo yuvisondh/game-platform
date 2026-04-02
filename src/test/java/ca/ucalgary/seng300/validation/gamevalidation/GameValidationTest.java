@@ -87,6 +87,7 @@ class GameValidationTest {
 
     }
 
+    // CHECK NULL GAME BOARD FOR TIC TAC TOE
     @Test
     void checkNullState_board_ticTacToe() {
         GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), null);
