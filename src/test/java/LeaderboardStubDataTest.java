@@ -1,4 +1,4 @@
-package ca.ucalgary.seng300.leaderboard;
+package ca.ucalgary.seng300.*;
 
 import org.junit.jupiter.api.Test;
 
