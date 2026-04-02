@@ -1,7 +1,6 @@
 package ca.ucalgary.seng300.network.handler.server;
 
 import ca.ucalgary.seng300.database.AccountDatabase;
-import ca.ucalgary.seng300.network.ClientContext;
 import ca.ucalgary.seng300.network.ClientData;
 import ca.ucalgary.seng300.network.message.Payload.Error;
 import ca.ucalgary.seng300.network.message.Payload.Profile.Req;
@@ -11,19 +10,20 @@ import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
 
 public class ProfileHandler extends ServerHandler<Req, Res> {
     private final AccountDatabase accountDatabase;
+    private ClientData clientData;
 
     public ProfileHandler(AccountDatabase accountDatabase) { this.accountDatabase = accountDatabase; }
 
     @Override
-    public Res handle(Req req) {
+    public Res handle(Req req, ClientData clientData) {
+        this.clientData = clientData;
         return switch (req) {
             case Req.Get r -> getProfileHandler(r);
         };
     }
 
     public Res getProfileHandler(Req.Get req) {
-        ClientData data = ClientContext.get();
-        UserID userID = data.getPlayer().getID();
+        UserID userID = this.clientData.getPlayer().getID();
         if (userID == null) {
             return new Error("User not authenticated");
         }

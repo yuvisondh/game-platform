@@ -8,6 +8,7 @@ import ca.ucalgary.seng300.platformcore.LeaderboardExport;
 import java.util.ArrayList;
 
 import ca.ucalgary.seng300.database.LeaderboardDatabase;
+import ca.ucalgary.seng300.network.ClientData;
 import ca.ucalgary.seng300.network.message.Payload.Leaderboard.Req;
 
 public class LeaderboardHandler extends ServerHandler<Req, Res> {
@@ -18,7 +19,7 @@ public class LeaderboardHandler extends ServerHandler<Req, Res> {
     }
     
     @Override
-    public Res handle(Req req) {
+    public Res handle(Req req, ClientData clientData) {
         return switch (req) {
             case Req.Get r -> handleGetLeaderboard(r);
         };

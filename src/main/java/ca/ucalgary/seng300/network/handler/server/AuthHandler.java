@@ -7,6 +7,7 @@ import ca.ucalgary.seng300.database.AccountDatabase;
 import ca.ucalgary.seng300.database.LeaderboardDatabase;
 import ca.ucalgary.seng300.network.message.Payload.Auth.Req;
 import ca.ucalgary.seng300.network.message.Payload.Auth.Res;
+import ca.ucalgary.seng300.network.ClientData;
 import ca.ucalgary.seng300.network.message.Payload.Error;
 import ca.ucalgary.seng300.platformcore.Leaderboard;
 import ca.ucalgary.seng300.platformcore.Player;
@@ -37,7 +38,7 @@ public class AuthHandler extends ServerHandler<Req, Res> {
     }
 
     @Override
-    public Res handle(Req req) {
+    public Res handle(Req req, ClientData clientData) {
         return switch (req) {
             case Req.Login      r -> handleLogin(r);
             case Req.Logout     r -> handleLogout(r);

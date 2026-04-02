@@ -10,20 +10,20 @@ import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.Config;
 
 import ca.ucalgary.seng300.database.LobbyDatabase;
-import ca.ucalgary.seng300.network.ClientContext;
 import ca.ucalgary.seng300.network.ClientData;
 import ca.ucalgary.seng300.network.message.Payload.Error;
 
 public class LobbyHandler extends ServerHandler<Req, Res> {
     private final LobbyDatabase lobbyDatabase;
-    private final ClientData clientData = ClientContext.get();
+    private ClientData clientData;
 
     public LobbyHandler(LobbyDatabase lobbyDatabase) {
         this.lobbyDatabase = lobbyDatabase;
     }
     
     @Override
-    public Res handle(Req req) {
+    public Res handle(Req req, ClientData clientData) {
+        this.clientData = clientData;
         return switch (req) {
             case Req.Join r     -> joinLobbyHandler(r);
             case Req.List r     -> listLobbiesHandler(r);

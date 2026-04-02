@@ -135,7 +135,6 @@ public class Server {
                 clientData.setPlayer(player);
                 clientData.setSessionToken(token);
             });
-            ClientContext.set(clientData);
             clients.add(clientData);
 
             Object obj;
@@ -145,7 +144,7 @@ public class Server {
                     continue;
                 }
                 logger.info("Received: " + req);
-                Response res = router.route(req);
+                Response res = router.route(req, clientData);
                 logger.info("Responding with: " + res);
                 send(out, res);
                 if (req instanceof Broadcast) {
@@ -164,7 +163,6 @@ public class Server {
                 clients.removeIf(c -> c.getOutStream() == outFinal);
             }
             try { client.close(); } catch (IOException e) {}
-            ClientContext.clear();
         }
     }
 
