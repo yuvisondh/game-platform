@@ -152,7 +152,7 @@ public class tictactoeGame extends Game {
     }
 
     public void sendData(tictactoeMove result){
-        gameHandler.receive(result);
+        //gameHandler.receive(result);
 
     }
 
