@@ -1,8 +1,10 @@
 package ca.ucalgary.seng300.platformcore;
 
+import java.io.Serializable;
+
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
-public class LeaderboardExport {
+public class LeaderboardExport implements Serializable {
     private UserID playerId;
     private PlayerStats playerStats;
 

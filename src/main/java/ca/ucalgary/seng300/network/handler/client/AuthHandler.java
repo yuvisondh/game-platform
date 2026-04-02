@@ -14,11 +14,11 @@ public class AuthHandler extends ClientHandler<Res>{
     private Consumer<Res.LoginToken>    onLoginToken; 
     private Consumer<Res.Error>         onError;
 
-    public void setOnLogin(Consumer<Res.Login> cb)                 { this.onLogin = cb; }
-    public void setOnLogout(Consumer<Res.Logout> cb)               { this.onLogout = cb; }
-    public void setOnSignup(Consumer<Res.Signup> cb)               { this.onSignup = cb; }
-    public void setOnLoginToken(Consumer<Res.LoginToken> cb)      { this.onLoginToken = cb; }
-    public void setOnError(Consumer<Res.Error> cb)                 { this.onError = cb; }
+    public void setOnLogin(Consumer<Res.Login> cb)              { this.onLogin = cb; }
+    public void setOnLogout(Consumer<Res.Logout> cb)            { this.onLogout = cb; }
+    public void setOnSignup(Consumer<Res.Signup> cb)            { this.onSignup = cb; }
+    public void setOnLoginToken(Consumer<Res.LoginToken> cb)    { this.onLoginToken = cb; }
+    public void setOnError(Consumer<Res.Error> cb)              { this.onError = cb; }
     
 	@Override
 	public void handle(Res serverResponse) {

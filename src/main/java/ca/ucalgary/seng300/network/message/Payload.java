@@ -3,9 +3,11 @@ package ca.ucalgary.seng300.network.message;
 import java.io.Serializable;
 
 import ca.ucalgary.seng300.platformcore.GameType;
+import ca.ucalgary.seng300.platformcore.LeaderboardExport;
 import ca.ucalgary.seng300.platformcore.LobbyJoinResponse;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
+import ca.ucalgary.seng300.validation.account.stubs.UserProfile;
 
 /**
  * An interface for all payloads sent between client and server.
@@ -17,7 +19,8 @@ import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
  */
 public sealed interface Payload extends Serializable permits
     Payload.Auth, Payload.Lobby, Payload.Game,
-    Payload.Request, Payload.Response
+    Payload.Request, Payload.Response, Payload.Profile,
+    Payload.Leaderboard
 {
     non-sealed interface Request extends Payload {}
     interface Broadcast extends Request {
@@ -117,10 +120,45 @@ public sealed interface Payload extends Serializable permits
         }
     }
 
+    /*
+     * Profile payloads for fetching user profile information
+     */
+    sealed interface Profile extends Payload permits Profile.Req, Profile.Res {
+        sealed interface Req extends Profile, Request permits
+            Profile.Req.Get
+        {
+            record Get(UserID userId) implements Req {}
+        }
+
+        sealed interface Res extends Profile, Response permits
+            Profile.Res.Get, Error
+        {
+            record Get(UserProfile profile) implements Res {}
+        }
+    }
+
+    /*
+     * Leaderboard payloads for fetching leaderboard information
+     */
+    sealed interface Leaderboard extends Payload permits Leaderboard.Req, Leaderboard.Res {
+        sealed interface Req extends Leaderboard, Request permits
+            Leaderboard.Req.Get
+        {
+            record Get(GameType gameType) implements Req {}
+        }
+
+        sealed interface Res extends Leaderboard, Response permits
+            Leaderboard.Res.Get, Error
+        {
+            record Get(LeaderboardExport entries) implements Res {}
+        }
+    }
+
 
     /*
      * Generic error response for any request that fails
      */
     record Error(String message) implements 
-        Auth.Res, Lobby.Res, Game.Res, Request {}
+        Auth.Res, Lobby.Res, Game.Res, 
+        Profile.Res, Leaderboard.Res, Request {}
 }
