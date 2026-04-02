@@ -314,8 +314,8 @@ class GameValidationTest {
     }
 
     /**
-     * WIN/DRAW CHECKS AND CONDITION VALIDATIONS
-     * Tests that check for: Either player winning in both games, or drawing via a full board and no winners
+     * WIN CHECKS AND CONDITIONS
+     * Tests that check for: Either player winning in both games
      */
     // Test that checks for a straight, vertical win in column 1 for player 1 (X)
     @Test
