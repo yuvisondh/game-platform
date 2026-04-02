@@ -333,7 +333,7 @@ class GameValidationTest {
 
     }
 
-    // Test that checks for a straight, vertical win in column 1 for player 1 (X)
+    // Test that checks for a straight, vertical win in row 1 for player 1 (X)
     @Test
     void validateWin_ticTacToe_horizontalX() {
         GamePiece[][] board = emptyBoard(3, 3);
@@ -348,6 +348,23 @@ class GameValidationTest {
         assertEquals(1, result.getWinnerID());
 
     }
+
+    // Test that checks for a right diagonal win for player 1 (X)
+    @Test
+    void validateWin_ticTacToe_rightDiagonalX() {
+        GamePiece[][] board = emptyBoard(3, 3);
+        GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
+        board[0][2] = GamePiece.X;
+        board[1][1] = GamePiece.X;
+        board[2][0] = GamePiece.X;
+
+        WinValidationResult result = gameValidation.validateWin(testState, ticTacToePlayers());
+
+        assertTrue(result.hasWinner());
+        assertEquals(1, result.getWinnerID());
+
+    }
+
 
 
 
