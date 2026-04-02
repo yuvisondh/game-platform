@@ -415,6 +415,23 @@ class GameValidationTest {
 
     }
 
+    // Test that checks for a right diagonal win for player 1 (RED). Will defy gravity for the sake of testing
+    @Test
+    void validateWin_connect4_rightDiagonalRed() {
+        GamePiece[][] board = emptyBoard(6, 7);
+        GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+        board[5][0] = GamePiece.RED;
+        board[4][1] = GamePiece.RED;
+        board[3][2] = GamePiece.RED;
+        board[2][3] = GamePiece.RED;
+
+        WinValidationResult result = gameValidation.validateWin(testState, connect4Players());
+
+        assertTrue(result.hasWinner());
+        assertEquals(1, result.getWinnerID());
+
+    }
+
 
 
 
