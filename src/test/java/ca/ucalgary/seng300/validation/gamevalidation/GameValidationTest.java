@@ -73,6 +73,18 @@ class GameValidationTest {
 
     }
 
+    @Test
+    void checkNullState_move_ticTacToe() {
+        GamePiece[][] emptyBoard = emptyBoard(3, 3);
+        GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), emptyBoard);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, testState, 1, null);
+
+        assertFalse(result.isValid());
+        assertEquals("Missing game data", result.getMessage());
+
+    }
+
 
     /**
      * MOVE VALIDATION TESTS FOR TIC-TAC-TOE GAMES
