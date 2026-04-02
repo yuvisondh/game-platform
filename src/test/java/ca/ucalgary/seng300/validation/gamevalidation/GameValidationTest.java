@@ -59,11 +59,20 @@ class GameValidationTest {
 
 
     /**
-     * TODO: VALIDATION TESTS FOR NULL GAME STATE OR BAD INPUT(S)
+     * NULL GAMESTATE AND OTHER CHECKS
      */
     @Test
-    void checkNullState() {}
-    // going to do this in the morning :thumbs_up: -S
+    void checkNullState_gameState_ticTacToe() {
+        GamePiece[][] emptyBoard = emptyBoard(3, 3);
+        GameMove testMove = new GameMove(1, new GridSpace(1, 1), new GridSpace(-1, -1), GamePiece.X);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, null, 1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals("Missing game data", result.getMessage());
+
+    }
+
 
     /**
      * MOVE VALIDATION TESTS FOR TIC-TAC-TOE GAMES
