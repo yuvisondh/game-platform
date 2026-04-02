@@ -5,6 +5,7 @@ import ca.ucalgary.seng300.validation.account.results.AccountCreationResult;
 import ca.ucalgary.seng300.validation.account.results.OperationResult;
 import ca.ucalgary.seng300.validation.account.results.ValidationResult;
 import ca.ucalgary.seng300.validation.account.stubs.*;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 
 import java.util.UUID;
 
@@ -21,7 +22,7 @@ public class AccountDatabaseManager {
         if (!vr.isValid) {
             return AccountCreationResult.failure(vr.errorCode, vr.message);
         }
-        String userID = UUID.randomUUID().toString();
+        UserID userID = new UserID(UUID.randomUUID().toString());
         UserProfile profile = new UserProfile(userID, username); // here i fixed lowercase u for userprofile.
         String hashedPassword = CredentialsStoreStub.hashPassword(password);
         UserCredentials credentials = new UserCredentials(userID, username, hashedPassword, profile);

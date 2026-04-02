@@ -1,10 +1,12 @@
 package ca.ucalgary.seng300.validation.account.stubs;
 
+import ca.ucalgary.seng300.validation.account.records.UserID;
+
 public class UserProfile {
-    public String userID;
+    public UserID userID;
     public String username;
 
-    public UserProfile(String userID, String username) {
+    public UserProfile(UserID userID, String username) {
         this.userID = userID;
         this.username = username;
     }

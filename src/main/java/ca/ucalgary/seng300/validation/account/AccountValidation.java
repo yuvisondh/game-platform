@@ -7,6 +7,7 @@ import ca.ucalgary.seng300.validation.account.stubs.CredentialsStoreStub;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import ca.ucalgary.seng300.validation.account.stubs.TokenManager;
 import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 
 
 import java.security.MessageDigest;
@@ -231,9 +232,9 @@ public class AccountValidation {
 
     /// Generates a sessionToken using the userID and current time
     /// ONLY to be used by Validation
-    public static String generateSessionToken(String userID) {
+    public static String generateSessionToken(UserID userID) {
         // generates random token using userID and current time, hashed with SHA-256
-        String rawToken = userID + System.currentTimeMillis();
+        String rawToken = userID.id() + System.currentTimeMillis();
         return hashPassword(rawToken);
     }
 

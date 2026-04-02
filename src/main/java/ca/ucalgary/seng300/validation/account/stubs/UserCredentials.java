@@ -1,14 +1,17 @@
 package ca.ucalgary.seng300.validation.account.stubs;
 
+import ca.ucalgary.seng300.validation.account.records.UserID;
+
+
 public class UserCredentials {
-    public String userID;
+    public UserID userID;
     public String username;
     public String hashedPassword;
     public UserProfile profile;
     private long createdTime;
     private long lastValidationTime;
 
-    public UserCredentials(String userID, String username, String hashedPassword, UserProfile profile) {
+    public UserCredentials(UserID userID, String username, String hashedPassword, UserProfile profile) {
         this.userID = userID;
         this.username = username;
         this.hashedPassword = hashedPassword;
