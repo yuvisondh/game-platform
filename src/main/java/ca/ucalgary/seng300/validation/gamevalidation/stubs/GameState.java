@@ -1,7 +1,7 @@
 package ca.ucalgary.seng300.validation.gamevalidation.stubs;
 
 import ca.ucalgary.seng300.validation.gamevalidation.enums.GamePiece;
-import ca.ucalgary.seng300.validation.gamevalidation.enums.GameType;
+import ca.ucalgary.seng300.platformcore.GameType;
 
 import java.util.HashMap;
 

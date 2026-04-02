@@ -1,6 +1,9 @@
 package ca.ucalgary.seng300.validation.gamevalidation;
 
-import ca.ucalgary.seng300.validation.gamevalidation.enums.*;
+import ca.ucalgary.seng300.platformcore.GameType;
+import ca.ucalgary.seng300.validation.gamevalidation.enums.GamePiece;
+
+import ca.ucalgary.seng300.validation.gamevalidation.enums.ValidationErrorCode;
 import ca.ucalgary.seng300.validation.gamevalidation.stubs.*;
 import ca.ucalgary.seng300.validation.gamevalidation.results.*;
 
@@ -45,11 +48,11 @@ public class GameValidation {
         // GAME SPECIFIC ROUTING
 
         // 4.) TIC-TAC-TOE CHECK (no extra checks required)
-        if (gameType == GameType.TIC_TAC_TOE) { //
+        if (gameType == GameType.TICTACTOE) { //
             return new MoveValidationResult(true, null, "Move Accepted");
 
         // 5.) CONNECT 4 CHECK
-        } else if (gameType == GameType.CONNECT_4) {
+        } else if (gameType == GameType.CONNECTFOUR) {
             return validateConnect4Gravity(gameState, move);
         }
         return new MoveValidationResult(false, ValidationErrorCode.ILLEGAL_MOVE, "Unsupported Game"); // in case there is a bypass
@@ -68,10 +71,10 @@ public class GameValidation {
         // GAME SPECIFIC ROUTING
 
         // 1.) TIC-TAC-TOE CHECK
-        if (type == GameType.TIC_TAC_TOE) {
+        if (type == GameType.TICTACTOE) {
             result = checkTicTacToeWin(gameState, playerIDToPiece);
         // 2.) CONNECT 4 CHECK
-        } else if (type == GameType.CONNECT_4) {
+        } else if (type == GameType.CONNECTFOUR) {
             result = checkConnect4Win(gameState, playerIDToPiece);
         } else {
             // no known gametype

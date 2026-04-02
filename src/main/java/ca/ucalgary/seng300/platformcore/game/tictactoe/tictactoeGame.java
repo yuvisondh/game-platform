@@ -4,8 +4,14 @@ import ca.ucalgary.seng300.network.handler.client.GameHandler;
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.game.Game;
 import ca.ucalgary.seng300.platformcore.Player;
-import ca.ucalgary.seng300.platformcore.game.Piece;
-import ca.ucalgary.seng300.platformcore.game.validationstubs.*;
+import ca.ucalgary.seng300.validation.gamevalidation.enums.GamePiece;
+
+import ca.ucalgary.seng300.validation.gamevalidation.GameValidation;
+import ca.ucalgary.seng300.validation.gamevalidation.results.MoveValidationResult;
+import ca.ucalgary.seng300.validation.gamevalidation.results.WinValidationResult;
+import ca.ucalgary.seng300.validation.gamevalidation.stubs.GameMove;
+import ca.ucalgary.seng300.validation.gamevalidation.stubs.GameState;
+import ca.ucalgary.seng300.validation.gamevalidation.stubs.GridSpace;
 
 import java.util.HashMap;
 
@@ -13,7 +19,7 @@ import java.util.HashMap;
 public class tictactoeGame extends Game {
     private State state;
     private Player currentPlayer;
-    private final HashMap<Integer, tictactoePiece> playerPieceMapping = new HashMap<>();
+    private final HashMap<Integer, GamePiece> playerPieceMapping = new HashMap<>();
 
     private final GameValidation validator = new GameValidation();
     private final GameHandler gameHandler = new GameHandler();
@@ -32,9 +38,9 @@ public class tictactoeGame extends Game {
         clear();
         state = State.ONGOING;
         currentPlayer = p1;
-        Piece[][] gameBoard = copyBoard();
-        playerPieceMapping.put(Integer.parseInt(p1.getID()), tictactoePiece.X);
-        playerPieceMapping.put(Integer.parseInt(p2.getID()), tictactoePiece.O);
+        GamePiece[][] gameBoard = copyBoard();
+        playerPieceMapping.put(Integer.parseInt(p1.getID()), GamePiece.X);
+        playerPieceMapping.put(Integer.parseInt(p2.getID()), GamePiece.O);
         gameState = new GameState(gameType, new int[]{Integer.parseInt(p1.getID()), Integer.parseInt(p2.getID())}, playerPieceMapping, gameBoard);
     }
 
@@ -78,7 +84,7 @@ public class tictactoeGame extends Game {
     }
 
     private void updateState() {
-        Piece[][] gameBoard = copyBoard();
+        GamePiece[][] gameBoard = copyBoard();
         gameState = new GameState(gameType,
                 new int[]{Integer.parseInt(players[0].getID()),
                         Integer.parseInt(players[1].getID())},
@@ -96,13 +102,13 @@ public class tictactoeGame extends Game {
         }
     }
 
-    private Piece[][] copyBoard() {
+    private GamePiece[][] copyBoard() {
         int m = getRowSize();
         int n = getColSize();
-        Piece[][] copy = new Piece[m][n]; //renamed from board to copy
+        GamePiece[][] copy = new GamePiece[m][n]; //renamed from board to copy
         for (int i = 0; i < m; i++) {
             for (int j = 0; j < n; j++) {
-                copy[i][j] = board.getCellPiece(i,j);
+                copy[i][j] = (GamePiece) board.getCellPiece(i,j);
             }
         }
         return copy;
@@ -112,7 +118,7 @@ public class tictactoeGame extends Game {
     private void clear() {
         for (int i = 0; i < getRowSize(); i++) {
             for (int j = 0; j < getColSize(); j++) {
-                board.updateCell(i,j,tictactoePiece.EMPTY);
+                board.updateCell(i,j, GamePiece.EMPTY);
             }
         }
     }
@@ -143,11 +149,6 @@ public class tictactoeGame extends Game {
             return players[1];
         }
         return null;
-    }
-
-
-    public boolean isDraw(){
-        return state == State.DRAW;
     }
 
     public void sendData(tictactoeMove result){
