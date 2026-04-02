@@ -146,7 +146,6 @@ public class Server {
                 }
                 logger.info("Received: " + req);
                 Response res = router.route(req);
-                ClientContext.clear();
                 logger.info("Responding with: " + res);
                 send(out, res);
                 if (req instanceof Broadcast) {
