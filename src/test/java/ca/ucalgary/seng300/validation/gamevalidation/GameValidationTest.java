@@ -2,6 +2,7 @@ package ca.ucalgary.seng300.validation.gamevalidation;
 
 import ca.ucalgary.seng300.validation.gamevalidation.enums.GamePiece;
 import ca.ucalgary.seng300.validation.gamevalidation.enums.GameType;
+import ca.ucalgary.seng300.validation.gamevalidation.enums.ValidationErrorCode;
 import ca.ucalgary.seng300.validation.gamevalidation.results.MoveValidationResult;
 import ca.ucalgary.seng300.validation.gamevalidation.results.WinValidationResult;
 import ca.ucalgary.seng300.validation.gamevalidation.stubs.GameMove;
@@ -70,6 +71,7 @@ class GameValidationTest {
         MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, null, 1, testMove);
 
         assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
         assertEquals("Missing game data", result.getMessage());
 
     }
@@ -83,6 +85,7 @@ class GameValidationTest {
         MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, testState, 1, null);
 
         assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
         assertEquals("Missing game data", result.getMessage());
 
     }
@@ -97,6 +100,7 @@ class GameValidationTest {
         MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, testState, 1, testMove);
 
         assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
         assertEquals("Missing game data", result.getMessage());
 
     }
@@ -159,6 +163,7 @@ class GameValidationTest {
         MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, testState, 1, testMove);
 
         assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.CELL_OCCUPIED, result.getErrorCode());
         assertEquals("This cell is already taken", result.getMessage());
     }
 
@@ -173,6 +178,7 @@ class GameValidationTest {
         MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, testState, 2, testMove);
 
         assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.INVALID_TURN, result.getErrorCode());
         assertEquals("It is not your turn", result.getMessage());
     }
 
@@ -185,6 +191,7 @@ class GameValidationTest {
         MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, testState, 1, testMove);
 
         assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.INVALID_TURN, result.getErrorCode());
         assertEquals("It is not your turn", result.getMessage());
     }
 
@@ -258,6 +265,7 @@ class GameValidationTest {
         MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 1, testMove);
 
         assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.OUT_OF_BOUNDS, result.getErrorCode());
         assertEquals("This move is out of bounds", result.getMessage());
     }
 
@@ -270,6 +278,7 @@ class GameValidationTest {
         MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 1, testMove);
 
         assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.OUT_OF_BOUNDS, result.getErrorCode());
         assertEquals("This move is out of bounds", result.getMessage());
     }
 
@@ -284,6 +293,7 @@ class GameValidationTest {
         MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 1, testMove);
 
         assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.CELL_OCCUPIED, result.getErrorCode());
         assertEquals("This cell is already taken", result.getMessage());
     }
 
@@ -297,6 +307,7 @@ class GameValidationTest {
         MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 2, testMove);
 
         assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.INVALID_TURN, result.getErrorCode());
         assertEquals("It is not your turn", result.getMessage());
     }
 
@@ -309,6 +320,7 @@ class GameValidationTest {
         MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 1, testMove);
 
         assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.INVALID_TURN, result.getErrorCode());
         assertEquals("It is not your turn", result.getMessage());
     }
 
@@ -347,6 +359,7 @@ class GameValidationTest {
         MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 1, testMove);
 
         assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
         assertEquals("Connect 4 piece MUST fall to the bottom or rest on another piece", result.getMessage());
     }
 
