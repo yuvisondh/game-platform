@@ -12,8 +12,8 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <maven.compiler.release>25</maven.compiler.release>
-    <javafx.version>25</javafx.version>
+    <maven.compiler.release>25.0.2</maven.compiler.release>
+    <javafx.version>25.0.2</javafx.version>
   </properties>
 
   <dependencies>
@@ -56,22 +56,25 @@
       <artifactId>javafx-web</artifactId>
       <version>${javafx.version}</version>
     </dependency>
+
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-web</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
   </dependencies>
 
   <build>
     <plugins>
-
-      <!-- Compile with Java 25 -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
         <version>3.13.0</version>
         <configuration>
-          <release>25</release>
+          <release>25.0.2</release>
         </configuration>
       </plugin>
 
-      <!-- JavaFX launcher -->
       <plugin>
         <groupId>org.openjfx</groupId>
         <artifactId>javafx-maven-plugin</artifactId>
@@ -80,7 +83,6 @@
           <mainClass>ca.ucalgary.seng300.MainApp</mainClass>
         </configuration>
       </plugin>
-
     </plugins>
   </build>
 
