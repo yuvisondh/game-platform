@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Join Private Match</title>
+    <link rel="stylesheet" href="../styles/lobbyPrivate.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">GAME PLATFORM</div>
+    <div class="player-chip">Player User</div>
+</header>
+
+<main>
+    <div class="title-group">
+        <h1>Join Private Match</h1>
+        <p>Enter the code provided by the host to enter the room.</p>
+    </div>
+
+    <div class="text-box">
+        <input type="text" id="join-code-input" placeholder="Enter Private Code" >
+    </div>
+
+    <button id="main-action" class="create-trigger" onclick="sendAction('WAITINGROOM')">
+        JOIN MATCH
+    </button>
+
+    <button id="back" class="create-trigger" onclick="sendAction('BACK')">
+        RETURN HOME
+    </button>
+</main>
+
+<script>
+
+    function sendAction(action) {
+        if (typeof javaLobby !== 'undefined') {
+            javaLobby.handleNavigation(action);
+        }
+    }
+</script>
+
+</body>
+</html>
