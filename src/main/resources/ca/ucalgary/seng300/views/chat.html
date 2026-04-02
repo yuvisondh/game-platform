@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>In-Game Chat</title>
+    <link rel="stylesheet" href="../styles/chat.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<button class="chat-fab" id="chatFab" onclick="toggleChat()">
+    <i class="fa-solid fa-message" id="fabIcon"></i>
+    <span class="chat-unread-badge" id="unreadBadge" style="display:none;">1</span>
+</button>
+
+<div class="chat-popup" id="chatPopup">
+    <div class="chat-header">
+        <div class="chat-header-left">
+            <div class="chat-header-icon-wrap">
+                <i class="fa-solid fa-message"></i>
+            </div>
+            <div>
+                <div class="chat-header-title">Game Chat</div>
+                <div class="chat-header-sub" id="chatHeaderSub">2 players online</div>
+            </div>
+        </div>
+        <button class="chat-close-btn" onclick="toggleChat()">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        <div class="chat-empty-state" id="emptyState">
+            <i class="fa-regular fa-comments"></i>
+            <p>No messages yet.<br>Say hello!</p>
+        </div>
+    </div>
+
+    <div class="chat-input-area">
+        <input
+                type="text"
+                id="chatInput"
+                class="chat-input"
+                placeholder="Type a message..."
+                maxlength="200"
+                autocomplete="off"
+                onkeypress="if(event.keyCode === 13) handleSend()"
+        />
+        <button class="chat-send-btn" onclick="handleSend()">
+            <i class="fa-solid fa-paper-plane"></i>
+        </button>
+    </div>
+
+    <div class="chat-input-hint">Press Enter to send</div>
+</div>
+
+<script>
+    const popup      = document.getElementById("chatPopup");
+    const fabIcon    = document.getElementById("fabIcon");
+    const input      = document.getElementById("chatInput");
+    const badge      = document.getElementById("unreadBadge");
+    const messages   = document.getElementById("chatMessages");
+    const emptyState = document.getElementById("emptyState");
+
+    let isOpen = false;
+    let unread = 0;
+
+    function toggleChat() {
+        isOpen = !isOpen;
+        popup.classList.toggle("chat-popup--open", isOpen);
+        fabIcon.className = isOpen ? "fa-solid fa-xmark" : "fa-solid fa-message";
+        if (isOpen) {
+            unread = 0;
+            badge.style.display = "none";
+            input.focus();
+        }
+    }
+
+    function appendMessage(sender, text, type) {
+        if (emptyState) emptyState.style.display = "none";
+
+        const row = document.createElement("div");
+        row.className = "msg-row " + (type === "self" ? "msg-row--self" : "msg-row--other");
+
+        const avatar = document.createElement("div");
+        avatar.className = "msg-avatar";
+        avatar.textContent = sender.charAt(0).toUpperCase();
+
+        const col = document.createElement("div");
+        col.className = "msg-col";
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        meta.innerHTML = `<span class="msg-name">${sender}</span><span class="msg-time">${getTime()}</span>`;
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+        bubble.textContent = text;
+
+        col.appendChild(meta);
+        col.appendChild(bubble);
+
+        if (type === "self") {
+            row.appendChild(col);
+            row.appendChild(avatar);
+        } else {
+            row.appendChild(avatar);
+            row.appendChild(col);
+        }
+
+        messages.appendChild(row);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function getTime() {
+        const n = new Date();
+        return String(n.getHours()).padStart(2,"0") + ":" + String(n.getMinutes()).padStart(2,"0");
+    }
+
+    function handleSend() {
+            const text = input.value.trim();
+            if (!text) return;
+            appendMessage("You", text, "self");
+            input.value = "";
+            try { chatApp.sendMessage(text); }
+            catch (e) { console.warn("chatApp bridge not available:", e); }
+        }
+
+    function receiveMessage(sender, message) {
+            appendMessage(sender, message, "other");
+            if (!isOpen) {
+                unread++;
+                badge.textContent = unread;
+                badge.style.display = "flex";
+            }
+        }
+
+
+</script>
+
+</body>
+</html>
