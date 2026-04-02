@@ -31,15 +31,15 @@
   }
 
   function sendAction(action) {
-    if (typeof javaApp !== 'undefined') {
-      javaApp.handleNavigation(action);
+    if (typeof javaLobby !== 'undefined') {
+      javaLobby.handleNavigation(action);
     } else {
       console.log("Not in Java environment. Action: " + action);
     }
   }
-</script>
 
-// manage profile validation
+
+</script>
 
 </body>
 </html>

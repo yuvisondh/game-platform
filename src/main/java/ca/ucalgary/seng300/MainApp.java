@@ -5,6 +5,8 @@ import javafx.scene.Scene;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import javafx.stage.Stage;
+import netscape.javascript.JSObject;
+
 
 public class MainApp extends Application {
     boolean loggedIn = false; // TODO: actually calls validation to get token
@@ -32,14 +34,15 @@ public class MainApp extends Application {
         }
 
         Bridge bridge = new Bridge(engine);
-        bridge.attachBridge();
-        bridge.renderLoginUI();
+        lobbyBridge lobbyBridge = new lobbyBridge(engine);
+        lobbyBridge.attachBridge();
 
         // Inject Java bridge once the page finishes loading
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
             if (newState == javafx.concurrent.Worker.State.SUCCEEDED) {
                 netscape.javascript.JSObject window = (netscape.javascript.JSObject) engine.executeScript("window");
                 window.setMember("javaApp", bridge);
+                window.setMember("javaLobby", lobbyBridge);
 
                 bridge.sendLeaderboardData();
                 bridge.sendUserStats();

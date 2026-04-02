@@ -200,8 +200,8 @@
             return;
         }
 
-        if (window.bridge && typeof window.bridge.onLogin === 'function') {
-            window.bridge.onLogin(username, password);
+        if (window.javaLobby && typeof window.javaLobby.onLogin === 'function') {
+            window.javaLobby.onLogin(username, password);
             showMessage('signinMessage', 'Login request sent.', 'success');
         } else {
             showMessage('signinMessage', 'Bridge is not connected.', 'error');

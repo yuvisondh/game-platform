@@ -42,6 +42,9 @@
     <button id="main-action" class="create-trigger" onclick="sendAction('WAITINGROOM')">
         HOST MATCH
     </button>
+    <button id="back" class="create-trigger" onclick="sendAction('DASHBOARD')">
+        RETURN
+    </button>
 </main>
 
 <script>
@@ -56,17 +59,21 @@
     function sendAction(action) {
         const visibility = document.getElementById('visibility').value;
 
+        if (action === 'DASHBOARD') {
+            javaLobby.handleNavigation('DASHBOARD');
+        }
+
         if (!selectedGame) {
             alert("Please select a game first!");
             return;
         }
 
-        if (typeof javaApp !== 'undefined') {
+        if (typeof javaLobby !== 'undefined') {
             if (visibility === 'local') {
                 const gameLocal = selectedGame.toUpperCase().replace(/\s+/g, '');
-                javaApp.handleNavigation(gameLocal);
+                javaLobby.handleNavigation(gameLocal);
             } else {
-                javaApp.handleNavigation(action);
+                javaLobby.handleNavigation(action);
             }
         }
     }

@@ -27,15 +27,15 @@
     </button>
 
     <button id="back" class="create-trigger" onclick="sendAction('BACK')">
-        RETURN HOME
+        RETURN
     </button>
 </main>
 
 <script>
 
     function sendAction(action) {
-        if (typeof javaApp !== 'undefined') {
-            javaApp.handleNavigation(action);
+        if (typeof javaLobby !== 'undefined') {
+            javaLobby.handleNavigation(action);
         }
     }
 </script>
