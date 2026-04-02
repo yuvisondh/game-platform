@@ -4,7 +4,9 @@ import ca.ucalgary.seng300.leaderboard.LeaderboardStubData;
 import ca.ucalgary.seng300.leaderboard.SeasonProgress;
 import ca.ucalgary.seng300.leaderboard.UserStats;
 import javafx.application.Platform;
+import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
+import netscape.javascript.JSObject;
 
 import java.util.List;
 
@@ -13,6 +15,26 @@ public class lobbyBridge {
 
     public lobbyBridge(WebEngine engine) {
         this.engine = engine;
+    }
+
+    public void attachBridge() {
+        engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+            if (newState == Worker.State.SUCCEEDED) {
+                JSObject window = (JSObject) engine.executeScript("window");
+                window.setMember("javaLobby", this);
+            }
+        });
+    }
+
+    public void onLogin(String username, String password) {
+        System.out.println("Login clicked: " + username);
+        navigateTo("dashboard.html");
+    }
+
+    public void onCreateAccount(String username, String password, String confirmPassword) {
+        System.out.println("Create Account clicked: " + username);
+        navigateTo("dashboard.html");
+
     }
 
     // Called from JavaScript
@@ -34,10 +56,10 @@ public class lobbyBridge {
         Platform.runLater(() -> {
             switch (action) {
                 case "PROFILE":
-                    navigateTo("profile.html");
+                    navigateTo("view-profile.html");
                     break;
                 case "LOBBY":
-                    navigateTo("lobbyCreateMatch.html");
+                    navigateTo("lobby.html");
                     break;
                 case "LEADERBOARD":
                     navigateTo("leaderboard.html");
@@ -60,6 +82,11 @@ public class lobbyBridge {
                 case "CONNECT4":
                     navigateTo("connect4.html");
                     break;
+                case "DASHBOARD":
+                    navigateTo("dashboard.html");
+                    break;
+                case "BACK":
+                    navigateTo("lobby.html");
                 default:
                     System.out.println("Unknown action: " + action);
             }

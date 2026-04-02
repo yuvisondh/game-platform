@@ -30,6 +30,8 @@ public class Bridge {
         });
     }
 
+
+
     // Called from JavaScript
     public void navigateTo(String page) {
         var resource = getClass().getResource("/ca/ucalgary/seng300/views/" + page);
@@ -174,13 +176,6 @@ public class Bridge {
         navigateTo("ManageProfile.html");
     }
 
-    public void onLogin(String username, String password) {
-        System.out.println("Login clicked: " + username);
-    }
-
-    public void onCreateAccount(String username, String password, String confirmPassword) {
-        System.out.println("Create Account clicked: " + username);
-    }
 
     public void onSaveProfile(String username, String email,
                               String currentPassword, String newPassword, String confirmPassword) {

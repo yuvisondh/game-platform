@@ -110,8 +110,8 @@
 
                 // console.log(`Joining lobby ${lobbyID}`);
                 alert(`Joining lobby ${lobbyID}`);
-                if(typeof javaApp !== "undefined"){
-                    javaApp.log (`joining Lobby: ${lobbyID}`)
+                if(typeof javaLobby !== "undefined"){
+                    javaLobby.log (`joining Lobby: ${lobbyID}`)
                 }
             });
         })
@@ -172,8 +172,8 @@
                 container.style.display = 'none';
                 allButtons.forEach(btn => btn.disabled = false);
 
-                if(typeof javaApp !== "undefined"){
-                    javaApp.log(`LEAVE_QUEUE: ${game}`)
+                if(typeof javaLobby !== "undefined"){
+                    javaLobby.log(`LEAVE_QUEUE: ${game}`)
                 }
             }, {once:true}); // supposed to prevent stacking listeners
 
@@ -183,28 +183,28 @@
     function joinRankedQueue(game){
         console.log(`Joining Ranked queue for ${game}`);
 
-        if(typeof javaApp !== "undefined"){
-            javaApp.log(`JOIN_RANKED: ${game}`);
+        if(typeof javaLobby !== "undefined"){
+            javaLobby.log(`JOIN_RANKED: ${game}`);
         }
     }
     function joinCasualQueue(game){
         console.log(`Joining Casual queue for ${game}`);
 
-        if(typeof javaApp !== "undefined"){
-            javaApp.log(`JOIN_CASUAL: ${game}`);
+        if(typeof javaLobby !== "undefined"){
+            javaLobby.log(`JOIN_CASUAL: ${game}`);
         }
     }
     function onFilterChanged(){
         const filters = {
             game: document.getElementById('gameMode').value
         };
-        if(typeof javaApp !== 'undefined'){
-            javaApp.log('Filter changed: ' + JSON.stringify(filters))
+        if(typeof javaLobby !== 'undefined'){
+            javaLobby.log('Filter changed: ' + JSON.stringify(filters))
         }
     }
     function sendAction(action){
-        if (typeof javaApp !== 'undefined'){
-            javaApp.handleNavigation(action);
+        if (typeof javaLobby !== 'undefined'){
+            javaLobby.handleNavigation(action);
         }
         else{console.log("Not in a Java environment.")}
     }
