@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Leaderboard Statistics</title>
+    <link rel="stylesheet" href="../styles/leaderboard.css">
+</head>
+<body>
+
+<div class="page-header">
+    <div class="header-left">
+        <button class="back-button" onclick="goBack()">←</button>
+        <h1>Leaderboard Statistics</h1>
+    </div>
+
+    <div class="header-right">
+        <div class="logged-in-text">
+            <div class="logged-in-label">Logged in as</div>
+            <div class="player-name">PlayerOne</div>
+        </div>
+        <div class="avatar-badge">P1</div>
+    </div>
+</div>
+
+<div class="filters-bar">
+    <div class="filter-group">
+        <label for="timePeriod">Time Period:</label>
+        <select id="timePeriod" onchange="onFilterChanged()">
+            <option>All Time</option>
+            <option>This Season</option>
+            <option>This Month</option>
+            <option>This Week</option>
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label for="gameMode">Game Mode:</label>
+        <select id="gameMode" onchange="onFilterChanged()">
+            <option>Ranked</option>
+            <option>Casual</option>
+            <option>Tournament</option>
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label for="region">Region:</label>
+        <select id="region" onchange="onFilterChanged()">
+            <option>Global</option>
+            <option>NA</option>
+            <option>EU</option>
+            <option>APAC</option>
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label for="gameType">Game Type:</label>
+        <select id="gameType" onchange="onFilterChanged()">
+            <option>Tic Tac Toe</option>
+            <option>Connect 4</option>
+        </select>
+    </div>
+</div>
+
+<div class="page-layout">
+    <div class="leaderboard-panel">
+        <table class="leaderboard-table">
+            <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Player Name</th>
+                <th>ELO Rating</th>
+                <th>Wins</th>
+                <th>Losses</th>
+                <th>Win Rate</th>
+            </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+        </table>
+    </div>
+
+    <div class="sidebar">
+        <div class="stats-card featured-card">
+            <div class="featured-title">Your Statistics</div>
+
+            <div class="stat-block">
+                <div class="stat-label">Current Rank</div>
+                <div class="stat-value big-value purple-text" id="currentRank">#0</div>
+            </div>
+
+            <div class="stat-block">
+                <div class="stat-label">ELO Rating</div>
+                <div class="stat-value big-value blue-text" id="eloRating">0</div>
+            </div>
+
+            <div class="mini-stats-row">
+                <div class="mini-stat">
+                    <div class="mini-stat-label">Wins</div>
+                    <div class="mini-stat-value green-text" id="winsValue">0</div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-stat-label">Losses</div>
+                    <div class="mini-stat-value red-text" id="lossesValue">0</div>
+                </div>
+            </div>
+
+            <div class="stat-block">
+                <div class="winrate-row">
+                    <span class="stat-label">Win Rate</span>
+                    <span class="winrate-value" id="winRateValue">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="winRateBar"></div>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="stat-block">
+                <div class="games-label">Total Games Played</div>
+                <div class="games-value" id="gamesPlayedValue">0</div>
+            </div>
+        </div>
+
+        <div class="stats-card">
+            <div class="season-title">Season Progress</div>
+
+            <div class="season-row">
+                <span>Next Rank</span>
+                <span id="nextRankValue">#0</span>
+            </div>
+
+            <div class="season-row">
+                <span>ELO Needed</span>
+                <span id="eloNeededValue">+0</span>
+            </div>
+
+            <div class="season-row">
+                <span>Season Ends In</span>
+                <span id="seasonEndsValue">0 days</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function renderLeaderboard(data) {
+        const tbody = document.getElementById('leaderboardBody');
+        tbody.innerHTML = '';
+
+        data.forEach(entry => {
+            const row = document.createElement('tr');
+
+            if (entry.rank <= 3) {
+                row.classList.add('top-three');
+            }
+
+            row.innerHTML = `
+                <td class="rank-cell">#${entry.rank}</td>
+                <td class="player-cell">${entry.player}</td>
+                <td class="elo-cell">${entry.elo}</td>
+                <td class="wins-cell">${entry.wins}</td>
+                <td class="losses-cell">${entry.losses}</td>
+                <td class="winrate-cell">${entry.winRate}</td>
+            `;
+
+            tbody.appendChild(row);
+        });
+    }
+
+    function setUserStats(stats) {
+        document.getElementById('currentRank').textContent = stats.currentRank;
+        document.getElementById('eloRating').textContent = stats.eloRating;
+        document.getElementById('winsValue').textContent = stats.wins;
+        document.getElementById('lossesValue').textContent = stats.losses;
+        document.getElementById('winRateValue').textContent = stats.winRate;
+        document.getElementById('gamesPlayedValue').textContent = stats.totalGamesPlayed;
+
+        const percent = parseFloat(stats.winRate);
+        if (!Number.isNaN(percent)) {
+            document.getElementById('winRateBar').style.width = percent + '%';
+        }
+    }
+
+    function setSeasonProgress(progress) {
+        document.getElementById('nextRankValue').textContent = progress.nextRank;
+        document.getElementById('eloNeededValue').textContent = '+' + progress.eloNeeded;
+        document.getElementById('seasonEndsValue').textContent = progress.seasonEndsIn;
+    }
+
+    function onFilterChanged() {
+        const filters = {
+            timePeriod: document.getElementById('timePeriod').value,
+            gameMode: document.getElementById('gameMode').value,
+            region: document.getElementById('region').value,
+            gameType: document.getElementById('gameType').value
+        };
+
+        if (typeof javaApp !== 'undefined') {
+            javaApp.log('Filters changed: ' + JSON.stringify(filters));
+        } else {
+            console.log(filters);
+        }
+    }
+
+    function goBack() {
+        if (typeof javaApp !== 'undefined') {
+            javaApp.navigateTo('dashboard.html');
+        }
+    }
+</script>
+
+</body>
+</html>

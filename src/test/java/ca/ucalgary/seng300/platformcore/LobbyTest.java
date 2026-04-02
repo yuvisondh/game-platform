@@ -1,6 +1,8 @@
 package ca.ucalgary.seng300.platformcore;
 
 import ca.ucalgary.seng300.database.LobbyDatabase;
+import ca.ucalgary.seng300.validation.account.records.UserID;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,7 +17,7 @@ class LobbyTest {
   @BeforeEach
   void initializeLobbyAndPlayer() {
     lobby = new Lobby("0", GameType.CONNECTFOUR, 2, "1234");
-    player = new Player();
+    player = new Player(new UserID("testPlayer"));
   }
 
   @Test
@@ -26,7 +28,7 @@ class LobbyTest {
   }
   @Test
   void whenJoiningOpenPublicLobbyWithPlayerReturnSuccess() {
-    lobby.admitPlayer(new Player(), "");
+    lobby.admitPlayer(new Player(new UserID("playerreturnsucecss")), "");
     assert lobby.getRemainingSpots() == 1;
 
     LobbyJoinResponse expected = new LobbyJoinResponse(true, "Successfully joined lobby 0", LobbyResponseType.SUCCESS);
