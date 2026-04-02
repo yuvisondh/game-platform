@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang = en>
+<head>
+    <meta charset="UTF-8" />
+    <!-- gives instructions for how to control page scaling -->
+    <meta name = "viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <title>Lobby</title>
+    <link rel="stylesheet" href="../styles/lobby.css"/>
+</head>
+<body>
+<div class="lobby-container">
+
+    <div class = "top-bar">
+        <button id="dashboard-btn" onclick="sendAction('DASHBOARD')">To dashboard</button>
+    </div>
+
+
+    <div class="quickjoin-section">
+        <div class="quickjoin-card">
+            <h1 class="quickjoin-header">Connect Four</h1>
+            <button class="queue-btn" data-type = "casual" data-game = "CONNECTFOUR">Join Casual Match</button>
+            <button class="queue-btn" data-type = "ranked" data-game = "CONNECTFOUR">Join Ranked Match</button>
+
+            <div class="stopwatchContainer" style = "display: none;">
+                Queue Time: <span class="display">00:00:00</span>
+                <button class="extra-btn cancel-btn">Cancel</button>
+            </div>
+        </div>
+
+        <div class="quickjoin-card">
+            <h1 class="quickjoin-header">Tic-Tac-Toe</h1>
+            <button class="queue-btn" data-type = "casual" data-game = "TICTACTOE">Join Casual Match</button>
+            <button class="queue-btn" data-type = "ranked" data-game = "TICTACTOE">Join Ranked Match</button>
+
+            <div class="stopwatchContainer" style = "display: none;">
+                Queue Time: <span class="display">00:00:00</span>
+                <button class="extra-btn cancel-btn">Cancel</button>
+            </div>
+        </div>
+
+    </div>
+    <div class="extra-section">
+        <div class="extra-panel create-section">
+            <h1 class="extra-header create-header">Create a lobby of your own!</h1>
+            <button class="extra-btn create-btn" onclick="sendAction('CANCEL')"> Create Lobby</button>
+        </div>
+<!--        <div class="extra-panel ranked-section">-->
+<!--            <h1 class="extra-header ranked-header">Join Ranked Match Queue!</h1>-->
+<!--            <button class="extra-btn ranked-btn" id= "ranked-btn" onclick=""> Join Ranked</button>-->
+<!--        </div>-->
+        <div class="extra-panel private-section">
+            <h1 class="extra-header private-header">Join a private lobby!</h1>
+            <button class="extra-btn private-btn" onclick="sendAction('RETURNPRIVATE')"> Join Private</button>
+        </div>
+
+    </div>
+    <div class="filter-group">
+        <label for="gameMode">Game Type:</label>
+        <select id="gameMode" onchange="onFilterChanged()">
+            <option>--</option>
+            <option>TicTacToe</option>
+            <option>ConnectFour</option>
+        </select>
+    </div>
+
+    <div class="public-lobbies">
+        <h1 class = "lobby-title">Open Public Lobbies</h1>
+        <table class="lobby-table">
+            <thead>
+            </thead>
+            <tbody id = "lobbyTableBody"></tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+    function renderLobbies(lobbies){
+        const tbody = document.getElementById('lobbyTableBody');
+
+        tbody.innerHTML = '';
+        // removes old rows. Like a fresh table.
+
+        lobbies.forEach(entry =>{
+            const row = document.createElement('tr');
+            row.classList.add("lobby-row");
+
+            row.innerHTML = `
+                <td class="lobby-cell lobby-id"> ID ${entry.id}</td>
+                <td class="lobby-cell">Game Type ${entry.game}</td>
+                <td class="lobby-cell">${entry.capacity}</td>
+
+                <td>
+                <button class="lobby-cell public-btn" data-id="${entry.id}">Join</button>
+                </td>
+            `;
+
+            tbody.appendChild(row);
+        });
+
+        // button
+        // finds all buttons with the class .lobby-btn, and essentially loops the following code for each one.
+        tbody.querySelectorAll('.public-btn').forEach(button =>{
+            //attaches a new event handler for button
+            button.addEventListener('click', () => {
+                const lobbyID = button.getAttribute('data-id');
+
+                // console.log(`Joining lobby ${lobbyID}`);
+                alert(`Joining lobby ${lobbyID}`);
+                if(typeof javaApp !== "undefined"){
+                    javaApp.log (`joining Lobby: ${lobbyID}`)
+                }
+            });
+        })
+    }
+    renderLobbies([
+        { id: 1, game: "TICTACTOE", capacity: 4 },
+        { id: 2, game: "CONNECTFOUR", capacity: 6 }
+    ]);
+
+    const format = unit => String(unit).padStart(2, '0');
+    let interval;
+
+    document.querySelectorAll('.queue-btn').forEach(button => {
+        button.addEventListener('click', () =>{
+            const allButtons = document.querySelectorAll('button');
+            allButtons.forEach(btn => {
+                if (!btn.classList.contains('cancel-btn')) {
+                    btn.disabled = true;
+                }
+            });
+
+            const type = button.getAttribute("data-type")
+            const game = button.getAttribute("data-game")
+            if(type === "ranked"){
+                // what is type coercion?
+                joinRankedQueue(game);
+            }
+            else{
+                joinCasualQueue(game);
+            }
+            const parent = button.closest('.quickjoin-card');
+            // important
+
+            const display = parent.querySelector('.display');
+            const container = parent.querySelector('.stopwatchContainer');
+            const cancelButton = parent.querySelector('.cancel-btn')
+
+            let startTime = Date.now();
+
+            container.style.display = 'flex';
+            clearInterval(interval);
+
+            // this is all just calculation and formatting
+            interval = setInterval(() => {
+                let elapsed = Date.now() - startTime;
+
+                let seconds = Math.floor((elapsed / 1000) % 60);
+                let minutes = Math.floor((elapsed / (1000 * 60)) % 60);
+                let hours = Math.floor((elapsed / (1000 * 60 * 60)) % 24);
+
+                display.textContent = `${format(hours)}:${format(minutes)}:${format(seconds)}`;
+            }, 1000);
+
+            // cancel button behaviour:
+            // including clearing the interval value, hiding the timer, and re-enabling buttons
+            cancelButton.addEventListener('click', () =>{
+                clearInterval(interval);
+                container.style.display = 'none';
+                allButtons.forEach(btn => btn.disabled = false);
+
+                if(typeof javaApp !== "undefined"){
+                    javaApp.log(`LEAVE_QUEUE: ${game}`)
+                }
+            }, {once:true}); // supposed to prevent stacking listeners
+
+        })
+    })
+
+    function joinRankedQueue(game){
+        console.log(`Joining Ranked queue for ${game}`);
+
+        if(typeof javaApp !== "undefined"){
+            javaApp.log(`JOIN_RANKED: ${game}`);
+        }
+    }
+    function joinCasualQueue(game){
+        console.log(`Joining Casual queue for ${game}`);
+
+        if(typeof javaApp !== "undefined"){
+            javaApp.log(`JOIN_CASUAL: ${game}`);
+        }
+    }
+    function onFilterChanged(){
+        const filters = {
+            game: document.getElementById('gameMode').value
+        };
+        if(typeof javaApp !== 'undefined'){
+            javaApp.log('Filter changed: ' + JSON.stringify(filters))
+        }
+    }
+    function sendAction(action){
+        if (typeof javaApp !== 'undefined'){
+            javaApp.handleNavigation(action);
+        }
+        else{console.log("Not in a Java environment.")}
+    }
+
+</script>
+</body>
+</html>

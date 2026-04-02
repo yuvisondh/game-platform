@@ -17,6 +17,16 @@
   </properties>
 
   <dependencies>
+<!--    <dependency>-->
+<!--      <groupId>org.openjfx</groupId>-->
+<!--      <artifactId>javafx-controls</artifactId>-->
+<!--      <version>${javafx.version}</version>-->
+<!--    </dependency>-->
+<!--    <dependency>-->
+<!--      <groupId>org.openjfx</groupId>-->
+<!--      <artifactId>javafx-fxml</artifactId>-->
+<!--      <version>${javafx.version}</version>-->
+<!--    </dependency>-->
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-controls</artifactId>
@@ -62,6 +72,13 @@
       <artifactId>javafx-web</artifactId>
       <version>${javafx.version}</version>
     </dependency>
+
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-web</artifactId>
+      <version>25.0.2</version>
+    </dependency>
+
   </dependencies>
 
   <build>
@@ -81,6 +98,11 @@
         <version>0.0.8</version>
         <configuration>
           <mainClass>ca.ucalgary.seng300.MainApp</mainClass>
+          <options>
+            <option>--enable-native-access=javafx.graphics</option>
+            <option>--enable-native-access=javafx.web</option>
+            <!-- Add other modules if needed, e.g., -enable-native-access=javafx.media, javafx.web -->
+          </options>
         </configuration>
       </plugin>
     </plugins>

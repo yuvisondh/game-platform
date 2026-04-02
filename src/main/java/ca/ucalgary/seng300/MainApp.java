@@ -5,6 +5,8 @@ import javafx.scene.Scene;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import javafx.stage.Stage;
+import netscape.javascript.JSObject;
+
 
 public class MainApp extends Application {
     boolean loggedIn = false; // TODO: actually calls validation to get token
