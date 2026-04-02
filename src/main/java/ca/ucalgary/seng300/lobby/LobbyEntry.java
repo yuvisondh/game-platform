@@ -10,7 +10,7 @@ public class LobbyEntry {
     // private Player host;
     private int capacity;
     // private LobbyState state;
-    private int readyPlayers;
+    //private int readyPlayers;
 
 
 
@@ -19,6 +19,7 @@ public class LobbyEntry {
         this.game = game;
         this.capacity = capacity;
         this.joinCode = joinCode;
+        //this.readyPlayers = readyPlayers;
     }
 
     public String getID(){
@@ -37,8 +38,8 @@ public class LobbyEntry {
     public int getCapacity(){
         return capacity;
     }
-    public int getReadyPlayers() {
-        return readyPlayers;
-    }
+//    public int getReadyPlayers() {
+//        return readyPlayers;
+//    }
 }
 

@@ -10,10 +10,13 @@
 </head>
 <body>
 <div class="lobby-container">
-    <h1>Game Library</h1>
+
+    <div class = "top-bar">
+        <button id="dashboard-btn" onclick="sendAction('DASHBOARD')">To dashboard</button>
+    </div>
+
+
     <div class="quickjoin-section">
-
-
         <div class="quickjoin-card">
             <h1 class="quickjoin-header">Connect Four</h1>
             <button class="queue-btn" data-type = "casual" data-game = "CONNECTFOUR">Join Casual Match</button>
@@ -52,7 +55,14 @@
         </div>
 
     </div>
-
+    <div class="filter-group">
+        <label for="gameMode">Game Type:</label>
+        <select id="gameMode" onchange="onFilterChanged()">
+            <option>--</option>
+            <option>TicTacToe</option>
+            <option>ConnectFour</option>
+        </select>
+    </div>
 
     <div class="public-lobbies">
         <h1 class = "lobby-title">Open Public Lobbies</h1>
@@ -100,8 +110,9 @@
 
                 // console.log(`Joining lobby ${lobbyID}`);
                 alert(`Joining lobby ${lobbyID}`);
-                javaApp.log(`test ${lobbyID}`);
-
+                if(typeof javaApp !== "undefined"){
+                    javaApp.log (`joining Lobby: ${lobbyID}`)
+                }
             });
         })
     }
@@ -183,7 +194,20 @@
             javaApp.log(`JOIN_CASUAL: ${game}`);
         }
     }
-
+    function onFilterChanged(){
+        const filters = {
+            game: document.getElementById('gameMode').value
+        };
+        if(typeof javaApp !== 'undefined'){
+            javaApp.log('Filter changed: ' + JSON.stringify(filters))
+        }
+    }
+    function sendAction(action){
+        if (typeof javaApp !== 'undefined'){
+            javaApp.handleNavigation(action);
+        }
+        else{console.log("Not in a Java environment.")}
+    }
 
 </script>
 </body>

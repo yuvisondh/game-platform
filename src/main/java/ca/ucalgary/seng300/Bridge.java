@@ -121,8 +121,8 @@ public class Bridge {
                 case "RETURNPRIVATE":
                     navigateTo("lobbyPrivate.html");
                     break;
-                case "RANKED":
-                    navigateTo("lobbyRanked.html");
+                case "DASHBOARD":
+                    navigateTo("dashboard.html");
                     break;
                 default:
                     navigateTo("dashboard.html");
