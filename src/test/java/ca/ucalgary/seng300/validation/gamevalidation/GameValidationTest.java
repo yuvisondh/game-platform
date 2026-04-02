@@ -316,6 +316,7 @@ class GameValidationTest {
     /**
      * WIN CHECKS AND CONDITIONS
      * Tests that check for: Either player winning in both games
+     * 4 tests each for each game that look for vertical, horizontal, left/right diagonal wins
      */
     // Test that checks for a straight, vertical win in column 1 for player 1 (X)
     @Test
