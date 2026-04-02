@@ -6,15 +6,14 @@ import ca.ucalgary.seng300.game.GameService;
 import ca.ucalgary.seng300.game.QuitResult;
 import ca.ucalgary.seng300.game.MoveResult;
 
-public class GameBridge implements BridgeBase {
-    private final WebEngine engine;
-    private final GameService gameService;
+public class GameBridge extends BridgeBase {
 
+    private final GameService gameService;
     private int gameId;
     private String localPlayerId;
 
     public GameBridge(WebEngine engine, GameService gameService) {
-        this.engine = engine;
+        super(engine);
         this.gameService = gameService;
     }
 
@@ -98,7 +97,6 @@ public class GameBridge implements BridgeBase {
      * BILAL PUT TIC TAC MAKE MOVE FUNCTION HERE!!!
      */
 
-
     /**
      * Called by JavaScript when the local player quits an active game.
      */
@@ -155,22 +153,10 @@ public class GameBridge implements BridgeBase {
         if (value == null) {
             return "null";
         }
-
         return "'" + value
                 .replace("\\", "\\\\")
                 .replace("'", "\\'")
                 .replace("\n", "\\n")
                 .replace("\r", "") + "'";
-    }
-    @Override
-    public void navigateTo(String page) {
-        String url = getClass().getResource(
-                "/ca/ucalgary/seng300/views/" + page
-        ).toExternalForm();
-        Platform.runLater(() -> engine.load(url));
-    }
-    @Override
-    public void log(String message) {
-        System.out.println("[JS]: " + message);
     }
 }
