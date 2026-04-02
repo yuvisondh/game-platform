@@ -8,13 +8,10 @@ import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
 import netscape.javascript.JSObject;
 
-import java.util.List;
-
-public class lobbyBridge implements BridgeBase {
-    private final WebEngine engine;
+public class lobbyBridge extends BridgeBase {
 
     public lobbyBridge(WebEngine engine) {
-        this.engine = engine;
+        super(engine);
     }
 
     public void attachBridge() {
@@ -34,22 +31,12 @@ public class lobbyBridge implements BridgeBase {
     public void onCreateAccount(String username, String password, String confirmPassword) {
         System.out.println("Create Account clicked: " + username);
         navigateTo("dashboard.html");
-
     }
 
-    // Called from JavaScript
-    public void navigateTo(String page) {
-        String url = getClass().getResource("/ca/ucalgary/seng300/views/" + page).toExternalForm();
-        Platform.runLater(() -> engine.load(url));
-    }
-
-    public void setUsername(String username){
-        //call function from platform core to get username
-        engine.executeScript("updateDashboardUI('" + username + "')");    }
-
-    // Called from JavaScript
-    public void log(String message) {
-        System.out.println("[JS]: " + message);
+    public void setUsername(String username)
+    //call function from platform core to get username
+    {
+        engine.executeScript("updateDashboardUI('" + username + "')");
     }
 
     public void handleNavigation(String action) {
@@ -87,6 +74,7 @@ public class lobbyBridge implements BridgeBase {
                     break;
                 case "BACK":
                     navigateTo("lobby.html");
+                    break;
                 default:
                     System.out.println("Unknown action: " + action);
             }
@@ -96,6 +84,4 @@ public class lobbyBridge implements BridgeBase {
     public void sendUsernames(String u1, String u2) {
         engine.executeScript("startGame('" + u1 + "', '" + u2 + "')");
     }
-
 }
-
