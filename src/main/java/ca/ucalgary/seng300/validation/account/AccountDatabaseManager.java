@@ -9,6 +9,13 @@ import ca.ucalgary.seng300.validation.account.stubs.*;
 import java.util.UUID;
 
 public class AccountDatabaseManager {
+    /**
+     * Creates an account using the given name and password.
+     * Fails if username or password has invalid format or if username is taken
+     * @param username A unique 3-20 character string
+     * @param password A 8-64 character string with at least one letter and one digit
+     * @return The results of the account creation process. If it fails, this will detail why.
+     */
     public AccountCreationResult createAccount(String username, String password) {
         ValidationResult vr = AccountValidation.validateRegistration(username, password);
         if (!vr.isValid) {
@@ -31,6 +38,13 @@ public class AccountDatabaseManager {
 
     }
 
+    /**
+     * Takes in the current username and password of a user and a new username. Changes the username to the new username
+     * @param username Current username of the user
+     * @param password Current password of the user (must be correct)
+     * @param newUsername New username (A unique 3-20 character string)
+     * @return The results of the account editing process. If it fails, this will detail why.
+     */
     public OperationResult updateUsername(String username, String password, String newUsername) {
         ValidationResult vr = AccountValidation.validateProfileEditUsername(username, password, newUsername);
         if (!vr.isValid) {
@@ -48,8 +62,15 @@ public class AccountDatabaseManager {
         return OperationResult.success();
     }
 
-    public OperationResult updatePassword(String username, String oldPassword, String newPassword) {
-        ValidationResult vr = AccountValidation.validateProfileEditPassword(username, oldPassword, newPassword);
+    /**
+     * Takes in the current username and password of a user and a new password. Changes the password to the new password
+     * @param username Current username of the user
+     * @param password Current password of the user (must be correct)
+     * @param newPassword New password (8-64 character string with at least one letter and one digit)
+     * @return The results of the account editing process. If it fails, this will detail why.
+     */
+    public OperationResult updatePassword(String username, String password, String newPassword) {
+        ValidationResult vr = AccountValidation.validateProfileEditPassword(username, password, newPassword);
         if (!vr.isValid) {
             return OperationResult.failure(vr.message, vr.errorCode);
         }
