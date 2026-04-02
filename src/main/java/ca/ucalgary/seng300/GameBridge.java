@@ -6,7 +6,7 @@ import ca.ucalgary.seng300.game.GameService;
 import ca.ucalgary.seng300.game.QuitResult;
 import ca.ucalgary.seng300.game.MoveResult;
 
-public class GameBridge {
+public class GameBridge implements BridgeBase {
     private final WebEngine engine;
     private final GameService gameService;
 
@@ -161,5 +161,16 @@ public class GameBridge {
                 .replace("'", "\\'")
                 .replace("\n", "\\n")
                 .replace("\r", "") + "'";
+    }
+    @Override
+    public void navigateTo(String page) {
+        String url = getClass().getResource(
+                "/ca/ucalgary/seng300/views/" + page
+        ).toExternalForm();
+        Platform.runLater(() -> engine.load(url));
+    }
+    @Override
+    public void log(String message) {
+        System.out.println("[JS]: " + message);
     }
 }
