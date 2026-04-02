@@ -450,7 +450,35 @@ class GameValidationTest {
 
     }
 
+    /**
+     * DRAW CHECKS AND CONDITIONS
+     * Tests that check for: A full board with no winners, resulting in a draw
+     */
+    // Test that checks for a draw result in a full board with no winners.
+    @Test
+    void validateDraw_ticTacToe_fullBoard1() {
+        GamePiece[][] board = emptyBoard(3, 3);
+        GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
+        // 5 total moves for player 1 (X)
+        board[0][0] = GamePiece.X;
+        board[0][1] = GamePiece.X;
+        board[1][2] = GamePiece.X;
+        board[2][0] = GamePiece.X;
+        board[2][2] = GamePiece.X;
+        // 4 total moves for player 2 (O)
+        board[0][2] = GamePiece.O;
+        board[1][0] = GamePiece.O;
+        board[1][1] = GamePiece.O;
+        board[2][1] = GamePiece.O;
 
+        WinValidationResult result = gameValidation.validateWin(testState, ticTacToePlayers());
+
+        assertFalse(result.hasWinner());
+        assertEquals(-1, result.getWinnerID());
+
+
+
+    }
 
 
 
