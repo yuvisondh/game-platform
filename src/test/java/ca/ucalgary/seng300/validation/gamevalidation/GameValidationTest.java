@@ -3,6 +3,7 @@ package ca.ucalgary.seng300.validation.gamevalidation;
 import ca.ucalgary.seng300.validation.gamevalidation.enums.GamePiece;
 import ca.ucalgary.seng300.validation.gamevalidation.enums.GameType;
 import ca.ucalgary.seng300.validation.gamevalidation.results.MoveValidationResult;
+import ca.ucalgary.seng300.validation.gamevalidation.results.WinValidationResult;
 import ca.ucalgary.seng300.validation.gamevalidation.stubs.GameMove;
 import ca.ucalgary.seng300.validation.gamevalidation.stubs.GameState;
 import ca.ucalgary.seng300.validation.gamevalidation.stubs.GridSpace;
@@ -313,10 +314,24 @@ class GameValidationTest {
     }
 
     /**
-     * TODO: VALIDATION TESTS FOR CHECKING WINNER(S)
+     * WIN/DRAW CHECKS AND CONDITION VALIDATIONS
+     * Tests that check for: Either player winning in both games, or drawing via a full board and no winners
      */
+    // Test that checks for a straight, vertical win in column 1 for player 1 (X)
     @Test
-    void checkWinnerPlaceHolder() {}
+    void validateWin_ticTacToe_verticalX() {
+        GamePiece[][] board = emptyBoard(3, 3);
+        GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
+        board[0][0] = GamePiece.X;
+        board[1][0] = GamePiece.X;
+        board[2][0] = GamePiece.X;
+
+        WinValidationResult result = gameValidation.validateWin(testState, ticTacToePlayers());
+
+        assertTrue(result.hasWinner());
+        assertEquals(1, result.getWinnerID());
+
+    }
     // going to do this in the morning :thumbs_up: -S
 
 
