@@ -600,6 +600,19 @@ class GameValidationTest {
 
     // Test that checks for an incomplete win for player 1 (RED) in connect 4
     @Test
+    void emptyBoard_connectFour() {
+        GamePiece[][] board = emptyBoard(6, 7);
+        GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
+
+        WinValidationResult result = gameValidation.validateWin(testState, connect4Players());
+
+        assertFalse(result.hasWinner());
+        assertEquals(-1, result.getWinnerID());
+
+    }
+
+    // Test that checks for an incomplete win for player 1 (RED) in connect 4
+    @Test
     void partialGame_connectFour1() {
         GamePiece[][] board = emptyBoard(6, 7);
         GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), board);
