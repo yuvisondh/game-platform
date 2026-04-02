@@ -318,7 +318,7 @@ class GameValidationTest {
      * Tests that check for: Either player winning in both games
      * 4 tests each for each game that look for vertical, horizontal, left/right diagonal wins
      */
-    // Test that checks for a straight, vertical win in column 1 for player 1 (X)
+    // Test that checks for a straight, vertical win in column 1 for player 1 (X) in tic-tac-toe
     @Test
     void validateWin_ticTacToe_verticalX() {
         GamePiece[][] board = emptyBoard(3, 3);
@@ -334,7 +334,7 @@ class GameValidationTest {
 
     }
 
-    // Test that checks for a straight, vertical win in row 1 for player 1 (X)
+    // Test that checks for a straight, vertical win in row 1 for player 1 (X) in tic-tac-toe
     @Test
     void validateWin_ticTacToe_horizontalX() {
         GamePiece[][] board = emptyBoard(3, 3);
@@ -350,7 +350,7 @@ class GameValidationTest {
 
     }
 
-    // Test that checks for a right diagonal win for player 1 (X)
+    // Test that checks for a right diagonal win for player 1 (X) in tic-tac-toe
     @Test
     void validateWin_ticTacToe_rightDiagonalX() {
         GamePiece[][] board = emptyBoard(3, 3);
@@ -366,7 +366,7 @@ class GameValidationTest {
 
     }
 
-    // Test that checks for a left diagonal win for player 1 (X)
+    // Test that checks for a left diagonal win for player 1 (X) in tic-tac-toe
     @Test
     void validateWin_ticTacToe_leftDiagonalX() {
         GamePiece[][] board = emptyBoard(3, 3);
@@ -382,7 +382,7 @@ class GameValidationTest {
 
     }
 
-    // Test that checks for a straight vertical win in column 1 for player 1 (RED)
+    // Test that checks for a straight vertical win in column 1 for player 1 (RED) in connect 4
     @Test
     void validateWin_connect4_verticalRed() {
         GamePiece[][] board = emptyBoard(6, 7);
@@ -399,7 +399,7 @@ class GameValidationTest {
 
     }
 
-    // Test that checks for a straight vertical win in column 1 for player 1 (RED)
+    // Test that checks for a straight vertical win in column 1 for player 1 (RED) in connect 4
     @Test
     void validateWin_connect4_horizontalRed() {
         GamePiece[][] board = emptyBoard(6, 7);
@@ -416,7 +416,7 @@ class GameValidationTest {
 
     }
 
-    // Test that checks for a right diagonal win for player 1 (RED). Will defy gravity for the sake of testing
+    // Test that checks for a right diagonal win for player 1 (RED) in connect 4. Will defy gravity for the sake of testing
     @Test
     void validateWin_connect4_rightDiagonalRed() {
         GamePiece[][] board = emptyBoard(6, 7);
@@ -433,7 +433,7 @@ class GameValidationTest {
 
     }
 
-    // Test that checks for a left diagonal win for player 1 (RED). Will defy gravity for the sake of testing
+    // Test that checks for a left diagonal win for player 1 (RED) in connect 4. Will defy gravity for the sake of testing
     @Test
     void validateWin_connect4_leftDiagonalRed() {
         GamePiece[][] board = emptyBoard(6, 7);
@@ -480,8 +480,6 @@ class GameValidationTest {
 
         assertFalse(result.hasWinner());
         assertEquals(-1, result.getWinnerID());
-
-
 
     }
 
@@ -551,9 +549,43 @@ class GameValidationTest {
         assertFalse(result.hasWinner());
         assertEquals(-1, result.getWinnerID());
 
+    }
 
+    /**
+     * INCOMPLETE WIN CHECKS AND CONDITIONS
+     * Tests that check for: Either a game in progress/no winner yet
+     */
+    // Test that checks for an incomplete win for player 1 (X) in tic-tac-toe
+    @Test
+    void partialGame_ticTacToe1() {
+        GamePiece[][] board = emptyBoard(3, 3);
+        GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
+        board[0][2] = GamePiece.X;
+        board[1][1] = GamePiece.X;
+        board[2][1] = GamePiece.X;
+
+        WinValidationResult result = gameValidation.validateWin(testState, ticTacToePlayers());
+
+        assertFalse(result.hasWinner());
+        assertEquals(-1, result.getWinnerID());
 
     }
+
+    // Test that checks for an incomplete win for player 1 (X) in tic-tac-toe
+    @Test
+    void partialGame_ticTacToe2() {
+        GamePiece[][] board = emptyBoard(3, 3);
+        GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
+        board[0][2] = GamePiece.X;
+        board[2][1] = GamePiece.X;
+
+        WinValidationResult result = gameValidation.validateWin(testState, ticTacToePlayers());
+
+        assertFalse(result.hasWinner());
+        assertEquals(-1, result.getWinnerID());
+
+    }
+
 
 
 
