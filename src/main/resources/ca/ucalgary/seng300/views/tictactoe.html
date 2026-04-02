@@ -121,10 +121,22 @@
                 JSON.stringify(moveData.playerIds),
                 moveData.currentTurnId
             );
+            javaApp.receiveMove(
+                moveData.gameType,
+                moveData.gameState,
+                moveData.row,
+                moveData.column,
+                JSON.stringify(moveData.playerIds),
+                moveData.currentTurnId
+            )
         } else {
             // Fallback for browser testing without Java
             applyMove(index);
         }
+    }
+
+    function sendMove() {
+
     }
 
     // Called by Java after validation passes
@@ -151,6 +163,7 @@
         } else {
             checkWinLocal();
         }
+        // TODO: send move to Platform Core
 
         currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
         updateActiveCard();

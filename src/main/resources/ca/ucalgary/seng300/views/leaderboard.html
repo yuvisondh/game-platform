@@ -51,6 +51,14 @@
             <option>APAC</option>
         </select>
     </div>
+
+    <div class="filter-group">
+        <label for="gameType">Game Type:</label>
+        <select id="gameType" onchange="onFilterChanged()">
+            <option>Tic Tac Toe</option>
+            <option>Connect 4</option>
+        </select>
+    </div>
 </div>
 
 <div class="page-layout">
@@ -183,7 +191,8 @@
         const filters = {
             timePeriod: document.getElementById('timePeriod').value,
             gameMode: document.getElementById('gameMode').value,
-            region: document.getElementById('region').value
+            region: document.getElementById('region').value,
+            gameType: document.getElementById('gameType').value
         };
 
         if (typeof javaApp !== 'undefined') {

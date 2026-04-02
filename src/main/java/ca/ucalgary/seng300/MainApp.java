@@ -7,7 +7,7 @@ import javafx.scene.web.WebView;
 import javafx.stage.Stage;
 
 public class MainApp extends Application {
-    boolean loggedIn = false;
+    boolean loggedIn = false; // TODO: actually calls validation to get token
 
     @Override
     public void start(Stage stage) {
@@ -17,8 +17,13 @@ public class MainApp extends Application {
         // Load HTML file from resources
         String url;
         try {
-            url = getClass().getResource("/ca/ucalgary/seng300/views/leaderboard.html").toExternalForm();
-            engine.load(url);
+            if (!loggedIn) {
+                url = getClass().getResource("/ca/ucalgary/seng300/views/login-signup.html").toExternalForm();
+                engine.load(url);
+            } else {
+                url = getClass().getResource("/ca/ucalgary/seng300/views/dashboard.html").toExternalForm();
+                engine.load(url);
+            }
         } catch (Exception e) {
             url = getClass().getResource("/ca/ucalgary/seng300/views/404.html").toExternalForm();
             engine.load(url);
@@ -27,7 +32,8 @@ public class MainApp extends Application {
         }
 
         Bridge bridge = new Bridge(engine);
-        PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine);
+        bridge.attachBridge();
+        bridge.renderLoginUI();
 
         // Inject Java bridge once the page finishes loading
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {

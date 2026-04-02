@@ -5,7 +5,11 @@ import ca.ucalgary.seng300.leaderboard.LeaderboardStubData;
 import ca.ucalgary.seng300.leaderboard.SeasonProgress;
 import ca.ucalgary.seng300.leaderboard.UserStats;
 import javafx.application.Platform;
+import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
+import netscape.javascript.JSObject;
+
+import java.util.List;
 
 import java.util.List;
 
@@ -16,14 +20,30 @@ public class Bridge {
         this.engine = engine;
     }
 
+ // expose bridge to JS
+    public void attachBridge() {
+        engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+            if (newState == Worker.State.SUCCEEDED) {
+                JSObject window = (JSObject) engine.executeScript("window");
+                window.setMember("bridge", this);
+            }
+        });
+    }
+
     // Called from JavaScript
     public void navigateTo(String page) {
-        String url = getClass().getResource("/ca/ucalgary/seng300/views/" + page).toExternalForm();
+        var resource = getClass().getResource("/ca/ucalgary/seng300/views/" + page);
+
+        if (resource == null) {
+            System.out.println("Could not find page: " + page);
+            return;
+        }
+
+        String url = resource.toExternalForm();
         Platform.runLater(() -> engine.load(url));
     }
 
     public void setUsername(String username){
-        // call function from platform core to get username
         engine.executeScript("updateDashboardUI('" + username + "')");
     }
 
@@ -36,7 +56,7 @@ public class Bridge {
         Platform.runLater(() -> {
             switch (action) {
                 case "PROFILE":
-                    navigateTo("profile.html");
+                    navigateTo("view-profile.html");
                     break;
                 case "LOBBY":
                     navigateTo("lobby.html");
@@ -47,12 +67,28 @@ public class Bridge {
                 case "LOGOUT":
                     navigateTo("login-signup.html");
                     break;
+                case "WAITINGROOM":
+                    navigateTo("waitingRoom.html");
+                    break;
+                case "CANCEL":
+                    navigateTo("lobbyCreateMatch.html");
+                    break;
+                case "RETURNPRIVATE":
+                    navigateTo("lobbyPrivate.html");
+                    break;
+                case "TICTACTOE":
+                    navigateTo("tictactoe.html");
+                    break;
+                case "CONNECT4":
+                    navigateTo("connect4.html");
+                    break;
                 default:
+                    navigateTo("dashboard.html");
+                    engine.executeScript("window.alert('The page you want to go to doesnt exist')");
                     System.out.println("Unknown action: " + action);
             }
         });
     }
-
 
     public void sendUsernames(String u1, String u2) {
         engine.executeScript("startGame('" + u1 + "', '" + u2 + "')");
@@ -64,11 +100,17 @@ public class Bridge {
         engine.executeScript("applyMove(" + (row * 3 + column) + ")");
     }
 
+    public void receiveMove(String gameType, String gameState,
+                            int row, int column,
+                            String playerIds, String currentTurnId) {
+        // TODO: Send move to platform core
+    }
+
     public void validateWinState(String gameType, String gameState) {
         // TODO: hook real win validation here
     }
 
-    // Leaderboard methods
+    // ---------------- Leaderboard ----------------
 
     public void sendLeaderboardData() {
         List<LeaderboardEntry> entries = LeaderboardStubData.getLeaderboardEntries();
@@ -162,5 +204,27 @@ public class Bridge {
         return value
                 .replace("\\", "\\\\")
                 .replace("\"", "\\\"");
+    }
+
+
+    public void renderLoginUI() {
+        navigateTo("login-signup.html");
+    }
+
+    public void renderManageProfileUI() {
+        navigateTo("ManageProfile.html");
+    }
+
+    public void onLogin(String username, String password) {
+        System.out.println("Login clicked: " + username);
+    }
+
+    public void onCreateAccount(String username, String password, String confirmPassword) {
+        System.out.println("Create Account clicked: " + username);
+    }
+
+    public void onSaveProfile(String username, String email,
+                              String currentPassword, String newPassword, String confirmPassword) {
+        System.out.println("Save Profile clicked: " + username);
     }
 }
