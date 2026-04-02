@@ -27,16 +27,6 @@ public class AccountValidation {
     private static final Pattern PASSWORD_PATTERN = Pattern.compile("^(?=.*[A-Za-z])(?=.*\\d).{8,64}$");
 
 
-    private CredentialsStoreStub credentialsStore;
-    private TokenManager tokenStore;
-
-
-    public AccountValidation(CredentialsStoreStub credentialsStore, TokenManager tokenStore) {
-        this.credentialsStore = credentialsStore;
-        this.tokenStore = tokenStore;
-    }
-
-
     /**
      * Validates login attempt. On success: creates session token, stores it and returns it with the userProfile.
      *  and On failure: returns an appropriate error code.
