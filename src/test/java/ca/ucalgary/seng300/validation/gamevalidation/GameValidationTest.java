@@ -105,6 +105,44 @@ class GameValidationTest {
 
     }
 
+    // CHECK NULL GAME STATE FOR CONNECT 4
+    @Test
+    void checkNullState_gameState_connect4() {
+        GameMove testMove = new GameMove(1, new GridSpace(5, 1), new GridSpace(-1, -1), GamePiece.RED);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, null, 1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
+        assertEquals("Missing game data", result.getMessage());
+    }
+
+    // CHECK NULL PLAYER MOVE FOR CONNECT 4
+    @Test
+    void checkNullState_move_connect4() {
+        GamePiece[][] emptyBoard = emptyBoard(6, 7);
+        GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), emptyBoard);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 1, null);
+
+        assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
+        assertEquals("Missing game data", result.getMessage());
+    }
+
+    // CHECK NULL GAME BOARD FOR CONNECT 4
+    @Test
+    void checkNullState_board_connect4() {
+        GameState testState = newGameState(GameType.CONNECT_4, new int[]{1, 2}, connect4Players(), null);
+        GameMove testMove = new GameMove(1, new GridSpace(5, 1), new GridSpace(-1, -1), GamePiece.RED);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.CONNECT_4, testState, 1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
+        assertEquals("Missing game data", result.getMessage());
+    }
+
 
     /**
      * MOVE VALIDATION TESTS FOR TIC-TAC-TOE GAMES
