@@ -1,4 +1,4 @@
-package ca.ucalgary.seng300.*;
+package ca.ucalgary.seng300;
 
 import ca.ucalgary.seng300.leaderboard.LeaderboardEntry;
 import ca.ucalgary.seng300.leaderboard.SeasonProgress;

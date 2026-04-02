@@ -1,4 +1,4 @@
-package ca.ucalgary.seng300.*;
+package ca.ucalgary.seng300;
 
 import javafx.scene.web.WebEngine;
 import org.junit.jupiter.api.BeforeEach;

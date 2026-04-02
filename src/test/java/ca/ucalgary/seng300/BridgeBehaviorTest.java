@@ -1,9 +1,9 @@
-package ca.ucalgary.seng300.*;
+package ca.ucalgary.seng300;
 
 import javafx.scene.web.WebEngine;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
+import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.*;
 
 class BridgeBehaviorTest {
