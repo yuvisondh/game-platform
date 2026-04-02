@@ -1,84 +1,139 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
 body {
-    background-color: #1a1a2e;
-    color: white;
-    font-family: Arial, sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.quickjoin-section {
-    display: flex;
-    gap: 20px;
-}
-.quickjoin-card{
-
-    background-color:#2e335e;
-    border-radius:12px;
-    padding:30px 40px 30px 30px;
-    text-align: center;
-    min-width: 400px;
-    min-height: 200px;
-}
-.quickjoin-header{
-    font-size: 26px;
-}
-.public-lobbies {
-    background-color: #16213e;
-    border-radius: 12px;
-    padding: 30px 40px;
-    text-align: center;
-    min-width: 900px;
-    min-height:200px;
-    overflow-y:auto;
-    border: 1px solid #CCC;
-}
-.lobby-container {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #b0b8c8 0%, #8a9ab0 50%, #c0c8d8 100%);
+    height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 30px;
+    justify-content: center;
+    overflow: hidden;
+}
 
+h1 {
+    position: absolute;
+    top: 24px;
+    left: 28px;
+    color: #1a1a2e;
+    font-size: 22px;
+    font-weight: 700;
 }
-.lobby{
-    text-align:left;
-}
-.lobby-table{
 
-    background:#262e5c;
-    min-width:700px;
-    min-height:100px;
-    border-radius:6px;
-}
-.lobby-row{
-
-}
-.btn {
-    padding: 15px 35px;
-    border: none;
-    border-radius: 8px;
-    font-size: 16px;
-    cursor: pointer;
-    font-weight: bold;
-    background-color:#4343e0;
-    color: white
-}
-.public-btn{
-    font-size:16px;
-    font-weight: bold;
-    border-radius: 8px;
-    padding:6px 12px;
-    background-color:#4343e0;
+/* Win banner */
+#win-banner {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    background: #2e2e3e;
     color: white;
-    border: none;
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    display: none;
+    align-items: center;
+    gap: 8px;
+}
+#win-banner .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #f0c040;
+}
 
-    cursor:pointer;
+/* Layout */
+.game-layout {
+    display: flex;
+    align-items: center;
+    gap: 32px;
 }
-.btn:hover {
-    opacity: 0.85;
+
+/* Player cards */
+.player-card {
+    background: #2e3548cc;
+    border-radius: 16px;
+    padding: 18px 22px;
+    width: 220px;
+    color: white;
+    border: 2px solid transparent;
 }
+.player-card.active { border-color: #5b8dee; }
+
+.card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+.card-left { display: flex; align-items: center; gap: 12px; }
+
+.avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+}
+.avatar.x-avatar { background: #5b4fcf; }
+.avatar.o-avatar { background: #4a3fc0; }
+
+.player-name { font-weight: 700; font-size: 16px; }
+.player-elo { color: #aab; font-size: 12px; margin-top: 2px; }
+.timer { color: #aab; font-size: 13px; }
+
+.moves-played {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: #ccd;
+}
+.moves-played .x-icon { color: #5b8dee; font-weight: 700; font-size: 16px; }
+.moves-played .o-icon { color: #e05a5a; font-weight: 700; font-size: 16px; }
+
+/* Board */
+.board-wrap {
+    background: #3a4259cc;
+    border-radius: 20px;
+    padding: 16px;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 110px);
+    grid-template-rows: repeat(3, 110px);
+    gap: 8px;
+}
+
+.cell {
+    background: #2e3548;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-size: 52px;
+    font-weight: 900;
+}
+.cell:hover:not(.taken) { background: #3a4565; }
+.cell.taken { cursor: default; }
+.cell.x { color: #5b8dee; }
+.cell.o { color: #e05a5a; }
+.cell.winning { background: #3a5040; }
+
+/* Buttons */
+.buttons {
+    display: flex; gap: 14px;
+    margin-top: 20px;
+    justify-content: center;
+}
+
+button {
+    padding: 12px 28px;
+    border-radius: 12px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+button:hover { opacity: 0.85; }
+
+#new-game-btn { background: #4a5a80; color: #8ab0ee; }
+#offer-draw-btn { background: #3a4259; color: white; }
+#resign-btn { background: #3a2a2a; color: #e07070; }

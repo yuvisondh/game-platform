@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Match Waiting Room</title>
+  <link rel="stylesheet" href="../styles/waitingRoom.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">GAME PLATFORM</div>
+  <div class="player-chip">Player User (Host)</div>
+</header>
+
+<main class="waiting-container">
+  <div class="title-group">
+    <h1 id="game-title">Waiting for Opponent...</h1>
+  </div>
+
+  <div class="match-info" id="private-info" style="display: none;">
+    <label>JOIN CODE</label>
+    <div class="join-code-box">XJ92L</div>
+    <p>Share this code with your friend to join</p>
+  </div>
+
+  <div class="player-list">
+    <div class="player-slot filled">
+      <p>Host</p>
+      <p>Player User</p>
+    </div>
+
+    <div class="player-slot" id="opponent-slot">
+      <p>Searching...</p>
+    </div>
+  </div>
+
+  <div class="action-area">
+    <button class="cancel-trigger" onclick="sendAction('CANCEL')">
+      CANCEL MATCH
+    </button>
+  </div>
+</main>
+
+<script>
+  function sendAction(action) {
+    if (typeof javaLobby !== 'undefined') {
+      javaLobby.handleNavigation(action);
+    } else {
+      console.log("Not in Java environment. Action: " + action);
+    }
+  }
+
+</script>
+
+</body>
+</html>

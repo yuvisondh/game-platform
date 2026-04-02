@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Platform</title>
+    <link rel="stylesheet" href="../styles/login-signup.css">
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <div class="title">Game Platform</div>
+    <div class="subtitle">Join the community</div>
+
+    <div class="card">
+
+        <div class="toggle">
+            <button id="signInTab" class="active" onclick="showPage('signin')">Sign In</button>
+            <button id="createTab" onclick="showPage('create')">Create Account</button>
+        </div>
+
+        <div id="signin" class="form-page active">
+
+            <div class="field-group">
+                <label>Username</label>
+                <input class="input" id="signinUsername" type="text" placeholder="Enter your username">
+            </div>
+
+
+            <div class="field-group">
+                <label>Password</label>
+                <div class="password-container">
+                    <input id="signinPassword" type="password" placeholder="Enter your password">
+                    <img src="../images/eye-closed.png"
+                         id="signinEye"
+                         class="eye-icon"
+                         onclick="togglePassword('signinPassword','signinEye')"
+                         alt="Toggle password visibility">
+                </div>
+            </div>
+            <button class="primary-btn" onclick="signIn()">Sign In</button>
+
+            <div id="signinMessage" class="message"></div>
+
+            <div class="footer">
+                Don't have an account?
+                <a href="#" onclick="showPage('create'); return false;">Create one</a>
+            </div>
+
+        </div>
+
+         <div id="create" class="form-page">
+
+                    <div class="field-group">
+                        <label>Username</label>
+                        <input class="input" id="createUsername" type="text" placeholder="Choose a username">
+                    </div>
+
+                <div class="field-group">
+                    <label>Password</label>
+                    <div class="password-container">
+                        <input id="createPassword" type="password" placeholder="Create a password">
+                        <img src="../images/eye-closed.png"
+                             id="createEye"
+                             class="eye-icon"
+                             onclick="togglePassword('createPassword', 'createEye')"
+                             alt="Toggle password visibility">
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label>Confirm Password</label>
+                    <div class="password-container">
+                        <input id="confirmPassword" type="password" placeholder="Confirm your password">
+                        <img src="../images/eye-closed.png"
+                             id="confirmEye"
+                             class="eye-icon"
+                             onclick="togglePassword('confirmPassword', 'confirmEye')"
+                             alt="Toggle password visibility">
+                    </div>
+                </div>
+
+                <button class="primary-btn" onclick="createAccount()">Create Account</button>
+
+                <div id="createMessage" class="message"></div>
+             <!-- Requirements Box -->
+             <div class="requirements-box">
+                 <div class="req-section">
+                     <span class="req-title">Username</span>
+                     <ul class="req-list">
+                         <li class="req-item" id="req-length">A unique 3–20 character string</li>
+                     </ul>
+                 </div>
+                 <div class="req-divider"></div>
+                 <div class="req-section">
+                     <span class="req-title">Password</span>
+                     <ul class="req-list">
+                         <li class="req-item" id="req-pw-length">8–64 characters</li>
+                         <li class="req-item" id="req-pw-letter">At least one letter</li>
+                         <li class="req-item" id="req-pw-digit">At least one digit</li>
+                     </ul>
+                 </div>
+             </div>
+
+             <div class="footer">
+                 Already have an account?
+                 <a href="#" onclick="showPage('signin'); return false;">Sign in</a>
+             </div>
+        </div>
+
+    </div>
+
+</div>
+<script>
+    /* Live Tick as user types password */
+    document.getElementById('usernameInput').addEventListener('input', function() {
+        const v = this.value;
+        toggle('req-length', v.length >= 3 && v.length <= 20);
+    });
+
+    document.getElementById('passwordInput').addEventListener('input', function() {
+        const v = this.value;
+        toggle('req-pw-length', v.length >= 8 && v.length <= 64);
+        toggle('req-pw-letter', /[a-zA-Z]/.test(v));
+        toggle('req-pw-digit',  /[0-9]/.test(v));
+    });
+
+    function toggle(id, met) {
+        document.getElementById(id).classList.toggle('met', met);
+    }
+    function showPage(page) {
+        const signInPage = document.getElementById('signin');
+        const createPage = document.getElementById('create');
+        const signInTab = document.getElementById('signInTab');
+        const createTab = document.getElementById('createTab');
+
+        if (!signInPage || !createPage || !signInTab || !createTab) {
+            console.error("Page/tab elements not found");
+            return;
+        }
+
+        if (page === 'signin') {
+            signInPage.classList.add('active');
+            createPage.classList.remove('active');
+            signInTab.classList.add('active');
+            createTab.classList.remove('active');
+        } else {
+            createPage.classList.add('active');
+            signInPage.classList.remove('active');
+            createTab.classList.add('active');
+            signInTab.classList.remove('active');
+        }
+    }
+
+    function togglePassword(inputId, eyeId) {
+        const password = document.getElementById(inputId);
+        const eye = document.getElementById(eyeId);
+
+        if (!password || !eye) {
+            console.error("Password input or eye image not found");
+            return;
+        }
+
+        if (password.type === "password") {
+            password.type = "text";
+            eye.src = "../images/eye-open.png";
+        } else {
+            password.type = "password";
+            eye.src = "../images/eye-closed.png";
+        }
+    }
+
+    function showMessage(id, text, type) {
+        const box = document.getElementById(id);
+        if (!box) {
+            console.error("Message box not found:", id);
+            return;
+        }
+
+        box.className = 'message ' + type;
+        box.textContent = text;
+    }
+
+    function signIn() {
+        const usernameEl = document.getElementById('signinUsername');
+        const passwordEl = document.getElementById('signinPassword');
+
+        if (!usernameEl || !passwordEl) {
+            console.error("Sign in fields not found");
+            return;
+        }
+
+        const username = usernameEl.value.trim();
+        const password = passwordEl.value.trim();
+
+        if (username === '' || password === '') {
+            showMessage('signinMessage', 'Please enter both username and password.', 'error');
+            return;
+        }
+
+        if (window.bridge && typeof window.bridge.onLogin === 'function') {
+            window.bridge.onLogin(username, password);
+            showMessage('signinMessage', 'Login request sent.', 'success');
+        } else {
+            showMessage('signinMessage', 'Bridge is not connected.', 'error');
+        }
+    }
+
+    function createAccount() {
+        const usernameEl = document.getElementById('createUsername');
+        const passwordEl = document.getElementById('createPassword');
+        const confirmEl = document.getElementById('confirmPassword');
+
+        if (!usernameEl || !passwordEl || !confirmEl) {
+            console.error("Create account fields not found");
+            return;
+        }
+
+        const username = usernameEl.value.trim();
+        const password = passwordEl.value.trim();
+        const confirmPassword = confirmEl.value.trim();
+
+        if (username === '' || password === '' || confirmPassword === '') {
+            showMessage('createMessage', 'Please fill in all fields.', 'error');
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            showMessage('createMessage', 'Passwords do not match.', 'error');
+            return;
+        }
+
+        if (password.length < 6) {
+            showMessage('createMessage', 'Password must be at least 6 characters.', 'error');
+            return;
+        }
+
+        if (window.bridge && typeof window.bridge.onCreateAccount === 'function') {
+            window.bridge.onCreateAccount(username, password, confirmPassword);
+            showMessage('createMessage', 'Create account request sent.', 'success');
+        } else {
+            showMessage('createMessage', 'Bridge is not connected.', 'error');
+        }
+    }
+</script>
+</body>
+</html>
