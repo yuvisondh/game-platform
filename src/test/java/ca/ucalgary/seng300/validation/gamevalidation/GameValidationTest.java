@@ -365,6 +365,22 @@ class GameValidationTest {
 
     }
 
+    // Test that checks for a left diagonal win for player 1 (X)
+    @Test
+    void validateWin_ticTacToe_leftDiagonalX() {
+        GamePiece[][] board = emptyBoard(3, 3);
+        GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), board);
+        board[0][0] = GamePiece.X;
+        board[1][1] = GamePiece.X;
+        board[2][2] = GamePiece.X;
+
+        WinValidationResult result = gameValidation.validateWin(testState, ticTacToePlayers());
+
+        assertTrue(result.hasWinner());
+        assertEquals(1, result.getWinnerID());
+
+    }
+
 
 
 
