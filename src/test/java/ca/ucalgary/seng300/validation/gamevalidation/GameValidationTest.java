@@ -59,7 +59,7 @@ class GameValidationTest {
 
 
     /**
-     * NULL GAMESTATE AND OTHER CHECKS
+     * NULL GAMESTATE, MOVE, AND BOARD + OTHER CHECKS
      */
     @Test
     void checkNullState_gameState_ticTacToe() {
@@ -77,6 +77,17 @@ class GameValidationTest {
     void checkNullState_move_ticTacToe() {
         GamePiece[][] emptyBoard = emptyBoard(3, 3);
         GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), emptyBoard);
+
+        MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, testState, 1, null);
+
+        assertFalse(result.isValid());
+        assertEquals("Missing game data", result.getMessage());
+
+    }
+
+    @Test
+    void checkNullState_board_ticTacToe() {
+        GameState testState = newGameState(GameType.TIC_TAC_TOE, new int[]{1, 2}, ticTacToePlayers(), null);
 
         MoveValidationResult result = gameValidation.validateMove(GameType.TIC_TAC_TOE, testState, 1, null);
 
