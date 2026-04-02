@@ -1,16 +1,27 @@
 package ca.ucalgary.seng300;
 
-public interface BridgeBase {
+import javafx.application.Platform;
+import javafx.scene.web.WebEngine;
 
-    /**
-     * Navigates the WebView to the given HTML page.
-     * @param page the filename e.g. "dashboard.html"
-     */
-    void navigateTo(String page);
+public abstract class BridgeBase {
 
-    /**
-     * Logs a message from JavaScript to the Java console.
-     * @param message the message to log
-     */
-    void log(String message);
+    protected final WebEngine engine;
+
+    public BridgeBase(WebEngine engine) {
+        this.engine = engine;
+    }
+
+    public void navigateTo(String page) {
+        var resource = getClass().getResource("/ca/ucalgary/seng300/views/" + page);
+        if (resource == null) {
+            System.out.println("Could not find page: " + page);
+            return;
+        }
+        String url = resource.toExternalForm();
+        Platform.runLater(() -> engine.load(url));
+    }
+
+    public void log(String message) {
+        System.out.println("[JS]: " + message);
+    }
 }
