@@ -1,6 +1,7 @@
 package ca.ucalgary.seng300.network.message;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.LeaderboardExport;
@@ -150,7 +151,7 @@ public sealed interface Payload extends Serializable permits
         sealed interface Res extends Leaderboard, Response permits
             Leaderboard.Res.Get, Error
         {
-            record Get(LeaderboardExport entries) implements Res {}
+            record Get(ArrayList<LeaderboardExport> entries) implements Res {}
         }
     }
 

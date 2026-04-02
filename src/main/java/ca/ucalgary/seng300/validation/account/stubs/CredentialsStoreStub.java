@@ -1,6 +1,7 @@
 package ca.ucalgary.seng300.validation.account.stubs;
 
 import ca.ucalgary.seng300.validation.account.AccountValidation;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 
 import java.io.Serializable;
 import java.util.HashMap;
@@ -10,6 +11,15 @@ public class CredentialsStoreStub implements Serializable {
 
     public HashMap<String, UserCredentials> getCredentialsStore() {
         return credentialsStore;
+    }
+
+    public UserCredentials getCredentialsByUserID(UserID userID) {
+        for (UserCredentials creds : credentialsStore.values()) {
+            if (creds.profile.userID.equals(userID)) {
+                return creds;
+            }
+        }
+        return null;
     }
 
     // this returns credentials for the given username or null if not found

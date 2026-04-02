@@ -42,7 +42,7 @@ public class Leaderboard implements Serializable {
      * Retrieves the top N players from the leaderboard based on their ELO
      * ratings.
      *
-     * @param topN The number of top players to retrieve.
+     * @param topN The number of top players to retrieve. (-1 for all players)
      * @return An ArrayList of GameStats representing the top players.
      */
     public ArrayList<LeaderboardExport> getTopPlayers(int topN, GameType gameType) {

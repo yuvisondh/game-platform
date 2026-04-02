@@ -18,6 +18,9 @@ import ca.ucalgary.seng300.logger.Logging;
 import ca.ucalgary.seng300.network.handler.server.AuthHandler;
 import ca.ucalgary.seng300.network.handler.server.ErrorHandler;
 import ca.ucalgary.seng300.network.handler.server.LobbyHandler;
+import ca.ucalgary.seng300.network.handler.server.ProfileHandler;
+import ca.ucalgary.seng300.network.handler.server.GameHandler;
+import ca.ucalgary.seng300.network.handler.server.LeaderboardHandler;
 import ca.ucalgary.seng300.network.message.ServerRouter;
 import ca.ucalgary.seng300.platformcore.LobbyManager;
 import ca.ucalgary.seng300.network.message.Payload.Request;
@@ -52,6 +55,9 @@ public class Server {
         router.register(new AuthHandler(accountDatabase, leaderboardDatabase));
         router.register(new LobbyHandler(lobbyDatabase));
         router.register(new ErrorHandler());
+        router.register(new ProfileHandler(accountDatabase));
+        router.register(new GameHandler());
+        router.register(new LeaderboardHandler(leaderboardDatabase));
     }
 
     public void start() throws Exception {
