@@ -14,6 +14,7 @@ public class Player implements Serializable {
     private PlayerState state;
     private UserID ID;
     private PlayerStats stats;
+    private String lobbyId;
 
     public Player (UserID id)
     {
@@ -29,6 +30,10 @@ public class Player implements Serializable {
 		ID = iD;
 	}
 
+	public String getLobbyId() {
+        return lobbyId;
+    }
+
 	public Player(PlayerStats statsPerGame) {
 	    this.stats = statsPerGame;
     }
@@ -43,6 +48,18 @@ public class Player implements Serializable {
 
     public void playGame(){
         this.state = PlayerState.IN_GAME;
+    }
+
+    public void joinLobby(String lobbyId) {
+        assert state == PlayerState.DASHBOARD : "Player must be on dashboard to join lobby";
+        this.lobbyId = lobbyId;
+        this.state = PlayerState.IN_LOBBY;
+    }
+
+    public void leaveLobby() {
+        assert state == PlayerState.IN_LOBBY : "Player must be in lobby to leave lobby";
+        this.lobbyId = null;
+        this.state = PlayerState.DASHBOARD;
     }
 
     public void readyForMatch() {

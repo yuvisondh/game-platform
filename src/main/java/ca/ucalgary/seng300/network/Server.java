@@ -23,6 +23,7 @@ import ca.ucalgary.seng300.network.handler.server.GameHandler;
 import ca.ucalgary.seng300.network.handler.server.LeaderboardHandler;
 import ca.ucalgary.seng300.network.message.ServerRouter;
 import ca.ucalgary.seng300.platformcore.LobbyManager;
+import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Broadcast;
 import ca.ucalgary.seng300.network.message.Payload.Response;
@@ -148,11 +149,21 @@ public class Server {
                 logger.info("Responding with: " + res);
                 send(out, res);
                 if (req instanceof Broadcast<?>) {
+                    Player player = clientData.getPlayer();
+                    if (player == null) {
+                        logger.info("User is not authenticated before broadcasting");
+                        continue;
+                    }
+                    String lobbyId = player.getLobbyId();
+                    if (lobbyId == null) {
+                        logger.info("User is not in a lobby, cannot broadcast, userID: " + player.getID());
+                        continue;
+                    }
                     logger.info("Detected broadcast request, forwarding to other clients in the lobby...");
 
                     @SuppressWarnings("unchecked")
                     Broadcast<Response> b = (Broadcast<Response>) req;
-                    broadcast(b.lobbyId(), b.toOthersPayload(res), out);
+                    broadcast(lobbyId, b.toOthersPayload(res), out);
                 }
             }
         } catch (EOFException e) {

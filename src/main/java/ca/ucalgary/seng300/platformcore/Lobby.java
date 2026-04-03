@@ -43,6 +43,7 @@ public class Lobby {
     setHost(player);
     players.add(player);
     playerMap.put(player.getID(), player);
+    player.joinLobby(ID);
   }
 
   public LobbyJoinResponse admitPlayer(Player player, String codeInput) {
@@ -58,7 +59,7 @@ public class Lobby {
         }
       }
       //user join attempt valid
-      player.setState(PlayerState.IN_LOBBY);
+      player.joinLobby(ID);
       if (players.isEmpty()) { //player is first in the lobby, set as host
         setHost(player);
       }
@@ -75,7 +76,7 @@ public class Lobby {
 
   public void removePlayer(Player player) {
     if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //only removes player if lobby is not in a game
-      player.setState(PlayerState.DASHBOARD);
+      player.leaveLobby();
       players.remove(player);
       playerMap.remove(player.getID());
     }
@@ -130,7 +131,7 @@ public class Lobby {
   }
 
   public void returnLobby(Player player) {
-    player.setState(PlayerState.IN_LOBBY);
+    player.joinLobby(ID);
   }
 
   public void returnLobby(String playerID) {

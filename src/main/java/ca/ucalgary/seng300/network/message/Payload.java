@@ -9,6 +9,7 @@ import ca.ucalgary.seng300.platformcore.LobbyJoinResponse;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import ca.ucalgary.seng300.validation.account.stubs.UserProfile;
+import ca.ucalgary.seng300.game.GameMove;
 
 /**
  * An interface for all payloads sent between client and server.
@@ -25,7 +26,6 @@ public sealed interface Payload extends Serializable permits
 {
     non-sealed interface Request extends Payload {}
     interface Broadcast<R extends Response> extends Request {
-        String lobbyId();
         Response toOthersPayload(R serverResponse);
     }
     interface Sync extends Response {}
@@ -72,12 +72,7 @@ public sealed interface Payload extends Serializable permits
             record Create(GameType gameType) implements Req {}
             record Join(String lobbyId, GameType gameType, String joinCode) implements Req {}
             record List() implements Req {}
-            record Chat(String lobbyId, String message) implements Req, Broadcast<Res.Chat> {
-                @Override
-                public String lobbyId() {
-                    return lobbyId;
-                }
-
+            record Chat(String message) implements Req, Broadcast<Res.Chat> {
                 @Override
                 public Response toOthersPayload(Res.Chat serverResponse) {
                     return new Res.ChatSync(message);
@@ -105,7 +100,7 @@ public sealed interface Payload extends Serializable permits
         sealed interface Req extends Game, Request permits
             Game.Req.Move
         {
-            record Move(String lobbyId, String move) implements Req, Broadcast<Res.Move> {
+            record Move(GameMove move) implements Req, Broadcast<Res.Move> {
                 @Override
                 public Response toOthersPayload(Res.Move serverResponse) {
                     return new Res.MoveSync(move, serverResponse.newCurrentPlayer());
@@ -117,7 +112,7 @@ public sealed interface Payload extends Serializable permits
             Game.Res.Move, Game.Res.MoveSync, Error
         {
             record Move(UserID newCurrentPlayer) implements Res {}
-            record MoveSync(String move, UserID newCurrentPlayer) implements Res, Sync {}
+            record MoveSync(GameMove move, UserID newCurrentPlayer) implements Res, Sync {}
         }
     }
 
