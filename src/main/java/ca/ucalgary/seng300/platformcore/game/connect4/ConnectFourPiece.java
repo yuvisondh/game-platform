@@ -2,7 +2,7 @@ package ca.ucalgary.seng300.platformcore.game.connect4;
 
 import ca.ucalgary.seng300.platformcore.game.Piece;
 
-public enum ConnectFourPiece {
+public enum ConnectFourPiece implements Piece {
     RED,
     YELLOW,
     EMPTY;

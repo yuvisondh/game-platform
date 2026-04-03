@@ -1,6 +1,6 @@
 package ca.ucalgary.seng300.platformcore.game.tictactoe;
 import ca.ucalgary.seng300.platformcore.game.Piece;
-public enum TicTacToePiece {
+public enum TicTacToePiece implements Piece {
     X,
     O,
     EMPTY;
