@@ -44,14 +44,14 @@ public class TicTacToeGame extends Game {
 
 
 
-    public TicTacToeMove makeMove(TicTacToeMove move){
+    public TicTacToeResult makeMove(TicTacToeMove move){
         if (move.getRow() == -1){
             return quit();
         } else {
             if(handleMove(move.getRow(), move.getCol())){
                 if(hasWin() == null){
                     //valid move with no winner
-                    return new TicTacToeMove(move.getRow(), move.getCol(),
+                    return new TicTacToeResult(move.getRow(), move.getCol(),
                             currentPlayer.getID());
                 } else {
                     //valid move & a winner
@@ -59,7 +59,7 @@ public class TicTacToeGame extends Game {
                 }
             } else {
                 //invalid move
-                return new TicTacToeMove(move.getRow(), move.getCol(),
+                return new TicTacToeResult(move.getRow(), move.getCol(),
                         currentPlayer.getID(), lastMoveError);
             }
             }
@@ -125,23 +125,23 @@ public class TicTacToeGame extends Game {
     }
 
 
-    public TicTacToeMove quit() {
+    public TicTacToeResult quit() {
         switchPlayer();
         String winnerID = currentPlayer.getID();
         switchPlayer();
         String loserID = currentPlayer.getID();
 
         clear();
-        return new TicTacToeMove(-1,-1,currentPlayer.getID(), winnerID, loserID);
+        return new TicTacToeResult(-1,-1,currentPlayer.getID(), winnerID, loserID);
 
     }
 
-    public TicTacToeMove finish() {
+    public TicTacToeResult finish() {
         Player winner = currentPlayer;
 
         switchPlayer();
         Player loser = currentPlayer;
-        return new TicTacToeMove(-1, -1, winner.getID(), winner.getID(), loser.getID());
+        return new TicTacToeResult(-1, -1, winner.getID(), winner.getID(), loser.getID());
     }
 
     public Player hasWin(){
