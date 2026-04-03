@@ -3,7 +3,7 @@ import ca.ucalgary.seng300.leaderboard.LeaderboardEntry;
 import ca.ucalgary.seng300.leaderboard.LeaderboardStubData;
 import ca.ucalgary.seng300.leaderboard.SeasonProgress;
 import ca.ucalgary.seng300.leaderboard.UserStats;
-// import ca.ucalgary.seng300.platformcore.*; //Stubbing the import needed for methods that woll be called from platform core
+// import ca.ucalgary.seng300.platformcore.*; //Stubbing the import needed for methods that will be called from platform core
 import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
@@ -96,6 +96,7 @@ public class lobbyBridge {
                     break;
                 case "BACK":
                     navigateTo("lobby.html");
+                    break;
                 default:
                     System.out.println("Unknown action: " + action);
             }
