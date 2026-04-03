@@ -147,10 +147,12 @@ public class Server {
                 Response res = router.route(req, clientData);
                 logger.info("Responding with: " + res);
                 send(out, res);
-                if (req instanceof Broadcast) {
+                if (req instanceof Broadcast<?>) {
                     logger.info("Detected broadcast request, forwarding to other clients in the lobby...");
-                    Broadcast b = (Broadcast) req;
-                    broadcast(b.lobbyId(), b.toOthersPayload(), out);
+
+                    @SuppressWarnings("unchecked")
+                    Broadcast<Response> b = (Broadcast<Response>) req;
+                    broadcast(b.lobbyId(), b.toOthersPayload(res), out);
                 }
             }
         } catch (EOFException e) {
