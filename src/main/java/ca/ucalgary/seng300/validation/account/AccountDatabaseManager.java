@@ -7,7 +7,7 @@ import ca.ucalgary.seng300.validation.account.results.ValidationResult;
 import ca.ucalgary.seng300.validation.account.stubs.*;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
-import java.util.Random;
+import java.util.UUID;
 
 public class AccountDatabaseManager {
     /**
@@ -22,7 +22,7 @@ public class AccountDatabaseManager {
         if (!vr.isValid) {
             return AccountCreationResult.failure(vr.errorCode, vr.message);
         }
-        UserID userID = new UserID(new Random().nextInt(Integer.MAX_VALUE));
+        UserID userID = new UserID(UUID.randomUUID().toString());
         UserProfile profile = new UserProfile(userID, username); // here i fixed lowercase u for userprofile.
         String hashedPassword = CredentialsStoreStub.hashPassword(password);
         UserCredentials credentials = new UserCredentials(userID, username, hashedPassword, profile);
@@ -95,15 +95,15 @@ public class AccountDatabaseManager {
      * @return The results of the account deletion process. If it fails, this will detail why.
      */
     public OperationResult deleteAccount(String username, String password) {
-       UserCredentials credentials = CredentialsStoreStub.getCredentials(username);
-       if (credentials == null) {
-           return OperationResult.failure("User not found", AccountErrorCode.USER_NOT_FOUND);
-       }
-       if (password == null || !AccountValidation.hashPassword(password).equals(credentials.hashedPassword)) {
-           return OperationResult.failure("Wrong password", AccountErrorCode.INVALID_CREDENTIALS);
-       }
-       CredentialsStoreStub.deleteCredentials(username);
-       TokenManager.removeToken(username);
-       return OperationResult.success();
+        UserCredentials credentials = CredentialsStoreStub.getCredentials(username);
+        if (credentials == null) {
+            return OperationResult.failure("User not found", AccountErrorCode.USER_NOT_FOUND);
+        }
+        if (password == null || !AccountValidation.hashPassword(password).equals(credentials.hashedPassword)) {
+            return OperationResult.failure("Wrong password", AccountErrorCode.INVALID_CREDENTIALS);
+        }
+        CredentialsStoreStub.deleteCredentials(username);
+        TokenManager.removeToken(username);
+        return OperationResult.success();
     }
 }
