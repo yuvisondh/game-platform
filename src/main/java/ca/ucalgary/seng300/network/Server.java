@@ -26,6 +26,7 @@ import ca.ucalgary.seng300.platformcore.LobbyManager;
 import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Broadcast;
+import ca.ucalgary.seng300.network.message.Payload.Protected;
 import ca.ucalgary.seng300.network.message.Payload.Response;
 
 public class Server {
@@ -145,6 +146,11 @@ public class Server {
                     continue;
                 }
                 logger.info("Received: " + req);
+                if (req instanceof Protected && clientData.getPlayer() == null) {
+                    logger.warning("User is not authenticated, rejecting request");
+                    send(out, new Response.Error("Authentication required"));
+                    continue;
+                }
                 Response res = router.route(req, clientData);
                 logger.info("Responding with: " + res);
                 send(out, res);

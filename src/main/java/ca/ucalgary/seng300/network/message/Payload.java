@@ -6,10 +6,12 @@ import java.util.ArrayList;
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.LeaderboardExport;
 import ca.ucalgary.seng300.platformcore.LobbyJoinResponse;
+import ca.ucalgary.seng300.platformcore.PlayerStats;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import ca.ucalgary.seng300.validation.account.stubs.UserProfile;
 import ca.ucalgary.seng300.game.GameMove;
+import ca.ucalgary.seng300.game.MoveResult;
 
 /**
  * An interface for all payloads sent between client and server.
@@ -28,6 +30,7 @@ public sealed interface Payload extends Serializable permits
     interface Broadcast<R extends Response> extends Request {
         Response toOthersPayload(R serverResponse);
     }
+    interface Protected extends Request {}
     interface Sync extends Response {}
 
     non-sealed interface Response extends Payload {}
@@ -65,7 +68,7 @@ public sealed interface Payload extends Serializable permits
     */
     sealed interface Lobby extends Payload permits Lobby.Req, Lobby.Res {
 
-        sealed interface Req extends Lobby, Request permits
+        sealed interface Req extends Lobby, Protected permits
             Lobby.Req.Join,     Lobby.Req.List, 
             Lobby.Req.Create,   Lobby.Req.Chat
         {
@@ -97,13 +100,17 @@ public sealed interface Payload extends Serializable permits
      * Game payloads for handling game moves, states, and validation
     */
     sealed interface Game extends Payload permits Game.Req, Game.Res {
-        sealed interface Req extends Game, Request permits
+        sealed interface Req extends Game, Protected permits
             Game.Req.Move
         {
             record Move(GameMove move) implements Req, Broadcast<Res.Move> {
                 @Override
                 public Response toOthersPayload(Res.Move serverResponse) {
-                    return new Res.MoveSync(move, serverResponse.newCurrentPlayer());
+                    return new Res.MoveSync(
+                        move, 
+                        serverResponse.newCurrentPlayer(),
+                        serverResponse.result()
+                    );
                 }
             }
         }
@@ -111,8 +118,8 @@ public sealed interface Payload extends Serializable permits
         sealed interface Res extends Game, Response permits
             Game.Res.Move, Game.Res.MoveSync, Error
         {
-            record Move(UserID newCurrentPlayer) implements Res {}
-            record MoveSync(GameMove move, UserID newCurrentPlayer) implements Res, Sync {}
+            record Move(UserID newCurrentPlayer, MoveResult result) implements Res {}
+            record MoveSync(GameMove move, UserID newCurrentPlayer, MoveResult result) implements Res, Sync {}
         }
     }
 
@@ -120,16 +127,19 @@ public sealed interface Payload extends Serializable permits
      * Profile payloads for fetching user profile information
      */
     sealed interface Profile extends Payload permits Profile.Req, Profile.Res {
-        sealed interface Req extends Profile, Request permits
-            Profile.Req.Get
+        sealed interface Req extends Profile, Protected permits
+            Profile.Req.Get, Profile.Req.Stats
         {
-            record Get(UserID userId) implements Req {}
+            record Get() implements Req {}
+            record Stats() implements Req {}
         }
 
         sealed interface Res extends Profile, Response permits
-            Profile.Res.Get, Error
+            Profile.Res.Get, Profile.Res.Stats,
+            Error
         {
             record Get(UserProfile profile) implements Res {}
+            record Stats(PlayerStats stat) implements Res {}
         }
     }
 
@@ -137,7 +147,7 @@ public sealed interface Payload extends Serializable permits
      * Leaderboard payloads for fetching leaderboard information
      */
     sealed interface Leaderboard extends Payload permits Leaderboard.Req, Leaderboard.Res {
-        sealed interface Req extends Leaderboard, Request permits
+        sealed interface Req extends Leaderboard, Protected permits
             Leaderboard.Req.Get
         {
             record Get(GameType gameType) implements Req {}
