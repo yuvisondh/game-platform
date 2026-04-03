@@ -1,5 +1,5 @@
 package ca.ucalgary.seng300.validation.gamevalidation.stubs;
-
+import ca.ucalgary.seng300.platformcore.game.Piece;
 import ca.ucalgary.seng300.validation.gamevalidation.enums.GamePiece;
 
 public class GameMove {
@@ -7,9 +7,9 @@ public class GameMove {
     private int playerID;
     private GridSpace destination;
     private GridSpace origin;
-    private GamePiece destinationPiece;
+    private Piece destinationPiece;
 
-    public GameMove(int playerID,GridSpace destination, GridSpace origin, GamePiece destinationPiece) {
+    public GameMove(int playerID,GridSpace destination, GridSpace origin, Piece destinationPiece) {
         this.playerID = playerID;
         this.destination = destination;
         this.origin = origin;
@@ -22,6 +22,6 @@ public class GameMove {
 
     public GridSpace getOrigin() { return origin; }
 
-    public GamePiece getDestinationPiece() { return destinationPiece; }
+    public Piece getDestinationPiece() { return destinationPiece; }
 
 }
