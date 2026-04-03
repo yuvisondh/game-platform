@@ -1,6 +1,7 @@
 package ca.ucalgary.seng300.validation.gamevalidation;
 
 import ca.ucalgary.seng300.platformcore.GameType;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.gamevalidation.enums.GamePiece;
 
 import ca.ucalgary.seng300.validation.gamevalidation.enums.ValidationErrorCode;
@@ -18,7 +19,7 @@ public class GameValidation {
     //---MAIN---VALIDATORS---
 
     // Coordinates Validation Pipeline to check if a specific game move is legal
-    public MoveValidationResult validateMove(GameType gameType, GameState gameState, int currentPlayerID, GameMove move) {
+    public MoveValidationResult validateMove(GameType gameType, GameState gameState, UserID currentPlayerID, GameMove move) {
         //NULL SAFETY
         if (gameState == null || move == null || gameState.getGameBoard() == null) {
             return new MoveValidationResult(false, ValidationErrorCode.ILLEGAL_MOVE, "Missing game data");
@@ -60,10 +61,10 @@ public class GameValidation {
     }
 
     // Coordinates Validation Pipeline to identify a winner or confirmation of a draw during terminal state checks
-    public WinValidationResult validateWin(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
+    public WinValidationResult validateWin(GameState gameState, HashMap<UserID, GamePiece> playerIDToPiece) {
         // NULL SAFETY
         if (gameState == null || playerIDToPiece == null) {
-            return new WinValidationResult(false, -1);
+            return new WinValidationResult(false, new UserID(""));
         }
 
         WinValidationResult result;
@@ -78,13 +79,13 @@ public class GameValidation {
             result = checkConnect4Win(gameState, playerIDToPiece);
         } else {
             // no known gametype
-            return new WinValidationResult(false, -1);
+            return new WinValidationResult(false, new UserID(""));
         }
         // UNIVERSAL CHECKS
 
         // 3.) DRAW CHECK
         if (!result.hasWinner() && isBoardFull(gameState.getGameBoard())) {
-            return new WinValidationResult(false, -1);
+            return new WinValidationResult(false, new UserID(""));
         }
 
         return result;
@@ -111,14 +112,14 @@ public class GameValidation {
 
 
     // Performs reverse lookup in the hashmap to link winning game piece symbol to the player who placed it
-    private int getPlayerFromPiece(GamePiece gamePiece, HashMap<Integer, GamePiece> playerIDToPiece) {
+    private UserID getPlayerFromPiece(GamePiece gamePiece, HashMap<UserID, GamePiece> playerIDToPiece) {
         // EMPTY PIECE SAFETY
         if (gamePiece == GamePiece.EMPTY) {
-            return -1;
+            return new UserID("");
         }
         // find player id associated with the piece (from hashmap)
         // hashmap lookup of keys
-        for (Integer id : playerIDToPiece.keySet()){
+        for (UserID id : playerIDToPiece.keySet()){
             // for the current id check which piece they own
             GamePiece assignedPiece = playerIDToPiece.get(id);
             // if winning piece is the player's game piece return
@@ -126,7 +127,7 @@ public class GameValidation {
                 return id;
             }
         }
-        return -1;
+        return new UserID("");
     }
 
     // Checks every cell on the board to see if any legal moves remain, if not then the game has reached a draw
@@ -145,7 +146,7 @@ public class GameValidation {
     // ---TIC-TAC-TOE---HELPERS---
 
     // Checks 3x3 grid for any horizontal, vertical, or diagonal sequence of 3 in a row matching (not empty) pieces
-    private WinValidationResult checkTicTacToeWin(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
+    private WinValidationResult checkTicTacToeWin(GameState gameState, HashMap<UserID, GamePiece> playerIDToPiece) {
         GamePiece[][] board = gameState.getGameBoard();
         // check row n columns
         for (int i = 0; i < 3; i++) {    //iterate through rows and columns by checking if there are any wins from either X or 0
@@ -163,7 +164,7 @@ public class GameValidation {
                 return new WinValidationResult(true, getPlayerFromPiece(board[1][1], playerIDToPiece));
             }
         }
-        return new WinValidationResult(false, -1);
+        return new WinValidationResult(false, new UserID(""));
     }
 
     // ---CONNECT-4---HELPERS---
@@ -181,7 +182,7 @@ public class GameValidation {
     }
 
     // Checks 6x7 grid for any horizontal, vertical, or diagonal sequence of 4 in a row matching (not empty) pieces
-    private WinValidationResult checkConnect4Win(GameState gameState, HashMap<Integer, GamePiece> playerIDToPiece) {
+    private WinValidationResult checkConnect4Win(GameState gameState, HashMap<UserID, GamePiece> playerIDToPiece) {
         GamePiece[][] board = gameState.getGameBoard();
         int rows = board.length;
         int cols = board[0].length;
@@ -208,6 +209,6 @@ public class GameValidation {
                 }
             }
         }
-        return new WinValidationResult(false, -1);
+        return new WinValidationResult(false, new UserID(""));
     }
 }

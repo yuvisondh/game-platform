@@ -2,7 +2,7 @@ package ca.ucalgary.seng300.platformcore;
 
 import ca.ucalgary.seng300.platformcore.game.Game;
 import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToeGame;
-import ca.ucalgary.seng300.platformcore.game.connect4.connect4Game;
+// import ca.ucalgary.seng300.platformcore.game.connect4.
 
 
 import java.util.ArrayList;
@@ -109,7 +109,7 @@ public class Lobby {
     if (game == GameType.TICTACTOE) {
       return new TicTacToeGame( 3, 3, players.get(0), players.get(1));
     } else if (game == GameType.CONNECTFOUR) {
-      return new connect4Game(6,7,players.get(0),players.get(1));
+      // return new connect4Game(6,7,players.get(0),players.get(1));
     }
 
       return null;

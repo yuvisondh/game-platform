@@ -1,14 +1,15 @@
 package ca.ucalgary.seng300.platformcore.game.tictactoe;
 
 import ca.ucalgary.seng300.platformcore.game.MoveResult;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 
 public class TicTacToeResult extends MoveResult {
     private final int row;
     private final int col;
-    private final String playerID;
+    private final UserID playerID;
 
     //invalid move
-    public TicTacToeResult(int row, int col, String playerID, String errorMessage) {
+    public TicTacToeResult(int row, int col, UserID playerID, String errorMessage) {
         super(false, errorMessage, false, null, null);
         this.row = row;
         this.col = col;
@@ -16,7 +17,7 @@ public class TicTacToeResult extends MoveResult {
     }
 
     // valid move, no winner
-    public TicTacToeResult(int row, int col, String playerID) {
+    public TicTacToeResult(int row, int col, UserID playerID) {
         super(true, null, false, null, null);
         this.row = row;
         this.col = col;
@@ -24,8 +25,8 @@ public class TicTacToeResult extends MoveResult {
     }
 
     // valid move, winner found
-    public TicTacToeResult(int row, int col, String playerID,
-                           String winnerID, String loserID) {
+    public TicTacToeResult(int row, int col, UserID playerID,
+                           UserID winnerID, UserID loserID) {
         super(true, null, true, winnerID, loserID);
         this.row = row;
         this.col = col;
@@ -38,7 +39,7 @@ public class TicTacToeResult extends MoveResult {
     public int getCol() {
         return col;
     }
-    public String getPlayerID() {
+    public UserID getPlayerID() {
         return playerID;
     }
 }

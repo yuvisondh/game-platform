@@ -61,10 +61,13 @@ public class Server {
         router.register(new GameHandler());
         router.register(new LeaderboardHandler(leaderboardDatabase));
     }
-
     public void start() throws Exception {
+        start(null);
+    }
+
+    public void start(Runnable onReady) throws Exception {
         new Thread(this::runDiscovery, "udp-discovery").start();
-        runGameServer();
+        runGameServer(onReady);
     }
 
     public void send(ObjectOutputStream out, Response res) throws IOException {
@@ -108,12 +111,15 @@ public class Server {
         }
     }
 
-    private void runGameServer() throws IOException {
+    private void runGameServer(Runnable onReady) throws IOException {
         ExecutorService pool = Executors.newCachedThreadPool();
 
         // Main thread for accepting clients to join network
         try (ServerSocket server = new ServerSocket(Config.GAME_PORT)) {
             logger.info("Game server listening on TCP port: " + Config.GAME_PORT);
+            if (onReady != null) {
+                onReady.run();
+            }
             while (true) {
                 Socket client = server.accept();
                 logger.info("Client connected: " + client.getInetAddress());

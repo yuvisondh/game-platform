@@ -155,26 +155,21 @@ public class Client {
     }
 
     // Default to validate before connect
-    public void connect() {
+    public void connect() throws IOException {
         connect(false);
     }
 
-    public void connect(Boolean skipValidation) {
-        try {
-            socket = new Socket(this.serverAddress, Config.GAME_PORT);
-            out = new ObjectOutputStream(socket.getOutputStream());
-            logger.info("Connected to server at " + this.serverAddress);
+    public void connect(Boolean skipValidation) throws IOException {
+        socket = new Socket(this.serverAddress, Config.GAME_PORT);
+        out = new ObjectOutputStream(socket.getOutputStream());
+        logger.info("Connected to server at " + this.serverAddress);
 
-            if (!skipValidation) {
-                this.router.validateAll();
-            }
-
-            // Listen to response from server and update state or do something
-            new Thread(this::handleServerMessage, "tcp-listener").start();
-        } catch (IOException e) {
-            logger.severe("Failed to connect to server: " + e.getMessage());
-            return;
+        if (!skipValidation) {
+            this.router.validateAll();
         }
+
+        // Listen to response from server and update state or do something
+        new Thread(this::handleServerMessage, "tcp-listener").start();
     }
 
     public void send(Request req) { 

@@ -4,7 +4,7 @@ import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.game.Game;
 import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.validation.gamevalidation.enums.GamePiece;
-
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.gamevalidation.GameValidation;
 import ca.ucalgary.seng300.validation.gamevalidation.results.MoveValidationResult;
 import ca.ucalgary.seng300.validation.gamevalidation.results.WinValidationResult;
@@ -18,7 +18,7 @@ import java.util.HashMap;
 public class TicTacToeGame extends Game {
     private State state;
     private Player currentPlayer;
-    private final HashMap<Integer, GamePiece> playerPieceMapping = new HashMap<>();
+    private final HashMap<UserID, GamePiece> playerPieceMapping = new HashMap<>();
 
     private final GameValidation validator = new GameValidation();
     private GameState gameState;
@@ -37,9 +37,9 @@ public class TicTacToeGame extends Game {
         state = State.ONGOING;
         currentPlayer = p1;
         GamePiece[][] gameBoard = copyBoard();
-        playerPieceMapping.put(Integer.parseInt(p1.getID()), GamePiece.X);
-        playerPieceMapping.put(Integer.parseInt(p2.getID()), GamePiece.O);
-        gameState = new GameState(gameType, new int[]{Integer.parseInt(p1.getID()), Integer.parseInt(p2.getID())}, playerPieceMapping, gameBoard);
+        playerPieceMapping.put(p1.getID(), GamePiece.X);
+        playerPieceMapping.put(p2.getID(), GamePiece.O);
+        gameState = new GameState(gameType, new UserID[]{p1.getID(), p2.getID()}, playerPieceMapping, gameBoard);
     }
 
 
@@ -71,11 +71,11 @@ public class TicTacToeGame extends Game {
     private boolean handleMove(int row, int col) {
         GridSpace destination = new GridSpace(row, col);
         GridSpace origin = new GridSpace(0,0);
-        GameMove move = new GameMove(Integer.parseInt(currentPlayer.getID()), destination, origin, playerPieceMapping.get(Integer.parseInt(currentPlayer.getID())));
+        GameMove move = new GameMove(currentPlayer.getID(), destination, origin, playerPieceMapping.get(currentPlayer.getID()));
 
-        MoveValidationResult mvr = validator.validateMove(gameType, gameState, Integer.parseInt(currentPlayer.getID()), move);
+        MoveValidationResult mvr = validator.validateMove(gameType, gameState, currentPlayer.getID(), move);
         if (mvr.isValid()) {
-            board.updateCell(row, col, playerPieceMapping.get(Integer.parseInt(currentPlayer.getID())));
+            board.updateCell(row, col, playerPieceMapping.get(currentPlayer.getID()));
             updateState();
             return true;
         } else {
@@ -87,8 +87,8 @@ public class TicTacToeGame extends Game {
     private void updateState() {
         GamePiece[][] gameBoard = copyBoard();
         gameState = new GameState(gameType,
-                new int[]{Integer.parseInt(players[0].getID()),
-                        Integer.parseInt(players[1].getID())},
+                new UserID[]{players[0].getID(),
+                        players[1].getID()},
                 playerPieceMapping, gameBoard);
 
         WinValidationResult wvr = validator.validateWin(gameState, playerPieceMapping);
@@ -127,9 +127,9 @@ public class TicTacToeGame extends Game {
 
     public TicTacToeResult quit() {
         switchPlayer();
-        String winnerID = currentPlayer.getID();
+        UserID winnerID = currentPlayer.getID();
         switchPlayer();
-        String loserID = currentPlayer.getID();
+        UserID loserID = currentPlayer.getID();
 
         clear();
         return new TicTacToeResult(-1,-1,currentPlayer.getID(), winnerID, loserID);
