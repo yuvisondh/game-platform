@@ -1,6 +1,6 @@
 package ca.ucalgary.seng300.validation.gamevalidation.stubs;
 import ca.ucalgary.seng300.platformcore.game.Piece;
-import ca.ucalgary.seng300.validation.gamevalidation.enums.GamePiece;
+
 
 public class GameMove {
 
