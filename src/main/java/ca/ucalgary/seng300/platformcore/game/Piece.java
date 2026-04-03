@@ -1,4 +1,4 @@
-package ca.ucalgary.seng300.platformcore;
+package ca.ucalgary.seng300.platformcore.game;
 
 public interface Piece {
     boolean isEmpty();
