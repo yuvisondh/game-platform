@@ -1,11 +1,12 @@
 package ca.ucalgary.seng300.validation.gamevalidation;
 
-import ca.ucalgary.seng300.validation.gamevalidation.enums.*;
-import ca.ucalgary.seng300.validation.gamevalidation.stubs.*;
-import ca.ucalgary.seng300.validation.gamevalidation.results.*;
-
-import java.util.HashMap;
-
+import ca.ucalgary.seng300.platformcore.GameType;
+import ca.ucalgary.seng300.platformcore.game.Piece;
+import ca.ucalgary.seng300.validation.gamevalidation.results.MoveValidationResult;
+import ca.ucalgary.seng300.validation.gamevalidation.results.WinValidationResult;
+import ca.ucalgary.seng300.validation.gamevalidation.enums.ValidationErrorCode;
+import ca.ucalgary.seng300.validation.gamevalidation.stubs.GameMove;
+import ca.ucalgary.seng300.validation.gamevalidation.stubs.GameState;
 /**
  * GameValidation: Central logic unit for move and win validation
  */
