@@ -4,13 +4,13 @@ import ca.ucalgary.seng300.platformcore.game.Game;
 import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToeGame;
 // import ca.ucalgary.seng300.platformcore.game.connect4.
 
-
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
-public class Lobby {
+public class Lobby implements Serializable {
   private String ID;
   private GameType game;
   private boolean isPublic;
@@ -69,6 +69,7 @@ public class Lobby {
         setHost(player);
       }
       players.add(player);
+      playerMap.put(player.getID(), player);
       return new LobbyJoinResponse(true, "Successfully joined lobby " + ID, LobbyResponseType.SUCCESS);
     }
     else if (state.equals(LobbyState.FULL)) {

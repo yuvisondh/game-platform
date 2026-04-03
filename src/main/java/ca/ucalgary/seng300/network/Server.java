@@ -138,11 +138,6 @@ public class Server {
             in = new ObjectInputStream(client.getInputStream());
             out = new ObjectOutputStream(client.getOutputStream());
             ClientData clientData = new ClientData(out);
-            AuthHandler authHandler = router.getHandler(AuthHandler.class);
-            authHandler.setOnLogin((player, token) -> {
-                clientData.setPlayer(player);
-                clientData.setSessionToken(token);
-            });
             clients.add(clientData);
 
             Object obj;

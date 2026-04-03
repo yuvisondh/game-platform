@@ -1,8 +1,5 @@
 package ca.ucalgary.seng300.network.handler.server;
 
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-
 import ca.ucalgary.seng300.database.AccountDatabase;
 import ca.ucalgary.seng300.database.LeaderboardDatabase;
 import ca.ucalgary.seng300.network.message.Payload.Auth.Req;
@@ -14,7 +11,6 @@ import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.platformcore.PlayerStats;
 import ca.ucalgary.seng300.validation.account.AccountDatabaseManager;
 import ca.ucalgary.seng300.validation.account.AccountValidation;
-import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.results.AccountCreationResult;
 import ca.ucalgary.seng300.validation.account.results.AccountValidationResult;
 import ca.ucalgary.seng300.validation.account.results.ValidationResult;
@@ -24,10 +20,6 @@ import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 public class AuthHandler extends ServerHandler<Req, Res> {
     private final AccountDatabase accountDatabase;
     private final LeaderboardDatabase leaderboardDatabase;
-
-    private BiConsumer<Player, SessionToken> onLogin;
-
-    public void setOnLogin(BiConsumer<Player, SessionToken> cb) { this.onLogin = cb; }
     
     public AuthHandler(
         AccountDatabase accountDatabase,
@@ -40,23 +32,24 @@ public class AuthHandler extends ServerHandler<Req, Res> {
     @Override
     public Res handle(Req req, ClientData clientData) {
         return switch (req) {
-            case Req.Login      r -> handleLogin(r);
+            case Req.Login      r -> handleLogin(r, clientData);
             case Req.Logout     r -> handleLogout(r);
             case Req.Signup     r -> handleSignUp(r);
-            case Req.LoginToken r -> handleLoginToken(r);
+            case Req.LoginToken r -> handleLoginToken(r, clientData);
         };
     }
 
-    private void loadOnLogin(SessionToken token) {
+    private void loadOnLogin(SessionToken token, ClientData clientData) {
         Player player = new Player(token.userID);
         Leaderboard leaderboard = leaderboardDatabase.getData();
         PlayerStats stat = leaderboard.getPlayerStats(token.userID);
         player.setStats(stat);
-
-        this.onLogin.accept(player, token);
+        
+        clientData.setPlayer(player);
+        clientData.setSessionToken(token);
     }
 
-    private Res handleLogin(Req.Login login) {
+    private Res handleLogin(Req.Login login, ClientData clientData) {
         String username = login.username();
         String password = login.password();
 
@@ -70,7 +63,7 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         UserCredentials creds = manager.getUserCredentials(username);
         SessionToken token = manager.getSessionToken(creds.profile.userID);
 
-        loadOnLogin(token);
+        loadOnLogin(token, clientData);
 
         accountDatabase.save();
 
@@ -98,7 +91,7 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         return new Res.Signup();
     }
 
-    private Res handleLoginToken(Req.LoginToken loginToken) {
+    private Res handleLoginToken(Req.LoginToken loginToken, ClientData clientData) {
         SessionToken token = loginToken.token();
         AccountValidation tokenManager = accountDatabase.getData().getAccountValidation();
         ValidationResult result = tokenManager.validateToken(token);
@@ -106,7 +99,7 @@ public class AuthHandler extends ServerHandler<Req, Res> {
             return new Error(result.message);
         }
         
-        loadOnLogin(token);
+        loadOnLogin(token, clientData);
         return new Res.LoginToken();
     }
 }

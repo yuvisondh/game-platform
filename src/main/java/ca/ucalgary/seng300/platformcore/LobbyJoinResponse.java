@@ -1,8 +1,9 @@
 package ca.ucalgary.seng300.platformcore;
 
+import java.io.Serializable;
 import java.util.Objects;
 
-public class LobbyJoinResponse {
+public class LobbyJoinResponse implements Serializable {
   public boolean success;
   public String message;
   public LobbyResponseType type;

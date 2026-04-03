@@ -5,6 +5,7 @@ import java.net.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Logger;
 import java.util.Scanner;
+import java.util.UUID;
 
 import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.database.Database;
@@ -24,6 +25,7 @@ public class Client {
     private ObjectOutputStream out;
     private final static Logger logger = Logging.getLogger("NetworkClient");
     private final InetAddress serverAddress;
+    private final String clientId = Util.getRandomClientId();
     private final SessionStore sessionStore = Database.getInstance(SessionStore.class);        
 
     public final ClientRouter router = new ClientRouter();
@@ -106,7 +108,7 @@ public class Client {
                     e.printStackTrace();
                     return;
                 }
-            }, "udp-discovery-listener-subnet");
+            }, "udp-discovery-listener-subnet" + clientId);
 
             listener.setDaemon(true);
             listener.start();
@@ -169,7 +171,7 @@ public class Client {
         }
 
         // Listen to response from server and update state or do something
-        new Thread(this::handleServerMessage, "tcp-listener").start();
+        new Thread(this::handleServerMessage, "tcp-listener" + clientId).start();
     }
 
     public void send(Request req) { 

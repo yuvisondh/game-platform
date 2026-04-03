@@ -3,13 +3,10 @@ package ca.ucalgary.seng300.network;
 import java.io.File;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.logging.LogManager;
 import org.junit.jupiter.api.*;
 
 import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.network.handler.client.AuthHandler;
-import ca.ucalgary.seng300.network.handler.client.GameHandler;
 import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
 import ca.ucalgary.seng300.network.message.Payload;
 import ca.ucalgary.seng300.platformcore.GameType;
@@ -21,6 +18,7 @@ public class ClientServerTest {
     private static final CompletableFuture<Void> serverReady = new CompletableFuture<>();
     private static final CompletableFuture<Void> client1Ready = new CompletableFuture<>();
     private static final CompletableFuture<Void> client2Ready = new CompletableFuture<>();
+    private static final int TIMEOUT_SECONDS = 2;
 
     @BeforeAll
     static void setUp() throws Exception {
@@ -35,7 +33,7 @@ public class ClientServerTest {
         serverThread.setDaemon(true);
         serverThread.start();
 
-        serverReady.get(5, TimeUnit.SECONDS);
+        serverReady.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
 
         client = new Client("localhost");
         client.connect(true);
@@ -54,7 +52,7 @@ public class ClientServerTest {
         anotherClient.send(new Payload.Auth.Req.Signup("testuser2", "password123"));
 
         // Wait for BOTH clients to be logged in
-        CompletableFuture.allOf(client1Ready, client2Ready).get(5, TimeUnit.SECONDS);
+        CompletableFuture.allOf(client1Ready, client2Ready).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
     }
 
     @AfterAll
@@ -82,7 +80,7 @@ public class ClientServerTest {
             lobbyCreated.complete(null);
         });
         client.send(new Payload.Lobby.Req.Create(GameType.CONNECTFOUR));
-        lobbyCreated.get(5, TimeUnit.SECONDS);
+        lobbyCreated.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
 
         // Step 2: client2 joins
         CompletableFuture<Void> lobbyJoined = new CompletableFuture<>();
@@ -94,15 +92,21 @@ public class ClientServerTest {
             GameType.CONNECTFOUR, 
             createRes.joinCode()
         ));
-        lobbyJoined.get(5, TimeUnit.SECONDS);
+        lobbyJoined.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
 
         // Step 3: client1 sends a chat, client2 receives it
         final String chatMessage = "Hello, Server!";
         CompletableFuture<String> chatReceived = new CompletableFuture<>();
+        CompletableFuture<Void> chatAcked = new CompletableFuture<>();
+        
         lobby2.setOnChatSync(sync -> chatReceived.complete(sync.message()));
+        lobby1.setOnChat(r -> {
+            chatAcked.complete(null);
+        });
         client.send(new Payload.Lobby.Req.Chat(chatMessage));
 
-        String received = chatReceived.get(5, TimeUnit.SECONDS);
+        String received = chatReceived.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        chatAcked.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
         Assertions.assertEquals(chatMessage, received, "ChatSync message mismatch");
     }
 }

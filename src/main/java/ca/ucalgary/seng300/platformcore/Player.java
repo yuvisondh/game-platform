@@ -20,6 +20,7 @@ public class Player implements Serializable {
     {
         this.ID = id;
         this.stats = new PlayerStats();
+        this.state = PlayerState.DASHBOARD;
     }
 
     public UserID getID() {
