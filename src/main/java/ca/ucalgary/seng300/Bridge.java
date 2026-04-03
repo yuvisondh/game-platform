@@ -4,23 +4,18 @@ import ca.ucalgary.seng300.leaderboard.LeaderboardEntry;
 import ca.ucalgary.seng300.leaderboard.LeaderboardStubData;
 import ca.ucalgary.seng300.leaderboard.SeasonProgress;
 import ca.ucalgary.seng300.leaderboard.UserStats;
-import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
 import netscape.javascript.JSObject;
 
 import java.util.List;
 
-import java.util.List;
-
-public class Bridge {
-    private final WebEngine engine;
+public class Bridge extends BridgeBase {
 
     public Bridge(WebEngine engine) {
-        this.engine = engine;
+        super(engine);
     }
 
- // expose bridge to JS
     public void attachBridge() {
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
             if (newState == Worker.State.SUCCEEDED) {
@@ -29,27 +24,6 @@ public class Bridge {
             }
         });
     }
-
-
-
-    // Called from JavaScript
-    public void navigateTo(String page) {
-        var resource = getClass().getResource("/ca/ucalgary/seng300/views/" + page);
-
-        if (resource == null) {
-            System.out.println("Could not find page: " + page);
-            return;
-        }
-
-        String url = resource.toExternalForm();
-        Platform.runLater(() -> engine.load(url));
-    }
-
-    // Called from JavaScript
-    public void log(String message) {
-        System.out.println("[JS]: " + message);
-    }
-
 
     public void sendUsernames(String u1, String u2) {
         engine.executeScript("startGame('" + u1 + "', '" + u2 + "')");

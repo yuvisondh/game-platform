@@ -6,15 +6,14 @@ import ca.ucalgary.seng300.game.GameService;
 import ca.ucalgary.seng300.game.QuitResult;
 import ca.ucalgary.seng300.game.MoveResult;
 
-public class GameBridge {
-    private final WebEngine engine;
-    private final GameService gameService;
+public class GameBridge extends BridgeBase {
 
+    private final GameService gameService;
     private int gameId;
     private String localPlayerId;
 
     public GameBridge(WebEngine engine, GameService gameService) {
-        this.engine = engine;
+        super(engine);
         this.gameService = gameService;
     }
 
@@ -115,7 +114,6 @@ public class GameBridge {
      * BILAL PUT TIC TAC MAKE MOVE FUNCTION HERE!!!
      */
 
-
     /**
      * Called by JavaScript when the local player quits an active game.
      */
@@ -172,7 +170,6 @@ public class GameBridge {
         if (value == null) {
             return "null";
         }
-
         return "'" + value
                 .replace("\\", "\\\\")
                 .replace("'", "\\'")

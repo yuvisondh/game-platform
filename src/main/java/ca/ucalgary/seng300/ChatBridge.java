@@ -2,12 +2,10 @@ package ca.ucalgary.seng300;
 
 import javafx.scene.web.WebEngine;
 
-public class ChatBridge {
-
-    private final WebEngine engine;
+public class ChatBridge extends BridgeBase {
 
     public ChatBridge(WebEngine engine) {
-        this.engine = engine;
+        super(engine);
     }
 
     public void sendMessage(String message) {
