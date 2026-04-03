@@ -5,14 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Account Settings</title>
     <link rel="stylesheet" href="../styles/ManageProfile.css">
+    <link rel="stylesheet" href="../styles/view-profile.css">
 </head>
 <body>
+<div class="header">
+    <button class="back-button" onclick="goBack()">←</button>
+    <h1 style="color: white">View Profile</h1>
+</div>
 <div class="page">
     <p class="page-subtitle">Update your account information and password</p>
 
     <div class="card">
         <div class="profile-header">
-            <h1>ShadowStriker</h1>
+            <h1 class="profile-username">ShadowStriker</h1>
         </div>
 
         <section class="section">
@@ -83,6 +88,12 @@
 </div>
 
 <script>
+    function goBack() {
+        if (typeof javaApp !== 'undefined') {
+            javaApp.navigateTo('dashboard.html');
+        }
+    }
+
     function togglePassword(inputId, button) {
         const input = document.getElementById(inputId);
         const img = button.querySelector("img");
