@@ -234,7 +234,7 @@ public class AccountValidation {
     /// ONLY to be used by Validation
     public static String generateSessionToken(UserID userID) {
         // generates random token using userID and current time, hashed with SHA-256
-        String rawToken = userID.id() + System.currentTimeMillis();
+        String rawToken = Integer.toString(userID.id()) + System.currentTimeMillis();
         return hashPassword(rawToken);
     }
 
