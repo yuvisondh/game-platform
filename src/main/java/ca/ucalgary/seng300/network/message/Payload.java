@@ -10,8 +10,8 @@ import ca.ucalgary.seng300.platformcore.PlayerStats;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import ca.ucalgary.seng300.validation.account.stubs.UserProfile;
-import ca.ucalgary.seng300.game.GameMove;
-import ca.ucalgary.seng300.game.MoveResult;
+import ca.ucalgary.seng300.platformcore.game.GameMove;
+import ca.ucalgary.seng300.platformcore.game.MoveResult;
 
 /**
  * An interface for all payloads sent between client and server.

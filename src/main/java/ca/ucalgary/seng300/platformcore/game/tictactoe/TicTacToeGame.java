@@ -2,23 +2,22 @@ package ca.ucalgary.seng300.platformcore.game.tictactoe;
 
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.game.Game;
+import ca.ucalgary.seng300.platformcore.game.GameState;
+import ca.ucalgary.seng300.platformcore.game.GridSpace;
 import ca.ucalgary.seng300.platformcore.Player;
-import ca.ucalgary.seng300.validation.gamevalidation.enums.GamePiece;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.gamevalidation.GameValidation;
 import ca.ucalgary.seng300.validation.gamevalidation.results.MoveValidationResult;
 import ca.ucalgary.seng300.validation.gamevalidation.results.WinValidationResult;
-import ca.ucalgary.seng300.validation.gamevalidation.stubs.GameMove;
-import ca.ucalgary.seng300.validation.gamevalidation.stubs.GameState;
-import ca.ucalgary.seng300.validation.gamevalidation.stubs.GridSpace;
+import ca.ucalgary.seng300.platformcore.game.GameMove;
 
 import java.util.HashMap;
 
 
 public class TicTacToeGame extends Game {
-    private State state;
+    private TicTacToeState state;
     private Player currentPlayer;
-    private final HashMap<UserID, GamePiece> playerPieceMapping = new HashMap<>();
+    private final HashMap<UserID, TicTacToePiece> playerPieceMapping = new HashMap<>();
 
     private final GameValidation validator = new GameValidation();
     private GameState gameState;
@@ -28,17 +27,18 @@ public class TicTacToeGame extends Game {
 
     public TicTacToeGame(int rowSize, int colSize, Player p1, Player p2) {
         super(
-                rowSize < 1 ? 3 : rowSize,
-                colSize < 1 ? 3 : colSize,
-                p1,
-                p2
+            GameType.TICTACTOE,
+            rowSize < 1 ? 3 : rowSize,
+            colSize < 1 ? 3 : colSize,
+            p1,
+            p2
         );
         clear();
-        state = State.ONGOING;
+        state = TicTacToeState.ONGOING;
         currentPlayer = p1;
-        GamePiece[][] gameBoard = copyBoard();
-        playerPieceMapping.put(p1.getID(), GamePiece.X);
-        playerPieceMapping.put(p2.getID(), GamePiece.O);
+        TicTacToePiece[][] gameBoard = copyBoard();
+        playerPieceMapping.put(p1.getID(), TicTacToePiece.X);
+        playerPieceMapping.put(p2.getID(), TicTacToePiece.O);
         gameState = new GameState(gameType, new UserID[]{p1.getID(), p2.getID()}, playerPieceMapping, gameBoard);
     }
 
@@ -85,7 +85,7 @@ public class TicTacToeGame extends Game {
     }
 
     private void updateState() {
-        GamePiece[][] gameBoard = copyBoard();
+        TicTacToePiece[][] gameBoard = copyBoard();
         gameState = new GameState(gameType,
                 new UserID[]{players[0].getID(),
                         players[1].getID()},
@@ -93,23 +93,23 @@ public class TicTacToeGame extends Game {
 
         WinValidationResult wvr = validator.validateWin(gameState, playerPieceMapping);
         if (wvr.hasWinner() && currentPlayer == players[0]) {
-            state = State.X_WON;
+            state = TicTacToeState.X_WON;
             finish();
         } else if (wvr.hasWinner() && currentPlayer == players[1]) {
-            state = State.O_WON;
+            state = TicTacToeState.O_WON;
             finish();
         } else {
             switchPlayer();
         }
     }
 
-    private GamePiece[][] copyBoard() {
+    private TicTacToePiece[][] copyBoard() {
         int m = getRowSize();
         int n = getColSize();
-        GamePiece[][] copy = new GamePiece[m][n]; //renamed from board to copy
+        TicTacToePiece[][] copy = new TicTacToePiece[m][n]; //renamed from board to copy
         for (int i = 0; i < m; i++) {
             for (int j = 0; j < n; j++) {
-                copy[i][j] = (GamePiece) board.getCellPiece(i,j);
+                copy[i][j] = (TicTacToePiece) board.getCellPiece(i,j);
             }
         }
         return copy;
@@ -119,7 +119,7 @@ public class TicTacToeGame extends Game {
     private void clear() {
         for (int i = 0; i < getRowSize(); i++) {
             for (int j = 0; j < getColSize(); j++) {
-                board.updateCell(i,j, GamePiece.EMPTY);
+                board.updateCell(i,j, TicTacToePiece.EMPTY);
             }
         }
     }
@@ -145,9 +145,9 @@ public class TicTacToeGame extends Game {
     }
 
     public Player hasWin(){
-        if (state == State.X_WON){
+        if (state == TicTacToeState.X_WON){
             return players[0];
-        }else if (state == State.O_WON){
+        }else if (state == TicTacToeState.O_WON){
             return players[1];
         }
         return null;

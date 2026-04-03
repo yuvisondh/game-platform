@@ -1,4 +1,4 @@
-package java.ca.ucalgary.seng300.platformcore.game;
+package ca.ucalgary.seng300.platformcore.game;
 
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;

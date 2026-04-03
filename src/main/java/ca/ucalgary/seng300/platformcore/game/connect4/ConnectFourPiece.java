@@ -29,4 +29,13 @@ public enum ConnectFourPiece implements Piece {
             case EMPTY -> "EMPTY";
         };
     }
+
+	@Override
+	public char getSymbol() {
+	    return switch (this) {
+            case RED -> 'R';
+            case YELLOW -> 'Y';
+            case EMPTY -> ' ';
+        };
+	}
 }

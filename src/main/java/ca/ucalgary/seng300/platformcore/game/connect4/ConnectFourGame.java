@@ -1,46 +1,42 @@
 package ca.ucalgary.seng300.platformcore.game.connect4;
 
-import ca.ucalgary.seng300.network.handler.server.GameHandler;
-
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.game.Game;
-import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.platformcore.game.Piece;
+import ca.ucalgary.seng300.platformcore.game.GameState;
+import ca.ucalgary.seng300.platformcore.game.GridSpace;
+import ca.ucalgary.seng300.platformcore.Player;
 
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.gamevalidation.GameValidation;
 import ca.ucalgary.seng300.validation.gamevalidation.results.MoveValidationResult;
 import ca.ucalgary.seng300.validation.gamevalidation.results.WinValidationResult;
-import ca.ucalgary.seng300.validation.gamevalidation.stubs.GameMove;
-import ca.ucalgary.seng300.validation.gamevalidation.stubs.GameState;
-import ca.ucalgary.seng300.validation.gamevalidation.stubs.GridSpace;
-
 import ca.ucalgary.seng300.platformcore.game.gameui.MoveResult;
 import ca.ucalgary.seng300.platformcore.game.gameui.QuitResult;
+import ca.ucalgary.seng300.platformcore.game.GameMove;
 
 
 import java.util.HashMap;
 
 public class ConnectFourGame extends Game {
-    private State state;
+    private Connect4State state;
     private Player current;
     private final HashMap<UserID, Piece> playerPieceMapping = new HashMap<>();
 
     private final GameValidation validator = new GameValidation();
-    private final GameHandler handler = new GameHandler();
     private GameState gameState;
-    private final GameType gameType = GameType.CONNECTFOUR;
+    private final static GameType gameType = GameType.CONNECTFOUR;
 
-    public ConnectFourGame(GameType gameType, int rowSize, int colSize, Player p1, Player p2) {
+    public ConnectFourGame(int rowSize, int colSize, Player p1, Player p2) {
         super(
-                gameType,
-                rowSize < 1 ? 6 : rowSize,
-                colSize < 1 ? 7 : colSize,
-                p1,
-                p2
+            gameType,
+            rowSize < 1 ? 6 : rowSize,
+            colSize < 1 ? 7 : colSize,
+            p1,
+            p2
         );
         clear();
-        state = State.ONGOING;
+        state = Connect4State.ONGOING;
         current = p1;
         Piece[][] gameBoard = copyBoard();
         playerPieceMapping.put(p1.getID(), ConnectFourPiece.RED);
@@ -71,25 +67,24 @@ public class ConnectFourGame extends Game {
     public QuitResult quit() {
         clear();
         return new QuitResult(true, "", true,
-                              playerPieceMapping.get(current).toString());
+                              playerPieceMapping.get(current.getID()).toString());
     }
 
     //Assuming if there is a win, it was the player who just made the move
     private void updateState() {
         Piece[][] gameBoard = copyBoard();
-        gameState = new GameState(gameType, new int[]{Integer.parseInt(players[0].getID()),
-                                                      Integer.parseInt(players[1].getID())},
+        gameState = new GameState(gameType, new UserID[]{players[0].getID(),
+                                                      players[1].getID()},
                 playerPieceMapping, gameBoard); // again should be player IDs
         WinValidationResult wvr = validator.validateWin(gameState, playerPieceMapping);
         if (wvr.hasWinner() && current == players[0]) {
-            state = State.RED_WON;
+            state = Connect4State.RED_WON;
         }
         else if (wvr.hasWinner() && current == players[1]) {
-            state = State.YELLOW_WON;
+            state = Connect4State.YELLOW_WON;
         }
-
-        else if (draw) {
-            state = State.DRAW;
+        else {
+            state = Connect4State.DRAW;
         }
     }
 
@@ -123,6 +118,8 @@ public class ConnectFourGame extends Game {
                     win = true;
                     draw = false;
                     break;
+                default:
+                    win = draw = false;
             }
 
             return new MoveResult(true, mvr.getMessage(), row, col,

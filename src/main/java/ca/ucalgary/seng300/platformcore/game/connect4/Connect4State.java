@@ -1,6 +1,6 @@
 package ca.ucalgary.seng300.platformcore.game.connect4;
 
-public enum State {
+public enum Connect4State {
     YELLOW_WON,
     RED_WON,
     ONGOING,
