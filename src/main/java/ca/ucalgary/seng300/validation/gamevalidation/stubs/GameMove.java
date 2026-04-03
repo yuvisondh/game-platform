@@ -4,19 +4,19 @@ import ca.ucalgary.seng300.platformcore.game.Piece;
 
 public class GameMove {
 
-    private int playerID;
+    private String playerID;
     private GridSpace destination;
     private GridSpace origin;
     private Piece destinationPiece;
 
-    public GameMove(int playerID,GridSpace destination, GridSpace origin, Piece destinationPiece) {
+    public GameMove(String playerID,GridSpace destination, GridSpace origin, Piece destinationPiece) {
         this.playerID = playerID;
         this.destination = destination;
         this.origin = origin;
         this.destinationPiece = destinationPiece;
     }
 
-    public int getPlayerID() { return playerID; }
+    public String getPlayerID() { return playerID; }
 
     public GridSpace getDestination() { return destination; }
 

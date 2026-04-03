@@ -3,15 +3,15 @@ package ca.ucalgary.seng300.validation.gamevalidation.results;
 public class WinValidationResult {
 
     private boolean hasWinner;
-    private int winnerID;
+    private String winnerID;
 
-    public WinValidationResult(boolean hasWinner, int winnerID) {
+    public WinValidationResult(boolean hasWinner, String winnerID) {
         this.hasWinner = hasWinner;
         this.winnerID = winnerID;
     }
 
     public boolean hasWinner() { return hasWinner; }
 
-    public int getWinnerID() { return winnerID; }
+    public String getWinnerID() { return winnerID; }
 
 }
