@@ -64,7 +64,7 @@ public class GameValidation {
     public static WinValidationResult validateWin(GameState gameState, HashMap<String, Piece> playerIDToPiece) {
         // NULL SAFETY
         if (gameState == null || playerIDToPiece == null) {
-            return new WinValidationResult(false, "");
+            return new WinValidationResult(false, false, "");
         }
 
         WinValidationResult result;
@@ -79,13 +79,13 @@ public class GameValidation {
             result = checkConnect4Win(gameState, playerIDToPiece);
         } else {
             // no known gametype
-            return new WinValidationResult(false, "");
+            return new WinValidationResult(false, false, "");
         }
         // UNIVERSAL CHECKS
 
         // 3.) DRAW CHECK
         if (!result.hasWinner() && isBoardFull(gameState.getGameBoard())) {
-            return new WinValidationResult(false, "");
+            return new WinValidationResult(false, true, "");
         }
 
         return result;
@@ -152,19 +152,20 @@ public class GameValidation {
         for (int i = 0; i < 3; i++) {    //iterate through rows and columns by checking if there are any wins from either X or 0
             if (!board[i][0].isEmpty() && board[i][0] == board[i][1] && board[i][1] == board[i][2]) {
                 // return true and player ID from the winning piece
-                return new WinValidationResult(true, getPlayerFromPiece(board[i][0], playerIDToPiece));
+                return new WinValidationResult(true, false, getPlayerFromPiece(board[i][0], playerIDToPiece));
             }
             if (!board[0][i].isEmpty() && board[0][i] == board[1][i] && board[1][i] == board[2][i]) {
-                return new WinValidationResult(true, getPlayerFromPiece(board[0][i], playerIDToPiece));
+                return new WinValidationResult(true, false, getPlayerFromPiece(board[0][i], playerIDToPiece));
             }
         }
         // check the two diagonals
         if (!board[1][1].isEmpty()) {
             if ((board[0][0] == board[1][1] && board[1][1] == board[2][2]) || (board[0][2] == board[1][1] && board[1][1] == board[2][0])){
-                return new WinValidationResult(true, getPlayerFromPiece(board[1][1], playerIDToPiece));
+                return new WinValidationResult(true, false, getPlayerFromPiece(board[1][1], playerIDToPiece));
             }
         }
-        return new WinValidationResult(false, "");
+
+        return new WinValidationResult(false, false, "");
     }
 
     // ---CONNECT-4---HELPERS---
@@ -193,22 +194,23 @@ public class GameValidation {
                 if (p == null || p.isEmpty()) continue;
                 // Horizontal Check
                 if (c + 3 < cols && p == board[r][c + 1] && p == board[r][c + 2] && p == board[r][c + 3]) {
-                    return new WinValidationResult(true, getPlayerFromPiece(p, playerIDToPiece));
+                    return new WinValidationResult(true, false, getPlayerFromPiece(p, playerIDToPiece));
                 }
                 // Vertical Check
                 if (r + 3 < rows && p == board[r + 1][c] && p == board[r + 2][c] && p == board[r + 3][c]) {
-                    return new WinValidationResult(true, getPlayerFromPiece(p, playerIDToPiece));
+                    return new WinValidationResult(true, false, getPlayerFromPiece(p, playerIDToPiece));
                 }
                 // Diagonal Down Left
                 if (r + 3 < rows && c - 3 >= 0 && p == board[r + 1][c - 1] && p == board[r + 2][c - 2] && p == board[r + 3][c - 3]) {
-                    return new WinValidationResult(true, getPlayerFromPiece(p, playerIDToPiece));
+                    return new WinValidationResult(true, false, getPlayerFromPiece(p, playerIDToPiece));
                 }
                 // Diagonal Down Right
                 if (r + 3 < rows && c + 3 < cols && p == board[r + 1][c + 1] && p == board[r + 2][c + 2] && p == board[r + 3][c + 3]) {
-                    return new WinValidationResult(true, getPlayerFromPiece(p, playerIDToPiece));
+                    return new WinValidationResult(true, false, getPlayerFromPiece(p, playerIDToPiece));
                 }
             }
         }
-        return new WinValidationResult(false, "");
+
+        return new WinValidationResult(false, false, "");
     }
 }
