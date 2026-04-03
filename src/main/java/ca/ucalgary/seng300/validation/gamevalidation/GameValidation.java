@@ -63,7 +63,7 @@ public class GameValidation {
     public WinValidationResult validateWin(GameState gameState, HashMap<UserID, ? extends Piece> playerIDToPiece) {
         // NULL SAFETY
         if (gameState == null || playerIDToPiece == null) {
-            return new WinValidationResult(false, new UserID(""));
+            return new WinValidationResult(false, null);
         }
 
         WinValidationResult result;
@@ -78,13 +78,13 @@ public class GameValidation {
             result = checkConnect4Win(gameState, playerIDToPiece);
         } else {
             // no known gametype
-            return new WinValidationResult(false, new UserID(""));
+            return new WinValidationResult(false, null);
         }
         // UNIVERSAL CHECKS
 
         // 3.) DRAW CHECK
         if (!result.hasWinner() && isBoardFull(gameState.getGameBoard())) {
-            return new WinValidationResult(false, new UserID(""));
+            return new WinValidationResult(false, null);
         }
 
         return result;
@@ -114,7 +114,7 @@ public class GameValidation {
     private UserID getPlayerFromPiece(Piece piece, HashMap<UserID, ? extends Piece> playerIDToPiece) {
         // EMPTY PIECE SAFETY
         if (piece.isEmpty()) {
-            return new UserID("");
+            return null;
         }
         // find player id associated with the piece (from hashmap)
         // hashmap lookup of keys
@@ -126,7 +126,7 @@ public class GameValidation {
                 return id;
             }
         }
-        return new UserID("");
+        return null;
     }
 
     // Checks every cell on the board to see if any legal moves remain, if not then the game has reached a draw
@@ -149,21 +149,21 @@ public class GameValidation {
         Piece[][] board = gameState.getGameBoard();
         // check row n columns
         for (int i = 0; i < 3; i++) {    //iterate through rows and columns by checking if there are any wins from either X or 0
-            if (board[i][0].isEmpty() && board[i][0] == board[i][1] && board[i][1] == board[i][2]) {
+            if (!board[i][0].isEmpty() && board[i][0] == board[i][1] && board[i][1] == board[i][2]) {
                 // return true and player ID from the winning piece
                 return new WinValidationResult(true, getPlayerFromPiece(board[i][0], playerIDToPiece));
             }
-            if (board[0][i].isEmpty() && board[0][i] == board[1][i] && board[1][i] == board[2][i]) {
+            if (!board[0][i].isEmpty() && board[0][i] == board[1][i] && board[1][i] == board[2][i]) {
                 return new WinValidationResult(true, getPlayerFromPiece(board[0][i], playerIDToPiece));
             }
         }
         // check the two diagonals
-        if (board[1][1].isEmpty()) {
+        if (!board[1][1].isEmpty()) {
             if ((board[0][0] == board[1][1] && board[1][1] == board[2][2]) || (board[0][2] == board[1][1] && board[1][1] == board[2][0])){
                 return new WinValidationResult(true, getPlayerFromPiece(board[1][1], playerIDToPiece));
             }
         }
-        return new WinValidationResult(false, new UserID(""));
+        return new WinValidationResult(false, null);
     }
 
     // ---CONNECT-4---HELPERS---
@@ -208,6 +208,6 @@ public class GameValidation {
                 }
             }
         }
-        return new WinValidationResult(false, new UserID(""));
+        return new WinValidationResult(false, null);
     }
 }
