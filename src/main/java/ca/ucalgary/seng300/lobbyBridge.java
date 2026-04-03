@@ -3,12 +3,14 @@ import ca.ucalgary.seng300.leaderboard.LeaderboardEntry;
 import ca.ucalgary.seng300.leaderboard.LeaderboardStubData;
 import ca.ucalgary.seng300.leaderboard.SeasonProgress;
 import ca.ucalgary.seng300.leaderboard.UserStats;
+// import ca.ucalgary.seng300.platformcore.*; //Stubbing the import needed for methods that woll be called from platform core
 import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
 import netscape.javascript.JSObject;
 
 import java.util.List;
+import java.util.SplittableRandom;
 
 public class lobbyBridge {
     private final WebEngine engine;
@@ -43,9 +45,16 @@ public class lobbyBridge {
         Platform.runLater(() -> engine.load(url));
     }
 
-    public void setUsername(String username){
-        //call function from platform core to get username
-        engine.executeScript("updateDashboardUI('" + username + "')");    }
+    /*
+    public String getUsername(){
+        try {
+            return Login.getCurrentUsername();
+        } catch (Exception e) {
+            System.out.println(e);
+            return "Guest";
+        }
+    }
+     */
 
     // Called from JavaScript
     public void log(String message) {

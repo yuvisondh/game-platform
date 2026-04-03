@@ -22,7 +22,6 @@
 </main>
 
 <script>
-
   function updateDashboardUI(username) {
     const usernameDisplay = document.getElementById('username-display');
     if (usernameDisplay) {
@@ -38,6 +37,17 @@
     }
   }
 
+  document.addEventListener('DOMContentLoaded', initDashboard);
+
+  function initDashboard() {
+    if (typeof javaLobby !== 'undefined') {
+      const username = javaLobby.getUsername();
+      updateDashboardUI(username);
+    } else {
+      // If bridge isn't ready, try again in 50ms
+      setTimeout(initDashboard, 50);
+    }
+  }
 
 </script>
 
