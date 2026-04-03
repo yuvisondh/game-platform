@@ -4,6 +4,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Res;
+import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Req;
 
 public class LobbyHandler extends ClientHandler<Res>{
@@ -32,6 +33,16 @@ public class LobbyHandler extends ClientHandler<Res>{
 		    case Res.Error e    -> onError.accept(e);
         }
 	}
+
+	public void joinLobby(String lobbyId, GameType gameType, String joinCode) {
+        Req.Join req = new Req.Join(lobbyId, gameType, joinCode);
+        this.sender.accept(req);
+    }
+
+    public void createLobby(GameType gameType) {
+        Req.Create req = new Req.Create(gameType);
+        this.sender.accept(req);
+    }
 
 	@Override
 	public void validate() {

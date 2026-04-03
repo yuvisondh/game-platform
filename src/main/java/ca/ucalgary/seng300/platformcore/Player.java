@@ -6,49 +6,36 @@ import java.util.Map;
 import java.util.UUID;
 
 import ca.ucalgary.seng300.platformcore.MatchResult;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 
 // Serializable just temporarily for account database
 // Tends to change
 public class Player implements Serializable {
     private PlayerState state;
-    private String ID;
+    private UserID ID;
+    private PlayerStats stats;
+    private String lobbyId;
 
-
-    private static final int DEFAULT_ELO = 1000;
-    private final Map<GameType, GameStats> statsPerGame;
-
-    private void init() {
-        for (GameType type : GameType.values())
-        {
-            statsPerGame.put(type, new GameStats(DEFAULT_ELO));
-        }
-    }
-
-    public Player() {
-        // Temporary before merging with validation
-        this.ID = UUID.randomUUID().toString();
-        this.statsPerGame = new EnumMap<>(GameType.class);
-        init();
-    }
-
-    public Player (String id)
+    public Player (UserID id)
     {
         this.ID = id;
-        this.statsPerGame = new EnumMap<>(GameType.class);
-        init();
+        this.stats = new PlayerStats();
     }
 
-    public String getID() {
+    public UserID getID() {
 		return ID;
 	}
 
-	public void setID(String iD) {
+	public void setID(UserID iD) {
 		ID = iD;
 	}
 
-	public Player(Map<GameType, GameStats> statsPerGame) {
-        this.statsPerGame = statsPerGame;
-        this.state = PlayerState.DASHBOARD;
+	public String getLobbyId() {
+        return lobbyId;
+    }
+
+	public Player(PlayerStats statsPerGame) {
+	    this.stats = statsPerGame;
     }
 
     public PlayerState getState() {
@@ -61,6 +48,18 @@ public class Player implements Serializable {
 
     public void playGame(){
         this.state = PlayerState.IN_GAME;
+    }
+
+    public void joinLobby(String lobbyId) {
+        assert state == PlayerState.DASHBOARD : "Player must be on dashboard to join lobby";
+        this.lobbyId = lobbyId;
+        this.state = PlayerState.IN_LOBBY;
+    }
+
+    public void leaveLobby() {
+        assert state == PlayerState.IN_LOBBY : "Player must be in lobby to leave lobby";
+        this.lobbyId = null;
+        this.state = PlayerState.DASHBOARD;
     }
 
     public void readyForMatch() {
@@ -78,17 +77,30 @@ public class Player implements Serializable {
         this.state = state;
     }
 
+    public PlayerStats getStats() {
+        return stats;
+    }
+
 
     // returns stats for a specific game type.
     public GameStats getGameStats(GameType gameType)
     {
-        return statsPerGame.get(gameType);
+        return stats.getStatsForGame(gameType);
+    }
+
+    public void setGameStats(GameType gameType, GameStats stats)
+    {
+        this.stats.updateStatsForGame(gameType, stats);
+    }
+
+    public void setStats(PlayerStats stats) {
+        this.stats = stats;
     }
 
     // recods the outcome of a completed match for the given game type. ELO recalc should be done externally by an EloCalc before calling this!!!
     public void recordResult(GameType gameType, MatchResult result, int newElo)
     {
-        GameStats stats = statsPerGame.get(gameType);
+        GameStats stats = getGameStats(gameType);
 
         switch (result)
         {

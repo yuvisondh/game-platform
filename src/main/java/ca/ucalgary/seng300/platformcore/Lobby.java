@@ -8,13 +8,15 @@ import ca.ucalgary.seng300.platformcore.game.connect4.connect4Game;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import ca.ucalgary.seng300.validation.account.records.UserID;
+
 public class Lobby {
   private String ID;
   private GameType game;
   private boolean isPublic;
   private String joinCode;
   private ArrayList<Player> players;
-  private HashMap<String, Player> playerMap;
+  private HashMap<UserID, Player> playerMap;
   private Player host;
   private int capacity;
   private LobbyState state;
@@ -40,6 +42,15 @@ public class Lobby {
   public String getID() {return ID;}
   public void setID(String ID) {this.ID = ID;}
 
+  public void addHost(Player player) {
+    // WARNING: This bypass all the checks
+    // Only use this for the host when creating the lobby, not for admitting players
+    setHost(player);
+    players.add(player);
+    playerMap.put(player.getID(), player);
+    player.joinLobby(ID);
+  }
+
   public LobbyJoinResponse admitPlayer(Player player, String codeInput) {
     if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //lobby must be waiting for players to add players
       assert players.size() < capacity; //waiting for players state assumes there is space
@@ -53,7 +64,7 @@ public class Lobby {
         }
       }
       //user join attempt valid
-      player.setState(PlayerState.IN_LOBBY);
+      player.joinLobby(ID);
       if (players.isEmpty()) { //player is first in the lobby, set as host
         setHost(player);
       }
@@ -70,13 +81,13 @@ public class Lobby {
 
   public void removePlayer(Player player) {
     if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //only removes player if lobby is not in a game
-      player.setState(PlayerState.DASHBOARD);
+      player.leaveLobby();
       players.remove(player);
       playerMap.remove(player.getID());
     }
   }
   public ArrayList<Player> getPlayers() {return players;}
-  public Player getPlayer(String playerID) {return playerMap.get(playerID);}
+  public Player getPlayer(UserID playerID) {return playerMap.get(playerID);}
   public void setPublicity(boolean publicity) {isPublic = publicity;}
   public void setState(LobbyState newState) {state = newState;}
   public String getJoinCode() {return joinCode;}
@@ -131,7 +142,7 @@ public class Lobby {
   }
 
   public void returnLobby(Player player) {
-    player.setState(PlayerState.IN_LOBBY);
+    player.joinLobby(ID);
   }
 
   public void returnLobby(String playerID) {
@@ -154,7 +165,7 @@ public class Lobby {
     this.returnDashboard(playerMap.get(playerID));
   }
 
-  public Boolean hasPlayer(String playerID) {
+  public Boolean hasPlayer(UserID playerID) {
     return playerMap.containsKey(playerID);
   }
 }

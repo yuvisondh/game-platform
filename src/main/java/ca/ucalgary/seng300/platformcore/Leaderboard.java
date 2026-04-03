@@ -1,41 +1,64 @@
 package ca.ucalgary.seng300.platformcore;
 
+import java.io.Serializable;
+import java.util.logging.Logger;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.io.Serializable;
+
+import ca.ucalgary.seng300.logger.Logging;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 
 /**
- * Class representing the leaderboard, which maintains player statistics and rankings.
+ * Class representing the leaderboard, which maintains player statistics and
+ * rankings.
  */
 public class Leaderboard implements Serializable {
-    private HashMap<String, PlayerStats> playerStatsMap;
+    // Map of player IDs to their corresponding GameStats
+    private HashMap<UserID, PlayerStats> playerStatsMap;
+    private static final Logger logger = Logging.getLogger("Leaderboard");
 
-    public Leaderboard() {
-        this.playerStatsMap = new HashMap<>();
+    public Leaderboard() { this.playerStatsMap = new HashMap<>(); }
+
+    public void updateGameStats(UserID playerId, PlayerStats playerStatsList) {
+        playerStatsMap.put(playerId, playerStatsList);
     }
-
-    /**
-     * Updates the player statistics in the leaderboard with a list of PlayerStats.
-     * @param playerStatsList An ArrayList of PlayerStats to update the leaderboard with.
-     */
-    public void updatePlayerStats(ArrayList<PlayerStats> playerStatsList) {
-        for(PlayerStats stats : playerStatsList) {
-            playerStatsMap.put(stats.getPlayerID(), stats);
+    public void addPlayer(UserID playerId) {
+        if (playerStatsMap.containsKey(playerId)) {
+            throw new IllegalArgumentException("Player ID already exists in leaderboard: " + playerId);
         }
+        playerStatsMap.put(playerId, new PlayerStats());
     }
 
-    public HashMap<String, PlayerStats> getPlayerStatsMap() {
-        return playerStatsMap;
+    public HashMap<UserID, PlayerStats> getPlayerStatsMap() { return playerStatsMap; }
+
+    public PlayerStats getPlayerStats(UserID playerId) {
+        if (!playerStatsMap.containsKey(playerId)) {
+            throw new IllegalArgumentException("Player ID not found in leaderboard: " + playerId);
+        }
+        return playerStatsMap.get(playerId);
     }
 
     /**
-     * Retrieves the top N players from the leaderboard based on their ELO ratings.
-     * @param topN The number of top players to retrieve.
-     * @return An ArrayList of PlayerStats representing the top players.
+     * Retrieves the top N players from the leaderboard based on their ELO
+     * ratings.
+     *
+     * @param topN The number of top players to retrieve. (-1 for all players)
+     * @return An ArrayList of GameStats representing the top players.
      */
-    public ArrayList<PlayerStats> getTopPlayers(int topN) {
-        ArrayList<PlayerStats> topPlayers = new ArrayList<>(this.getPlayerStatsMap().values());
-        topPlayers.sort((a, b) -> Integer.compare(b.getEloRating(), a.getEloRating()));
-        return new ArrayList<>(topPlayers.subList(0, Math.min(topN, topPlayers.size())));
+    public ArrayList<LeaderboardExport> getTopPlayers(int topN, GameType gameType) {
+        final ArrayList<LeaderboardExport> topPlayers = new ArrayList<>();
+        for (UserID playerId : playerStatsMap.keySet()) {
+            PlayerStats stats = playerStatsMap.get(playerId);
+            topPlayers.add(new LeaderboardExport(playerId, stats));
+        }
+        topPlayers.sort((a, b) -> Integer.compare(
+            b.getPlayerStats().getStatsForGame(gameType).getEloRating(),
+            a.getPlayerStats().getStatsForGame(gameType).getEloRating())
+        );
+        int ceil = topPlayers.size();
+        if (topN != -1) {
+            ceil = Math.min(topN, topPlayers.size());
+        }
+        return new ArrayList<>(topPlayers.subList(0, ceil));
     }
 }

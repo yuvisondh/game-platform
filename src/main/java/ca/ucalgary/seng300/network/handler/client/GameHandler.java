@@ -4,6 +4,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 import ca.ucalgary.seng300.network.message.Payload.Game.Res;
+import ca.ucalgary.seng300.game.GameMove;
 import ca.ucalgary.seng300.network.message.Payload.Game.Req;
 
 public class GameHandler extends ClientHandler<Res>{
@@ -24,8 +25,8 @@ public class GameHandler extends ClientHandler<Res>{
         }
 	}
 
-	public void playMove(String lobbyId, String move) {
-        this.sender.accept(new Req.Move(lobbyId, move));
+	public void playMove(GameMove move) {
+        this.sender.accept(new Req.Move(move));
     }
 
 	@Override

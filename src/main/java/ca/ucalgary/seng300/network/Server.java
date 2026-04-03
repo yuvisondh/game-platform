@@ -3,6 +3,7 @@ package ca.ucalgary.seng300.network;
 import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.database.AccountDatabase;
 import ca.ucalgary.seng300.database.Database;
+import ca.ucalgary.seng300.database.LeaderboardDatabase;
 import ca.ucalgary.seng300.database.LobbyDatabase;
 
 import java.io.*;
@@ -17,16 +18,25 @@ import ca.ucalgary.seng300.logger.Logging;
 import ca.ucalgary.seng300.network.handler.server.AuthHandler;
 import ca.ucalgary.seng300.network.handler.server.ErrorHandler;
 import ca.ucalgary.seng300.network.handler.server.LobbyHandler;
+import ca.ucalgary.seng300.network.handler.server.ProfileHandler;
+import ca.ucalgary.seng300.network.handler.server.GameHandler;
+import ca.ucalgary.seng300.network.handler.server.LeaderboardHandler;
 import ca.ucalgary.seng300.network.message.ServerRouter;
 import ca.ucalgary.seng300.platformcore.LobbyManager;
+import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Broadcast;
+import ca.ucalgary.seng300.network.message.Payload.Protected;
 import ca.ucalgary.seng300.network.message.Payload.Response;
 
 public class Server {
     private final Set<ClientData> clients = ConcurrentHashMap.newKeySet();
     private final static Logger logger = Logging.getLogger("NetworkServer");
     private final ServerRouter router = new ServerRouter();
+
+    private final AccountDatabase accountDatabase           = Database.getInstance(AccountDatabase.class);
+    private final LeaderboardDatabase leaderboardDatabase   = Database.getInstance(LeaderboardDatabase.class);
+    private final LobbyDatabase lobbyDatabase               = Database.getInstance(LobbyDatabase.class);
 
     public Server() {
         try {
@@ -40,15 +50,16 @@ public class Server {
             logger.warning("Error determining server IP address: " + e.getMessage());
         }
 
-        AccountDatabase accountDatabase = Database.getInstance(AccountDatabase.class);
-        LobbyDatabase lobbyDatabase = Database.getInstance(LobbyDatabase.class);
-
         accountDatabase.connect();
         lobbyDatabase.connect();
+        leaderboardDatabase.connect();
 
-        router.register(new AuthHandler(accountDatabase));
+        router.register(new AuthHandler(accountDatabase, leaderboardDatabase));
         router.register(new LobbyHandler(lobbyDatabase));
         router.register(new ErrorHandler());
+        router.register(new ProfileHandler(accountDatabase));
+        router.register(new GameHandler());
+        router.register(new LeaderboardHandler(leaderboardDatabase));
     }
 
     public void start() throws Exception {
@@ -122,11 +133,12 @@ public class Server {
             out = new ObjectOutputStream(client.getOutputStream());
             ClientData clientData = new ClientData(out);
             AuthHandler authHandler = router.getHandler(AuthHandler.class);
-            authHandler.setOnLogin(player -> {
+            authHandler.setOnLogin((player, token) -> {
                 clientData.setPlayer(player);
+                clientData.setSessionToken(token);
             });
-
             clients.add(clientData);
+
             Object obj;
             while ((obj = in.readObject()) != null) {
                 if (!(obj instanceof Request req)){
@@ -134,12 +146,30 @@ public class Server {
                     continue;
                 }
                 logger.info("Received: " + req);
-                Response res = router.route(req);
+                if (req instanceof Protected && clientData.getPlayer() == null) {
+                    logger.warning("User is not authenticated, rejecting request");
+                    send(out, new Response.Error("Authentication required"));
+                    continue;
+                }
+                Response res = router.route(req, clientData);
+                logger.info("Responding with: " + res);
                 send(out, res);
-                if (req instanceof Broadcast) {
+                if (req instanceof Broadcast<?>) {
+                    Player player = clientData.getPlayer();
+                    if (player == null) {
+                        logger.info("User is not authenticated before broadcasting");
+                        continue;
+                    }
+                    String lobbyId = player.getLobbyId();
+                    if (lobbyId == null) {
+                        logger.info("User is not in a lobby, cannot broadcast, userID: " + player.getID());
+                        continue;
+                    }
                     logger.info("Detected broadcast request, forwarding to other clients in the lobby...");
-                    Broadcast b = (Broadcast) req;
-                    broadcast(b.lobbyId(), b.toOthersPayload(), out);
+
+                    @SuppressWarnings("unchecked")
+                    Broadcast<Response> b = (Broadcast<Response>) req;
+                    broadcast(lobbyId, b.toOthersPayload(res), out);
                 }
             }
         } catch (EOFException e) {

@@ -7,19 +7,24 @@ import java.util.logging.Logger;
 import java.util.Scanner;
 
 import ca.ucalgary.seng300.Config;
+import ca.ucalgary.seng300.database.Database;
+import ca.ucalgary.seng300.database.SessionStore;
 import ca.ucalgary.seng300.logger.Logging;
+import ca.ucalgary.seng300.network.handler.client.AuthHandler;
 import ca.ucalgary.seng300.network.handler.client.GameHandler;
 import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
 import ca.ucalgary.seng300.network.message.ClientRouter;
 import ca.ucalgary.seng300.network.message.Payload;
 import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Response;
+import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 
 public class Client {
     private Socket socket;
     private ObjectOutputStream out;
     private final static Logger logger = Logging.getLogger("NetworkClient");
     private final InetAddress serverAddress;
+    private final SessionStore sessionStore = Database.getInstance(SessionStore.class);        
 
     public final ClientRouter router = new ClientRouter();
 
@@ -40,6 +45,7 @@ public class Client {
     private void registerRouters() {
         this.router.register(new GameHandler());
         this.router.register(new LobbyHandler());
+        this.router.register(new AuthHandler());
 
         this.router.wireAll(this::send);
     }
@@ -139,6 +145,7 @@ public class Client {
                     logger.warning("Received unknown message type from server: " + obj.getClass().getName());
                     continue;
                 }
+                logger.info("Received response from server: " + obj);
                 Response res = (Response) obj;
                 router.route(res);
             }
@@ -186,14 +193,66 @@ public class Client {
         } else {
             client = new Client();
         }
+        client.connect(true);
+        SessionStore store = Database.getInstance(SessionStore.class);
+        store.connect();
+        
+        AuthHandler authHandler = client.router.getHandler(AuthHandler.class);
+        authHandler.setOnSignup(res -> {
+            System.out.println("Signup successful!");
+        });
+        authHandler.setOnLogin(res -> {
+            System.out.println("Login successful! Token: " + res.token());
+            SessionToken current = store.getData();
+            current.setToken(res.token());
+            store.save();
+        });
+        authHandler.setOnLoginToken(res -> {
+            System.out.println("Login with token successful!");
+        });
+        authHandler.setOnError(res -> {
+            System.out.println("Error: " + res.message());
+        });
+        
         Scanner sc = new Scanner(System.in);
         while (true) {
+            System.out.print("> ");
             String message = sc.nextLine();
             if (message.equalsIgnoreCase("exit")) {
                 break;
             }
-            Request req = new Payload.Lobby.Req.Chat("123", message);
-            client.send(req);
+            if (message.startsWith("signup")) {
+                String[] parts = message.split(" ");
+                if (parts.length != 3) {
+                    System.out.println("Usage: signup <username> <password>");
+                    continue;
+                }
+                String username = parts[1];
+                String password = parts[2];
+                Request req = new Payload.Auth.Req.Signup(username, password);
+                client.send(req);
+                continue;
+            }
+            if (message.startsWith("login")) {
+                String[] parts = message.split(" ");
+                if (parts.length != 3) {
+                    System.out.println("Usage: login <username> <password>");
+                    continue;
+                }
+                String username = parts[1];
+                String password = parts[2];
+                Request req = new Payload.Auth.Req.Login(username, password);
+                client.send(req);
+                continue;
+            }
+            if (message.startsWith("tokenlogin")) {
+                SessionToken myToken = store.getData();
+                Request req = new Payload.Auth.Req.LoginToken(myToken);
+                client.send(req);
+                continue;
+            }
+            // Request req = new Payload.Lobby.Req.Chat("123", message);
+            // client.send(req);
         }
         sc.close();
         client.socket.close();
