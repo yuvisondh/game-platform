@@ -60,10 +60,10 @@ public class AccountValidation {
     }
 
 
-   /**
-    * Validates a registration request. checks format rules and username availability.
-    * it does NOT create the account. (AccountDatabaseManager does that after this returns success.)
-    */
+    /**
+     * Validates a registration request. checks format rules and username availability.
+     * it does NOT create the account. (AccountDatabaseManager does that after this returns success.)
+     */
 
     public static ValidationResult validateRegistration(String username, String password) {
 
@@ -234,7 +234,7 @@ public class AccountValidation {
     /// ONLY to be used by Validation
     public static String generateSessionToken(UserID userID) {
         // generates random token using userID and current time, hashed with SHA-256
-        String rawToken = Integer.toString(userID.id()) + System.currentTimeMillis();
+        String rawToken = userID.id() + System.currentTimeMillis();
         return hashPassword(rawToken);
     }
 
