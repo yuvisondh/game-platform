@@ -1,32 +1,12 @@
 package ca.ucalgary.seng300.platformcore.game.tictactoe;
 
-import ca.ucalgary.seng300.platformcore.game.MoveResult;
 
-public class TicTacToeMove extends MoveResult {
+public class TicTacToeMove {
     private final int row;
     private final int col;
     private final String playerID;
 
-    // invalid move
-    public TicTacToeMove(int row, int col, String playerID, String errorMessage) {
-        super(false, errorMessage, false, null, null);
-        this.row = row;
-        this.col = col;
-        this.playerID = playerID;
-    }
-
-    // valid move, no winner
     public TicTacToeMove(int row, int col, String playerID) {
-        super(true, null, false, null, null);
-        this.row = row;
-        this.col = col;
-        this.playerID = playerID;
-    }
-
-    // valid move, winner found
-    public TicTacToeMove(int row, int col, String playerID,
-                         String winnerID, String loserID) {
-        super(true, null, true, winnerID, loserID);
         this.row = row;
         this.col = col;
         this.playerID = playerID;
