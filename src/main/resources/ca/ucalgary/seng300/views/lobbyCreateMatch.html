@@ -9,7 +9,7 @@
 
 <header>
     <div class="logo">GAME PLATFORM</div>
-    <div class="player-chip">Player User</div>
+    <div class="player-chip" id="player-username">Player User</div>
 </header>
 
 <main>
@@ -61,6 +61,7 @@
 
         if (action === 'DASHBOARD') {
             javaLobby.handleNavigation('DASHBOARD');
+            return;
         }
 
         if (!selectedGame) {
@@ -78,7 +79,24 @@
         }
     }
 
+    function updateLobbyUI(username) {
+        const usernameDisplay = document.getElementById('player-username');
+        if (usernameDisplay) {
+            usernameDisplay.innerHTML = username;
+        }
+    }
 
+    document.addEventListener('DOMContentLoaded', initDashboard);
+
+    function initDashboard() {
+        if (typeof javaLobby !== 'undefined') {
+            const username = javaLobby.getUsername();
+            updateLobbyUI(username);
+        } else {
+            // If bridge isn't ready, try again in 50ms
+            setTimeout(initDashboard, 50);
+        }
+    }
 
 </script>
 
