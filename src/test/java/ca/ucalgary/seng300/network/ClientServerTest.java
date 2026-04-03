@@ -1,90 +1,112 @@
 package ca.ucalgary.seng300.network;
 
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.logging.LogManager;
+import java.io.File;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.*;
 
-import ca.ucalgary.seng300.network.handler.client.GameHandler;
+import ca.ucalgary.seng300.Config;
+import ca.ucalgary.seng300.network.handler.client.AuthHandler;
 import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
 import ca.ucalgary.seng300.network.message.Payload;
+import ca.ucalgary.seng300.platformcore.GameType;
 
 public class ClientServerTest {
     private static Client client;
+    private static Client anotherClient;
     private static Server server;
-    private static final AtomicReference<Throwable> threadError = new AtomicReference<>();
+    private static final CompletableFuture<Void> serverReady = new CompletableFuture<>();
+    private static final CompletableFuture<Void> client1Ready = new CompletableFuture<>();
+    private static final CompletableFuture<Void> client2Ready = new CompletableFuture<>();
+    private static final int TIMEOUT_SECONDS = 2;
 
     @BeforeAll
-    static void setUp() {
-        try {
-            server = new Server();
-            client = new Client("localhost");
+    static void setUp() throws Exception {
+        server = new Server();
+        Thread serverThread = new Thread(() -> { 
+            try {
+                server.start(() -> serverReady.complete(null));
+            } catch (Exception e) {
+                serverReady.completeExceptionally(e);
+            }
+        });
+        serverThread.setDaemon(true);
+        serverThread.start();
 
-            Thread serverThread = new Thread(() -> {
-                try {
-                    server.start();
-                } catch (Exception e) {
-                    threadError.set(e);
-                }
-            });
-            serverThread.setDaemon(true);
-            serverThread.start();
+        serverReady.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
 
-            Thread clientThread = new Thread(() -> {
-                try {
-                    // Explicity skip the check
-                    // So we can test individually
-                    client.connect(true);
-                } catch (Exception e) {
-                    threadError.set(e);
-                }
-            });
-            clientThread.setDaemon(true);
-            clientThread.start();
+        client = new Client("localhost");
+        client.connect(true);
+        AuthHandler auth1 = client.router.getHandler(AuthHandler.class);
+        auth1.setOnError(e -> client1Ready.completeExceptionally(new RuntimeException(e.message())));
+        auth1.setOnLogin(r -> client1Ready.complete(null));
+        auth1.setOnSignup(r -> client.send(new Payload.Auth.Req.Login("testuser", "password123")));
+        client.send(new Payload.Auth.Req.Signup("testuser", "password123"));
 
-            Thread.sleep(1000);
-        } catch (Exception e) {
-            Assertions.fail("Failed to set up client-server test: " + e.getMessage());
-        }
+        anotherClient = new Client("localhost");
+        anotherClient.connect(true);
+        AuthHandler auth2 = anotherClient.router.getHandler(AuthHandler.class);
+        auth2.setOnError(e -> client2Ready.completeExceptionally(new RuntimeException(e.message())));
+        auth2.setOnLogin(r -> client2Ready.complete(null));
+        auth2.setOnSignup(r -> anotherClient.send(new Payload.Auth.Req.Login("testuser2", "password123")));
+        anotherClient.send(new Payload.Auth.Req.Signup("testuser2", "password123"));
+
+        // Wait for BOTH clients to be logged in
+        CompletableFuture.allOf(client1Ready, client2Ready).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
     }
 
-    @BeforeEach
-    void checkThreadErrors() {
-        Throwable error = threadError.getAndSet(null);
-        if (error != null) {
-            Assertions.fail("Error in server/client thread: " + error.getMessage());
+    @AfterAll
+    static void tearDown() {
+        File folder = new File(Config.DATABASE_FOLDER);
+        if (folder.exists() && folder.isDirectory()) {
+            for (File file : folder.listFiles()) {
+                file.delete();
+            }
         }
-    }
-
-    @Test
-    void testClientServerCommunication() {
-        try {
-            LobbyHandler lobbyHandler = client.router.getHandler(LobbyHandler.class);
-            lobbyHandler.setOnError(e -> Assertions.fail("Server responded with error: " + e.message()));
-            client.send(new Payload.Lobby.Req.Chat("testLobby", "Hello, Server!"));
-        } catch (Exception e) {
-            Assertions.fail("Client-server communication failed: " + e.getMessage());
-        }
+        folder.delete();
     }
 
     @Test
-    void testMessageSynchronization() {
-        try {
-            final String lobbyId = "syncTestLobby";
-            final String chatMessage = "Hello, Server!";
+    void testFullLobbyFlow() throws Exception {
+        LobbyHandler lobby1 = client.router.getHandler(LobbyHandler.class);
+        LobbyHandler lobby2 = anotherClient.router.getHandler(LobbyHandler.class);
 
-            
-            Client anotherClient = new Client("localhost");
-            LobbyHandler lobbyHandlerAnother = anotherClient.router.getHandler(LobbyHandler.class);
-            lobbyHandlerAnother.setOnChatSync(chatSync -> {
-                Assertions.assertEquals(chatMessage, chatSync.message(), "ChatSync message mismatch");
-            });
-            anotherClient.connect(true);
+        // Step 1: client1 creates a lobby
+        CompletableFuture<Void> lobbyCreated = new CompletableFuture<>();
+        CompletableFuture<Payload.Lobby.Res.Create> response = new CompletableFuture<>();
+        lobby1.setOnError(e -> lobbyCreated.completeExceptionally(new RuntimeException(e.message())));
+        lobby1.setOnCreate(r -> {
+            response.complete(r);
+            lobbyCreated.complete(null);
+        });
+        client.send(new Payload.Lobby.Req.Create(GameType.CONNECTFOUR));
+        lobbyCreated.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
 
-            client.send(new Payload.Lobby.Req.Chat(lobbyId, chatMessage));
-        } catch (Exception e) {
-            Assertions.fail("Message synchronization test failed: " + e.getMessage());
-        }
+        // Step 2: client2 joins
+        CompletableFuture<Void> lobbyJoined = new CompletableFuture<>();
+        lobby2.setOnError(e -> lobbyJoined.completeExceptionally(new RuntimeException(e.message())));
+        lobby2.setOnJoin(r -> lobbyJoined.complete(null));
+        Payload.Lobby.Res.Create createRes = response.get();
+        anotherClient.send(new Payload.Lobby.Req.Join(
+            createRes.lobbyId(), 
+            GameType.CONNECTFOUR, 
+            createRes.joinCode()
+        ));
+        lobbyJoined.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+
+        // Step 3: client1 sends a chat, client2 receives it
+        final String chatMessage = "Hello, Server!";
+        CompletableFuture<String> chatReceived = new CompletableFuture<>();
+        CompletableFuture<Void> chatAcked = new CompletableFuture<>();
+        
+        lobby2.setOnChatSync(sync -> chatReceived.complete(sync.message()));
+        lobby1.setOnChat(r -> {
+            chatAcked.complete(null);
+        });
+        client.send(new Payload.Lobby.Req.Chat(chatMessage));
+
+        String received = chatReceived.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        chatAcked.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        Assertions.assertEquals(chatMessage, received, "ChatSync message mismatch");
     }
 }
-
-

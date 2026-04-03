@@ -23,8 +23,10 @@ import ca.ucalgary.seng300.network.handler.server.GameHandler;
 import ca.ucalgary.seng300.network.handler.server.LeaderboardHandler;
 import ca.ucalgary.seng300.network.message.ServerRouter;
 import ca.ucalgary.seng300.platformcore.LobbyManager;
+import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Broadcast;
+import ca.ucalgary.seng300.network.message.Payload.Protected;
 import ca.ucalgary.seng300.network.message.Payload.Response;
 
 public class Server {
@@ -59,10 +61,13 @@ public class Server {
         router.register(new GameHandler());
         router.register(new LeaderboardHandler(leaderboardDatabase));
     }
-
     public void start() throws Exception {
+        start(null);
+    }
+
+    public void start(Runnable onReady) throws Exception {
         new Thread(this::runDiscovery, "udp-discovery").start();
-        runGameServer();
+        runGameServer(onReady);
     }
 
     public void send(ObjectOutputStream out, Response res) throws IOException {
@@ -106,12 +111,15 @@ public class Server {
         }
     }
 
-    private void runGameServer() throws IOException {
+    private void runGameServer(Runnable onReady) throws IOException {
         ExecutorService pool = Executors.newCachedThreadPool();
 
         // Main thread for accepting clients to join network
         try (ServerSocket server = new ServerSocket(Config.GAME_PORT)) {
             logger.info("Game server listening on TCP port: " + Config.GAME_PORT);
+            if (onReady != null) {
+                onReady.run();
+            }
             while (true) {
                 Socket client = server.accept();
                 logger.info("Client connected: " + client.getInetAddress());
@@ -130,12 +138,6 @@ public class Server {
             in = new ObjectInputStream(client.getInputStream());
             out = new ObjectOutputStream(client.getOutputStream());
             ClientData clientData = new ClientData(out);
-            AuthHandler authHandler = router.getHandler(AuthHandler.class);
-            authHandler.setOnLogin((player, token) -> {
-                clientData.setPlayer(player);
-                clientData.setSessionToken(token);
-            });
-            ClientContext.set(clientData);
             clients.add(clientData);
 
             Object obj;
@@ -145,14 +147,30 @@ public class Server {
                     continue;
                 }
                 logger.info("Received: " + req);
-                Response res = router.route(req);
-                ClientContext.clear();
+                if (req instanceof Protected && clientData.getPlayer() == null) {
+                    logger.warning("User is not authenticated, rejecting request");
+                    send(out, new Response.Error("Authentication required"));
+                    continue;
+                }
+                Response res = router.route(req, clientData);
                 logger.info("Responding with: " + res);
                 send(out, res);
-                if (req instanceof Broadcast) {
+                if (req instanceof Broadcast<?>) {
+                    Player player = clientData.getPlayer();
+                    if (player == null) {
+                        logger.info("User is not authenticated before broadcasting");
+                        continue;
+                    }
+                    String lobbyId = player.getLobbyId();
+                    if (lobbyId == null) {
+                        logger.info("User is not in a lobby, cannot broadcast, userID: " + player.getID());
+                        continue;
+                    }
                     logger.info("Detected broadcast request, forwarding to other clients in the lobby...");
-                    Broadcast b = (Broadcast) req;
-                    broadcast(b.lobbyId(), b.toOthersPayload(), out);
+
+                    @SuppressWarnings("unchecked")
+                    Broadcast<Response> b = (Broadcast<Response>) req;
+                    broadcast(lobbyId, b.toOthersPayload(res), out);
                 }
             }
         } catch (EOFException e) {
@@ -165,7 +183,6 @@ public class Server {
                 clients.removeIf(c -> c.getOutStream() == outFinal);
             }
             try { client.close(); } catch (IOException e) {}
-            ClientContext.clear();
         }
     }
 

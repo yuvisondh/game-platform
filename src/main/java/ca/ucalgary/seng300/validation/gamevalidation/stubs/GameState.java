@@ -1,25 +1,26 @@
 package ca.ucalgary.seng300.validation.gamevalidation.stubs;
 
+import ca.ucalgary.seng300.validation.account.records.UserID;
+import ca.ucalgary.seng300.validation.gamevalidation.enums.GamePiece;
 import ca.ucalgary.seng300.platformcore.GameType;
-import ca.ucalgary.seng300.platformcore.game.Piece;
 
 import java.util.HashMap;
 
 public class GameState {
-    private Piece[][] gameBoard;
+    private GamePiece[][] gameBoard;
     private GameType gameType;
-    private int[] playerIDs;
-    private HashMap<Integer, Piece> playerIDToPiece;
+    private UserID[] playerIDs;
+    private HashMap<UserID, GamePiece> playerIDToPiece;
 
-    public GameState(GameType gameType, int[] playerIDs, HashMap<Integer, Piece> playerIDToPiece, Piece[][] gameBoard) {
+    public GameState(GameType gameType, UserID[] playerIDs, HashMap<UserID, GamePiece> playerIDToPiece, GamePiece[][] gameBoard) {
         this.gameType = gameType;
         this.playerIDs = playerIDs;
         this.playerIDToPiece = playerIDToPiece;
         this.gameBoard = gameBoard;
     }
 
-    public Piece[][] getGameBoard() { return gameBoard; }
+    public GamePiece[][] getGameBoard() { return gameBoard; }
     public GameType getGameType() { return gameType; }
-    public int[] getPlayerIDs() { return playerIDs; }
-    public HashMap<Integer, Piece> getPlayerIDToPiece() { return playerIDToPiece; }
+    public UserID[] getPlayerIDs() { return playerIDs; }
+    public HashMap<UserID, GamePiece> getPlayerIDToPiece() { return playerIDToPiece; }
 }

@@ -7,9 +7,26 @@ public enum TicTacToePiece implements Piece {
     O,
     EMPTY;
 
+    public char getSymbol() {
+        switch (this) {
+            case X -> {
+                return 'X';
+            }
+            case O -> {
+                return 'Y';
+            }
+            case EMPTY ->  {
+                return ' ';
+            }
+            default -> {
+                throw new RuntimeException("Unexpected error occurred");
+            }
+        }
+    }
+
     @Override
     public boolean isEmpty() {
-        return this == EMPTY;
+        return false;
     }
 
     @Override
@@ -20,5 +37,4 @@ public enum TicTacToePiece implements Piece {
             default -> EMPTY;
         };
     }
-
 }

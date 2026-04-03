@@ -1,28 +1,27 @@
 package ca.ucalgary.seng300.validation.gamevalidation.stubs;
 
-
-import ca.ucalgary.seng300.platformcore.GameType;
-import ca.ucalgary.seng300.platformcore.game.Piece;
+import ca.ucalgary.seng300.validation.account.records.UserID;
+import ca.ucalgary.seng300.validation.gamevalidation.enums.GamePiece;
 
 public class GameMove {
-    private int playerID;
+
+    private UserID playerID;
     private GridSpace destination;
     private GridSpace origin;
-    private Piece destinationPiece;
+    private GamePiece destinationPiece;
 
-    public GameMove(int playerID,GridSpace destination, GridSpace origin, Piece destinationPiece) {
+    public GameMove(UserID playerID,GridSpace destination, GridSpace origin, GamePiece destinationPiece) {
         this.playerID = playerID;
         this.destination = destination;
         this.origin = origin;
         this.destinationPiece = destinationPiece;
     }
 
-    public int getPlayerID() { return playerID; }
+    public UserID getPlayerID() { return playerID; }
 
     public GridSpace getDestination() { return destination; }
 
     public GridSpace getOrigin() { return origin; }
 
-    public Piece getDestinationPiece() { return destinationPiece; }
-
+    public GamePiece getDestinationPiece() { return destinationPiece; }
 }

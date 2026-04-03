@@ -1,11 +1,16 @@
 package ca.ucalgary.seng300.platformcore;
 
+import ca.ucalgary.seng300.platformcore.game.Game;
+import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToeGame;
+// import ca.ucalgary.seng300.platformcore.game.connect4.
+
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
-public class Lobby {
+public class Lobby implements Serializable {
   private String ID;
   private GameType game;
   private boolean isPublic;
@@ -43,6 +48,7 @@ public class Lobby {
     setHost(player);
     players.add(player);
     playerMap.put(player.getID(), player);
+    player.joinLobby(ID);
   }
 
   public LobbyJoinResponse admitPlayer(Player player, String codeInput) {
@@ -58,11 +64,12 @@ public class Lobby {
         }
       }
       //user join attempt valid
-      player.setState(PlayerState.IN_LOBBY);
+      player.joinLobby(ID);
       if (players.isEmpty()) { //player is first in the lobby, set as host
         setHost(player);
       }
       players.add(player);
+      playerMap.put(player.getID(), player);
       return new LobbyJoinResponse(true, "Successfully joined lobby " + ID, LobbyResponseType.SUCCESS);
     }
     else if (state.equals(LobbyState.FULL)) {
@@ -75,7 +82,7 @@ public class Lobby {
 
   public void removePlayer(Player player) {
     if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //only removes player if lobby is not in a game
-      player.setState(PlayerState.DASHBOARD);
+      player.leaveLobby();
       players.remove(player);
       playerMap.remove(player.getID());
     }
@@ -100,7 +107,13 @@ public class Lobby {
     }
     this.state = LobbyState.IN_GAME;
 
-      return new Game(new ArrayList<>(players), game);
+    if (game == GameType.TICTACTOE) {
+      return new TicTacToeGame( 3, 3, players.get(0), players.get(1));
+    } else if (game == GameType.CONNECTFOUR) {
+      // return new connect4Game(6,7,players.get(0),players.get(1));
+    }
+
+      return null;
   }
 
   public int getRemainingSpots() {
@@ -130,7 +143,7 @@ public class Lobby {
   }
 
   public void returnLobby(Player player) {
-    player.setState(PlayerState.IN_LOBBY);
+    player.joinLobby(ID);
   }
 
   public void returnLobby(String playerID) {

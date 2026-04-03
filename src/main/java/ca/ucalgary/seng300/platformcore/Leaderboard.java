@@ -55,6 +55,10 @@ public class Leaderboard implements Serializable {
             b.getPlayerStats().getStatsForGame(gameType).getEloRating(),
             a.getPlayerStats().getStatsForGame(gameType).getEloRating())
         );
-        return new ArrayList<>(topPlayers.subList(0, Math.min(topN, topPlayers.size())));
+        int ceil = topPlayers.size();
+        if (topN != -1) {
+            ceil = Math.min(topN, topPlayers.size());
+        }
+        return new ArrayList<>(topPlayers.subList(0, ceil));
     }
 }

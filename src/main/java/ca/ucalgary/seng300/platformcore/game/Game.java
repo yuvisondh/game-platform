@@ -1,7 +1,10 @@
 package ca.ucalgary.seng300.platformcore.game;
 
-import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.platformcore.GameType;
+import ca.ucalgary.seng300.platformcore.Lobby;
+import ca.ucalgary.seng300.platformcore.LobbyState;
+import ca.ucalgary.seng300.platformcore.Player;
+import ca.ucalgary.seng300.platformcore.PlayerState;
 
 public abstract class Game {
     private GameType gameType;
@@ -16,15 +19,19 @@ public abstract class Game {
         players = new Player[]{p1, p2};
     }
 
-    public abstract void receiveData(String data);
-
-    public abstract String sendData(String data);
-
     public int getColSize() {
         return COL_SIZE;
     }
 
     public int getRowSize() {
         return ROW_SIZE;
+    }
+
+    public void gameOver(Lobby lobby) {
+        lobby.setState(LobbyState.GAME_OVER);
+        for (Player player : lobby.getPlayers()) {
+            player.setState(PlayerState.POST_GAME);
+            // TODO: Show results to player, rematch or return to dashboard options
+        }
     }
 }

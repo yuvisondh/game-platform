@@ -10,29 +10,27 @@ import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.Config;
 
 import ca.ucalgary.seng300.database.LobbyDatabase;
-import ca.ucalgary.seng300.network.ClientContext;
 import ca.ucalgary.seng300.network.ClientData;
 import ca.ucalgary.seng300.network.message.Payload.Error;
 
 public class LobbyHandler extends ServerHandler<Req, Res> {
     private final LobbyDatabase lobbyDatabase;
-    private final ClientData clientData = ClientContext.get();
 
     public LobbyHandler(LobbyDatabase lobbyDatabase) {
         this.lobbyDatabase = lobbyDatabase;
     }
     
     @Override
-    public Res handle(Req req) {
+    public Res handle(Req req, ClientData clientData) {
         return switch (req) {
-            case Req.Join r     -> joinLobbyHandler(r);
+            case Req.Join r     -> joinLobbyHandler(r, clientData);
             case Req.List r     -> listLobbiesHandler(r);
-            case Req.Create r   -> createLobbyHandler(r);
+            case Req.Create r   -> createLobbyHandler(r, clientData);
             case Req.Chat r     -> chatMessageHandler(r);
         };
     }
 
-    private Res joinLobbyHandler(Req.Join join) {
+    private Res joinLobbyHandler(Req.Join join, ClientData clientData) {
         LobbyManager lobbyManager = lobbyDatabase.getData();
 
         GameType gameType   = join.gameType();
@@ -50,7 +48,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
 
     private Res.List listLobbiesHandler(Req.List list) { return null; }
 
-    private Res.Create createLobbyHandler(Req.Create create) {
+    private Res.Create createLobbyHandler(Req.Create create, ClientData clientData) {
         GameType gameType           = create.gameType();
         
         LobbyManager lobbyManager   = lobbyDatabase.getData();
