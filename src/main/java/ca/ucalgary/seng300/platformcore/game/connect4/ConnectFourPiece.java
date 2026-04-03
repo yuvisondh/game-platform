@@ -20,4 +20,13 @@ public enum ConnectFourPiece implements Piece {
             default -> EMPTY;
         };
     }
+
+    @Override
+    public String toString() {
+        return switch (this) {
+            case RED -> "RED";
+            case YELLOW -> "YELLOW";
+            case EMPTY -> "EMPTY";
+        };
+    }
 }

@@ -20,7 +20,6 @@ public abstract class Game {
 
     public abstract String sendData(String data);
 
-
     public int getColSize() {
         return COL_SIZE;
     }
