@@ -1,4 +1,4 @@
-package ca.ucalgary.seng300.validation.gamevalidation.stubs;
+package ca.ucalgary.seng300.platformcore.game;
 
 public class GridSpace {
 

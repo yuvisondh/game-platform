@@ -1,6 +1,5 @@
 package ca.ucalgary.seng300.platformcore.game;
 
-
 public class Board {
     private final int ROW_SIZE;
     private final int COL_SIZE;

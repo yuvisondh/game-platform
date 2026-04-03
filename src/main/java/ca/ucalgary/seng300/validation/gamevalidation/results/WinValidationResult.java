@@ -15,5 +15,4 @@ public class WinValidationResult {
     public boolean hasWinner() { return hasWinner; }
 
     public UserID getWinnerID() { return winnerID; }
-
 }

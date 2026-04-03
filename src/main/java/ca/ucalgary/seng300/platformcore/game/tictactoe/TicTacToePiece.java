@@ -1,6 +1,5 @@
 package ca.ucalgary.seng300.platformcore.game.tictactoe;
 
-
 import ca.ucalgary.seng300.platformcore.game.Piece;
 
 public enum TicTacToePiece implements Piece {
@@ -8,7 +7,6 @@ public enum TicTacToePiece implements Piece {
     O,
     EMPTY;
 
-    @Override
     public char getSymbol() {
         switch (this) {
             case X -> {
@@ -33,6 +31,10 @@ public enum TicTacToePiece implements Piece {
 
     @Override
     public Piece opposite() {
-        return null;
+        return switch (this) {
+            case X -> O;
+            case O -> X;
+            default -> EMPTY;
+        };
     }
 }

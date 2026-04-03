@@ -1,13 +1,12 @@
 package ca.ucalgary.seng300.validation.gamevalidation;
 
 import ca.ucalgary.seng300.platformcore.GameType;
+import ca.ucalgary.seng300.platformcore.game.GameMove;
+import ca.ucalgary.seng300.platformcore.game.Piece;
+import ca.ucalgary.seng300.platformcore.game.GameState;
 import ca.ucalgary.seng300.validation.account.records.UserID;
-import ca.ucalgary.seng300.validation.gamevalidation.enums.GamePiece;
-
 import ca.ucalgary.seng300.validation.gamevalidation.enums.ValidationErrorCode;
-import ca.ucalgary.seng300.validation.gamevalidation.stubs.*;
 import ca.ucalgary.seng300.validation.gamevalidation.results.*;
-
 import java.util.HashMap;
 
 /**
@@ -32,7 +31,7 @@ public class GameValidation {
             return new MoveValidationResult(false, ValidationErrorCode.INVALID_TURN, "It is not your turn");
         }
         // 1.) Correct Player to Piece
-        GamePiece assignedPiece = gameState.getPlayerIDToPiece().get(currentPlayerID);
+        Piece assignedPiece = gameState.getPlayerIDToPiece().get(currentPlayerID);
         if (move.getDestinationPiece() != assignedPiece){
             return new MoveValidationResult(false, ValidationErrorCode.ILLEGAL_MOVE, "You cannot place your opponent's piece");
         }
@@ -61,7 +60,7 @@ public class GameValidation {
     }
 
     // Coordinates Validation Pipeline to identify a winner or confirmation of a draw during terminal state checks
-    public WinValidationResult validateWin(GameState gameState, HashMap<UserID, GamePiece> playerIDToPiece) {
+    public WinValidationResult validateWin(GameState gameState, HashMap<UserID, ? extends Piece> playerIDToPiece) {
         // NULL SAFETY
         if (gameState == null || playerIDToPiece == null) {
             return new WinValidationResult(false, new UserID(""));
@@ -96,7 +95,7 @@ public class GameValidation {
 
     // Checks if target row and column indices of a move exists within the current game board array
     private boolean isWithinBounds(GameState gameState, GameMove move) {
-        GamePiece[][] board = gameState.getGameBoard();
+        Piece[][] board = gameState.getGameBoard();
         int r = move.getDestination().row; // r is destination's row
         int c = move.getDestination().column;  // c is destination's col
         return (r >= 0 && r < board.length && c >= 0 && c < board[0].length); // check if it is within the parameters of the gameBoard
@@ -104,26 +103,26 @@ public class GameValidation {
 
     // Checks if the specific coordinates on the gameboard to make sure the target space is empty
     private boolean isCellOccupied(GameState gameState, GameMove move) {
-        GamePiece[][] board = gameState.getGameBoard();
+        Piece[][] board = gameState.getGameBoard();
         // return true if clicked cell isn't empty
-        return board[move.getDestination().row][move.getDestination().column] != GamePiece.EMPTY;
+        return !board[move.getDestination().row][move.getDestination().column].isEmpty();
     }
 
 
 
     // Performs reverse lookup in the hashmap to link winning game piece symbol to the player who placed it
-    private UserID getPlayerFromPiece(GamePiece gamePiece, HashMap<UserID, GamePiece> playerIDToPiece) {
+    private UserID getPlayerFromPiece(Piece piece, HashMap<UserID, ? extends Piece> playerIDToPiece) {
         // EMPTY PIECE SAFETY
-        if (gamePiece == GamePiece.EMPTY) {
+        if (piece.isEmpty()) {
             return new UserID("");
         }
         // find player id associated with the piece (from hashmap)
         // hashmap lookup of keys
         for (UserID id : playerIDToPiece.keySet()){
             // for the current id check which piece they own
-            GamePiece assignedPiece = playerIDToPiece.get(id);
+            Piece assignedPiece = playerIDToPiece.get(id);
             // if winning piece is the player's game piece return
-            if (assignedPiece == gamePiece) {
+            if (assignedPiece == piece) {
                 return id;
             }
         }
@@ -131,11 +130,11 @@ public class GameValidation {
     }
 
     // Checks every cell on the board to see if any legal moves remain, if not then the game has reached a draw
-    private boolean isBoardFull(GamePiece[][] board) {
-        // going through each row and checking each cell's piece (if it's an empty gamepiece then board isn't full)
-        for (GamePiece[] row : board) {
-            for (GamePiece p : row) {
-                if (p == GamePiece.EMPTY) {
+    private boolean isBoardFull(Piece[][] board) {
+        // going through each row and checking each cell's piece (if it's an empty Piece then board isn't full)
+        for (Piece[] row : board) {
+            for (Piece p : row) {
+                if (p.isEmpty()) {
                     return false;
                 }
             }
@@ -146,20 +145,20 @@ public class GameValidation {
     // ---TIC-TAC-TOE---HELPERS---
 
     // Checks 3x3 grid for any horizontal, vertical, or diagonal sequence of 3 in a row matching (not empty) pieces
-    private WinValidationResult checkTicTacToeWin(GameState gameState, HashMap<UserID, GamePiece> playerIDToPiece) {
-        GamePiece[][] board = gameState.getGameBoard();
+    private WinValidationResult checkTicTacToeWin(GameState gameState, HashMap<UserID, ? extends Piece> playerIDToPiece) {
+        Piece[][] board = gameState.getGameBoard();
         // check row n columns
         for (int i = 0; i < 3; i++) {    //iterate through rows and columns by checking if there are any wins from either X or 0
-            if (board[i][0] != GamePiece.EMPTY && board[i][0] == board[i][1] && board[i][1] == board[i][2]) {
+            if (board[i][0].isEmpty() && board[i][0] == board[i][1] && board[i][1] == board[i][2]) {
                 // return true and player ID from the winning piece
                 return new WinValidationResult(true, getPlayerFromPiece(board[i][0], playerIDToPiece));
             }
-            if (board[0][i] != GamePiece.EMPTY && board[0][i] == board[1][i] && board[1][i] == board[2][i]) {
+            if (board[0][i].isEmpty() && board[0][i] == board[1][i] && board[1][i] == board[2][i]) {
                 return new WinValidationResult(true, getPlayerFromPiece(board[0][i], playerIDToPiece));
             }
         }
         // check the two diagonals
-        if (board[1][1] != GamePiece.EMPTY) {
+        if (board[1][1].isEmpty()) {
             if ((board[0][0] == board[1][1] && board[1][1] == board[2][2]) || (board[0][2] == board[1][1] && board[1][1] == board[2][0])){
                 return new WinValidationResult(true, getPlayerFromPiece(board[1][1], playerIDToPiece));
             }
@@ -173,24 +172,24 @@ public class GameValidation {
     private MoveValidationResult validateConnect4Gravity(GameState gameState, GameMove move) {
         int r = move.getDestination().row;
         int c = move.getDestination().column;
-        GamePiece[][] board = gameState.getGameBoard();
+        Piece[][] board = gameState.getGameBoard();
         //check if it is the bottom row or if there is a piece directly below
-        if (r < board.length - 1 && board[r + 1][c] == GamePiece.EMPTY) {
+        if (r < board.length - 1 && board[r + 1][c].isEmpty()) {
             return new MoveValidationResult(false, ValidationErrorCode.ILLEGAL_MOVE, "Connect 4 piece MUST fall to the bottom or rest on another piece");
         }
         return new MoveValidationResult(true, null, "Move Accepted");
     }
 
     // Checks 6x7 grid for any horizontal, vertical, or diagonal sequence of 4 in a row matching (not empty) pieces
-    private WinValidationResult checkConnect4Win(GameState gameState, HashMap<UserID, GamePiece> playerIDToPiece) {
-        GamePiece[][] board = gameState.getGameBoard();
+    private WinValidationResult checkConnect4Win(GameState gameState, HashMap<UserID, ? extends Piece> playerIDToPiece) {
+        Piece[][] board = gameState.getGameBoard();
         int rows = board.length;
         int cols = board[0].length;
         // check winning conditions through all rows and columns of board
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
-                GamePiece p = board[r][c];
-                if (p == GamePiece.EMPTY) continue;
+                Piece p = board[r][c];
+                if (p.isEmpty()) continue;
                 // Horizontal Check
                 if (c + 3 < cols && p == board[r][c + 1] && p == board[r][c + 2] && p == board[r][c + 3]) {
                     return new WinValidationResult(true, getPlayerFromPiece(p, playerIDToPiece));

@@ -4,7 +4,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 import ca.ucalgary.seng300.network.message.Payload.Game.Res;
-import ca.ucalgary.seng300.game.GameMove;
+import ca.ucalgary.seng300.platformcore.game.GameMove;
 import ca.ucalgary.seng300.network.message.Payload.Game.Req;
 
 public class GameHandler extends ClientHandler<Res>{

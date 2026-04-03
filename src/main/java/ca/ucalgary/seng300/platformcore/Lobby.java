@@ -2,7 +2,7 @@ package ca.ucalgary.seng300.platformcore;
 
 import ca.ucalgary.seng300.platformcore.game.Game;
 import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToeGame;
-// import ca.ucalgary.seng300.platformcore.game.connect4.
+import ca.ucalgary.seng300.platformcore.game.connect4.ConnectFourGame;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -21,6 +21,7 @@ public class Lobby implements Serializable {
   private int capacity;
   private LobbyState state;
   private int readyPlayers;
+  private Game lobbyGame;
 
   public Lobby(String ID, GameType game, int capacity, String joinCode) {
     this.ID = ID;
@@ -95,6 +96,7 @@ public class Lobby implements Serializable {
 
   private void setHost(Player newHost) {host = newHost;}
   public GameType getGameType() {return game;}
+  public Game getGame() {return lobbyGame;}
 
   /**
    * Starts the game for all players in the lobby.
@@ -107,13 +109,13 @@ public class Lobby implements Serializable {
     }
     this.state = LobbyState.IN_GAME;
 
-    if (game == GameType.TICTACTOE) {
-      return new TicTacToeGame( 3, 3, players.get(0), players.get(1));
-    } else if (game == GameType.CONNECTFOUR) {
-      // return new connect4Game(6,7,players.get(0),players.get(1));
-    }
-
-      return null;
+    Game lobbyGame = switch (game) {
+      case TICTACTOE -> new TicTacToeGame( 3, 3, players.get(0), players.get(1));
+      case CONNECTFOUR -> new ConnectFourGame( 6, 7, players.get(0), players.get(1));
+      default -> null;
+    };
+    this.lobbyGame = lobbyGame;
+    return lobbyGame;
   }
 
   public int getRemainingSpots() {
@@ -135,7 +137,7 @@ public class Lobby implements Serializable {
       startGame();
     }
   }
-  public void requestRematch(String playerID) {
+  public void requestRematch(UserID playerID) {
     if (!playerMap.containsKey(playerID)) {
       throw new IllegalArgumentException("Player with ID " + playerID + " not found in lobby.");
     }
@@ -146,7 +148,7 @@ public class Lobby implements Serializable {
     player.joinLobby(ID);
   }
 
-  public void returnLobby(String playerID) {
+  public void returnLobby(UserID playerID) {
     if (!playerMap.containsKey(playerID)) {
       throw new IllegalArgumentException("Player with ID " + playerID + " not found in lobby.");
     }
@@ -159,7 +161,7 @@ public class Lobby implements Serializable {
     playerMap.remove(player.getID());
   }
 
-  public void returnDashboard(String playerID) {
+  public void returnDashboard(UserID playerID) {
     if (!playerMap.containsKey(playerID)) {
       throw new IllegalArgumentException("Player with ID " + playerID + " not found in lobby.");
     }

@@ -1,17 +1,19 @@
 package ca.ucalgary.seng300.platformcore.game;
 
+import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.Lobby;
 import ca.ucalgary.seng300.platformcore.LobbyState;
 import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.platformcore.PlayerState;
 
 public abstract class Game {
+    private GameType gameType;
     private final int ROW_SIZE;
     private final int COL_SIZE;
     protected Board board;
     protected final Player[] players;
 
-    protected Game(int rowSize, int colSize, Player p1, Player p2) {
+    protected Game(GameType gameType, int rowSize, int colSize, Player p1, Player p2) {
         ROW_SIZE = rowSize;
         COL_SIZE = colSize;
         players = new Player[]{p1, p2};

@@ -2,9 +2,9 @@ package ca.ucalgary.seng300;
 
 import javafx.application.Platform;
 import javafx.scene.web.WebEngine;
-import ca.ucalgary.seng300.game.GameService;
-import ca.ucalgary.seng300.game.QuitResult;
-import ca.ucalgary.seng300.game.MoveResult;
+import ca.ucalgary.seng300.platformcore.game.gameui.GameService;
+import ca.ucalgary.seng300.platformcore.game.gameui.QuitResult;
+import ca.ucalgary.seng300.platformcore.game.gameui.MoveResult;
 
 public class GameBridge {
     private final WebEngine engine;
