@@ -106,7 +106,7 @@ public class GameValidation {
     private boolean isCellOccupied(GameState gameState, GameMove move) {
         Piece[][] board = gameState.getGameBoard();
         // return true if clicked cell isn't empty
-        return board[move.getDestination().row][move.getDestination().column].isEmpty();
+        return !board[move.getDestination().row][move.getDestination().column].isEmpty();
     }
 
 
@@ -150,16 +150,16 @@ public class GameValidation {
         Piece[][] board = gameState.getGameBoard();
         // check row n columns
         for (int i = 0; i < 3; i++) {    //iterate through rows and columns by checking if there are any wins from either X or 0
-            if (board[i][0].isEmpty() && board[i][0] == board[i][1] && board[i][1] == board[i][2]) {
+            if (!board[i][0].isEmpty() && board[i][0] == board[i][1] && board[i][1] == board[i][2]) {
                 // return true and player ID from the winning piece
                 return new WinValidationResult(true, getPlayerFromPiece(board[i][0], playerIDToPiece));
             }
-            if (board[0][i].isEmpty() && board[0][i] == board[1][i] && board[1][i] == board[2][i]) {
+            if (!board[0][i].isEmpty() && board[0][i] == board[1][i] && board[1][i] == board[2][i]) {
                 return new WinValidationResult(true, getPlayerFromPiece(board[0][i], playerIDToPiece));
             }
         }
         // check the two diagonals
-        if (board[1][1].isEmpty()) {
+        if (!board[1][1].isEmpty()) {
             if ((board[0][0] == board[1][1] && board[1][1] == board[2][2]) || (board[0][2] == board[1][1] && board[1][1] == board[2][0])){
                 return new WinValidationResult(true, getPlayerFromPiece(board[1][1], playerIDToPiece));
             }
