@@ -17,7 +17,7 @@ public class GameValidation {
     // Coordinates Validation Pipeline to check if a specific game move is legal
     public MoveValidationResult validateMove(GameType gameType, GameState gameState, int currentPlayerID, GameMove move) {
         //NULL SAFETY
-        if (gameState == null || move == null || gameState.getGameBoard() == null) {
+        if (gameState == null || move == null || gameState.getGameBoard() == null || gameState.getPlayerIDs() == null || gameState.getPlayerIDToPiece().get(currentPlayerID) == null) {
             return new MoveValidationResult(false, ValidationErrorCode.ILLEGAL_MOVE, "Missing game data");
         }
 
