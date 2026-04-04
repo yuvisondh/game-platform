@@ -66,8 +66,10 @@ public class ConnectFourGame extends Game {
 
     public QuitResult quit() {
         clear();
+        if (current == players[0]) state = Connect4State.YELLOW_WON;
+        else state = Connect4State.RED_WON;
         return new QuitResult(true, "", true,
-                              playerPieceMapping.get(current.getID()).toString());
+                              playerPieceMapping.get(getNextPlayer().getID()).toString());
     }
 
     //Assuming if there is a win, it was the player who just made the move
@@ -89,6 +91,11 @@ public class ConnectFourGame extends Game {
     }
 
     private MoveResult handleMove(int col) {
+        // Drop piece to the lowest empty row in that column
+        int row = getRowSize() - 1;
+        while (row > 0 && !board.getCellPiece(row, col).isEmpty()) {
+            row--;
+        }
         GridSpace destination = new GridSpace(0, col);
         GridSpace origin = new GridSpace(0, 0); // garbage values
         GameMove move = new GameMove(
@@ -97,11 +104,6 @@ public class ConnectFourGame extends Game {
         MoveValidationResult mvr = validator.validateMove(gameType, gameState,
                                                           current.getID(), move);
         if (mvr.isValid()) {
-            // Drop piece to the lowest empty row in that column
-            int row = getRowSize() - 1;
-            while (row > 0 && !board.getCellPiece(row, col).isEmpty()) {
-                row--;
-            }
             board.updateCell(row, col, playerPieceMapping.get(current.getID()));
             updateState();
             boolean win;
@@ -128,7 +130,7 @@ public class ConnectFourGame extends Game {
                                   win, draw);
         }
         else {
-            return new MoveResult(false, mvr.getMessage(), -1, col,
+            return new MoveResult(false, mvr.getMessage(), row, col,
                                    playerPieceMapping.get(current.getID()).toString(),
                                    playerPieceMapping.get(getNextPlayer().getID()).toString(),
                                    false, false);

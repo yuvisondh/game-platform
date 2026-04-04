@@ -14,9 +14,11 @@ public abstract class Game {
     protected final Player[] players;
 
     protected Game(GameType gameType, int rowSize, int colSize, Player p1, Player p2) {
+        this.gameType = gameType;
         ROW_SIZE = rowSize;
         COL_SIZE = colSize;
         players = new Player[]{p1, p2};
+        this.board = new Board(rowSize, colSize);
     }
 
     public int getColSize() {
