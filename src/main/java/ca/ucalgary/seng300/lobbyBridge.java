@@ -3,6 +3,7 @@ import ca.ucalgary.seng300.leaderboard.LeaderboardEntry;
 import ca.ucalgary.seng300.leaderboard.LeaderboardStubData;
 import ca.ucalgary.seng300.leaderboard.SeasonProgress;
 import ca.ucalgary.seng300.leaderboard.UserStats;
+// import ca.ucalgary.seng300.platformcore.*; //Stubbing the import needed for methods that will be called from platform core
 import ca.ucalgary.seng300.lobby.LobbyEntry;
 
 import ca.ucalgary.seng300.lobby.LobbyStubData;
@@ -16,11 +17,11 @@ import java.util.List;
 import static ca.ucalgary.seng300.lobby.GameType.CONNECTFOUR;
 import static ca.ucalgary.seng300.lobby.GameType.TICTACTOE;
 
-public class lobbyBridge {
-    private final WebEngine engine;
+
+public class lobbyBridge extends BridgeBase {
 
     public lobbyBridge(WebEngine engine) {
-        this.engine = engine;
+        super(engine);
     }
 
     public void attachBridge() {
@@ -43,19 +44,10 @@ public class lobbyBridge {
 
     }
 
-    // Called from JavaScript
-    public void navigateTo(String page) {
-        String url = getClass().getResource("/ca/ucalgary/seng300/views/" + page).toExternalForm();
-        Platform.runLater(() -> engine.load(url));
-    }
-
-    public void setUsername(String username){
-        //call function from platform core to get username
-        engine.executeScript("updateDashboardUI('" + username + "')");    }
-
-    // Called from JavaScript
-    public void log(String message) {
-        System.out.println("[JS]: " + message);
+    public void setUsername(String username)
+    //call function from platform core to get username
+    {
+        engine.executeScript("updateDashboardUI('" + username + "')");
     }
 
     public void handleNavigation(String action) {
@@ -93,6 +85,7 @@ public class lobbyBridge {
                     break;
                 case "BACK":
                     navigateTo("lobby.html");
+                    break;
                 default:
                     System.out.println("Unknown action: " + action);
             }
