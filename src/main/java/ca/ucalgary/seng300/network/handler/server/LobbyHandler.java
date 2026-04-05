@@ -1,5 +1,6 @@
 package ca.ucalgary.seng300.network.handler.server;
 
+import ca.ucalgary.seng300.platformcore.LobbyID;
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Res;
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Req;
 import ca.ucalgary.seng300.platformcore.GameType;
@@ -33,7 +34,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
     private Res joinLobbyHandler(Req.Join join, ClientData clientData) {
         LobbyManager lobbyManager = lobbyDatabase.getData();
 
-        String lobbyID      = join.lobbyId();
+        LobbyID lobbyID      = join.lobbyId();
         String joinCode     = join.joinCode();
 
         Player player = clientData.getPlayer();
@@ -57,7 +58,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         newLobby.addHost(player);
         lobbyManager.addLobby(newLobby);
 
-        String lobbyID = newLobby.getID();
+        LobbyID lobbyID = newLobby.getID();
         String joinCode = newLobby.getJoinCode();
         
         lobbyDatabase.save();

@@ -11,7 +11,7 @@ import java.util.HashMap;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
 public class Lobby implements Serializable {
-  private String ID;
+  private LobbyID ID;
   private GameType game;
   private boolean isPublic;
   private String joinCode;
@@ -23,7 +23,7 @@ public class Lobby implements Serializable {
   private int readyPlayers;
   private Game lobbyGame;
 
-  public Lobby(String ID, GameType game, int capacity, String joinCode) {
+  public Lobby(LobbyID ID, GameType game, int capacity, String joinCode) {
     this.ID = ID;
     this.game = game;
     isPublic = true;
@@ -37,11 +37,11 @@ public class Lobby implements Serializable {
   }
 
   public String toString() {
-    return ID;
+    return ID.id();
   }
 
-  public String getID() {return ID;}
-  public void setID(String ID) {this.ID = ID;}
+  public LobbyID getID() {return ID;}
+  public void setID(LobbyID ID) {this.ID = ID;}
 
   public void addHost(Player player) {
     // WARNING: This bypass all the checks

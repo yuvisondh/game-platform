@@ -1,5 +1,6 @@
 package ca.ucalgary.seng300.network;
 
+import ca.ucalgary.seng300.platformcore.LobbyID;
 import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.database.AccountDatabase;
 import ca.ucalgary.seng300.database.Database;
@@ -76,7 +77,7 @@ public class Server {
         out.flush();
     }
 
-    private void broadcast(String lobbyId, Response payload, UserID exclude) {
+    private void broadcast(LobbyID lobbyId, Response payload, UserID exclude) {
         LobbyManager lobbyManager = Database.getInstance(LobbyDatabase.class).getData();
         for (ClientData client : clients) {
             if (

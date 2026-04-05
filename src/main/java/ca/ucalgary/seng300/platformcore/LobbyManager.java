@@ -11,7 +11,7 @@ import java.util.UUID;
 public class LobbyManager implements Serializable {
     private static LobbyManager instance = null;
 
-    private HashMap<String, Lobby> lobbiesByID; // maps lobby ID to lobby
+    private HashMap<LobbyID, Lobby> lobbiesByID; // maps lobby ID to lobby
 
     private HashSet<String> usedJoinCodes;
 
@@ -25,12 +25,12 @@ public class LobbyManager implements Serializable {
         usedJoinCodes.clear();
     }
 
-    public Boolean IsPlayerInLobby(String lobbyID, UserID playerId) {
+    public Boolean IsPlayerInLobby(LobbyID lobbyID, UserID playerId) {
         Lobby lobby = lobbiesByID.get(lobbyID);
         return lobby.hasPlayer(playerId);
     }
 
-    public LobbyJoinResponse joinLobby(Player player, String lobbyID, String joinCode) {
+    public LobbyJoinResponse joinLobby(Player player, LobbyID lobbyID, String joinCode) {
         if (!lobbiesByID.containsKey(lobbyID)) {
             return new LobbyJoinResponse(false, "Lobby not found", LobbyResponseType.FAILURE);
         }
@@ -47,14 +47,14 @@ public class LobbyManager implements Serializable {
 
     public Lobby newLobby(GameType game, int capacity){
         String joinCode = this.generateJoinCode();
-        String ID = game.toString() + UUID.randomUUID().toString();
+        LobbyID ID = new LobbyID(game.toString() + UUID.randomUUID().toString());
         Lobby lobby = new Lobby(ID, game, capacity, joinCode);
         this.addLobby(lobby);
         this.addJoinCode(joinCode);
         return lobby;
     }
 
-    public Player getPlayer(GameType gameType, String lobbyID, UserID playerID) {
+    public Player getPlayer(GameType gameType, LobbyID lobbyID, UserID playerID) {
         if (!lobbiesByID.containsKey(lobbyID)) {
             throw new IllegalArgumentException("Lobby not found: " + lobbyID + " for game type: " + gameType);
         }

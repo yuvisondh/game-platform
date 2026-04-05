@@ -1,5 +1,6 @@
 package ca.ucalgary.seng300.network.handler.client;
 
+import ca.ucalgary.seng300.platformcore.LobbyID;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -31,7 +32,7 @@ public class LobbyHandler extends ClientHandler<Res>{
         }
 	}
 
-	public void joinLobby(String lobbyId, String joinCode) {
+	public void joinLobby(LobbyID lobbyId, String joinCode) {
         Req.Join req = new Req.Join(lobbyId, joinCode);
         this.sender.accept(req);
     }

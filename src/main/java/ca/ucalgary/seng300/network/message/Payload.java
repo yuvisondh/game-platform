@@ -5,6 +5,7 @@ import java.util.ArrayList;
 
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.LeaderboardExport;
+import ca.ucalgary.seng300.platformcore.LobbyID;
 import ca.ucalgary.seng300.platformcore.LobbyJoinResponse;
 import ca.ucalgary.seng300.platformcore.PlayerStats;
 import ca.ucalgary.seng300.validation.account.records.UserID;
@@ -70,7 +71,7 @@ public sealed interface Payload extends Serializable permits
             Lobby.Req.Create,   Lobby.Req.Chat
         {
             record Create(GameType gameType) implements Req {}
-            record Join(String lobbyId, String joinCode) implements Req {}
+            record Join(LobbyID lobbyId, String joinCode) implements Req {}
             record List() implements Req {}
             record Chat(String message) implements Req {}
         }
@@ -80,9 +81,9 @@ public sealed interface Payload extends Serializable permits
             Lobby.Res.Create,   Lobby.Res.Chat,
             Error
         {
-            record Create(String lobbyId, String joinCode) implements Res {}
+            record Create(LobbyID lobbyId, String joinCode) implements Res {}
             record Join(UserID playerJoin, LobbyJoinResponse joinRes) implements Res, Pushable {}
-            record List(String[] lobbyIds) implements Res {}
+            record List(LobbyID[] lobbyIds) implements Res {}
             record Chat(UserID userChat, String message) implements Res, Pushable {}
         }
     }
