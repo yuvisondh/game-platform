@@ -11,9 +11,24 @@
 <body>
 <div class="lobby-container">
 
-    <div class = "top-bar">
-        <button id="dashboard-btn" onclick="sendAction('DASHBOARD')">To dashboard</button>
+    <div class="page-header">
+        <div class="header-left">
+            <button class="back-button" onclick="sendAction('DASHBOARD')">←</button>
+            <h1>Find a Game </h1>
+        </div>
+
+        <div class="header-right">
+            <div class="logged-in-text">
+                <div class="logged-in-label">Logged in as</div>
+                <div class="player-name">PlayerOne</div>
+            </div>
+            <div class="avatar-badge">P1</div>
+        </div>
     </div>
+
+<!--    <div class = "top-bar">-->
+<!--        <button id="dashboard-btn" onclick="sendAction('DASHBOARD')">To dashboard</button>-->
+<!--    </div>-->
 
 
     <div class="quickjoin-section">
@@ -55,17 +70,23 @@
         </div>
 
     </div>
-    <div class="filter-group">
-        <label for="gameMode">Game Type:</label>
-        <select id="gameMode" onchange="onFilterChanged()">
-            <option>--</option>
-            <option>TicTacToe</option>
-            <option>ConnectFour</option>
-        </select>
-    </div>
+
 
     <div class="public-lobbies">
-        <h1 class = "lobby-title">Open Public Lobbies</h1>
+
+            <div class="table-options">
+                <h1 class = "lobby-title">Open Public Lobbies</h1>
+                <div class="filter-group">
+                    <label for="gameMode">Game Type:</label>
+                    <select id="gameMode" onchange="onFilterChanged()">
+                        <option>--</option>
+                        <option>TicTacToe</option>
+                        <option>ConnectFour</option>
+                    </select>
+                </div>
+                <button id="refresh-btn"> Refresh </button>
+
+            </div>
         <table class="lobby-table">
             <thead>
             </thead>
@@ -90,8 +111,7 @@
 
             row.innerHTML = `
                 <td class="lobby-cell lobby-id"> ID ${entry.id}</td>
-                <td class="lobby-cell">Game Type ${entry.game}</td>
-                <td class="lobby-cell">${entry.capacity}</td>
+                <td class="lobby-cell"> <img src="..\\Images\\eye-closed.png" width="40" height="40" alt="Game Type Indicator"> </td>
 
                 <td>
                 <button class="lobby-cell public-btn" data-id="${entry.id}">Join</button>
@@ -122,6 +142,7 @@
     ]);
 
     const format = unit => String(unit).padStart(2, '0');
+
     let interval;
 
     document.querySelectorAll('.queue-btn').forEach(button => {
