@@ -11,39 +11,30 @@ import java.util.UUID;
 public class LobbyManager implements Serializable {
     private static LobbyManager instance = null;
 
-    /**
-     * A HashMap that maps each GameType to another HashMap, which maps lobby IDs
-     * to Lobby instances.
-     */
-    private HashMap<GameType, HashMap<String, Lobby>> lobbiesByGameType;
+    private HashMap<String, Lobby> lobbiesByID; // maps lobby ID to lobby
 
     private HashSet<String> usedJoinCodes;
 
     private LobbyManager() {
-        lobbiesByGameType = new HashMap<>();
+        lobbiesByID = new HashMap<>();
         usedJoinCodes = new HashSet<>();
     }
 
     public void reset() {
-        lobbiesByGameType.clear();
+        lobbiesByID.clear();
         usedJoinCodes.clear();
     }
 
     public Boolean IsPlayerInLobby(String lobbyID, UserID playerId) {
-        for (HashMap<String, Lobby> lobbies : lobbiesByGameType.values()) {
-            if (lobbies.containsKey(lobbyID)) {
-                Lobby lobby = lobbies.get(lobbyID);
-                return lobby.hasPlayer(playerId);
-            }
-        }
-        return false;
+        Lobby lobby = lobbiesByID.get(lobbyID);
+        return lobby.hasPlayer(playerId);
     }
 
-    public LobbyJoinResponse joinLobby(Player player, String lobbyID, GameType gameType, String joinCode) {
-        if (!lobbiesByGameType.containsKey(gameType) || !lobbiesByGameType.get(gameType).containsKey(lobbyID)) {
+    public LobbyJoinResponse joinLobby(Player player, String lobbyID, String joinCode) {
+        if (!lobbiesByID.containsKey(lobbyID)) {
             return new LobbyJoinResponse(false, "Lobby not found", LobbyResponseType.FAILURE);
         }
-        Lobby lobby = lobbiesByGameType.get(gameType).get(lobbyID);
+        Lobby lobby = lobbiesByID.get(lobbyID);
         return lobby.admitPlayer(player, joinCode);
     }
 
@@ -64,21 +55,20 @@ public class LobbyManager implements Serializable {
     }
 
     public Player getPlayer(GameType gameType, String lobbyID, UserID playerID) {
-        if (!lobbiesByGameType.containsKey(gameType) || !lobbiesByGameType.get(gameType).containsKey(lobbyID)) {
+        if (!lobbiesByID.containsKey(lobbyID)) {
             throw new IllegalArgumentException("Lobby not found: " + lobbyID + " for game type: " + gameType);
         }
-        Lobby lobby = lobbiesByGameType.get(gameType).get(lobbyID);
+        Lobby lobby = lobbiesByID.get(lobbyID);
         return lobby.getPlayer(playerID);
     }
 
     public void addLobby(Lobby lobby) {
-        lobbiesByGameType.putIfAbsent(lobby.getGameType(), new HashMap<>());
-        lobbiesByGameType.get(lobby.getGameType()).put(lobby.getID(), lobby);
+        lobbiesByID.put(lobby.getID(), lobby);
     }
 
     public void removeLobby(Lobby lobby) {
-        if (lobbiesByGameType.containsKey(lobby.getGameType())) {
-            lobbiesByGameType.get(lobby.getGameType()).remove(lobby.getID());
+        if (lobbiesByID.containsKey(lobby.getID())) {
+            lobbiesByID.remove(lobby.getID());
         }
         throw new IllegalArgumentException("Lobby not found: " + lobby.getID() +
                                            " for game type: " + lobby.getGameType());

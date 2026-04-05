@@ -70,7 +70,7 @@ public sealed interface Payload extends Serializable permits
             Lobby.Req.Create,   Lobby.Req.Chat
         {
             record Create(GameType gameType) implements Req {}
-            record Join(String lobbyId, GameType gameType, String joinCode) implements Req {}
+            record Join(String lobbyId, String joinCode) implements Req {}
             record List() implements Req {}
             record Chat(String message) implements Req {}
         }

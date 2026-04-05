@@ -157,15 +157,11 @@ public class Server {
                 logger.info("Responding with: " + res);
                 
                 Response[] responses = res instanceof Compound c ? c.responses() : new Response[]{res};
+                Player player = clientData.getPlayer();
                 for (Response r : responses) {
-                    if (r instanceof Response.Pushable) {
-                        // Pushable must in the Protected interface
-                        Player player = clientData.getPlayer();
-
-                        // Send everyone for pushable
-                        broadcast(player.getLobbyId(), r, null);
-                    } else {
-                        send(out, r);
+                    switch (r) {
+                        case Response.Pushable p    -> broadcast(player.getLobbyId(), p, null);
+                        default                     -> send(out, r);
                     }
                 }
             }

@@ -33,12 +33,11 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
     private Res joinLobbyHandler(Req.Join join, ClientData clientData) {
         LobbyManager lobbyManager = lobbyDatabase.getData();
 
-        GameType gameType   = join.gameType();
         String lobbyID      = join.lobbyId();
         String joinCode     = join.joinCode();
 
         Player player = clientData.getPlayer();
-        LobbyJoinResponse res = lobbyManager.joinLobby(player, lobbyID, gameType, joinCode);
+        LobbyJoinResponse res = lobbyManager.joinLobby(player, lobbyID, joinCode);
         if (res.success) {
             lobbyDatabase.save();
             return new Res.Join(player.getID(), res);

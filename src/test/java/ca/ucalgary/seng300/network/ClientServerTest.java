@@ -93,7 +93,6 @@ public class ClientServerTest {
         Payload.Lobby.Res.Create createRes = response.get();
         anotherClient.send(new Payload.Lobby.Req.Join(
             createRes.lobbyId(), 
-            GameType.CONNECTFOUR, 
             createRes.joinCode()
         ));
         lobbyJoined.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);

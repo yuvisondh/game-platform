@@ -5,7 +5,6 @@ import java.net.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Logger;
 import java.util.Scanner;
-import java.util.UUID;
 
 import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.database.Database;

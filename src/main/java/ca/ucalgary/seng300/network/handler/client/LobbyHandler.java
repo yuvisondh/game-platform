@@ -31,8 +31,8 @@ public class LobbyHandler extends ClientHandler<Res>{
         }
 	}
 
-	public void joinLobby(String lobbyId, GameType gameType, String joinCode) {
-        Req.Join req = new Req.Join(lobbyId, gameType, joinCode);
+	public void joinLobby(String lobbyId, String joinCode) {
+        Req.Join req = new Req.Join(lobbyId, joinCode);
         this.sender.accept(req);
     }
 
