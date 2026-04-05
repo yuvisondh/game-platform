@@ -4,89 +4,32 @@ import ca.ucalgary.seng300.leaderboard.LeaderboardEntry;
 import ca.ucalgary.seng300.leaderboard.LeaderboardStubData;
 import ca.ucalgary.seng300.leaderboard.SeasonProgress;
 import ca.ucalgary.seng300.leaderboard.UserStats;
-import javafx.application.Platform;
+import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
+import netscape.javascript.JSObject;
 
 import java.util.List;
 
-public class Bridge {
-    private final WebEngine engine;
+public class Bridge extends BridgeBase {
 
     public Bridge(WebEngine engine) {
-        this.engine = engine;
+        super(engine);
     }
 
-    // Called from JavaScript
-    public void navigateTo(String page) {
-        String url = getClass().getResource("/ca/ucalgary/seng300/views/" + page).toExternalForm();
-        Platform.runLater(() -> engine.load(url));
-    }
-
-    public void setUsername(String username){
-        // call function from platform core to get username
-        engine.executeScript("updateDashboardUI('" + username + "')");
-    }
-
-    // Called from JavaScript
-    public void log(String message) {
-        System.out.println("[JS]: " + message);
-    }
-
-    public void handleNavigation(String action) {
-        Platform.runLater(() -> {
-            switch (action) {
-                case "PROFILE":
-                    navigateTo("profile.html");
-                    break;
-                case "LOBBY":
-                    navigateTo("lobby.html");
-                    break;
-                case "LEADERBOARD":
-                    navigateTo("leaderboard.html");
-                    break;
-                case "LOGOUT":
-                    navigateTo("login-signup.html");
-                    break;
-                case "WAITINGROOM":
-                    navigateTo("waitingRoom.html");
-                    break;
-                case "CANCEL":
-                    navigateTo("lobbyCreateMatch.html");
-                    break;
-                case "RETURNPRIVATE":
-                    navigateTo("lobbyPrivate.html");
-                    break;
-                default:
-                    navigateTo("dashboard.html");
-                    engine.executeScript("window.alert('The page you want to go to doesnt exist')");
-                    System.out.println("Unknown action: " + action);
+    public void attachBridge() {
+        engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+            if (newState == Worker.State.SUCCEEDED) {
+                JSObject window = (JSObject) engine.executeScript("window");
+                window.setMember("bridge", this);
             }
         });
     }
-
 
     public void sendUsernames(String u1, String u2) {
         engine.executeScript("startGame('" + u1 + "', '" + u2 + "')");
     }
 
-    public void validateMove(String gameType, String gameState,
-                             int row, int column,
-                             String playerIds, String currentTurnId) {
-        engine.executeScript("applyMove(" + (row * 3 + column) + ")");
-    }
-
-    public void receiveMove(String gameType, String gameState,
-                            int row, int column,
-                            String playerIds, String currentTurnId) {
-        // TODO: Send move to platform core
-
-    }
-
-    public void validateWinState(String gameType, String gameState) {
-        // TODO: hook real win validation here
-    }
-
-    // Leaderboard methods
+    // ---------------- Leaderboard ----------------
 
     public void sendLeaderboardData() {
         List<LeaderboardEntry> entries = LeaderboardStubData.getLeaderboardEntries();
@@ -180,5 +123,20 @@ public class Bridge {
         return value
                 .replace("\\", "\\\\")
                 .replace("\"", "\\\"");
+    }
+
+
+    public void renderLoginUI() {
+        navigateTo("login-signup.html");
+    }
+
+    public void renderManageProfileUI() {
+        navigateTo("ManageProfile.html");
+    }
+
+
+    public void onSaveProfile(String username, String email,
+                              String currentPassword, String newPassword, String confirmPassword) {
+        System.out.println("Save Profile clicked: " + username);
     }
 }

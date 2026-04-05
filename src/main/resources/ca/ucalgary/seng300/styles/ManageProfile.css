@@ -1,0 +1,236 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background:
+            radial-gradient(circle at top, rgba(38, 59, 124, 0.35), transparent 30%),
+            radial-gradient(circle at center, rgba(91, 52, 209, 0.12), transparent 35%),
+            linear-gradient(180deg, #040b1f 0%, #07102b 50%, #020817 100%);
+    color: #f3f4f6;
+}
+
+.page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.page-subtitle {
+    text-align: center;
+    color: #d6dbff;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    opacity: 0.92;
+}
+
+.card {
+    width: min(96vw, 1450px);
+    margin: 0 auto;
+    padding: 40px 56px 46px;
+    border-radius: 28px;
+    background:
+            radial-gradient(circle at center, rgba(104, 89, 255, 0.08), transparent 45%),
+            linear-gradient(180deg, rgba(18, 27, 69, 0.96), rgba(12, 18, 52, 0.96));
+    border: 1px solid rgba(151, 162, 255, 0.18);
+    box-shadow:
+            0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+            0 24px 80px rgba(0, 0, 0, 0.4);
+}
+
+.profile-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 34px;
+}
+
+.profile-header h1 {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #d8b4fe, #8b5cf6, #60a5fa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.section {
+    margin-top: 12px;
+}
+.section .field {
+    margin-bottom: 8px;
+}
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 26px;
+}
+
+.section-title h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #d8b4fe;
+}
+
+.section-title.blue h2 {
+    color: #93c5fd;
+}
+
+.section-icon {
+    width: 24px;
+    display: inline-flex;
+    justify-content: center;
+    font-size: 22px;
+    color: #d8b4fe;
+}
+
+.section-title.blue .section-icon {
+    color: #93c5fd;
+}
+
+.grid {
+    display: grid;
+    gap: 22px;
+}
+
+.two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+label {
+    font-size: 17px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+input {
+    width: 100%;
+    height: 58px;
+    border-radius: 14px;
+    border: 1px solid rgba(145, 158, 196, 0.18);
+    background: rgba(28, 42, 74, 0.92);
+    color: #f9fafb;
+    font-size: 18px;
+    padding: 0 18px;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+input::placeholder {
+    color: #95a0bd;
+}
+
+input:focus {
+    border-color: rgba(96, 165, 250, 0.7);
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.14);
+}
+
+.input-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.input-wrap input {
+    padding-right: 60px;
+}
+
+.toggle-btn {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+}
+
+.toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.eye-icon {
+    width: 20px;
+    height: 20px;
+    display: block;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    opacity: 0.9;
+}
+
+.divider {
+    height: 1px;
+    background: rgba(148, 163, 184, 0.18);
+    margin: 32px 0;
+}
+
+.save-btn {
+    margin-top: 36px;
+    width: 100%;
+    height: 60px;
+    border: none;
+    border-radius: 16px;
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+    background: linear-gradient(90deg, #a855f7 0%, #7c73ff 45%, #3b82f6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(88, 95, 255, 0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.save-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 36px rgba(88, 95, 255, 0.34);
+}
+
+.save-btn:active {
+    transform: translateY(0);
+    opacity: 0.96;
+}
+
+.save-icon {
+    font-size: 18px;
+}
+
+@media (max-width: 900px) {
+    .card {
+        width: min(96vw, 100%);
+        padding: 28px 22px 32px;
+    }
+
+    .two-col {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-header h1 {
+        font-size: 30px;
+    }
+}
