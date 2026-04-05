@@ -9,14 +9,12 @@ import ca.ucalgary.seng300.network.message.Payload.Lobby.Req;
 
 public class LobbyHandler extends ClientHandler<Res>{
     private Consumer<Res.Chat>      onChat;
-    private Consumer<Res.ChatSync>  onChatSync;
     private Consumer<Res.Create>    onCreate;
     private Consumer<Res.Join>      onJoin;
     private Consumer<Res.List>      onList;
     private Consumer<Res.Error>     onError;
 
     public void setOnChat       (Consumer<Res.Chat> cb)         { this.onChat = cb; }
-    public void setOnChatSync   (Consumer<Res.ChatSync> cb)     { this.onChatSync = cb; }
     public void setOnCreate     (Consumer<Res.Create> cb)       { this.onCreate = cb; }
     public void setOnJoin       (Consumer<Res.Join> cb)         { this.onJoin = cb; }
     public void setOnList       (Consumer<Res.List> cb)         { this.onList = cb; }
@@ -26,7 +24,6 @@ public class LobbyHandler extends ClientHandler<Res>{
 	public void handle(Res serverResponse) {
 		switch (serverResponse) {
 		    case Res.Chat r     -> onChat.accept(r);
-		    case Res.ChatSync r -> onChatSync.accept(r);
 		    case Res.Create r   -> onCreate.accept(r);
 		    case Res.Join r     -> onJoin.accept(r);
 		    case Res.List r     -> onList.accept(r);
@@ -47,7 +44,6 @@ public class LobbyHandler extends ClientHandler<Res>{
 	@Override
 	public void validate() {
 	    Objects.requireNonNull(onChat,      "LobbyHandler: onChat not set");
-	    Objects.requireNonNull(onChatSync,  "LobbyHandler: onChatSync not set");
 	    Objects.requireNonNull(onCreate,    "LobbyHandler: onCreate not set");
 	    Objects.requireNonNull(onJoin,      "LobbyHandler: onJoin not set");
 	    Objects.requireNonNull(onList,      "LobbyHandler: onList not set");

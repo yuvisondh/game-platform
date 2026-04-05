@@ -26,7 +26,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
             case Req.Join r     -> joinLobbyHandler(r, clientData);
             case Req.List r     -> listLobbiesHandler(r);
             case Req.Create r   -> createLobbyHandler(r, clientData);
-            case Req.Chat r     -> chatMessageHandler(r);
+            case Req.Chat r     -> chatMessageHandler(r, clientData);
         };
     }
 
@@ -41,7 +41,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         LobbyJoinResponse res = lobbyManager.joinLobby(player, lobbyID, gameType, joinCode);
         if (res.success) {
             lobbyDatabase.save();
-            return new Res.Join(res);
+            return new Res.Join(player.getID(), res);
         }
         return new Error("Failed to join lobby: " + res.message);
     }
@@ -65,8 +65,9 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         return new Res.Create(lobbyID, joinCode);
     }
 
-    private Res.Chat chatMessageHandler(Req.Chat chat) {
-        return new Res.Chat();
+    private Res.Chat chatMessageHandler(Req.Chat chat, ClientData clientData) {
+        Player player = clientData.getPlayer();
+        return new Res.Chat(player.getID(), chat.message());
     }
 }
 

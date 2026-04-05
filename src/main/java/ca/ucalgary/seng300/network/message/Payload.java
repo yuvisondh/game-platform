@@ -27,11 +27,8 @@ public sealed interface Payload extends Serializable permits
     Payload.Leaderboard
 {
     non-sealed interface Request extends Payload {}
-    interface Broadcast<R extends Response> extends Request {
-        Response toOthersPayload(R serverResponse);
-    }
     interface Protected extends Request {}
-    interface Sync extends Response {}
+    interface Pushable extends Response {}
 
     non-sealed interface Response extends Payload {}
     
@@ -75,24 +72,18 @@ public sealed interface Payload extends Serializable permits
             record Create(GameType gameType) implements Req {}
             record Join(String lobbyId, GameType gameType, String joinCode) implements Req {}
             record List() implements Req {}
-            record Chat(String message) implements Req, Broadcast<Res.Chat> {
-                @Override
-                public Response toOthersPayload(Res.Chat serverResponse) {
-                    return new Res.ChatSync(message);
-                }
-            }
+            record Chat(String message) implements Req {}
         }
 
         sealed interface Res extends Lobby, Response permits
             Lobby.Res.Join,     Lobby.Res.List, 
-            Lobby.Res.Create,   Lobby.Res.ChatSync, Lobby.Res.Chat,
+            Lobby.Res.Create,   Lobby.Res.Chat,
             Error
         {
             record Create(String lobbyId, String joinCode) implements Res {}
-            record Join(LobbyJoinResponse joinRes) implements Res {}
+            record Join(UserID playerJoin, LobbyJoinResponse joinRes) implements Res, Pushable {}
             record List(String[] lobbyIds) implements Res {}
-            record Chat() implements Res {}
-            record ChatSync(String message) implements Res, Sync {}
+            record Chat(UserID userChat, String message) implements Res, Pushable {}
         }
     }
 
@@ -103,23 +94,18 @@ public sealed interface Payload extends Serializable permits
         sealed interface Req extends Game, Protected permits
             Game.Req.Move
         {
-            record Move(GameMove move) implements Req, Broadcast<Res.Move> {
-                @Override
-                public Response toOthersPayload(Res.Move serverResponse) {
-                    return new Res.MoveSync(
-                        move, 
-                        serverResponse.newCurrentPlayer(),
-                        serverResponse.result()
-                    );
-                }
-            }
+            record Move(GameMove move) implements Req {}
         }
 
         sealed interface Res extends Game, Response permits
-            Game.Res.Move, Game.Res.MoveSync, Error
+            Game.Res.Move, Error, Compound
         {
-            record Move(UserID newCurrentPlayer, MoveResult result) implements Res {}
-            record MoveSync(GameMove move, UserID newCurrentPlayer, MoveResult result) implements Res, Sync {}
+            record Move(
+                UserID playerMove, 
+                GameMove move, 
+                UserID newCurrentPlayer,
+                MoveResult result
+            ) implements Res, Pushable {}
         }
     }
 
@@ -167,4 +153,7 @@ public sealed interface Payload extends Serializable permits
     record Error(String message) implements 
         Auth.Res, Lobby.Res, Game.Res, 
         Profile.Res, Leaderboard.Res, Request {}
+
+    record Compound(Response[] responses) implements 
+        Game.Res {}
 }

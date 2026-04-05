@@ -24,10 +24,11 @@ import ca.ucalgary.seng300.network.handler.server.LeaderboardHandler;
 import ca.ucalgary.seng300.network.message.ServerRouter;
 import ca.ucalgary.seng300.platformcore.LobbyManager;
 import ca.ucalgary.seng300.platformcore.Player;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.network.message.Payload.Request;
-import ca.ucalgary.seng300.network.message.Payload.Broadcast;
 import ca.ucalgary.seng300.network.message.Payload.Protected;
 import ca.ucalgary.seng300.network.message.Payload.Response;
+import ca.ucalgary.seng300.network.message.Payload.Compound;
 
 public class Server {
     private final Set<ClientData> clients = ConcurrentHashMap.newKeySet();
@@ -75,11 +76,11 @@ public class Server {
         out.flush();
     }
 
-    private void broadcast(String lobbyId, Response payload, ObjectOutputStream exclude) {
+    private void broadcast(String lobbyId, Response payload, UserID exclude) {
         LobbyManager lobbyManager = Database.getInstance(LobbyDatabase.class).getData();
         for (ClientData client : clients) {
             if (
-                client.getOutStream() != exclude &&
+                client.getPlayer().getID() != exclude &&
                 lobbyManager.IsPlayerInLobby(lobbyId, client.getPlayer().getID())
             ) {
                 try { send(client.getOutStream(), payload); }
@@ -154,23 +155,18 @@ public class Server {
                 }
                 Response res = router.route(req, clientData);
                 logger.info("Responding with: " + res);
-                send(out, res);
-                if (req instanceof Broadcast<?>) {
-                    Player player = clientData.getPlayer();
-                    if (player == null) {
-                        logger.info("User is not authenticated before broadcasting");
-                        continue;
-                    }
-                    String lobbyId = player.getLobbyId();
-                    if (lobbyId == null) {
-                        logger.info("User is not in a lobby, cannot broadcast, userID: " + player.getID());
-                        continue;
-                    }
-                    logger.info("Detected broadcast request, forwarding to other clients in the lobby...");
+                
+                Response[] responses = res instanceof Compound c ? c.responses() : new Response[]{res};
+                for (Response r : responses) {
+                    if (r instanceof Response.Pushable) {
+                        // Pushable must in the Protected interface
+                        Player player = clientData.getPlayer();
 
-                    @SuppressWarnings("unchecked")
-                    Broadcast<Response> b = (Broadcast<Response>) req;
-                    broadcast(lobbyId, b.toOthersPayload(res), out);
+                        // Send everyone for pushable
+                        broadcast(player.getLobbyId(), r, null);
+                    } else {
+                        send(out, r);
+                    }
                 }
             }
         } catch (EOFException e) {

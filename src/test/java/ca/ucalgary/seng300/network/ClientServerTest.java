@@ -79,6 +79,10 @@ public class ClientServerTest {
             response.complete(r);
             lobbyCreated.complete(null);
         });
+        lobby1.setOnJoin(r -> {
+            // A client joined
+            // Thats a good sign, just make sure its not null
+        });
         client.send(new Payload.Lobby.Req.Create(GameType.CONNECTFOUR));
         lobbyCreated.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
 
@@ -99,7 +103,7 @@ public class ClientServerTest {
         CompletableFuture<String> chatReceived = new CompletableFuture<>();
         CompletableFuture<Void> chatAcked = new CompletableFuture<>();
         
-        lobby2.setOnChatSync(sync -> chatReceived.complete(sync.message()));
+        lobby2.setOnChat(sync -> chatReceived.complete(sync.message()));
         lobby1.setOnChat(r -> {
             chatAcked.complete(null);
         });
