@@ -62,6 +62,7 @@ public class Server {
         router.register(new ProfileHandler(accountDatabase));
         router.register(new GameHandler());
         router.register(new LeaderboardHandler(leaderboardDatabase));
+
     }
     public void start() throws Exception {
         start(null);

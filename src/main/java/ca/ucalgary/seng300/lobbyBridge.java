@@ -17,6 +17,8 @@ import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
 import netscape.javascript.JSObject;
 
+import ca.ucalgary.seng300.network.handler.client.ProfileHandler;
+
 import java.util.List;
 
 import static ca.ucalgary.seng300.lobby.GameType.CONNECTFOUR;
@@ -27,12 +29,14 @@ public class lobbyBridge extends BridgeBase {
     private AuthHandler authHandler;
     private LobbyHandler lobbyHandler;
     private SessionStore sessionDb;
+    private ProfileHandler profileHandler;
 
     public lobbyBridge(WebEngine engine, Client client, SessionStore sessionDb) {
         super(engine);
         this.authHandler = client.router.getHandler(AuthHandler.class);
         this.lobbyHandler = client.router.getHandler(LobbyHandler.class);
         this.sessionDb = sessionDb;
+        this.profileHandler = client.router.getHandler(ProfileHandler.class);
         setUpHandlers();
     }
 
@@ -48,6 +52,7 @@ public class lobbyBridge extends BridgeBase {
     public void setUpHandlers() {
         setUpAuth();
         setUpLobby();
+        setUpProfile();
     }
 
     public void setUpLobby(){
@@ -97,6 +102,22 @@ public class lobbyBridge extends BridgeBase {
         });
     }
 
+    public void setUpProfile() {
+        profileHandler.setOnGetProfile((res) -> {
+            System.out.println( res.profile().username);
+            Platform.runLater(() -> {
+                engine.executeScript("updateDashboardUI('" + res.profile().username + "')");
+            });
+        });
+
+        profileHandler.setOnError(err -> {
+            Platform.runLater(() -> {
+                String msg = escapeJs(err.message());
+                engine.executeScript("console.log('" + msg + "')");
+            });
+        });
+    }
+
 
     public void onLogin(String username, String password) {
         System.out.println("Login clicked: " + username);
@@ -108,10 +129,10 @@ public class lobbyBridge extends BridgeBase {
         authHandler.createAccount(username, password);
     }
 
-    public void setUsername(String username)
+    public void setUsername()
     //call function from platform core to get username
     {
-        engine.executeScript("updateDashboardUI('" + username + "')");
+        profileHandler.getProfile();
     }
 
     public void handleNavigation(String action) {

@@ -40,8 +40,8 @@
   document.addEventListener('DOMContentLoaded', initDashboard);
 
   function initDashboard() {
-    if (typeof javaLobby !== 'undefined') {
-      const username = javaLobby.getUsername();
+    if (typeof window.javaLobby !== 'undefined') {
+      const username = window.javaLobby.setUsername();
       updateDashboardUI(username);
     } else {
       // If bridge isn't ready, try again in 50ms

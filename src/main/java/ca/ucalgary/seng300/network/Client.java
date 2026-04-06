@@ -13,6 +13,7 @@ import ca.ucalgary.seng300.logger.Logging;
 import ca.ucalgary.seng300.network.handler.client.AuthHandler;
 import ca.ucalgary.seng300.network.handler.client.GameHandler;
 import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
+import ca.ucalgary.seng300.network.handler.client.ProfileHandler;
 import ca.ucalgary.seng300.network.message.ClientRouter;
 import ca.ucalgary.seng300.network.message.Payload;
 import ca.ucalgary.seng300.network.message.Payload.Request;
@@ -47,6 +48,7 @@ public class Client {
         this.router.register(new GameHandler());
         this.router.register(new LobbyHandler());
         this.router.register(new AuthHandler());
+        this.router.register(new ProfileHandler());
 
         this.router.wireAll(this::send);
     }
