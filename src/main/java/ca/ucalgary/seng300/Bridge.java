@@ -1,22 +1,15 @@
 package ca.ucalgary.seng300;
 
-import ca.ucalgary.seng300.database.SessionStore;
 import ca.ucalgary.seng300.leaderboard.LeaderboardEntry;
 import ca.ucalgary.seng300.leaderboard.LeaderboardStubData;
 import ca.ucalgary.seng300.leaderboard.SeasonProgress;
 import ca.ucalgary.seng300.leaderboard.UserStats;
-import ca.ucalgary.seng300.network.Client;
-import ca.ucalgary.seng300.network.handler.client.AuthHandler;
-import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
-import ca.ucalgary.seng300.platformcore.GameType;
-import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
 import netscape.javascript.JSObject;
 
 import java.util.List;
-import java.util.function.Consumer;
 
 public class Bridge extends BridgeBase {
     public Bridge(WebEngine engine) {
