@@ -19,8 +19,8 @@ public class Leaderboard implements Serializable {
 
     public Leaderboard() { this.playerStatsMap = new HashMap<>(); }
 
-    public void updateGameStats(UserID playerId, PlayerStats playerStatsList) {
-        playerStatsMap.put(playerId, playerStatsList);
+    public void updateGameStats(UserID playerId, PlayerStats newPlayerStats) {
+        playerStatsMap.put(playerId, newPlayerStats);
     }
     public void addPlayer(UserID playerId) {
         if (playerStatsMap.containsKey(playerId)) {
