@@ -2,7 +2,7 @@ package ca.ucalgary.seng300.platformcore;
 
 import ca.ucalgary.seng300.platformcore.game.Game;
 import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToeGame;
-import ca.ucalgary.seng300.platformcore.game.connect4.ConnectFourGame;
+import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourGame;
 
 import java.io.Serializable;
 import java.util.ArrayList;
