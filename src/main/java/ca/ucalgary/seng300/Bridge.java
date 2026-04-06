@@ -16,82 +16,14 @@ import javafx.scene.web.WebEngine;
 import netscape.javascript.JSObject;
 
 import java.util.List;
-
-import java.util.List;
 import java.util.function.Consumer;
 
-public class Bridge {
-    private final WebEngine engine;
-
-    private AuthHandler authHandler;
-    private LobbyHandler lobbyHandler;
-    private SessionStore sessionDb;
-
+public class Bridge extends BridgeBase {
     public Bridge(WebEngine engine, Client client, SessionStore sessionDb) {
-        this.engine = engine;
-        this.authHandler = client.router.getHandler(AuthHandler.class);
-        this.lobbyHandler = client.router.getHandler(LobbyHandler.class);
-        this.sessionDb = sessionDb;
+        super(engine);
         setUpHandlers();
     }
 
-    public void setUpHandlers() {
-        setUpAuth();
-        setUpLobby();
-    }
-
-    public void setUpLobby(){
-        lobbyHandler.setOnCreate(res -> {
-            Platform.runLater(() -> {
-                engine.executeScript("onLobbyCreate(" + res.lobbyId() + "," + res.joinCode() + ")");
-            });
-        });
-
-        lobbyHandler.setOnJoin(res -> {
-            Platform.runLater(() -> {
-                engine.executeScript("onLobbyJoin()");
-            });
-        });
-
-        lobbyHandler.setOnError(err -> {
-            Platform.runLater(() -> {
-                String msg = escapeJs(err.message());
-                engine.executeScript("onLobbyError('" + msg + "')");
-            });
-        });
-    }
-
-    public void setUpAuth() {
-        authHandler.setOnSignup(res -> {
-            Platform.runLater(() -> {
-                engine.executeScript("onSignup()");
-            });
-        });
-
-        authHandler.setOnLogin(res -> {
-            Platform.runLater(() -> {
-                // Call back into JS with the result
-                engine.executeScript("onLogin()");
-                SessionToken token = sessionDb.getData();
-                SessionToken returnToken = res.token();
-                token.setToken(returnToken);
-                sessionDb.save();
-            });
-        });
-
-        authHandler.setOnError(err -> {
-            Platform.runLater(() -> {
-                String msg = escapeJs(err.message());
-                engine.executeScript("onAuthFail('" + msg + "')");
-            });
-        });
-    }
-
-    public void createLobby(String gameType, String visibility) {
-        lobbyHandler.createLobby(GameType.valueOf(gameType));
-    }
-
- // expose bridge to JS
     public void attachBridge() {
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
             if (newState == Worker.State.SUCCEEDED) {
@@ -112,15 +44,6 @@ public class Bridge {
 
         String url = resource.toExternalForm();
         Platform.runLater(() -> engine.load(url));
-    }
-
-    // Called from login/signup JavaScript
-    public void createAccount(String username, String password) {
-        authHandler.createAccount(username, password);
-    }
-
-    public void login(String username, String password) {
-        authHandler.login(username, password);
     }
 
     public void setUsername(String username){
@@ -172,22 +95,6 @@ public class Bridge {
 
     public void sendUsernames(String u1, String u2) {
         engine.executeScript("startGame('" + u1 + "', '" + u2 + "')");
-    }
-
-    public void validateMove(String gameType, String gameState,
-                             int row, int column,
-                             String playerIds, String currentTurnId) {
-        engine.executeScript("applyMove(" + (row * 3 + column) + ")");
-    }
-
-    public void receiveMove(String gameType, String gameState,
-                            int row, int column,
-                            String playerIds, String currentTurnId) {
-        // TODO: Send move to platform core
-    }
-
-    public void validateWinState(String gameType, String gameState) {
-        // TODO: hook real win validation here
     }
 
     // ---------------- Leaderboard ----------------
@@ -295,13 +202,6 @@ public class Bridge {
         navigateTo("ManageProfile.html");
     }
 
-    public void onLogin(String username, String password) {
-        System.out.println("Login clicked: " + username);
-    }
-
-    public void onCreateAccount(String username, String password, String confirmPassword) {
-        System.out.println("Create Account clicked: " + username);
-    }
 
     public void onSaveProfile(String username, String email,
                               String currentPassword, String newPassword, String confirmPassword) {

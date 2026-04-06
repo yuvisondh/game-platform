@@ -6,15 +6,14 @@ import ca.ucalgary.seng300.platformcore.game.gameui.GameService;
 import ca.ucalgary.seng300.platformcore.game.gameui.QuitResult;
 import ca.ucalgary.seng300.platformcore.game.gameui.MoveResult;
 
-public class GameBridge {
-    private final WebEngine engine;
-    private final GameService gameService;
+public class GameBridge extends BridgeBase {
 
+    private final GameService gameService;
     private int gameId;
     private String localPlayerId;
 
     public GameBridge(WebEngine engine, GameService gameService) {
-        this.engine = engine;
+        super(engine);
         this.gameService = gameService;
     }
 
@@ -24,6 +23,23 @@ public class GameBridge {
     public void attachToGame(int gameId, String localPlayerId) {
         this.gameId = gameId;
         this.localPlayerId = localPlayerId;
+    }
+
+    public void receiveMove(String gameType, String gameState,
+                            int row, int column,
+                            String playerIds, String currentTurnId) {
+        // TODO: Get updated move from other player from platform core to render
+    }
+
+    public void validateWinState(String gameType, String gameState) {
+        // TODO: hook real win validation here
+    }
+    /* Send Move to Platform core */
+    public void sendGameMove(String gameType, int[][] grid, int row, int column, String playerID) {
+        boolean handler = false; // get
+        if (handler) {
+            engine.executeScript("applyMove(" + (row * 3 + column) + ")");
+        }
     }
 
     /**
@@ -98,7 +114,6 @@ public class GameBridge {
      * BILAL PUT TIC TAC MAKE MOVE FUNCTION HERE!!!
      */
 
-
     /**
      * Called by JavaScript when the local player quits an active game.
      */
@@ -155,7 +170,6 @@ public class GameBridge {
         if (value == null) {
             return "null";
         }
-
         return "'" + value
                 .replace("\\", "\\\\")
                 .replace("'", "\\'")

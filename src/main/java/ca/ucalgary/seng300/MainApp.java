@@ -6,6 +6,8 @@ import javafx.scene.Scene;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import javafx.stage.Stage;
+import netscape.javascript.JSObject;
+
 
 import java.util.logging.Logger;
 
@@ -96,16 +98,21 @@ public class MainApp extends Application {
             // call error handler and try again
         }
 
-        Bridge bridge = new Bridge(engine, client, sessionDb);
+        Bridge bridge = new Bridge(engine);
         bridge.attachBridge();
         // bridge.renderLoginUI();
         PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client);
+        lobbyBridge lobbyBridge = new lobbyBridge(engine, client, sessionDb);
+        lobbyBridge.attachBridge();
 
         // Inject Java bridge once the page finishes loading
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
             if (newState == javafx.concurrent.Worker.State.SUCCEEDED) {
                 netscape.javascript.JSObject window = (netscape.javascript.JSObject) engine.executeScript("window");
                 window.setMember("javaApp", bridge);
+                window.setMember("javaLobby", lobbyBridge);
+
+                lobbyBridge.sendLobbyData();
 
                 bridge.sendLeaderboardData();
                 bridge.sendUserStats();

@@ -9,7 +9,7 @@
 
 <header>
     <div class="logo">GAME PLATFORM</div>
-    <div class="player-chip">Player User</div>
+    <div class="player-chip" id="player-username">Player User</div>
 </header>
 
 <main>
@@ -27,17 +27,39 @@
     </button>
 
     <button id="back" class="create-trigger" onclick="sendAction('BACK')">
-        RETURN HOME
+        RETURN
     </button>
 </main>
 
 <script>
 
     function sendAction(action) {
-        if (typeof javaApp !== 'undefined') {
-            javaApp.handleNavigation(action);
+        if (typeof javaLobby !== 'undefined') {
+            javaLobby.handleNavigation(action);
         }
     }
+
+    function updateLobbyUI(username) {
+        const usernameDisplay = document.getElementById('player-username');
+        if (usernameDisplay) {
+            usernameDisplay.innerHTML = username;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', initDashboard);
+
+    function initDashboard() {
+        if (typeof javaLobby !== 'undefined') {
+            const username = javaLobby.getUsername();
+            updateLobbyUI(username);
+        } else {
+            // If bridge isn't ready, try again in 50ms
+            setTimeout(initDashboard, 50);
+        }
+    }
+
+
+
 </script>
 
 </body>

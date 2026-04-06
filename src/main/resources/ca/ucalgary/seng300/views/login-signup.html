@@ -82,7 +82,7 @@
                     </div>
                 </div>
 
-                <button id="createAccountBtn" class="primary-btn" onclick="createAccount()">Create Account</button>
+                <button class="primary-btn" onclick="createAccount()">Create Account</button>
 
                 <div id="createMessage" class="message"></div>
              <!-- Requirements Box -->
@@ -90,7 +90,7 @@
                  <div class="req-section">
                      <span class="req-title">Username</span>
                      <ul class="req-list">
-                         <li class="req-item" id="req-length">A unique 3–20 character string</li>
+                         <li class="req-item" id="req-length">A unique 3–20 character username for your profile</li>
                      </ul>
                  </div>
                  <div class="req-divider"></div>
@@ -200,15 +200,11 @@
             return;
         }
 
-        javaApp.login(username, password);
-    }
-
-    function onLoginResult(success, errorMessage) {
-        if (success) {
-            showMessage('signinMessage', 'Signed in successfully.', 'success');
-            javaApp.navigateTo("dashboard.html");
+        if (window.javaLobby && typeof window.javaLobby.onLogin === 'function') {
+            window.javaLobby.onLogin(username, password);
+            showMessage('signinMessage', 'Login request sent.', 'success');
         } else {
-            showMessage('signinMessage', errorMessage || 'Invalid username or password.', 'error');
+            showMessage('signinMessage', 'Bridge is not connected.', 'error');
         }
     }
 
@@ -240,28 +236,15 @@
             showMessage('createMessage', 'Password must be at least 6 characters.', 'error');
             return;
         }
-        
-        // Make a request to client and add callbacks
-        document.getElementById("createAccountBtn").disabled = true;
-        showMessage('createMessage', 'Creating account...', '');
-        javaApp.createAccount(username, password);
-    }
 
-    // This function will be called by the Java backend after receive the response from server
-    function onSignup() {
-        document.getElementById("createAccountBtn").disabled = false;
-        showMessage('createMessage', 'Auth successfully', 'success');
-        javaApp.navigateTo("login-signup.html");
-    }
-
-    function onLogin() {
-        showMessage('signinMessage', 'Signing in...', '');
-        javaApp.navigateTo("dashboard.html");
-    }
-
-    function onAuthFail(errorMessage) {
-        showMessage('signinMessage', errorMessage, 'error');
+        if (window.bridge && typeof window.bridge.onCreateAccount === 'function') {
+            window.bridge.onCreateAccount(username, password, confirmPassword);
+            showMessage('createMessage', 'Create account request sent.', 'success');
+        } else {
+            showMessage('createMessage', 'Bridge is not connected.', 'error');
+        }
     }
 </script>
 </body>
 </html>
+
