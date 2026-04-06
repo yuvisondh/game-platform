@@ -1,9 +1,5 @@
 package ca.ucalgary.seng300;
 import ca.ucalgary.seng300.database.SessionStore;
-import ca.ucalgary.seng300.leaderboard.LeaderboardEntry;
-import ca.ucalgary.seng300.leaderboard.LeaderboardStubData;
-import ca.ucalgary.seng300.leaderboard.SeasonProgress;
-import ca.ucalgary.seng300.leaderboard.UserStats;
 // import ca.ucalgary.seng300.platformcore.*; //Stubbing the import needed for methods that will be called from platform core
 import ca.ucalgary.seng300.lobby.LobbyEntry;
 
@@ -11,6 +7,7 @@ import ca.ucalgary.seng300.lobby.LobbyStubData;
 import ca.ucalgary.seng300.network.Client;
 import ca.ucalgary.seng300.network.handler.client.AuthHandler;
 import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
+import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import javafx.application.Platform;
 import javafx.concurrent.Worker;
@@ -102,11 +99,32 @@ public class lobbyBridge extends BridgeBase {
         });
     }
 
+    public String returnUsername(String username) {
+        return username;
+    }
+    String username = "";
+
     public void setUpProfile() {
         profileHandler.setOnGetProfile((res) -> {
-            System.out.println( res.profile().username);
+            System.out.println(res.profile().username);
+
             Platform.runLater(() -> {
+//                username = returnUsername(res.profile().username);
                 engine.executeScript("updateDashboardUI('" + res.profile().username + "')");
+            });
+        });
+
+        profileHandler.setOnGetStats((res) -> {
+            System.out.println("inside set on get stats");
+            int wins = res.stat().getStatsForGame(GameType.TICTACTOE).getWins() + res.stat().getStatsForGame(GameType.CONNECTFOUR).getWins();
+            int losses = res.stat().getStatsForGame(GameType.TICTACTOE).getLosses() + res.stat().getStatsForGame(GameType.CONNECTFOUR).getLosses();;
+            int ELO = (res.stat().getStatsForGame(GameType.TICTACTOE).getEloRating() + res.stat().getStatsForGame(GameType.CONNECTFOUR).getEloRating())/2;;
+            int totalGames = res.stat().getStatsForGame(GameType.TICTACTOE).getTotalGames() + res.stat().getStatsForGame(GameType.CONNECTFOUR).getTotalGames();
+            double winRate = res.stat().getStatsForGame(GameType.TICTACTOE).getWinRate() + res.stat().getStatsForGame(GameType.CONNECTFOUR).getWinRate();
+            System.out.println("wins: " + wins + " losses: " + losses);
+            Platform.runLater(() -> {
+                // send (username, elo, wins, losses, draws, totalGames, winRate)
+                engine.executeScript("loadProfile(" + "somene" + ", " + wins + "," + losses + "," + ELO + "," + totalGames +  winRate +")");
             });
         });
 
@@ -116,6 +134,7 @@ public class lobbyBridge extends BridgeBase {
                 engine.executeScript("console.log('" + msg + "')");
             });
         });
+        System.out.println("end of set up profile");
     }
 
 
@@ -130,10 +149,14 @@ public class lobbyBridge extends BridgeBase {
     }
 
     public void setUsername()
-    //call function from platform core to get username
     {
         profileHandler.getProfile();
     }
+
+    public void requestProfileData() {
+        profileHandler.getStats();
+    }
+
 
     public void handleNavigation(String action) {
         Platform.runLater(() -> {

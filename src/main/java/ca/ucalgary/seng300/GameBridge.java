@@ -33,6 +33,7 @@ public class GameBridge extends BridgeBase {
 
     public void validateWinState(String gameType, String gameState) {
         // TODO: hook real win validation here
+
     }
     /* Send Move to Platform core */
     public void sendGameMove(String gameType, int[][] grid, int row, int column, String playerID) {
