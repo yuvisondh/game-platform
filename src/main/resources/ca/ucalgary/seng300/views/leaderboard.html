@@ -10,7 +10,10 @@
 <div class="page-header">
     <div class="header-left">
         <button class="back-button" onclick="goBack()">←</button>
-        <h1>Leaderboard Statistics</h1>
+        <div>
+            <h1>Leaderboard Statistics</h1>
+            <div class="leaderboard-subtitle">Ranked matches only</div>
+        </div>
     </div>
 
     <div class="header-right">
@@ -19,37 +22,6 @@
             <div class="player-name">PlayerOne</div>
         </div>
         <div class="avatar-badge">P1</div>
-    </div>
-</div>
-
-<div class="filters-bar">
-    <div class="filter-group">
-        <label for="timePeriod">Time Period:</label>
-        <select id="timePeriod" onchange="onFilterChanged()">
-            <option>All Time</option>
-            <option>This Season</option>
-            <option>This Month</option>
-            <option>This Week</option>
-        </select>
-    </div>
-
-    <div class="filter-group">
-        <label for="gameMode">Game Mode:</label>
-        <select id="gameMode" onchange="onFilterChanged()">
-            <option>Ranked</option>
-            <option>Casual</option>
-            <option>Tournament</option>
-        </select>
-    </div>
-
-    <div class="filter-group">
-        <label for="region">Region:</label>
-        <select id="region" onchange="onFilterChanged()">
-            <option>Global</option>
-            <option>NA</option>
-            <option>EU</option>
-            <option>APAC</option>
-        </select>
     </div>
 </div>
 
@@ -108,7 +80,7 @@
             <div class="divider"></div>
 
             <div class="stat-block">
-                <div class="games-label">Total Games Played</div>
+                <div class="games-label">Total Ranked Games Played</div>
                 <div class="games-value" id="gamesPlayedValue">0</div>
             </div>
         </div>
@@ -177,20 +149,6 @@
         document.getElementById('nextRankValue').textContent = progress.nextRank;
         document.getElementById('eloNeededValue').textContent = '+' + progress.eloNeeded;
         document.getElementById('seasonEndsValue').textContent = progress.seasonEndsIn;
-    }
-
-    function onFilterChanged() {
-        const filters = {
-            timePeriod: document.getElementById('timePeriod').value,
-            gameMode: document.getElementById('gameMode').value,
-            region: document.getElementById('region').value
-        };
-
-        if (typeof javaApp !== 'undefined') {
-            javaApp.log('Filters changed: ' + JSON.stringify(filters));
-        } else {
-            console.log(filters);
-        }
     }
 
     function goBack() {
