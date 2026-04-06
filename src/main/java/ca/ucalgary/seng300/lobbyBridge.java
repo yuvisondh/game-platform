@@ -11,6 +11,7 @@ import ca.ucalgary.seng300.lobby.LobbyStubData;
 import ca.ucalgary.seng300.network.Client;
 import ca.ucalgary.seng300.network.handler.client.AuthHandler;
 import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
+import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import javafx.application.Platform;
 import javafx.concurrent.Worker;
@@ -58,7 +59,7 @@ public class lobbyBridge extends BridgeBase {
     public void setUpLobby(){
         lobbyHandler.setOnCreate(res -> {
             Platform.runLater(() -> {
-                engine.executeScript("onLobbyCreate(" + res.lobbyId() + "," + res.joinCode() + ")");
+                engine.executeScript("SendAction('WAITINGROOM')");
             });
         });
 
@@ -74,6 +75,11 @@ public class lobbyBridge extends BridgeBase {
                 engine.executeScript("onLobbyError('" + msg + "')");
             });
         });
+    }
+
+    public void onCreateLobby(String selectedGame) {
+        GameType type = selectedGame.equals("Tic Tac Toe") ? GameType.TICTACTOE : GameType.CONNECTFOUR;
+        lobbyHandler.createLobby(type);
     }
 
     public void setUpAuth() {

@@ -56,6 +56,10 @@
         element.classList.add('active');
     }
 
+    function onHostMatch() {
+        window.javaLobby.onCreateLobby(selectedGame);
+    }
+
     function sendAction(action) {
         const visibility = document.getElementById('visibility').value;
 
