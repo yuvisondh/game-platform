@@ -72,6 +72,21 @@ public class Inspect {
         leaderboardDatabase.save();
     }
 
+    public static void inspectLeaderboard() {
+        Leaderboard ldb = leaderboardDatabase.getData();
+        for (UserID userId : ldb.getPlayerStatsMap().keySet()) {
+            System.out.println("Stats for user: " + userId);
+            PlayerStats stats = ldb.getPlayerStats(userId);
+            for (GameType gameType : GameType.values()) {
+                GameStats gameStats = stats.getStatsForGame(gameType);
+                System.out.println("  " + gameType + ": ELO=" + gameStats.getEloRating() +
+                                   ", Wins=" + gameStats.getWins() +
+                                   ", Losses=" + gameStats.getLosses() +
+                                   ", Draws=" + gameStats.getDraws());
+            }
+        }
+    }
+
     public static void main(String[] args) {
         accountDb.connect();
         sessionStore.connect();
@@ -84,5 +99,7 @@ public class Inspect {
         newStats.setGameStats(GameType.TICTACTOE, new GameStats(1200, 5, 3, 7));
         newStats.setGameStats(GameType.CONNECTFOUR, new GameStats(1500, 8, 2, 9));
         writeStats("thomas", newStats);
+
+        inspectLeaderboard();
     }
 }
