@@ -65,7 +65,7 @@ public class lobbyBridge extends BridgeBase {
 
         lobbyHandler.setOnJoin(res -> {
             Platform.runLater(() -> {
-                engine.executeScript("onLobbyJoin()");
+                engine.executeScript("sendAction('WAITINGROOM");
             });
         });
 
@@ -80,6 +80,10 @@ public class lobbyBridge extends BridgeBase {
     public void onCreateLobby(String selectedGame) {
         GameType type = selectedGame.equals("Tic Tac Toe") ? GameType.TICTACTOE : GameType.CONNECTFOUR;
         lobbyHandler.createLobby(type);
+    }
+
+    public void onLobbyJoin(String joinCode) {
+        lobbyHandler.joinLobby(null, joinCode);
     }
 
     public void setUpAuth() {

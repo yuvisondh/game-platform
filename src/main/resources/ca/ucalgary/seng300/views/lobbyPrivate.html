@@ -22,7 +22,7 @@
         <input type="text" id="join-code-input" placeholder="Enter Private Code" >
     </div>
 
-    <button id="main-action" class="create-trigger" onclick="sendAction('WAITINGROOM')">
+    <button id="main-action" class="create-trigger" onclick=onJoinMatch()>
         JOIN MATCH
     </button>
 
@@ -37,6 +37,11 @@
         if (typeof javaLobby !== 'undefined') {
             javaLobby.handleNavigation(action);
         }
+    }
+
+    function onJoinMatch() {
+        const joinCode = document.getElementById("join-code-input").value;
+        window.javaLobby.onJoinLobby(joinCode);
     }
 
     function updateLobbyUI(username) {
