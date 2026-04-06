@@ -19,9 +19,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class Bridge extends BridgeBase {
-    public Bridge(WebEngine engine, Client client, SessionStore sessionDb) {
+    public Bridge(WebEngine engine) {
         super(engine);
-        setUpHandlers();
     }
 
     public void attachBridge() {

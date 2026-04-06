@@ -20,7 +20,7 @@ public class GameHandler extends ClientHandler<Res>{
 		switch (serverResponse) {
             case Res.Move r     -> onMove.accept(r);
             case Res.Error e    -> onError.accept(e);
-            case Res.Compound _ -> throw new IllegalStateException("Compound must unpacked by server");
+            case Res.Compound x -> throw new IllegalStateException("Compound must unpacked by server");
         }
 	}
 
