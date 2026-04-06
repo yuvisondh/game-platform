@@ -29,6 +29,10 @@ public abstract class Game {
         return ROW_SIZE;
     }
 
+    public abstract MoveResult makeMove(GameMove move, Player player);
+
+    public abstract Player getNextPlayer();
+
     public void gameOver(Lobby lobby) {
         lobby.setState(LobbyState.GAME_OVER);
         for (Player player : lobby.getPlayers()) {

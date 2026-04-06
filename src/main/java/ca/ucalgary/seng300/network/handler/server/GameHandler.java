@@ -1,22 +1,52 @@
 package ca.ucalgary.seng300.network.handler.server;
 
 import ca.ucalgary.seng300.network.message.Payload.Game.Res;
-import ca.ucalgary.seng300.network.ClientData;
 import ca.ucalgary.seng300.network.message.Payload.Game.Req;
+import ca.ucalgary.seng300.network.message.Payload.Error;
+import ca.ucalgary.seng300.platformcore.Lobby;
+import ca.ucalgary.seng300.platformcore.LobbyManager;
+import ca.ucalgary.seng300.platformcore.Player;
+import ca.ucalgary.seng300.platformcore.game.Game;
+import ca.ucalgary.seng300.platformcore.game.MoveResult;
+import ca.ucalgary.seng300.database.LobbyDatabase;
+import ca.ucalgary.seng300.network.ClientData;
 
 public class GameHandler extends ServerHandler<Req, Res> {
-    public GameHandler() {
+    private final LobbyDatabase lobbyDatabase;
+
+    public GameHandler(LobbyDatabase lobbyDatabase) {
+        this.lobbyDatabase = lobbyDatabase;
     }
     
     @Override
     public Res handle(Req req, ClientData clientData) {
         return switch (req) {
-            case Req.Move r -> handleMove(r);
+            case Req.Move r -> handleMove(r, clientData);
         };
     }
 
-    public Res handleMove(Req.Move req) {
-        // TODO: Implement game logic here
-        return null;
+    public Res handleMove(Req.Move req, ClientData clientData) {
+        Player player = clientData.getPlayer();
+        LobbyManager manager = lobbyDatabase.getData();
+        Lobby lobby = manager.getLobby(player.getLobbyId());
+        Game lobbyGame = lobby.getGame();
+        
+        if (lobbyGame == null) {
+            return new Error("Game has not started yet");
+        }
+        MoveResult result = lobbyGame.makeMove(req.move(), player);
+        if (!result.isAccepted()){
+            return new Error("Invalid move");
+        }
+        Player nextPlayer = lobbyGame.getNextPlayer();
+
+        lobbyDatabase.save();
+
+        return new Res.Move(
+            player.getID(),
+            req.move(),
+            nextPlayer.getID(),
+            result
+        );
     }
 }
