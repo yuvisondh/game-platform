@@ -33,6 +33,7 @@ public class lobbyBridge extends BridgeBase {
         this.authHandler = client.router.getHandler(AuthHandler.class);
         this.lobbyHandler = client.router.getHandler(LobbyHandler.class);
         this.sessionDb = sessionDb;
+        setUpHandlers();
     }
 
     public void attachBridge() {
@@ -44,7 +45,7 @@ public class lobbyBridge extends BridgeBase {
         });
     }
 
-        public void setUpHandlers() {
+    public void setUpHandlers() {
         setUpAuth();
         setUpLobby();
     }
@@ -102,7 +103,7 @@ public class lobbyBridge extends BridgeBase {
         authHandler.login(username, password);
     }
 
-    public void onCreateAccount(String username, String password, String confirmPassword) {
+    public void onCreateAccount(String username, String password) {
         System.out.println("Create Account clicked: " + username);
         authHandler.createAccount(username, password);
     }

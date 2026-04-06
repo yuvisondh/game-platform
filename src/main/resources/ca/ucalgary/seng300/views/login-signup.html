@@ -238,7 +238,7 @@
         }
 
         if (window.javaLobby && typeof window.javaLobby.onCreateAccount === 'function') {
-            window.javaLobby.onCreateAccount(username, password, confirmPassword);
+            window.javaLobby.onCreateAccount(username, password);
             showMessage('createMessage', 'Create account request sent.', 'success');
         } else {
             showMessage('createMessage', 'Bridge is not connected.', 'error');
