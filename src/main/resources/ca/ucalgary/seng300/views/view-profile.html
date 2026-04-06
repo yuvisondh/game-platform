@@ -131,14 +131,14 @@
         if (typeof window.javaLobby !== 'undefined') {
             const stats = window.javaLobby.requestProfileData();
             javaApp.system.out.println(stats)
+            const username = window.javaLobby.setUsername();
            // (username, elo, wins, losses, draws, totalGames, winRate)
-            loadProfile("helloworld122" , stats.elo, stats.wins, stats.losses, stats.draws, stats.totalGames, stats.winRate)
+           //  loadProfile(username , stats.elo, stats.wins, stats.losses, stats.draws, stats.totalGames, stats.winRate)
         } else {
             // If bridge isn't ready, try again in 50ms
-            setTimeout(initDashboard, 50);
+            setTimeout(initViewProfile, 50);
         }
     }
-    initViewProfile();
     document.addEventListener('DOMContentLoaded', initViewProfile);
 </script>
 </html>
