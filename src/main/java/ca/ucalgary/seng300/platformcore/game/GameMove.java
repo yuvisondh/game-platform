@@ -20,4 +20,8 @@ public class GameMove {
     public void setRow(int row) {
         this.pos.row = row;
     }
+
+    public String toString() {
+        return pos.toString();
+    }
 }

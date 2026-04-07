@@ -9,4 +9,8 @@ public class GridSpace {
         this.row = row;
         this.column = column;
     }
+
+    public String toString() {
+        return row + ", " + column;
+    }
 }
