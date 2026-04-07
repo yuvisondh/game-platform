@@ -11,6 +11,45 @@ public class Bot {
     this.name = name;
     this.ELO = ELO;
   }
+
+  private static ArrayList<GameMove> getPossibleMoves(ArrayList<ArrayList<GridSpace>> gameState, Player player, GameType game) {
+    GridSpace piece = player.getPiece();
+    ArrayList<Integer[]> openSpaces;
+    if (game == GameType.TICTACTOE) {
+      openSpaces = openTTTSpaces(gameState);
+    }
+    else {
+      openSpaces = openC4Spaces(gameState);
+    }
+    ArrayList<GameMove> possibleMoves = new ArrayList<>();
+    for (Integer[] space : openSpaces) {
+      possibleMoves.add(new GameMove(space[0], space[1], piece));
+    }
+    return possibleMoves;
+  }
+  private static ArrayList<Integer[]> openTTTSpaces(ArrayList<ArrayList<GridSpace>> gameState) {
+    ArrayList<Integer[]> spaces = new ArrayList<>();
+    for (int i = 0; i < gameState.size(); i++) {
+      for (int j = 0; j < gameState.get(i).size(); j++) {
+        if (gameState.get(i).get(j).equals(GridSpace.EMPTY)) {
+          spaces.add(new Integer[]{i, j});
+        }
+      }
+    }
+    return spaces;
+  }
+  private static ArrayList<Integer[]> openC4Spaces(ArrayList<ArrayList<GridSpace>> gameState) {
+    ArrayList<Integer[]> spaces = new ArrayList<>();
+    for (int col = 0; col < gameState.getFirst().size(); col++) {
+      for (int row = gameState.size()-1; row >= 0; row--) {
+        if (gameState.get(row).get(col).equals(GridSpace.EMPTY)) {
+          spaces.add(new Integer[]{row, col});
+          break;
+        }
+      }
+    }
+    return spaces;
+  }
   private static int[] findForcedMove(GridSpace[][] grid, GridSpace piece, int target) {
     for (int i = grid.length-1; i >= 0; i--) { //starts in bottom left corner, more efficient for C4
       for (int j = 0; j < grid[i].length; j++) {

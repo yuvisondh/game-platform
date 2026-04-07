@@ -15,6 +15,7 @@ public class Player implements Serializable {
     private UserID ID;
     private PlayerStats stats;
     private String lobbyId;
+    private GridSpace gamePiece;
 
     public Player (UserID id)
     {
@@ -80,6 +81,10 @@ public class Player implements Serializable {
     public PlayerStats getStats() {
         return stats;
     }
+
+    public void setPiece(GridSpace gamePiece) {this.gamePiece = gamePiece;}
+
+    public GridSpace getPiece() {return gamePiece;}
 
 
     // returns stats for a specific game type.
