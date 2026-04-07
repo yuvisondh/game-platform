@@ -9,6 +9,10 @@ public class LeaderboardHandler extends ClientHandler<Payload.Leaderboard.Res> {
     private Consumer<Payload.Leaderboard.Res.Get> onGetLeaderboard;
     private Consumer<Payload.Leaderboard.Res.Error> onError;
 
+    public void setOnGetLeaderboard(Consumer<Payload.Leaderboard.Res.Get> cb)     { this.onGetLeaderboard = cb; }
+
+    public void setOnError(Consumer<Payload.Leaderboard.Res.Error> cb)        { this.onError = cb; }
+
     @Override
     public void handle(Payload.Leaderboard.Res serverResponse) {
         switch (serverResponse) {
