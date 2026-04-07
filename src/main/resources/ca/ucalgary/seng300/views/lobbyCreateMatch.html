@@ -9,7 +9,7 @@
 
 <header>
     <div class="logo">GAME PLATFORM</div>
-    <div class="player-chip">Player User</div>
+    <div class="player-chip" id="player-username">Player User</div>
 </header>
 
 <main>
@@ -39,8 +39,11 @@
         </select>
     </div>
 
-            <button id="main-action" class="create-trigger" onclick="onClickHost()">
+    <button id="main-action" class="create-trigger" onclick=onHostMatch()>
         HOST MATCH
+    </button>
+    <button id="back" class="create-trigger" onclick="sendAction('DASHBOARD')">
+        RETURN
     </button>
 </main>
 
@@ -53,30 +56,58 @@
         element.classList.add('active');
     }
 
-    function onClickHost() {
+    function onHostMatch() {
+        window.javaLobby.onCreateLobby(selectedGame);
+    }
+
+    function sendAction(action) {
+        const visibility = document.getElementById('visibility').value;
+
+        if (action === 'DASHBOARD') {
+            javaLobby.handleNavigation('DASHBOARD');
+            return;
+        }
+
         if (!selectedGame) {
             alert("Please select a game first!");
             return;
         }
-        if (typeof javaApp !== 'undefined') {
+
+        if (typeof javaLobby !== 'undefined') {
             if (visibility === 'local') {
                 const gameLocal = selectedGame.toUpperCase().replace(/\s+/g, '');
-                javaApp.handleNavigation(gameLocal);
+                javaLobby.handleNavigation(gameLocal);
             } else {
-                javaApp.handleNavigation(action);
+                javaLobby.handleNavigation(action);
             }
         }
-        javaApp.log("Creating " + selectedGame + " match with " + visibility + " visibility.");
-        const visibility = document.getElementById('visibility').value;
-        javaApp.createLobby(selectedGame, visibility);
     }
 
-    function onLobbyCreate(){
-        javaApp.log("Lobby created successfully, navigating to waiting room.");
-        javaApp.handleNavigation('WAITING_ROOM');
+    function updateLobbyUI(username) {
+        const usernameDisplay = document.getElementById('player-username');
+        if (usernameDisplay) {
+            usernameDisplay.innerHTML = username;
+        }
     }
+
+    document.addEventListener('DOMContentLoaded', initDashboard);
+
+    function initDashboard() {
+        if (typeof javaLobby !== 'undefined') {
+            const username = javaLobby.getUsername();
+            updateLobbyUI(username);
+        } else {
+            // If bridge isn't ready, try again in 50ms
+            setTimeout(initDashboard, 50);
+        }
+    }
+
+    // If user creates private match, generate code for it from platform core
+
+
 
 </script>
 
 </body>
 </html>
+

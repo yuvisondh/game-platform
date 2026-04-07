@@ -9,7 +9,7 @@
 
 <header>
     <div class="logo">GAME PLATFORM</div>
-    <div class="player-chip">Player User</div>
+    <div class="player-chip" id="player-username">Player User</div>
 </header>
 
 <main>
@@ -22,22 +22,49 @@
         <input type="text" id="join-code-input" placeholder="Enter Private Code" >
     </div>
 
-    <button id="main-action" class="create-trigger" onclick="sendAction('WAITINGROOM')">
+    <button id="main-action" class="create-trigger" onclick=onJoinMatch()>
         JOIN MATCH
     </button>
 
     <button id="back" class="create-trigger" onclick="sendAction('BACK')">
-        RETURN HOME
+        RETURN
     </button>
 </main>
 
 <script>
 
     function sendAction(action) {
-        if (typeof javaApp !== 'undefined') {
-            javaApp.handleNavigation(action);
+        if (typeof javaLobby !== 'undefined') {
+            javaLobby.handleNavigation(action);
         }
     }
+
+    function onJoinMatch() {
+        const joinCode = document.getElementById("join-code-input").value;
+        window.javaLobby.onLobbyJoin(joinCode);
+    }
+
+    function updateLobbyUI(username) {
+        const usernameDisplay = document.getElementById('player-username');
+        if (usernameDisplay) {
+            usernameDisplay.innerHTML = username;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', initDashboard);
+
+    function initDashboard() {
+        if (typeof javaLobby !== 'undefined') {
+            const username = javaLobby.getUsername();
+            updateLobbyUI(username);
+        } else {
+            // If bridge isn't ready, try again in 50ms
+            setTimeout(initDashboard, 50);
+        }
+    }
+
+
+
 </script>
 
 </body>

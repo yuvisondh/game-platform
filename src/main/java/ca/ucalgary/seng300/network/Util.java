@@ -3,6 +3,7 @@ package ca.ucalgary.seng300.network;
 import java.io.IOException;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.util.UUID;
 
 import ca.ucalgary.seng300.Config;
 
@@ -16,4 +17,7 @@ public class Util {
         }
     }
 
+    public static String getRandomClientId() {
+        return " " + UUID.randomUUID().toString().substring(0, 8);
+    }
 }

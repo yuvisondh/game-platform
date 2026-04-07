@@ -13,6 +13,7 @@ import ca.ucalgary.seng300.logger.Logging;
 import ca.ucalgary.seng300.network.handler.client.AuthHandler;
 import ca.ucalgary.seng300.network.handler.client.GameHandler;
 import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
+import ca.ucalgary.seng300.network.handler.client.ProfileHandler;
 import ca.ucalgary.seng300.network.message.ClientRouter;
 import ca.ucalgary.seng300.network.message.Payload;
 import ca.ucalgary.seng300.network.message.Payload.Request;
@@ -24,6 +25,7 @@ public class Client {
     private ObjectOutputStream out;
     private final static Logger logger = Logging.getLogger("NetworkClient");
     private final InetAddress serverAddress;
+    private final String clientId = Util.getRandomClientId();
     private final SessionStore sessionStore = Database.getInstance(SessionStore.class);        
 
     public final ClientRouter router = new ClientRouter();
@@ -46,6 +48,7 @@ public class Client {
         this.router.register(new GameHandler());
         this.router.register(new LobbyHandler());
         this.router.register(new AuthHandler());
+        this.router.register(new ProfileHandler());
 
         this.router.wireAll(this::send);
     }
@@ -106,7 +109,7 @@ public class Client {
                     e.printStackTrace();
                     return;
                 }
-            }, "udp-discovery-listener-subnet");
+            }, "udp-discovery-listener-subnet" + clientId);
 
             listener.setDaemon(true);
             listener.start();
@@ -155,26 +158,21 @@ public class Client {
     }
 
     // Default to validate before connect
-    public void connect() {
+    public void connect() throws IOException {
         connect(false);
     }
 
-    public void connect(Boolean skipValidation) {
-        try {
-            socket = new Socket(this.serverAddress, Config.GAME_PORT);
-            out = new ObjectOutputStream(socket.getOutputStream());
-            logger.info("Connected to server at " + this.serverAddress);
+    public void connect(Boolean skipValidation) throws IOException {
+        socket = new Socket(this.serverAddress, Config.GAME_PORT);
+        out = new ObjectOutputStream(socket.getOutputStream());
+        logger.info("Connected to server at " + this.serverAddress);
 
-            if (!skipValidation) {
-                this.router.validateAll();
-            }
-
-            // Listen to response from server and update state or do something
-            new Thread(this::handleServerMessage, "tcp-listener").start();
-        } catch (IOException e) {
-            logger.severe("Failed to connect to server: " + e.getMessage());
-            return;
+        if (!skipValidation) {
+            this.router.validateAll();
         }
+
+        // Listen to response from server and update state or do something
+        new Thread(this::handleServerMessage, "tcp-listener" + clientId).start();
     }
 
     public void send(Request req) { 

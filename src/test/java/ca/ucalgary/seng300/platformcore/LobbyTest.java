@@ -16,13 +16,13 @@ class LobbyTest {
 
   @BeforeEach
   void initializeLobbyAndPlayer() {
-    lobby = new Lobby("0", GameType.CONNECTFOUR, 2, "1234");
+    lobby = new Lobby(new LobbyID("0"), GameType.CONNECTFOUR, 2, "1234");
     player = new Player(new UserID("testPlayer"));
   }
 
   @Test
   void whenJoiningOpenPublicLobbyReturnSuccess() {
-    LobbyJoinResponse expected = new LobbyJoinResponse(true, "Successfully joined lobby 0", LobbyResponseType.SUCCESS);
+    LobbyJoinResponse expected = new LobbyJoinResponse(true, "Successfully joined lobby LobbyID[id=0]", LobbyResponseType.SUCCESS);
     LobbyJoinResponse actual = lobby.admitPlayer(player, "");
     assertEquals(expected, actual);
   }
@@ -31,7 +31,7 @@ class LobbyTest {
     lobby.admitPlayer(new Player(new UserID("playerreturnsucecss")), "");
     assert lobby.getRemainingSpots() == 1;
 
-    LobbyJoinResponse expected = new LobbyJoinResponse(true, "Successfully joined lobby 0", LobbyResponseType.SUCCESS);
+    LobbyJoinResponse expected = new LobbyJoinResponse(true, "Successfully joined lobby LobbyID[id=0]", LobbyResponseType.SUCCESS);
     LobbyJoinResponse actual = lobby.admitPlayer(player, "");
     assertEquals(expected, actual);
   }
@@ -79,13 +79,13 @@ class LobbyTest {
   void whenJoiningPrivateLobbyCorrectCodeReturnSuccess() {
     lobby.setPublicity(false);
 
-    LobbyJoinResponse expected = new LobbyJoinResponse(true, "Successfully joined lobby 0", LobbyResponseType.SUCCESS);
+    LobbyJoinResponse expected = new LobbyJoinResponse(true, "Successfully joined lobby LobbyID[id=0]", LobbyResponseType.SUCCESS);
     LobbyJoinResponse actual = lobby.admitPlayer(player, lobby.getJoinCode());
     assertEquals(expected, actual);
   }
   @Test
   void whenPlayerJoinedLobbyStateIsINLOBBY() {
-    LobbyJoinResponse expected = new LobbyJoinResponse(true, "Successfully joined lobby 0", LobbyResponseType.SUCCESS);
+    LobbyJoinResponse expected = new LobbyJoinResponse(true, "Successfully joined lobby LobbyID[id=0]", LobbyResponseType.SUCCESS);
     LobbyJoinResponse actual = lobby.admitPlayer(player, "");
     assertEquals(expected, actual);
     assertEquals(player.getState(), PlayerState.IN_LOBBY);
