@@ -41,12 +41,31 @@ public class lobbyBridge extends BridgeBase {
     public void onCreateAccount(String username, String password, String confirmPassword) {
         System.out.println("Create Account clicked: " + username);
         navigateTo("dashboard.html");
-
     }
 
-    public void setUsername(String username)
-    //call function from platform core to get username
-    {
+    // Called from JavaScript
+    public void navigateTo(String page) {
+        String url = getClass().getResource("/ca/ucalgary/seng300/views/" + page).toExternalForm();
+        Platform.runLater(() -> engine.load(url));
+    }
+
+    /*
+    public String getUsername(){
+        try {
+            return Login.getCurrentUsername();
+        } catch (Exception e) {
+            System.out.println(e);
+            return "Guest";
+        }
+    }
+     */
+
+    // Called from JavaScript
+    public void log(String message) {
+        System.out.println("[JS]: " + message);
+        }
+
+    public void setUsername(String username) {
         engine.executeScript("updateDashboardUI('" + username + "')");
     }
 
