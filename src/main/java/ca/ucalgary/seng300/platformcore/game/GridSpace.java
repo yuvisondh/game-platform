@@ -13,4 +13,13 @@ public class GridSpace {
     public String toString() {
         return row + ", " + column;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (!obj.getClass().equals(this.getClass())) {
+            return false;
+        }
+        GridSpace other = (GridSpace) obj;
+        return row == other.row && column == other.column;
+    }
 }
