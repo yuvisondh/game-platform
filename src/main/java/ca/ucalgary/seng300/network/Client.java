@@ -19,6 +19,7 @@ import ca.ucalgary.seng300.network.message.Payload;
 import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Response;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
+import ca.ucalgary.seng300.platformcore.GameType;
 
 public class Client {
     private Socket socket;
@@ -212,6 +213,11 @@ public class Client {
             System.out.println("Error: " + res.message());
         });
         
+        LobbyHandler lobbyHandler = client.router.getHandler(LobbyHandler.class);
+        lobbyHandler.setOnCreate(res -> {
+            System.out.println("Lobby created with ID: " + res.lobbyId());
+        });
+        
         Scanner sc = new Scanner(System.in);
         while (true) {
             System.out.print("> ");
@@ -246,6 +252,23 @@ public class Client {
             if (message.startsWith("tokenlogin")) {
                 SessionToken myToken = store.getData();
                 Request req = new Payload.Auth.Req.LoginToken(myToken);
+                client.send(req);
+                continue;
+            }
+
+            if (message.startsWith("createlobby")) {
+                Request req = new Payload.Lobby.Req.Create(GameType.TICTACTOE);
+                client.send(req);
+                continue;
+            }
+            if (message.startsWith("joinlobby")) {
+                String[] parts = message.split(" ");
+                if (parts.length != 2) {
+                    System.out.println("Usage: joinlobby <joinCode>");
+                    continue;
+                }
+                String joinCode = parts[1];
+                Request req = new Payload.Lobby.Req.Join(null, joinCode);
                 client.send(req);
                 continue;
             }
