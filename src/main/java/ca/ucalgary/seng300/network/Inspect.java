@@ -129,8 +129,8 @@ public class Inspect {
         signUp("Bilal", "password123");
         signUp("Alice", "password456");
         
-        login("Bilal", "password123");
-        login("Alice", "password456");
+        // login("Bilal", "password123");
+        // login("Alice", "password456");
 
         writeStats("Bilal", randomStats());
         writeStats("Alice", randomStats());
