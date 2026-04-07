@@ -13,16 +13,16 @@ public class LobbyManager implements Serializable {
 
     private HashMap<LobbyID, Lobby> lobbiesByID; // maps lobby ID to lobby
 
-    private HashSet<String> usedJoinCodes;
+    private HashMap<String, Lobby> lobbiesByJoinCode; //maps join code to lobby;
 
     private LobbyManager() {
         lobbiesByID = new HashMap<>();
-        usedJoinCodes = new HashSet<>();
+        lobbiesByJoinCode = new HashMap<>();
     }
 
     public void reset() {
         lobbiesByID.clear();
-        usedJoinCodes.clear();
+        lobbiesByJoinCode.clear();
     }
 
     public Boolean IsPlayerInLobby(LobbyID lobbyID, UserID playerId) {
@@ -31,10 +31,22 @@ public class LobbyManager implements Serializable {
     }
 
     public LobbyJoinResponse joinLobby(Player player, LobbyID lobbyID, String joinCode) {
-        if (!lobbiesByID.containsKey(lobbyID)) {
+        if (lobbyID != null && !lobbiesByID.containsKey(lobbyID)) {
             return new LobbyJoinResponse(false, "Lobby not found", LobbyResponseType.FAILURE);
         }
-        Lobby lobby = lobbiesByID.get(lobbyID);
+        if (!joinCode.isEmpty() && !lobbiesByJoinCode.containsKey(joinCode)) {
+            return new LobbyJoinResponse(false, "Lobby not found", LobbyResponseType.FAILURE);
+        }
+        if (lobbyID == null && joinCode.isEmpty()) {
+            return new LobbyJoinResponse(false, "ID or Join Code Required", LobbyResponseType.FAILURE);
+        }
+        Lobby lobby;
+        if (lobbyID == null) {
+            lobby = lobbiesByJoinCode.get(joinCode);
+        }
+        else {
+            lobby = lobbiesByID.get(lobbyID);
+        }
         return lobby.admitPlayer(player, joinCode);
     }
 
@@ -47,10 +59,9 @@ public class LobbyManager implements Serializable {
 
     public Lobby newLobby(GameType game, int capacity){
         String joinCode = this.generateJoinCode();
-        LobbyID ID = new LobbyID(game.toString() + UUID.randomUUID().toString());
+        LobbyID ID = new LobbyID(game.toString() + UUID.randomUUID());
         Lobby lobby = new Lobby(ID, game, capacity, joinCode);
         this.addLobby(lobby);
-        this.addJoinCode(joinCode);
         return lobby;
     }
 
@@ -62,23 +73,28 @@ public class LobbyManager implements Serializable {
         return lobby.getPlayer(playerID);
     }
 
+    public Lobby getLobby(LobbyID lobbyID) {
+        if (!lobbiesByID.containsKey(lobbyID)) {
+            throw new IllegalArgumentException("Lobby not found: " + lobbyID);
+        }
+        return lobbiesByID.get(lobbyID);
+    }
+
     public void addLobby(Lobby lobby) {
         lobbiesByID.put(lobby.getID(), lobby);
+        lobbiesByJoinCode.put(lobby.getJoinCode(), lobby);
     }
 
     public void removeLobby(Lobby lobby) {
         if (lobbiesByID.containsKey(lobby.getID())) {
             lobbiesByID.remove(lobby.getID());
+            lobbiesByJoinCode.remove(lobby.getJoinCode());
         }
         throw new IllegalArgumentException("Lobby not found: " + lobby.getID() +
                                            " for game type: " + lobby.getGameType());
     }
 
-    public void addJoinCode(String joinCode) { usedJoinCodes.add(joinCode); }
-
-    public Boolean validJoinCode(String joinCode) { return !usedJoinCodes.contains(joinCode); }
-
-    public Boolean removeJoinCode(String joinCode) { return usedJoinCodes.remove(joinCode); }
+    public Boolean validJoinCode(String joinCode) { return !lobbiesByJoinCode.containsKey(joinCode); }
 
     /**
      * generates join code with alphanumeric characters of length set by

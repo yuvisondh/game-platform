@@ -227,7 +227,10 @@
 </div>
 
 <script>
-    let currentTurn = "red";
+    const red = "RED";
+    const yellow = "YELLOW";
+
+    let currentTurn = red
     let boardLocked = false;
     let playerOneMoves = 0;
     let playerTwoMoves = 0;
@@ -255,11 +258,11 @@
 
         cell.classList.remove("player-one", "player-two");
 
-        if (playerColor === "red") {
+        if (playerColor === red) {
             cell.classList.add("player-one");
             playerOneMoves++;
             document.getElementById("player-one-moves").textContent = `${playerOneMoves} moves played`;
-        } else if (playerColor === "yellow") {
+        } else if (playerColor === yellow) {
             cell.classList.add("player-two");
             playerTwoMoves++;
             document.getElementById("player-two-moves").textContent = `${playerTwoMoves} moves played`;
@@ -273,9 +276,9 @@
         const p2 = document.getElementById("player-two-card");
         p1.classList.remove("active");
         p2.classList.remove("active");
-        if (color === "red") {
+        if (color === red) {
             p1.classList.add("active");
-        } else if (color === "yellow") {
+        } else if (color === yellow) {
             p2.classList.add("active");
         }
     }
@@ -286,7 +289,7 @@
         const text = document.getElementById("win-text");
         banner.style.display = "flex";
         dot.classList.remove("player-one", "player-two");
-        if (color === "red") {
+        if (color === red) {
             dot.style.background = "#d84c4c";
             text.textContent = "Red wins!";
         } else {
