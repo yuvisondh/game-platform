@@ -1,23 +1,16 @@
-package ca.ucalgary.seng300.platformcore.game.connect4;
+package ca.ucalgary.seng300.platformcore.game.connectfour;
 
 import ca.ucalgary.seng300.platformcore.game.Piece;
 
 public enum ConnectFourPiece implements Piece {
     RED,
-    YELLOW,
-    EMPTY;
-
-    @Override
-    public boolean isEmpty() {
-        return this == EMPTY;
-    }
+    YELLOW;
 
     @Override
     public Piece opposite() {
         return switch (this) {
             case RED -> YELLOW;
             case YELLOW -> RED;
-            default -> EMPTY;
         };
     }
 
@@ -26,16 +19,14 @@ public enum ConnectFourPiece implements Piece {
         return switch (this) {
             case RED -> "RED";
             case YELLOW -> "YELLOW";
-            case EMPTY -> "EMPTY";
         };
     }
 
-	@Override
-	public char getSymbol() {
-	    return switch (this) {
+    @Override
+    public char getSymbol() {
+        return switch (this) {
             case RED -> 'R';
             case YELLOW -> 'Y';
-            case EMPTY -> ' ';
         };
-	}
+    }
 }

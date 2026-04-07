@@ -202,7 +202,6 @@
 
         if (window.javaLobby && typeof window.javaLobby.onLogin === 'function') {
             window.javaLobby.onLogin(username, password);
-            showMessage('signinMessage', 'Login request sent.', 'success');
         } else {
             showMessage('signinMessage', 'Bridge is not connected.', 'error');
         }
@@ -239,10 +238,19 @@
 
         if (window.javaLobby && typeof window.javaLobby.onCreateAccount === 'function') {
             window.javaLobby.onCreateAccount(username, password);
-            showMessage('createMessage', 'Create account request sent.', 'success');
         } else {
             showMessage('createMessage', 'Bridge is not connected.', 'error');
         }
+    }
+
+    function onSignupSuccess() {
+        showMessage('createMessage', 'Account created successfully! Please sign in.', 'success');
+        showPage('signin');
+    }
+
+    function onAuthFail(message) {
+        showMessage('signinMessage', message || 'Authentication failed. Please try again.', 'error');
+        showMessage('createMessage', message || 'Account creation failed. Please try again.', 'error');
     }
 </script>
 </body>
