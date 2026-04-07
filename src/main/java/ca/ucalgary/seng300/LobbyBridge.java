@@ -18,8 +18,8 @@ import ca.ucalgary.seng300.network.handler.client.ProfileHandler;
 
 import java.util.List;
 
-import static ca.ucalgary.seng300.lobby.GameType.CONNECTFOUR;
-import static ca.ucalgary.seng300.lobby.GameType.TICTACTOE;
+import static ca.ucalgary.seng300.platformcore.GameType.CONNECTFOUR;
+import static ca.ucalgary.seng300.platformcore.GameType.TICTACTOE;
 
 
 public class LobbyBridge extends BridgeBase {
@@ -245,11 +245,11 @@ public class LobbyBridge extends BridgeBase {
 
             sb.append("{")
                     .append("id:\"").append(escapeJs(entry.getID())).append("\",");
-            if(entry.getGame() == TICTACTOE){
-                sb.append("game:\"").append("TICTACTOE").append("\",");
-            } else if (entry.getGame() == CONNECTFOUR) {
-                sb.append("game:\"").append("CONNECTFOUR").append("\",");
-            }
+//            if(entry.getGame() == GameType.TICTACTOE){
+//                sb.append("game:\"").append("TICTACTOE").append("\",");
+//            } else if (entry.getGame() == CONNECTFOUR) {
+//                sb.append("game:\"").append("CONNECTFOUR").append("\",");
+//            }
             sb.append("capacity:").append(entry.getCapacity())
                     .append("}");
 
