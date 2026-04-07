@@ -28,7 +28,7 @@ public class GameValidation {
         // UNIVERSAL CHECKS
 
         // 0.) Turn Authorization CHECK
-        if (move.getPlayerID() != currentPlayerID) {
+        if (!java.util.Objects.equals(move.getPlayerID(), currentPlayerID)) {
             return new MoveValidationResult(false, ValidationErrorCode.INVALID_TURN, "It is not your turn");
         }
         // 1.) Correct Player to Piece
