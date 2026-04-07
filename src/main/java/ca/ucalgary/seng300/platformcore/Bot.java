@@ -29,7 +29,32 @@ public class Bot extends Player{
     return new GameMove(new GridSpace(0, 0));
   }
 
-  private ArrayList<GameMove> getPossibleMoves(Piece[][] gameBoard, GameType game) {
+  private GameMove getMoveEasy() {
+    int targetPieces = gameState.getGameType() == GameType.TICTACTOE ? 3 : 4;
+    GameMove forcedMove = playForcedMove();
+    if (forcedMove != null) {
+      return forcedMove;
+    }
+    ArrayList<GameMove> possibleMoves = getPossibleMoves();
+    return possibleMoves.get(Misc.random(0, possibleMoves.size())); //returns random available move
+  }
+
+  private GameMove playForcedMove() {
+    int targetPieces = gameState.getGameType() == GameType.TICTACTOE ? 3 : 4;
+    GameMove winMove = findForcedMove(piece, targetPieces);
+    if (winMove != null) {
+      return winMove;
+    }
+    GameMove survivalMove = findForcedMove(piece.opposite(), targetPieces);
+    if (survivalMove != null) {
+      return survivalMove;
+    }
+    return null;
+  }
+
+  private ArrayList<GameMove> getPossibleMoves() {
+    Piece[][] gameBoard = gameState.getGameBoard();
+    GameType game = gameState.getGameType();
     ArrayList<Integer[]> openSpaces;
     if (game == GameType.TICTACTOE) {
       openSpaces = openTTTSpaces(gameBoard);
@@ -66,19 +91,21 @@ public class Bot extends Player{
     }
     return spaces;
   }
-  private int[] findForcedMove(Piece[][] board, Piece piece, int target) {
+  private GameMove findForcedMove(Piece piece, int target) {
+    Piece[][] board = gameState.getGameBoard();
     for (int i = board.length-1; i >= 0; i--) { //starts in bottom left corner, more efficient for C4
       for (int j = 0; j < board[0].length; j++) {
-        int[] result = checkCell(board, new int[]{i,j}, piece, 0, null, true, target-1);
+        int[] result = checkCell(new int[]{i,j}, piece, 0, null, true, target-1);
         if (result[2] >= target-1) {
-          return new int[]{result[0], result[1]};
+          return new GameMove(new GridSpace(result[0], result[1]));
         }
       }
     }
-    return new int[]{-1, -1};
+    return null;
   }
 
-  private static int[] checkCell(Piece[][] board, int[] coord, Piece piece, int line, Direction dir, boolean continuous, int target) {
+  private int[] checkCell(int[] coord, Piece piece, int line, Direction dir, boolean continuous, int target) {
+    Piece[][] board = gameState.getGameBoard();
     if (dir == null) {
       if (board[coord[0]][coord[1]] != piece) {
         return new int[]{0,0,-1};
@@ -89,7 +116,7 @@ public class Bot extends Player{
         if (!Misc.inBounds(board, direction.move(coord))) {
           continue;
         }
-        int[] result = checkCell(board, direction.move(coord), piece, 1, direction, continuous, target);
+        int[] result = checkCell(direction.move(coord), piece, 1, direction, continuous, target);
         if (result[2] >= target) {
           return result;
         }
@@ -98,13 +125,13 @@ public class Bot extends Player{
     }
     if (board[coord[0]][coord[1]] == piece) {
       if (Misc.inBounds(board, dir.move(coord))) {
-        return checkCell(board, dir.move(coord), piece, line+1, dir, continuous, target);
+        return checkCell(dir.move(coord), piece, line+1, dir, continuous, target);
       }
       return new int[]{-1,-1,line};
     }
     else if (board[coord[0]][coord[1]] == null) {
       if (continuous && Misc.inBounds(board, dir.move(coord))) {
-        return new int[]{coord[0], coord[1], checkCell(board, dir.move(coord), piece, line, dir, false, target)[2]};
+        return new int[]{coord[0], coord[1], checkCell(dir.move(coord), piece, line, dir, false, target)[2]};
       }
       return new int[]{coord[0],coord[1],line};
     }
