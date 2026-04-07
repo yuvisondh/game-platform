@@ -79,8 +79,7 @@ public class lobbyBridge extends BridgeBase {
     public void setUpAuth() {
         authHandler.setOnSignup(res -> {
             Platform.runLater(() -> {
-                engine.executeScript("onSignup()");
-                navigateTo("login-signup.html");
+                engine.executeScript("onSignupSuccess()");
             });
         });
 
