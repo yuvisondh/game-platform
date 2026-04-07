@@ -46,9 +46,8 @@
 
   function goToViewProfile() {
     document.getElementById('profile-dropdown').classList.remove('show');
-
-    if (typeof javaApp !== 'undefined') {
-      javaApp.handleNavigation('PROFILE');
+    if (typeof javaLobby !== 'undefined') {
+      javaLobby.handleNavigation('PROFILE');
     } else {
       console.log('Not in Java environment. Action: PROFILE');
     }
