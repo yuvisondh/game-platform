@@ -1,5 +1,6 @@
 package ca.ucalgary.seng300;
 
+import ca.ucalgary.seng300.network.handler.client.LeaderboardHandler;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Scene;
@@ -102,11 +103,13 @@ public class MainApp extends Application {
         PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client);
         GameBridge gameBridge = new GameBridge(engine, client);
         LobbyBridge lobbyBridge = new LobbyBridge(engine, client, sessionDb);
+        LeaderboardBridge leaderboardBridge = new LeaderboardBridge(engine, client);
 
         bridge.attachBridge();
         pgrBridge.attachBridge();
         lobbyBridge.attachBridge();
         gameBridge.attachBridge();
+        leaderboardBridge.attachBridge();
 
         // Inject Java bridge once the page finishes loading
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
