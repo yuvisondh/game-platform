@@ -19,6 +19,14 @@ public class GameStats implements Serializable
         this.eloRating = initialElo;
     }
 
+    public GameStats(int eloRating, int wins, int losses, int draws)
+    {
+        this.eloRating = eloRating;
+        this.wins = wins;
+        this.losses = losses;
+        this.draws = draws;
+    }
+
     public int getEloRating()
     {
         return eloRating;
