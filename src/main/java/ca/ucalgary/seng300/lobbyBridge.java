@@ -98,19 +98,15 @@ public class lobbyBridge extends BridgeBase {
             });
         });
     }
-
-    public String returnUsername(String username) {
-        return username;
-    }
     String username = "";
-
+    int _ELO;
     public void setUpProfile() {
         profileHandler.setOnGetProfile((res) -> {
             System.out.println(res.profile().username);
 
             Platform.runLater(() -> {
-//                username = returnUsername(res.profile().username);
-                engine.executeScript("updateDashboardUI('" + res.profile().username + "')");
+               username = res.profile().username;
+               engine.executeScript("updateDashboardUI('" + res.profile().username + "')");
             });
         });
 
@@ -120,11 +116,14 @@ public class lobbyBridge extends BridgeBase {
             int losses = res.stat().getStatsForGame(GameType.TICTACTOE).getLosses() + res.stat().getStatsForGame(GameType.CONNECTFOUR).getLosses();;
             int ELO = (res.stat().getStatsForGame(GameType.TICTACTOE).getEloRating() + res.stat().getStatsForGame(GameType.CONNECTFOUR).getEloRating())/2;;
             int totalGames = res.stat().getStatsForGame(GameType.TICTACTOE).getTotalGames() + res.stat().getStatsForGame(GameType.CONNECTFOUR).getTotalGames();
+            int draws = res.stat().getStatsForGame(GameType.TICTACTOE).getDraws() + res.stat().getStatsForGame(GameType.CONNECTFOUR).getDraws();
             double winRate = res.stat().getStatsForGame(GameType.TICTACTOE).getWinRate() + res.stat().getStatsForGame(GameType.CONNECTFOUR).getWinRate();
-            System.out.println("wins: " + wins + " losses: " + losses);
             Platform.runLater(() -> {
+                System.out.println("( username: " + username + ", wins: " + wins + ", losess: " + losses + ", ELO: " + ELO + "," + " TOTAL GAMES " + totalGames + ", WIN RATE " + Math.floor(winRate*100) +")");
                 // send (username, elo, wins, losses, draws, totalGames, winRate)
-                engine.executeScript("loadProfile(" + "somene" + ", " + wins + "," + losses + "," + ELO + "," + totalGames +  winRate +")");
+                engine.executeScript("updateViewProfileUsername('" + username + "')");
+                engine.executeScript("updateViewProfileELO('" + username + "')");
+                engine.executeScript("loadProfile(" + ELO + "," + wins + "," + losses + "," + draws + ", " + totalGames +  Math.floor(winRate*100) +")");
             });
         });
 
@@ -157,6 +156,7 @@ public class lobbyBridge extends BridgeBase {
         profileHandler.getStats();
     }
 
+    // Stats Functions
 
     public void handleNavigation(String action) {
         Platform.runLater(() -> {

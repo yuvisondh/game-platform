@@ -96,9 +96,9 @@ public class Inspect {
         // inspectCurrentSession();
         // inspectAccounts();
         PlayerStats newStats = new PlayerStats();
-        newStats.setGameStats(GameType.TICTACTOE, new GameStats(1200, 5, 3, 7));
-        newStats.setGameStats(GameType.CONNECTFOUR, new GameStats(1500, 8, 2, 9));
-        writeStats("thomas", newStats);
+        newStats.setGameStats(GameType.TICTACTOE, new GameStats(1000, 5, 3, 7));
+        newStats.setGameStats(GameType.CONNECTFOUR, new GameStats(1100, 8, 2, 9));
+        writeStats("Bilal", newStats);
 
         inspectLeaderboard();
     }

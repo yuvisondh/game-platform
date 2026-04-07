@@ -87,13 +87,11 @@
     }
 
     // load profile using serialized database using profile handler
-    function loadProfile(username, elo, wins, losses, draws, totalGames, winRate) {
-        console.log(elo + " " + wins)
-        document.getElementById('profile-username').textContent  = username   || '—';
+    function loadProfile(elo, wins, losses, draws, totalGames, winRate) {
         document.getElementById('profile-elo').textContent       = elo        || '0';
         document.getElementById('profile-joined').textContent    = "Mar 2026" || '—';
         document.getElementById('profile-games').textContent     = totalGames || '0';
-        document.getElementById('profile-winrate').textContent   =  winRate|| '0%';
+        document.getElementById('profile-winrate').textContent   =  winRate || '0%';
         document.getElementById('profile-fav-game').textContent  =  '—';
 
         document.getElementById('stat-wins').textContent   = wins   || '0';
@@ -125,15 +123,30 @@
         if (typeof javaApp !== 'undefined') javaApp.navigateTo('ManageProfile.html');
     }
 
+    function updateViewProfileUsername(username) {
+        const usernameDisplay = document.getElementById('profile-username');
+        if (usernameDisplay) {
+            usernameDisplay.innerHTML = username;
+        }
+    }
+
+    function updateViewProfileELO(ELO) {
+        const usernameDisplay = document.getElementById('profile-elo');
+        if (usernameDisplay) {
+            usernameDisplay.innerHTML = ELO;
+        }
+    }
+
     // ── Request profile data from Java on load ──
 
     function initViewProfile() {
         if (typeof window.javaLobby !== 'undefined') {
             const stats = window.javaLobby.requestProfileData();
-            javaApp.system.out.println(stats)
             const username = window.javaLobby.setUsername();
+            updateViewProfileUsername(username);
+            loadProfile()
            // (username, elo, wins, losses, draws, totalGames, winRate)
-           //  loadProfile(username , stats.elo, stats.wins, stats.losses, stats.draws, stats.totalGames, stats.winRate)
+
         } else {
             // If bridge isn't ready, try again in 50ms
             setTimeout(initViewProfile, 50);
