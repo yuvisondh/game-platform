@@ -61,7 +61,7 @@ public class LobbyBridge extends BridgeBase {
 
         lobbyHandler.setOnJoin(res -> {
             Platform.runLater(() -> {
-                engine.executeScript("sendAction('WAITINGROOM");
+                engine.executeScript("sendAction('WAITINGROOM')");
             });
         });
 
