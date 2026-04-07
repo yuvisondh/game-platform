@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>View Profile</title>
+    <link rel="stylesheet" href="../styles/view-profile.css">
+    <link rel="stylesheet" href="../styles/leaderboard.css">
+</head>
+<body>
+    <div class="header">
+        <button class="back-button" onclick="goBack()">←</button>
+        <h1 style="color: white">View Profile</h1>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="page-layout">
+
+        <!-- Left: Profile Card -->
+        <div class="card" id="profile-card">
+            <div class="profile-avatar-wrap">
+                <div class="avatar" id="profile-avatar">🎮</div>
+                <div class="profile-username" id="profile-username">Username</div>
+                <div class="profile-elo">⚔ <span id="profile-elo">0</span> ELO</div>
+            </div>
+
+            <div class="profile-meta">
+                <div class="meta-row">
+                    <span class="meta-label">Member since</span>
+                    <span class="meta-value" id="profile-joined">—</span>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">Games played</span>
+                    <span class="meta-value" id="profile-games">—</span>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">Win rate</span>
+                    <span class="meta-value" id="profile-winrate">—</span>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">Favourite game</span>
+                    <span class="meta-value" id="profile-fav-game">—</span>
+                </div>
+            </div>
+
+            <button class="btn-edit" onclick="editProfile()">Edit Profile</button>
+        </div>
+        <!-- Right: Stats + History -->
+        <div class="right-col">
+
+            <!-- Stats -->
+            <div class="card">
+                <div class="section-title">Statistics</div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value wins" id="stat-wins">0</div>
+                        <div class="stat-label">Wins</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value losses" id="stat-losses">0</div>
+                        <div class="stat-label">Losses</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value draws" id="stat-draws">0</div>
+                        <div class="stat-label">Draws</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game History -->
+            <div class="card">
+                <div class="section-title">Recent Games</div>
+                <div class="history-list" id="history-list">
+                    <!-- Populated by loadProfile() -->
+                    <div style="color:#778; font-size:13px; text-align:center; padding:16px 0;">
+                        No recent games
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+<script>
+    function goBack() {
+        if (typeof javaApp !== 'undefined') {
+            javaApp.navigateTo('dashboard.html');
+        }
+    }
+
+    // ── Called by Java: bridge.loadProfile(jsonString) ──
+    function loadProfile(jsonStr) {
+        const data = JSON.parse(jsonStr);
+
+        document.getElementById('profile-username').textContent  = data.username   || '—';
+        document.getElementById('profile-elo').textContent       = data.elo        || '0';
+        document.getElementById('profile-joined').textContent    = data.joined     || '—';
+        document.getElementById('profile-games').textContent     = data.gamesPlayed || '0';
+        document.getElementById('profile-winrate').textContent   = data.winRate    || '0%';
+        document.getElementById('profile-fav-game').textContent  = data.favGame    || '—';
+
+        document.getElementById('stat-wins').textContent   = data.wins   || '0';
+        document.getElementById('stat-losses').textContent = data.losses || '0';
+        document.getElementById('stat-draws').textContent  = data.draws  || '0';
+
+        if (data.recentGames && data.recentGames.length > 0) {
+            renderHistory(data.recentGames);
+        }
+    }
+
+    function renderHistory(games) {
+        const list = document.getElementById('history-list');
+        list.innerHTML = games.map(g => `
+        <div class="history-item">
+          <div class="history-left">
+            <div class="result-badge ${g.result}">${g.result.toUpperCase()[0]}</div>
+            <div>
+              <div class="history-game-type">${g.gameType}</div>
+              <div class="history-opponent">vs ${g.opponent}</div>
+            </div>
+          </div>
+          <div class="history-date">${g.date}</div>
+        </div>
+      `).join('');
+    }
+
+    function editProfile() {
+        if (typeof javaApp !== 'undefined') javaApp.navigateTo('edit-profile.html');
+    }
+
+    // ── Request profile data from Java on load ──
+    window.addEventListener('load', () => {
+        if (typeof javaApp !== 'undefined') {
+            javaApp.requestProfileData();
+        } else {
+            // Browser testing fallback
+            loadProfile(JSON.stringify({
+                username: 'PhantomAce',
+                elo: 2847,
+                joined: 'Jan 2025',
+                gamesPlayed: 142,
+                winRate: '68%',
+                favGame: 'Tic Tac Toe',
+                wins: 97,
+                losses: 31,
+                draws: 14,
+                recentGames: [
+                    { result: 'win',  gameType: 'Tic Tac Toe', opponent: 'ShadowByte', date: 'Mar 15' },
+                    { result: 'loss', gameType: 'Connect 4',   opponent: 'NebulaX',    date: 'Mar 14' },
+                    { result: 'draw', gameType: 'Tic Tac Toe', opponent: 'CyberVoid',  date: 'Mar 13' },
+                    { result: 'win',  gameType: 'Connect 4',   opponent: 'PixelStorm', date: 'Mar 12' },
+                ]
+            }));
+        }
+    });
+</script>
+</html>
