@@ -99,7 +99,6 @@ public class lobbyBridge extends BridgeBase {
         });
     }
     String username = "";
-    int _ELO;
     public void setUpProfile() {
         profileHandler.setOnGetProfile((res) -> {
             System.out.println(res.profile().username);
@@ -112,18 +111,35 @@ public class lobbyBridge extends BridgeBase {
 
         profileHandler.setOnGetStats((res) -> {
             System.out.println("inside set on get stats");
-            int wins = res.stat().getStatsForGame(GameType.TICTACTOE).getWins() + res.stat().getStatsForGame(GameType.CONNECTFOUR).getWins();
-            int losses = res.stat().getStatsForGame(GameType.TICTACTOE).getLosses() + res.stat().getStatsForGame(GameType.CONNECTFOUR).getLosses();;
-            int ELO = (res.stat().getStatsForGame(GameType.TICTACTOE).getEloRating() + res.stat().getStatsForGame(GameType.CONNECTFOUR).getEloRating())/2;;
-            int totalGames = res.stat().getStatsForGame(GameType.TICTACTOE).getTotalGames() + res.stat().getStatsForGame(GameType.CONNECTFOUR).getTotalGames();
-            int draws = res.stat().getStatsForGame(GameType.TICTACTOE).getDraws() + res.stat().getStatsForGame(GameType.CONNECTFOUR).getDraws();
-            double winRate = res.stat().getStatsForGame(GameType.TICTACTOE).getWinRate() + res.stat().getStatsForGame(GameType.CONNECTFOUR).getWinRate();
+            int tttWins = res.stat().getStatsForGame(GameType.TICTACTOE).getWins();
+            int tttLosses = res.stat().getStatsForGame(GameType.TICTACTOE).getLosses();
+            int tttDraws = res.stat().getStatsForGame(GameType.TICTACTOE).getDraws();
+            int tttELO = res.stat().getStatsForGame(GameType.TICTACTOE).getEloRating();
+            int tttTotalGames = res.stat().getStatsForGame(GameType.TICTACTOE).getTotalGames();
+            double tttWinRate = res.stat().getStatsForGame(GameType.TICTACTOE).getWinRate();
+
+            int c4Wins = res.stat().getStatsForGame(GameType.CONNECTFOUR).getWins();
+            int c4Losses = res.stat().getStatsForGame(GameType.CONNECTFOUR).getLosses();
+            int c4Draws = res.stat().getStatsForGame(GameType.CONNECTFOUR).getDraws();
+            int c4ELO = res.stat().getStatsForGame(GameType.CONNECTFOUR).getEloRating();
+            int c4TotalGames = res.stat().getStatsForGame(GameType.CONNECTFOUR).getTotalGames();
+            double c4WinRate = res.stat().getStatsForGame(GameType.CONNECTFOUR).getWinRate();
+
+            int wins = tttWins + c4Wins;
+            int losses = tttLosses + c4Losses;
+            int ELO = (tttELO + c4ELO)/2;
+            int totalGames = tttTotalGames + c4TotalGames;
+            int draws = tttDraws + c4Draws;
+            double winRate = (tttWinRate + c4WinRate)/2;
+
             Platform.runLater(() -> {
                 System.out.println("( username: " + username + ", wins: " + wins + ", losess: " + losses + ", ELO: " + ELO + "," + " TOTAL GAMES " + totalGames + ", WIN RATE " + Math.floor(winRate*100) +")");
                 // send (username, elo, wins, losses, draws, totalGames, winRate)
                 engine.executeScript("updateViewProfileUsername('" + username + "')");
-                engine.executeScript("updateViewProfileELO('" + username + "')");
-                engine.executeScript("loadProfile(" + ELO + "," + wins + "," + losses + "," + draws + ", " + totalGames +  Math.floor(winRate*100) +")");
+                engine.executeScript("loadProfile(" + ELO + "," + wins + "," + losses + "," + draws + ", " + totalGames + "," +  Math.floor(winRate*100) +")");
+                // send (gameKey, wins, losses, draws, elo, totalGames, winRate)
+                engine.executeScript("loadGameStats('ttt'," + tttWins + "," + tttLosses + "," + tttDraws + "," + tttELO + ", " + tttTotalGames + ", " + Math.floor(tttWinRate*100) + ")");
+                engine.executeScript("loadGameStats('c4',"  + c4Wins  + "," + c4Losses  + "," + c4Draws + "," + c4ELO + ", " + c4TotalGames + ", " + Math.floor(c4WinRate*100)  + ")" );
             });
         });
 

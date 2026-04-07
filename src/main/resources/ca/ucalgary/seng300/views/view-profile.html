@@ -7,79 +7,110 @@
     <link rel="stylesheet" href="../styles/leaderboard.css">
 </head>
 <body>
-    <div class="header">
-        <button class="back-button" onclick="goBack()">←</button>
-        <h1 style="color: white">View Profile</h1>
+<div class="header">
+    <button class="back-button" onclick="goBack()">←</button>
+    <h1 style="color: white">View Profile</h1>
+</div>
+
+<!-- Main Layout -->
+<div class="page-layout">
+
+    <!-- Left: Profile Card -->
+    <div class="card" id="profile-card">
+        <div class="profile-avatar-wrap">
+            <div class="avatar" id="profile-avatar">🎮</div>
+            <div class="profile-username" id="profile-username">Username</div>
+            <div class="profile-elo">⚔ <span id="profile-elo">0</span> ELO</div>
+        </div>
+
+        <div class="profile-meta">
+            <div class="meta-row">
+                <span class="meta-label">Member since</span>
+                <span class="meta-value" id="profile-joined">—</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Games played</span>
+                <span class="meta-value" id="profile-games">—</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Win rate</span>
+                <span class="meta-value" id="profile-winrate">—</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Favourite game</span>
+                <span class="meta-value" id="profile-fav-game">—</span>
+            </div>
+        </div>
+
+        <button class="btn-edit" onclick="editProfile()">Edit Profile</button>
     </div>
 
-    <!-- Main Layout -->
-    <div class="page-layout">
+    <!-- Right: Stats + History -->
+    <div class="right-col">
 
-        <!-- Left: Profile Card -->
-        <div class="card" id="profile-card">
-            <div class="profile-avatar-wrap">
-                <div class="avatar" id="profile-avatar">🎮</div>
-                <div class="profile-username" id="profile-username">Username</div>
-                <div class="profile-elo">⚔ <span id="profile-elo">0</span> ELO</div>
+        <!-- Stats -->
+        <div class="card">
+            <!-- Tabs -->
+            <div class="stat-tabs">
+                <button class="stat-tab active" onclick="switchTab('total', this)">Total</button>
+                <button class="stat-tab" onclick="switchTab('ttt', this)">Tic Tac Toe</button>
+                <button class="stat-tab" onclick="switchTab('c4', this)">Connect 4</button>
             </div>
 
-            <div class="profile-meta">
-                <div class="meta-row">
-                    <span class="meta-label">Member since</span>
-                    <span class="meta-value" id="profile-joined">—</span>
+            <div class="section-title">Statistics</div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value wins" id="stat-wins">0</div>
+                    <div class="stat-label">Wins</div>
                 </div>
-                <div class="meta-row">
-                    <span class="meta-label">Games played</span>
-                    <span class="meta-value" id="profile-games">—</span>
+                <div class="stat-card">
+                    <div class="stat-value losses" id="stat-losses">0</div>
+                    <div class="stat-label">Losses</div>
                 </div>
-                <div class="meta-row">
-                    <span class="meta-label">Win rate</span>
-                    <span class="meta-value" id="profile-winrate">—</span>
-                </div>
-                <div class="meta-row">
-                    <span class="meta-label">Favourite game</span>
-                    <span class="meta-value" id="profile-fav-game">—</span>
-                </div>
-            </div>
-
-            <button class="btn-edit" onclick="editProfile()">Edit Profile</button>
-        </div>
-        <!-- Right: Stats + History -->
-        <div class="right-col">
-
-            <!-- Stats -->
-            <div class="card">
-                <div class="section-title">Statistics</div>
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-value wins" id="stat-wins">0</div>
-                        <div class="stat-label">Wins</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-value losses" id="stat-losses">0</div>
-                        <div class="stat-label">Losses</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-value draws" id="stat-draws">0</div>
-                        <div class="stat-label">Draws</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Game History -->
-            <div class="card">
-                <div class="section-title">Recent Games</div>
-                <div class="history-list" id="history-list">
-                    <!-- Populated by loadProfile() -->
-                    <div style="color:#778; font-size:13px; text-align:center; padding:16px 0;">
-                        No recent games
-                    </div>
+                <div class="stat-card">
+                    <div class="stat-value draws" id="stat-draws">0</div>
+                    <div class="stat-label">Draws</div>
                 </div>
             </div>
         </div>
+
+        <!-- Game History -->
+        <div class="card">
+            <div class="section-title">Recent Games</div>
+            <div class="history-list" id="history-list">
+                <!-- Populated by loadProfile() -->
+                <div style="color:#778; font-size:13px; text-align:center; padding:16px 0;">
+                    No recent games
+                </div>
+            </div>
+        </div>
     </div>
+</div>
 </body>
 <script>
+    // Stores all stat data per tab so switching is instant
+    const statData = {
+        total: { wins: 0, losses: 0, draws: 0, elo:0, winRate: 0, totalGames: 0},
+        ttt:   { wins: 0, losses: 0, draws: 0, elo: 0, winRate: 0, totalGames: 0},
+        c4:    { wins: 0, losses: 0, draws: 0, elo:0, winRate: 0, totalGames: 0}
+    };
+
+    function switchTab(tab, btn) {
+        // Update active tab button
+        document.querySelectorAll('.stat-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Update stat display
+        const d = statData[tab];
+        document.getElementById('stat-wins').textContent   = d.wins;
+        document.getElementById('stat-losses').textContent = d.losses;
+        document.getElementById('stat-draws').textContent  = d.draws;
+        document.getElementById('profile-elo').textContent = d.elo;
+        document.getElementById('profile-winrate').textContent =  d.winRate + "%";
+        document.getElementById('profile-games').textContent =  d.totalGames;
+
+    }
+
     function goBack() {
         if (typeof javaApp !== 'undefined') {
             javaApp.navigateTo('dashboard.html');
@@ -91,16 +122,31 @@
         document.getElementById('profile-elo').textContent       = elo        || '0';
         document.getElementById('profile-joined').textContent    = "Mar 2026" || '—';
         document.getElementById('profile-games').textContent     = totalGames || '0';
-        document.getElementById('profile-winrate').textContent   =  winRate || '0%';
+        document.getElementById('profile-winrate').textContent   =  winRate + "%" || '0%';
         document.getElementById('profile-fav-game').textContent  =  '—';
 
-        document.getElementById('stat-wins').textContent   = wins   || '0';
-        document.getElementById('stat-losses').textContent = losses || '0';
-        document.getElementById('stat-draws').textContent  = draws  || '0';
+        // Store total stats and update display (default tab is total)
+        statData.total.wins   = wins   || 0;
+        statData.total.losses = losses || 0;
+        statData.total.draws  = draws  || 0;
 
-        // if (data.recentGames && data.recentGames.length > 0) {
-        //     renderHistory(data.recentGames);
-        // }
+        document.getElementById('stat-wins').textContent   = statData.total.wins;
+        document.getElementById('stat-losses').textContent = statData.total.losses;
+        document.getElementById('stat-draws').textContent  = statData.total.draws;
+    }
+
+    // Called by Java to set per-game stats
+    // javaApp calls: loadGameStats('ttt', wins, losses, draws)
+    //                  or loadGameStats('c4',  wins, losses, draws)
+    function loadGameStats(gameKey, wins, losses, draws, elo, totalGames, winRate) {
+        if (statData[gameKey] !== undefined) {
+            statData[gameKey].wins   = wins   || 0;
+            statData[gameKey].losses = losses || 0;
+            statData[gameKey].draws  = draws  || 0;
+            statData[gameKey].elo = elo || 0;
+            statData[gameKey].totalGames = totalGames || 0;
+            statData[gameKey].winRate = winRate || 0;
+        }
     }
 
     function renderHistory(games) {
@@ -130,13 +176,6 @@
         }
     }
 
-    function updateViewProfileELO(ELO) {
-        const usernameDisplay = document.getElementById('profile-elo');
-        if (usernameDisplay) {
-            usernameDisplay.innerHTML = ELO;
-        }
-    }
-
     // ── Request profile data from Java on load ──
 
     function initViewProfile() {
@@ -144,8 +183,7 @@
             const stats = window.javaLobby.requestProfileData();
             const username = window.javaLobby.setUsername();
             updateViewProfileUsername(username);
-            loadProfile()
-           // (username, elo, wins, losses, draws, totalGames, winRate)
+            // (username, elo, wins, losses, draws, totalGames, winRate)
 
         } else {
             // If bridge isn't ready, try again in 50ms
