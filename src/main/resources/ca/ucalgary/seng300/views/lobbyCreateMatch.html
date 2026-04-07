@@ -39,7 +39,7 @@
         </select>
     </div>
 
-    <button id="main-action" class="create-trigger" onclick="sendAction('WAITINGROOM')">
+    <button id="main-action" class="create-trigger" onclick=onHostMatch()>
         HOST MATCH
     </button>
     <button id="back" class="create-trigger" onclick="sendAction('DASHBOARD')">
@@ -54,6 +54,10 @@
         selectedGame = gameId;
         document.querySelectorAll('.game-btn').forEach(btn => btn.classList.remove('active'));
         element.classList.add('active');
+    }
+
+    function onHostMatch() {
+        window.javaLobby.onCreateLobby(selectedGame);
     }
 
     function sendAction(action) {

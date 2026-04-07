@@ -55,13 +55,13 @@ public class LobbyBridge extends BridgeBase {
     public void setUpLobby(){
         lobbyHandler.setOnCreate(res -> {
             Platform.runLater(() -> {
-                engine.executeScript("onLobbyCreate(" + res.lobbyId() + "," + res.joinCode() + ")");
+                engine.executeScript("sendAction('WAITINGROOM')");
             });
         });
 
         lobbyHandler.setOnJoin(res -> {
             Platform.runLater(() -> {
-                engine.executeScript("onLobbyJoin()");
+                engine.executeScript("sendAction('WAITINGROOM')");
             });
         });
 
@@ -71,6 +71,15 @@ public class LobbyBridge extends BridgeBase {
                 engine.executeScript("onLobbyError('" + msg + "')");
             });
         });
+    }
+
+    public void onCreateLobby(String selectedGame) {
+        GameType type = selectedGame.equals("Tic Tac Toe") ? GameType.TICTACTOE : GameType.CONNECTFOUR;
+        lobbyHandler.createLobby(type);
+    }
+
+    public void onLobbyJoin(String joinCode) {
+        lobbyHandler.joinLobby(null, joinCode);
     }
 
     public void setUpAuth() {
