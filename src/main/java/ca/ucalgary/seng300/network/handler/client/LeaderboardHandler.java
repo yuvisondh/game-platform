@@ -1,32 +1,33 @@
 package ca.ucalgary.seng300.network.handler.client;
 
-import ca.ucalgary.seng300.network.message.Payload;
+import ca.ucalgary.seng300.network.message.Payload.Leaderboard.Req;
+import ca.ucalgary.seng300.network.message.Payload.Leaderboard.Res;
 
 import java.util.Objects;
 import java.util.function.Consumer;
 
-public class LeaderboardHandler extends ClientHandler<Payload.Leaderboard.Res> {
-    private Consumer<Payload.Leaderboard.Res.Get> onGetLeaderboard;
-    private Consumer<Payload.Leaderboard.Res.Error> onError;
+public class LeaderboardHandler extends ClientHandler<Res> {
+    private Consumer<Res.Get>   onGet;
+    private Consumer<Res.Error> onError;
 
-    public void setOnGetLeaderboard(Consumer<Payload.Leaderboard.Res.Get> cb)     { this.onGetLeaderboard = cb; }
-
-    public void setOnError(Consumer<Payload.Leaderboard.Res.Error> cb)        { this.onError = cb; }
+    public void setOnGetLeaderboard(Consumer<Res.Get> cb)   { this.onGet = cb; }
+    public void setOnError(Consumer<Res.Error> cb)          { this.onError = cb; }
 
     @Override
-    public void handle(Payload.Leaderboard.Res serverResponse) {
+    public void handle(Res serverResponse) {
         switch (serverResponse) {
-            case Payload.Leaderboard.Res.Get r  -> onGetLeaderboard.accept(r);
-            case Payload.Leaderboard.Res.Error e    -> onError.accept(e);
+            case Res.Get r      -> onGet.accept(r);
+            case Res.Error e    -> onError.accept(e);
         }
     }
 
-    public void getLeaderboard(Consumer<Payload.Leaderboard.Res.Get> onGetLeaderboard){
-        this.sender.accept(new Payload.Leaderboard.Req.Get());
+    public void getLeaderboard(Consumer<Res.Get> onGetLeaderboard){
+        this.sender.accept(new Req.Get());
     }
 
     @Override
     public void validate() {
-        Objects.requireNonNull(onGetLeaderboard, "Get Leaderboard callback must be set");
+        Objects.requireNonNull(this.onGet,      "Get Leaderboard callback must be set");
+        Objects.requireNonNull(this.onError,    "Get Leaderboard error callback must be set");
     }
 }
