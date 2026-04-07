@@ -1,5 +1,6 @@
 package ca.ucalgary.seng300.network.handler.client;
 
+import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.network.message.Payload.Leaderboard.Req;
 import ca.ucalgary.seng300.network.message.Payload.Leaderboard.Res;
 
@@ -21,8 +22,8 @@ public class LeaderboardHandler extends ClientHandler<Res> {
         }
     }
 
-    public void getLeaderboard(Consumer<Res.Get> onGetLeaderboard){
-        this.sender.accept(new Req.Get());
+    public void getLeaderboard(GameType gameType, int topN) {
+        this.sender.accept(new Req.Get(gameType, topN));
     }
 
     @Override
