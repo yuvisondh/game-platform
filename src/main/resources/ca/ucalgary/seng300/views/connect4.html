@@ -5,7 +5,122 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Connect 4</title>
     <link rel="stylesheet" href="../styles/connect4.css">
+    <link rel="stylesheet" href="../styles/chat.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
+</head>
+
+<!-- In-Game Chat -->
+<button class="chat-fab" id="chatFab" onclick="toggleChat()">
+    <i class="fa-solid fa-message" id="fabIcon"></i>
+    <span class="chat-unread-badge" id="unreadBadge" style="display:none;">1</span>
+</button>
+
+<div class="chat-popup" id="chatPopup">
+    <div class="chat-header">
+        <div class="chat-header-left">
+            <div class="chat-header-icon-wrap">
+                <i class="fa-solid fa-message"></i>
+            </div>
+            <div>
+                <div class="chat-header-title">Game Chat</div>
+                <div class="chat-header-sub">2 players online</div>
+            </div>
+        </div>
+        <button class="chat-close-btn" onclick="toggleChat()">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        <div class="chat-empty-state" id="emptyState">
+            <i class="fa-regular fa-comments"></i>
+            <p>No messages yet.<br>Say hello!</p>
+        </div>
+    </div>
+
+    <div class="chat-input-area">
+        <input
+                type="text"
+                id="chatInput"
+                class="chat-input"
+                placeholder="Type a message..."
+                maxlength="200"
+                autocomplete="off"
+                onkeypress="if(event.keyCode === 13) handleSend()"
+        />
+        <button class="chat-send-btn" onclick="handleSend()">
+            <i class="fa-solid fa-paper-plane"></i>
+        </button>
+    </div>
+
+    <div class="chat-input-hint">Press Enter to send</div>
+</div>
+
+<script>
+    const popup      = document.getElementById("chatPopup");
+    const fabIcon    = document.getElementById("fabIcon");
+    const chatInput  = document.getElementById("chatInput");
+    const badge      = document.getElementById("unreadBadge");
+    const messages   = document.getElementById("chatMessages");
+    const emptyState = document.getElementById("emptyState");
+
+    let isOpen = false;
+    let unread = 0;
+
+    function toggleChat() {
+        isOpen = !isOpen;
+        popup.classList.toggle("chat-popup--open", isOpen);
+        fabIcon.className = isOpen ? "fa-solid fa-xmark" : "fa-solid fa-message";
+        if (isOpen) {
+            unread = 0;
+            badge.style.display = "none";
+            chatInput.focus();
+        }
+    }
+
+    function handleSend() {
+        const text = chatInput.value.trim();
+        if (!text) return;
+        appendMessage("You", text, "self");
+        chatInput.value = "";
+        try { chatApp.sendMessage(text); }
+        catch (e) { console.warn("chatApp bridge not available:", e); }
+    }
+
+    function receiveMessage(sender, message) {
+        appendMessage(sender, message, "other");
+        if (!isOpen) {
+            unread++;
+            badge.textContent = unread;
+            badge.style.display = "flex";
+        }
+    }
+
+    function appendMessage(sender, text, type) {
+        if (emptyState) emptyState.style.display = "none";
+        const row = document.createElement("div");
+        row.className = "msg-row " + (type === "self" ? "msg-row--self" : "msg-row--other");
+        const col = document.createElement("div");
+        col.className = "msg-col";
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        meta.innerHTML = `<span class="msg-name">${sender}</span><span class="msg-time">${getTime()}</span>`;
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+        bubble.textContent = text;
+        col.appendChild(meta);
+        col.appendChild(bubble);
+        row.appendChild(col);
+        messages.appendChild(row);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function getTime() {
+        const n = new Date();
+        return String(n.getHours()).padStart(2,"0") + ":" + String(n.getMinutes()).padStart(2,"0");
+    }
+</script>
 <body>
 
 <h1>Connect 4</h1>
@@ -112,7 +227,10 @@
 </div>
 
 <script>
-    let currentTurn = "red";
+    const red = "RED";
+    const yellow = "YELLOW";
+
+    let currentTurn = red
     let boardLocked = false;
     let playerOneMoves = 0;
     let playerTwoMoves = 0;
@@ -140,11 +258,11 @@
 
         cell.classList.remove("player-one", "player-two");
 
-        if (playerColor === "red") {
+        if (playerColor === red) {
             cell.classList.add("player-one");
             playerOneMoves++;
             document.getElementById("player-one-moves").textContent = `${playerOneMoves} moves played`;
-        } else if (playerColor === "yellow") {
+        } else if (playerColor === yellow) {
             cell.classList.add("player-two");
             playerTwoMoves++;
             document.getElementById("player-two-moves").textContent = `${playerTwoMoves} moves played`;
@@ -158,9 +276,9 @@
         const p2 = document.getElementById("player-two-card");
         p1.classList.remove("active");
         p2.classList.remove("active");
-        if (color === "red") {
+        if (color === red) {
             p1.classList.add("active");
-        } else if (color === "yellow") {
+        } else if (color === yellow) {
             p2.classList.add("active");
         }
     }
@@ -171,7 +289,7 @@
         const text = document.getElementById("win-text");
         banner.style.display = "flex";
         dot.classList.remove("player-one", "player-two");
-        if (color === "red") {
+        if (color === red) {
             dot.style.background = "#d84c4c";
             text.textContent = "Red wins!";
         } else {

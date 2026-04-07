@@ -6,6 +6,8 @@ import javafx.scene.Scene;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import javafx.stage.Stage;
+import netscape.javascript.JSObject;
+
 
 import java.util.logging.Logger;
 
@@ -22,6 +24,7 @@ public class MainApp extends Application {
     private static final Logger logger = Logging.getLogger("MainApp");
     private static Boolean runLocal = true;
     private static SessionStore sessionDb = Database.getInstance(SessionStore.class);
+    private static String serverIp;
 
     private static WebView webView;
     private static WebEngine engine;
@@ -36,6 +39,8 @@ public class MainApp extends Application {
         try {
             if (runLocal) {
                 client = new Client("localhost");
+            } else if (serverIp != null) {
+                client = new Client(serverIp);
             } else {
                 client = new Client();
             }
@@ -93,16 +98,24 @@ public class MainApp extends Application {
             // call error handler and try again
         }
 
-        Bridge bridge = new Bridge(engine, client, sessionDb);
-        bridge.attachBridge();
-        // bridge.renderLoginUI();
+        Bridge bridge = new Bridge(engine);
         PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client);
+        GameBridge gameBridge = new GameBridge(engine, client);
+        LobbyBridge lobbyBridge = new LobbyBridge(engine, client, sessionDb);
+
+        bridge.attachBridge();
+        pgrBridge.attachBridge();
+        lobbyBridge.attachBridge();
+        gameBridge.attachBridge();
 
         // Inject Java bridge once the page finishes loading
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
             if (newState == javafx.concurrent.Worker.State.SUCCEEDED) {
                 netscape.javascript.JSObject window = (netscape.javascript.JSObject) engine.executeScript("window");
                 window.setMember("javaApp", bridge);
+                window.setMember("javaLobby", lobbyBridge);
+
+                lobbyBridge.sendLobbyData();
 
                 bridge.sendLeaderboardData();
                 bridge.sendUserStats();
@@ -122,9 +135,15 @@ public class MainApp extends Application {
     }
 
     public static void main(String[] args) {
-        if (args.length > 0 && args[0].equals("--local")) {
-            logger.info("Running in local mode");
-            runLocal = true;
+        if (args.length > 0) {
+            String arg = args[0].trim().toLowerCase();
+            if (args[0].equals("auto")){
+                runLocal = false;
+                serverIp = null;
+            } else if (!arg.equals("local")) {
+                runLocal = false;
+                serverIp = args[0];
+            }
         }
         launch(args);
     }

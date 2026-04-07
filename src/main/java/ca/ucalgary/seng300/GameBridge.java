@@ -1,140 +1,141 @@
 package ca.ucalgary.seng300;
 
+import java.util.logging.Logger;
+
+import ca.ucalgary.seng300.logger.Logging;
+import ca.ucalgary.seng300.network.Client;
+import ca.ucalgary.seng300.network.handler.client.GameHandler;
+import ca.ucalgary.seng300.platformcore.game.GameMove;
+import ca.ucalgary.seng300.platformcore.game.GridSpace;
+import ca.ucalgary.seng300.platformcore.game.MoveResult;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import javafx.application.Platform;
 import javafx.scene.web.WebEngine;
-import ca.ucalgary.seng300.game.GameService;
-import ca.ucalgary.seng300.game.QuitResult;
-import ca.ucalgary.seng300.game.MoveResult;
+import javafx.concurrent.Worker;
+import netscape.javascript.JSObject;
 
-public class GameBridge {
-    private final WebEngine engine;
-    private final GameService gameService;
+public class GameBridge extends BridgeBase {
+    private final GameHandler gameHandler;
+    private final Logger logger = Logging.getLogger("GameBridge");
 
     private int gameId;
-    private String localPlayerId;
 
-    public GameBridge(WebEngine engine, GameService gameService) {
-        this.engine = engine;
-        this.gameService = gameService;
+    public GameBridge(WebEngine engine, Client client) {
+        super(engine);
+        this.gameHandler = client.router.getHandler(GameHandler.class);
+        setUpHandlers();
     }
 
-    /**
-     * Called by platform core once this client has been assigned to a game.
-     */
-    public void attachToGame(int gameId, String localPlayerId) {
+    public void attachBridge() {
+        engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+            if (newState == Worker.State.SUCCEEDED) {
+                JSObject window = (JSObject) engine.executeScript("window");
+                window.setMember("GameBridge", this);
+            }
+        });
+    }
+
+    private void setUpHandlers() {
+        gameHandler.setOnMove(move -> {
+            Platform.runLater(() -> {
+                GameMove moveData = move.move();
+                MoveResult result = move.result();
+
+                handleMoveResult(moveData, result);
+            });
+        });
+
+        gameHandler.setOnError(err -> {
+            Platform.runLater(() -> {
+                logger.warning("Game error: " + err.message());
+                showError(err.message());
+            });
+        });
+    }
+
+    public void attachToGame(int gameId) {
         this.gameId = gameId;
-        this.localPlayerId = localPlayerId;
     }
 
-    /**
-     * Called by platform core when both players are present and gameplay can begin.
-     */
+    private void handleMoveResult(GameMove moveData, MoveResult result) {
+        int row = moveData.getPos().row;
+        int col = moveData.getPos().column;
+        
+        // Piece info is populated by the server in the moveData object
+        String pieceStr = moveData.getServerAssignedPiece().toString();
+        String oppositePieceStr = moveData.getServerAssignedPiece().opposite().toString();
+
+        engine.executeScript(
+            "applyMove(" + row + "," + col + "," + js(pieceStr) + ");"
+        );
+
+        engine.executeScript(
+            "setCurrentTurn(" + js(oppositePieceStr) + ");"
+        );
+
+        if (result.hasWinner()) {
+            engine.executeScript("showWinner(" + js(pieceStr) + ");");
+            engine.executeScript("lockBoard();");
+        } else if (result.isDraw()) {
+            engine.executeScript("showDraw();");
+            engine.executeScript("lockBoard();");
+        }
+    }
+
     public void startGame(String playerOneName, String playerTwoName, String currentTurnColor) {
         Platform.runLater(() -> {
             engine.executeScript(
-                    "startGame(" +
-                            js(playerOneName) + "," +
-                            js(playerTwoName) + "," +
-                            js(currentTurnColor) +
-                            ");"
+                "startGame(" +
+                    js(playerOneName) + "," +
+                    js(playerTwoName) + "," +
+                    js(currentTurnColor) +
+                ");"
             );
         });
     }
 
-    /**
-     * Called by JavaScript when the local player clicks a column in a connect4 game.
-     */
     public void connect4DropInColumn(int column) {
         if (!isAttached()) {
             showError("Game is not ready.");
             return;
         }
-
         try {
-            MoveResult result = gameService.makeMove(gameId, localPlayerId, column);
-
-            if (result == null) {
-                showError("Move failed.");
-                return;
-            }
-
-            if (!result.success()) {
-                showError(result.message());
-                return;
-            }
-
-            Platform.runLater(() -> {
-                engine.executeScript(
-                        "applyMove(" +
-                                result.row() + "," +
-                                result.column() + "," +
-                                js(result.playerColor()) +
-                                ");"
-                );
-
-                engine.executeScript(
-                        "setCurrentTurn(" + js(result.nextPlayerColor()) + ");"
-                );
-
-                if (result.win()) {
-                    engine.executeScript(
-                            "showWinner(" + js(result.playerColor()) + ");"
-                    );
-                    engine.executeScript("lockBoard();");
-                } else if (result.draw()) {
-                    engine.executeScript("showDraw();");
-                    engine.executeScript("lockBoard();");
-                }
-            });
-
+            GameMove move = new GameMove(
+                new GridSpace(0, column)
+            );
+            gameHandler.playMove(move);
         } catch (Exception e) {
             e.printStackTrace();
             showError("Move failed.");
         }
     }
 
-    /**
-     * Called by JavaScript when the local player clicks a column in a tic tac game.
-     * BILAL PUT TIC TAC MAKE MOVE FUNCTION HERE!!!
-     */
+    public void ticTacToePlace(int row, int col) {
+        if (!isAttached()) {
+            showError("Game is not ready.");
+            return;
+        }
+        try {
+            GameMove move = new GameMove(
+                new GridSpace(row, col)
+            );
+            gameHandler.playMove(move);
+        } catch (Exception e) {
+            e.printStackTrace();
+            showError("Move failed.");
+        }
+    }
 
-
-    /**
-     * Called by JavaScript when the local player quits an active game.
-     */
     public void quitGame() {
         if (!isAttached()) {
             showError("Game is not ready.");
             return;
         }
-
         try {
-            QuitResult result = gameService.quitGame(gameId, localPlayerId);
-
-            if (result == null) {
-                showError("Quit failed.");
-                return;
-            }
-
-            if (!result.success()) {
-                showError(result.message());
-                return;
-            }
-
-            Platform.runLater(() -> {
-                if (result.gameEnded()) {
-                    engine.executeScript(
-                            "showWinner(" + js(result.winnerColor()) + ");"
-                    );
-                    engine.executeScript("lockBoard();");
-                    engine.executeScript(
-                            "showError(" + js("You resigned the game.") + ");"
-                    );
-                } else {
-                    engine.executeScript("returnToLobby();");
-                }
-            });
-
+            GameMove quitMove = new GameMove(
+                new GridSpace(-1, -1)
+            );
+            gameHandler.playMove(quitMove);
         } catch (Exception e) {
             e.printStackTrace();
             showError("Quit failed.");
@@ -142,12 +143,12 @@ public class GameBridge {
     }
 
     private boolean isAttached() {
-        return gameId != 0 && localPlayerId != null;
+        return gameId != 0;
     }
 
     private void showError(String message) {
         Platform.runLater(() ->
-                engine.executeScript("showError(" + js(message) + ");")
+            engine.executeScript("showError(" + js(message) + ");")
         );
     }
 
@@ -155,7 +156,6 @@ public class GameBridge {
         if (value == null) {
             return "null";
         }
-
         return "'" + value
                 .replace("\\", "\\\\")
                 .replace("'", "\\'")
