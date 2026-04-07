@@ -201,3 +201,22 @@ body {
     margin-top: 18px;
     transition: background 0.15s;
 }
+
+.stat-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+.stat-tab {
+    background: #232b3e;
+    border: none;
+    color: #778099;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+.stat-tab:hover { background: #2e3a55; color: #c0c8e0; }
+.stat-tab.active { background: #3a4565; color: #5b8dee; }

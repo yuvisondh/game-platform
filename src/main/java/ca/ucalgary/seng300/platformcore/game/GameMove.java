@@ -1,25 +1,23 @@
 package ca.ucalgary.seng300.platformcore.game;
 
-import ca.ucalgary.seng300.validation.account.records.UserID;
-
 public class GameMove {
-    private UserID playerID;
-    private GridSpace destination;
-    private GridSpace origin;
-    private Piece destinationPiece;
+    private GridSpace pos;
 
-    public GameMove(UserID playerID,GridSpace destination, GridSpace origin, Piece destinationPiece) {
-        this.playerID = playerID;
-        this.destination = destination;
-        this.origin = origin;
-        this.destinationPiece = destinationPiece;
+    private Piece serverAssignedPiece;
+
+    public GameMove(GridSpace pos) {
+        this.pos = pos;
     }
 
-    public UserID getPlayerID() { return playerID; }
+    public GridSpace getPos() { return pos; }
 
-    public GridSpace getDestination() { return destination; }
+    public Piece getServerAssignedPiece() { return serverAssignedPiece; }
 
-    public GridSpace getOrigin() { return origin; }
+    public void setServerAssignedPiece(Piece piece) {
+        this.serverAssignedPiece = piece;
+    }
 
-    public Piece getDestinationPiece() { return destinationPiece; }
+    public void setRow(int row) {
+        this.pos.row = row;
+    }
 }

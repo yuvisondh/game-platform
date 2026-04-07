@@ -5,6 +5,5 @@ public interface Piece {
     public String toString();
     char getSymbol();
 
-    boolean isEmpty();
     Piece opposite();
 }
