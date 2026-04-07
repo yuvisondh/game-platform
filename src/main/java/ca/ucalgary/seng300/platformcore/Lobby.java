@@ -2,7 +2,7 @@ package ca.ucalgary.seng300.platformcore;
 
 import ca.ucalgary.seng300.platformcore.game.Game;
 import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToeGame;
-import ca.ucalgary.seng300.platformcore.game.connect4.ConnectFourGame;
+import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourGame;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -50,6 +50,16 @@ public class Lobby implements Serializable {
     players.add(player);
     playerMap.put(player.getID(), player);
     player.joinLobby(ID);
+  }
+
+  public void hostStart(UserID hostID) {
+    if (
+      host != null && 
+      host.getID().equals(hostID) &&
+      state.equals(LobbyState.WAITING_FOR_PLAYERS)
+    ) {
+      startGame();
+    }
   }
 
   public LobbyJoinResponse admitPlayer(Player player, String codeInput) {

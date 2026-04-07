@@ -73,6 +73,13 @@ public class LobbyManager implements Serializable {
         return lobby.getPlayer(playerID);
     }
 
+    public Lobby getLobby(LobbyID lobbyID) {
+        if (!lobbiesByID.containsKey(lobbyID)) {
+            throw new IllegalArgumentException("Lobby not found: " + lobbyID);
+        }
+        return lobbiesByID.get(lobbyID);
+    }
+
     public void addLobby(Lobby lobby) {
         lobbiesByID.put(lobby.getID(), lobby);
         lobbiesByJoinCode.put(lobby.getJoinCode(), lobby);
