@@ -1,8 +1,9 @@
 package ca.ucalgary.seng300;
 
 import ca.ucalgary.seng300.network.Client;
-
+import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
+import netscape.javascript.JSObject;
 
 public class PostGameResultsBridge extends BridgeBase {
     private Client client;
@@ -18,6 +19,15 @@ public class PostGameResultsBridge extends BridgeBase {
                 "/ca/ucalgary/seng300/views/" + page
         ).toExternalForm();
         javafx.application.Platform.runLater(() -> engine.load(url));
+    }
+
+    public void attachBridge() {
+        engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+            if (newState == Worker.State.SUCCEEDED) {
+                JSObject window = (JSObject) engine.executeScript("window");
+                window.setMember("pgrBridge", this);
+            }
+        });
     }
 
     // Called from JavaScript - handles rematch

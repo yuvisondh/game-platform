@@ -22,13 +22,13 @@ import static ca.ucalgary.seng300.lobby.GameType.CONNECTFOUR;
 import static ca.ucalgary.seng300.lobby.GameType.TICTACTOE;
 
 
-public class lobbyBridge extends BridgeBase {
+public class LobbyBridge extends BridgeBase {
     private AuthHandler authHandler;
     private LobbyHandler lobbyHandler;
     private SessionStore sessionDb;
     private ProfileHandler profileHandler;
 
-    public lobbyBridge(WebEngine engine, Client client, SessionStore sessionDb) {
+    public LobbyBridge(WebEngine engine, Client client, SessionStore sessionDb) {
         super(engine);
         this.authHandler = client.router.getHandler(AuthHandler.class);
         this.lobbyHandler = client.router.getHandler(LobbyHandler.class);
