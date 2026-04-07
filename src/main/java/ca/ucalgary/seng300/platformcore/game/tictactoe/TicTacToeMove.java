@@ -1,19 +1,11 @@
 package ca.ucalgary.seng300.platformcore.game.tictactoe;
 
+import ca.ucalgary.seng300.platformcore.game.GameMove;
+import ca.ucalgary.seng300.platformcore.game.GridSpace;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 
-public class TicTacToeMove {
-    private final int row;
-    private final int col;
-    private final String playerID;
-
-    public TicTacToeMove(int row, int col, String playerID) {
-        this.row = row;
-        this.col = col;
-        this.playerID = playerID;
+public class TicTacToeMove extends GameMove {
+    public TicTacToeMove(GridSpace grid, UserID playerID, TicTacToePiece piece) {
+        super(playerID, grid, piece);
     }
-
-    public int getRow() { return row; }
-    public int getCol() { return col; }
-    public String getPlayerID() { return playerID; }
-
 }

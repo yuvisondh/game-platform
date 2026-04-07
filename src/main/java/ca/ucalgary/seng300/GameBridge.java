@@ -1,20 +1,93 @@
 package ca.ucalgary.seng300;
 
+import java.util.logging.Logger;
+
+import ca.ucalgary.seng300.logger.Logging;
+import ca.ucalgary.seng300.network.Client;
+import ca.ucalgary.seng300.network.handler.client.GameHandler;
+import ca.ucalgary.seng300.platformcore.game.GameMove;
+import ca.ucalgary.seng300.platformcore.game.MoveResult;
+import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourMove;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import javafx.application.Platform;
 import javafx.scene.web.WebEngine;
-import ca.ucalgary.seng300.platformcore.game.gameui.GameService;
-import ca.ucalgary.seng300.platformcore.game.gameui.QuitResult;
-import ca.ucalgary.seng300.platformcore.game.gameui.MoveResult;
+import javafx.concurrent.Worker;
+import netscape.javascript.JSObject;
 
 public class GameBridge extends BridgeBase {
+    private final GameHandler gameHandler;
+    private final Logger logger = Logging.getLogger("GameBridge");
 
-    private final GameService gameService;
     private int gameId;
     private String localPlayerId;
 
-    public GameBridge(WebEngine engine, GameService gameService) {
+    public GameBridge(WebEngine engine, Client client) {
         super(engine);
-        this.gameService = gameService;
+        this.gameHandler = client.router.getHandler(GameHandler.class);
+        setUpHandlers();
+    }
+
+    public void attachBridge() {
+        engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+            if (newState == Worker.State.SUCCEEDED) {
+                JSObject window = (JSObject) engine.executeScript("window");
+                window.setMember("GameBridge", this);
+            }
+        });
+    }
+
+    private void setUpHandlers() {
+        gameHandler.setOnMove(move -> {
+            Platform.runLater(() -> {
+                UserID playerMoved = move.playerMove();
+                UserID nextPlayer = move.newCurrentPlayer();
+                GameMove moveData = move.move();
+                MoveResult result = move.result();
+
+                // If it reached then that means the move was valid and we can apply it to the board
+                if (moveData instanceof ConnectFourMove) {
+                    connectFourSuccess((ConnectFourMove) moveData, result, playerMoved, nextPlayer);
+                } else {
+                    logger.warning("Received move for unsupported game type.");
+                }
+            });
+        });
+
+        gameHandler.setOnError(err -> {
+            Platform.runLater(() -> {
+                logger.warning("Game error: " + err.message());
+            });
+        });
+    }
+
+    public void connectFourSuccess(
+        ConnectFourMove moveData,
+        MoveResult result,
+        UserID playerMoved,
+        UserID nextPlayer
+    ) {
+        engine.executeScript(
+                "applyMove(" +
+                        moveData.getRow() + "," +
+                        moveData.getCol() + "," +
+                        js(moveData.getPiece().toString()) +
+                        ");"
+        );
+
+        engine.executeScript(
+                "setCurrentTurn(" + js(result.nextPlayerColor()) + ");"
+        );
+
+        if (result.win()) {
+            engine.executeScript(
+                    "showWinner(" + js(result.playerColor()) + ");"
+            );
+            engine.executeScript("lockBoard();");
+        } else if (result.draw()) {
+            engine.executeScript("showDraw();");
+            engine.executeScript("lockBoard();");
+        }
+    
     }
 
     /**
@@ -67,41 +140,6 @@ public class GameBridge extends BridgeBase {
         }
 
         try {
-            MoveResult result = gameService.makeMove(gameId, localPlayerId, column);
-
-            if (result == null) {
-                showError("Move failed.");
-                return;
-            }
-
-            if (!result.success()) {
-                showError(result.message());
-                return;
-            }
-
-            Platform.runLater(() -> {
-                engine.executeScript(
-                        "applyMove(" +
-                                result.row() + "," +
-                                result.column() + "," +
-                                js(result.playerColor()) +
-                                ");"
-                );
-
-                engine.executeScript(
-                        "setCurrentTurn(" + js(result.nextPlayerColor()) + ");"
-                );
-
-                if (result.win()) {
-                    engine.executeScript(
-                            "showWinner(" + js(result.playerColor()) + ");"
-                    );
-                    engine.executeScript("lockBoard();");
-                } else if (result.draw()) {
-                    engine.executeScript("showDraw();");
-                    engine.executeScript("lockBoard();");
-                }
-            });
 
         } catch (Exception e) {
             e.printStackTrace();

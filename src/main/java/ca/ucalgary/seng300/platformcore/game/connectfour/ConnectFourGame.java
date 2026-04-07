@@ -58,8 +58,9 @@ public class ConnectFourGame extends Game {
         }
 
         ConnectFourMove connectFourMove = new ConnectFourMove(
-            move.getDestination().column,
-            player.getID().id()
+            move.getDestination(),
+            player.getID(),
+            playerPieceMapping.get(player.getID())
         );
 
         return makeMove(connectFourMove);
@@ -70,24 +71,28 @@ public class ConnectFourGame extends Game {
             return new ConnectFourResult(QUIT_COLUMN, currentPlayer.getID(), "Missing move data");
         }
 
-        if (move.getCol() == QUIT_COLUMN) {
+        if (move.getDestination().column == QUIT_COLUMN) {
             return quit();
         }
 
         Player movingPlayer = currentPlayer;
-        if (handleMove(move.getCol())) {
+        if (handleMove(move)) {
             if (hasWin() == null) {
-                return new ConnectFourResult(move.getCol(), movingPlayer.getID());
+                return new ConnectFourResult(move.getDestination().column, movingPlayer.getID());
             }
-            return finish(move.getCol(), movingPlayer);
+            return finish(move.getDestination().column, movingPlayer);
         }
 
-        return new ConnectFourResult(move.getCol(), movingPlayer.getID(), lastMoveError);
+        return new ConnectFourResult(move.getDestination().column, movingPlayer.getID(), lastMoveError);
     }
 
-    private boolean handleMove(int col) {
+    private boolean handleMove(ConnectFourMove move) {
+        int col = move.getDestination().column;
         int row = findDropRow(col);
         int validationRow = row >= 0 ? row : 0;
+
+        move.setRow(validationRow);
+        move.setDestinationPiece(playerPieceMapping.get(currentPlayer.getID()));
 
         GameMove validationMove = createValidationMove(validationRow, col);
         MoveValidationResult validationResult = validator.validateMove(
@@ -200,13 +205,11 @@ public class ConnectFourGame extends Game {
         return true;
     }
 
-    private GameMove createValidationMove(int row, int col) {
+    private ConnectFourMove createValidationMove(int row, int col) {
         GridSpace destination = new GridSpace(row, col);
-        GridSpace origin = new GridSpace(0, 0);
-        return new GameMove(
-            currentPlayer.getID(),
+        return new ConnectFourMove(
             destination,
-            origin,
+            currentPlayer.getID(),
             playerPieceMapping.get(currentPlayer.getID())
         );
     }

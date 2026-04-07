@@ -57,34 +57,17 @@ public class TicTacToeGame extends Game {
             return new TicTacToeResult(QUIT_COORDINATE, QUIT_COORDINATE, player.getID(), "Missing move data");
         }
 
-        TicTacToeMove ticTacToeMove = new TicTacToeMove(
-            move.getDestination().row,
-            move.getDestination().column,
-            player.getID().id()
-        );
-
-        return makeMove(ticTacToeMove);
-    }
-
-    public TicTacToeResult makeMove(TicTacToeMove move) {
-        if (move == null) {
-            return new TicTacToeResult(
-                QUIT_COORDINATE,
-                QUIT_COORDINATE,
-                currentPlayer.getID(),
-                "Missing move data"
-            );
-        }
-
-        if (move.getRow() == QUIT_COORDINATE) {
+        int row = move.getDestination().row;
+        int col = move.getDestination().column;
+        if (row == QUIT_COORDINATE) {
             return quit();
         }
 
         Player movingPlayer = currentPlayer;
-        if (handleMove(move.getRow(), move.getCol())) {
+        if (handleMove(row, col)) {
             if (hasWin() == null) {
                 //valid move with no winner
-                return new TicTacToeResult(move.getRow(), move.getCol(), movingPlayer.getID());
+                return new TicTacToeResult(row, col, movingPlayer.getID());
             }
 
             //valid move & a winner
@@ -92,7 +75,7 @@ public class TicTacToeGame extends Game {
         }
 
         //invalid move
-        return new TicTacToeResult(move.getRow(), move.getCol(), movingPlayer.getID(), lastMoveError);
+        return new TicTacToeResult(row, col, movingPlayer.getID(), lastMoveError);
     }
 
     private boolean handleMove(int row, int col) {
@@ -213,13 +196,11 @@ public class TicTacToeGame extends Game {
         return true;
     }
 
-    private GameMove createValidationMove(int row, int col) {
+    private TicTacToeMove createValidationMove(int row, int col) {
         GridSpace destination = new GridSpace(row, col);
-        GridSpace origin = new GridSpace(0, 0);
-        return new GameMove(
-            currentPlayer.getID(),
+        return new TicTacToeMove(
             destination,
-            origin,
+            currentPlayer.getID(),
             playerPieceMapping.get(currentPlayer.getID())
         );
     }
