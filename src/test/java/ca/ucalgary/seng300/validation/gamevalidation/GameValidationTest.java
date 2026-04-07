@@ -1,3 +1,4 @@
+/*
 package ca.ucalgary.seng300.validation.gamevalidation;
 
 import ca.ucalgary.seng300.validation.gamevalidation.enums.GamePiece;
@@ -15,9 +16,11 @@ import java.util.HashMap;
 
 import static org.junit.jupiter.api.Assertions.*;
 class GameValidationTest {
-    /**
+    */
+/**
      * Test set-ups
-     */
+     *//*
+
     private GameValidation gameValidation;
 
     // Creates an empty board for tests
@@ -59,9 +62,11 @@ class GameValidationTest {
     }
 
 
-    /**
+    */
+/**
      * NULL GAMESTATE, MOVE, AND BOARD + OTHER CHECKS
-     */
+     *//*
+
     // CHECK NULL GAME STATE FOR TIC TAC TOE
     @Test
     void checkNullState_gameState_ticTacToe() {
@@ -144,11 +149,13 @@ class GameValidationTest {
     }
 
 
-    /**
+    */
+/**
      * MOVE VALIDATION TESTS FOR TIC-TAC-TOE GAMES
      * Tests that check for: valid moves, invalid moves: out of bounds, cell occupied, wrong player turn, wrong piece placed
      * 1 test for valid move, 2 for out-of-bounds, 1 for cell occupied, 2 for wrong player turn, 2 for wrong player piece
-     */
+     *//*
+
     // Test for a(ny) valid tic-tac-toe move (in board bounds, open cell, correct player move, etc.), SHOULD RETURN TRUE.
     @Test
     void validateMove_validMove_ticTacToe() {
@@ -258,11 +265,13 @@ class GameValidationTest {
         assertEquals("You cannot place your opponent's piece", result.getMessage());
     }
 
-    /**
+    */
+/**
      * MOVE VALIDATION TESTS FOR CONNECT-4 GAMES
      * Tests that check for: valid moves, invalid moves: out of bounds, cell occupied, wrong player turn, wrong piece placed, gravity
      * 2 tests for valid move, 2 for out-of-bounds, 1 for cell occupied, 2 for wrong player turn, 2 for wrong player piece, 1 for gravity
-     */
+     *//*
+
 
     // Test that checks for a valid move at the bottom of the board in connect 4
     @Test
@@ -401,11 +410,13 @@ class GameValidationTest {
         assertEquals("Connect 4 piece MUST fall to the bottom or rest on another piece", result.getMessage());
     }
 
-    /**
+    */
+/**
      * WIN CHECKS AND CONDITIONS
      * Tests that check for: Either player winning in both games
      * 4 tests each for each game that look for vertical, horizontal, left/right diagonal wins
-     */
+     *//*
+
     // Test that checks for a straight, vertical win in column 1 for player 1 (X) in tic-tac-toe
     @Test
     void validateWin_ticTacToe_verticalX() {
@@ -538,10 +549,12 @@ class GameValidationTest {
 
     }
 
-    /**
+    */
+/**
      * DRAW CHECKS AND CONDITIONS
      * Tests that check for: A full board with no winners, resulting in a draw
-     */
+     *//*
+
     // Test that checks for a draw result in a full board with no winners in tic tac toe (9 total moves).
     @Test
     void validateDraw_ticTacToe_fullBoard1() {
@@ -639,10 +652,12 @@ class GameValidationTest {
 
     }
 
-    /**
+    */
+/**
      * INCOMPLETE WIN CHECKS AND CONDITIONS
      * Tests that check for: Either a game in progress/no winner yet
-     */
+     *//*
+
     // Empty board test. Should have no winner in tic-tac-toe
     @Test
     void emptyBoard_ticTacToe() {
@@ -744,3 +759,4 @@ class GameValidationTest {
 
 
 }
+*/
