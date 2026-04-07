@@ -64,5 +64,64 @@ public class GameValidationTestNew {
         return new GameState(gameType, new String[]{Player1, Player2}, players, board);
     }
 
+    /**
+     * NULL GAMESTATE, MOVE, AND BOARD + OTHER CHECKS
+     */
+    // CHECK NULL GAME STATE FOR TIC TAC TOE
+    @Test
+    void checkNullState_gameState_ticTacToe() {
+        Piece[][] board = emptyTicTacToe();
+        GameMove testMove = new GameMove(Player1, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.X);
+
+        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, null, Player1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
+        assertEquals("Missing game data", result.getMessage());
+    }
+
+    // CHECK NULL PLAYER MOVE FOR TIC TAC TOE
+    @Test
+    void checkNullState_move_ticTacToe() {
+        Piece[][] board = emptyTicTacToe();
+        GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
+
+        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, null);
+
+        assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
+        assertEquals("Missing game data", result.getMessage());
+    }
+
+    // CHECK NULL GAME BOARD FOR TIC TAC TOE
+    @Test
+    void checkNullState_board_ticTacToe() {
+        GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), null);
+        GameMove testMove = new GameMove(Player1, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.X);
+
+
+        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
+        assertEquals("Missing game data", result.getMessage());
+    }
+
+    // CHECK NULL PLAYER ID FOR TIC TAC TOE
+    @Test
+    void checkNullState_playerIDToPiece_ticTacToe() {
+        Piece[][] board = emptyTicTacToe();
+        GameState testState = newGameState(GameType.TICTACTOE, null, emptyTicTacToe());
+        GameMove testMove = new GameMove(Player1, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.X);
+
+        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
+        assertEquals("Missing game data", result.getMessage());
+    }
+
+
+
 
 }
