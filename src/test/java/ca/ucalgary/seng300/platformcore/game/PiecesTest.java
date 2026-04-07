@@ -8,8 +8,9 @@ import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourPiece;
 import ca.ucalgary.seng300.platformcore.game.Piece;
 
 public class PiecesTest {
+    @Test
     void test1() {
         Piece piece = TicTacToePiece.O;
-        System.out.println(piece.isEmpty());
+        assertNotNull(piece);
     }
 }

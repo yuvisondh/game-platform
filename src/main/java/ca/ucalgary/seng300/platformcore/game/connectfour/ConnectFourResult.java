@@ -5,31 +5,30 @@ import ca.ucalgary.seng300.validation.account.records.UserID;
 
 public class ConnectFourResult extends MoveResult {
     private final int col;
-    private final UserID playerID;
 
-    public ConnectFourResult(int col, UserID playerID, String errorMessage) {
-        super(false, errorMessage, false, null, null);
+    private ConnectFourResult(boolean accepted, String errorMessage,
+                              boolean hasWinner, boolean isDraw,
+                              UserID winnerID, UserID loserID,
+                              int col) {
+        super(accepted, errorMessage, hasWinner, isDraw, winnerID, loserID);
         this.col = col;
-        this.playerID = playerID;
     }
 
-    public ConnectFourResult(int col, UserID playerID) {
-        super(true, null, false, null, null);
-        this.col = col;
-        this.playerID = playerID;
+    public static ConnectFourResult error(int col, String errorMessage) {
+        return new ConnectFourResult(false, errorMessage, false, false, null, null, col);
     }
 
-    public ConnectFourResult(int col, UserID playerID, UserID winnerID, UserID loserID) {
-        super(true, null, true, winnerID, loserID);
-        this.col = col;
-        this.playerID = playerID;
+    public static ConnectFourResult ongoing(int col) {
+        return new ConnectFourResult(true, null, false, false, null, null, col);
     }
 
-    public int getCol() {
-        return col;
+    public static ConnectFourResult draw(int col) {
+        return new ConnectFourResult(true, null, false, true, null, null, col);
     }
 
-    public UserID getPlayerID() {
-        return playerID;
+    public static ConnectFourResult gameOver(int col, UserID winnerID, UserID loserID) {
+        return new ConnectFourResult(true, null, true, false, winnerID, loserID, col);
     }
+
+    public int getCol() { return col; }
 }

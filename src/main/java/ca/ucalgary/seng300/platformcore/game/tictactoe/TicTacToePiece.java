@@ -4,29 +4,14 @@ import ca.ucalgary.seng300.platformcore.game.Piece;
 
 public enum TicTacToePiece implements Piece {
     X,
-    O,
-    EMPTY;
-
-    public char getSymbol() {
-        switch (this) {
-            case X -> {
-                return 'X';
-            }
-            case O -> {
-                return 'Y';
-            }
-            case EMPTY ->  {
-                return ' ';
-            }
-            default -> {
-                throw new RuntimeException("Unexpected error occurred");
-            }
-        }
-    }
+    O;
 
     @Override
-    public boolean isEmpty() {
-        return false;
+    public char getSymbol() {
+        return switch (this) {
+            case X -> 'X';
+            case O -> 'O';
+        };
     }
 
     @Override
@@ -34,7 +19,14 @@ public enum TicTacToePiece implements Piece {
         return switch (this) {
             case X -> O;
             case O -> X;
-            default -> EMPTY;
+        };
+    }
+
+    @Override
+    public String toString() {
+        return switch (this) {
+            case X -> "X";
+            case O -> "O";
         };
     }
 }

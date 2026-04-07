@@ -5,7 +5,9 @@ import ca.ucalgary.seng300.network.message.Payload.Game.Req;
 import ca.ucalgary.seng300.network.message.Payload.Error;
 import ca.ucalgary.seng300.platformcore.Lobby;
 import ca.ucalgary.seng300.platformcore.LobbyManager;
+import ca.ucalgary.seng300.platformcore.LobbyState;
 import ca.ucalgary.seng300.platformcore.Player;
+import ca.ucalgary.seng300.platformcore.PlayerState;
 import ca.ucalgary.seng300.platformcore.game.Game;
 import ca.ucalgary.seng300.platformcore.game.MoveResult;
 import ca.ucalgary.seng300.database.LobbyDatabase;
@@ -39,6 +41,13 @@ public class GameHandler extends ServerHandler<Req, Res> {
             return new Error("Invalid move");
         }
         Player nextPlayer = lobbyGame.getNextPlayer();
+
+        if (result.hasWinner() || result.isDraw()) {
+            lobby.setState(LobbyState.GAME_OVER);
+            for (Player p : lobby.getPlayers()) {
+                p.setState(PlayerState.POST_GAME);
+            }
+        }
 
         lobbyDatabase.save();
 
