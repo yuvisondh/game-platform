@@ -1,22 +1,51 @@
 package ca.ucalgary.seng300.platformcore;
 
-import ca.ucalgary.seng300.platformcore.game.Board;
-import ca.ucalgary.seng300.platformcore.game.Piece;
+import ca.ucalgary.seng300.platformcore.game.*;
+import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourPiece;
+import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToePiece;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 
-public class Bot {
-  private String name;
+public class Bot extends Player{
+  private UserID ID;
   private int ELO;
+  private LobbyID lobbyID;
 
-  public Bot(String name, int ELO) {
-    this.name = name;
-    this.ELO = ELO;
+  public Bot(UserID ID) {
+    super(ID);
+    this.ID = ID;
+    this.ELO = 400;
+  }
+
+  public UserID getID() {
+    return ID;
+  }
+  public void setID(UserID ID) {
+    this.ID = ID;
+  }
+
+  public LobbyID getLobbyID() {
+    return lobbyID;
+  }
+
+  public PlayerState getState() {
+    return PlayerState.READY_FOR_MATCH;
+  }
+
+  public boolean isReadyForMatch() {
+    return true;
   }
 
   private static ArrayList<GameMove> getPossibleMoves(Board board, Player player, GameType game) {
-    GridSpace piece = player.getPiece();
+    Piece piece;
+    if (game == GameType.TICTACTOE) {
+      piece = TicTacToePiece.O;
+    }
+    else {
+      piece = ConnectFourPiece.RED;
+    }
     ArrayList<Integer[]> openSpaces;
     if (game == GameType.TICTACTOE) {
       openSpaces = openTTTSpaces(board);
@@ -26,7 +55,7 @@ public class Bot {
     }
     ArrayList<GameMove> possibleMoves = new ArrayList<>();
     for (Integer[] space : openSpaces) {
-      possibleMoves.add(new GameMove(space[0], space[1], piece));
+      possibleMoves.add(new GameMove(new GridSpace(space[0], space[1])));
     }
     return possibleMoves;
   }
@@ -71,7 +100,6 @@ public class Bot {
         return new int[]{0,0,-1};
       }
       ArrayList<Direction> directions = new ArrayList<>(Arrays.asList(Direction.values()));
-      directions.remove(Direction.STAY);
 
       for (Direction direction : directions) {
         if (!Misc.inBounds(board, direction.move(coord))) {

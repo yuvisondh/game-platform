@@ -1,11 +1,7 @@
 package ca.ucalgary.seng300.platformcore;
 
 import java.io.Serializable;
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.UUID;
 
-import ca.ucalgary.seng300.platformcore.MatchResult;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
 // Serializable just temporarily for account database
@@ -15,7 +11,6 @@ public class Player implements Serializable {
     private UserID ID;
     private PlayerStats stats;
     private LobbyID lobbyId;
-    private GridSpace gamePiece;
 
     public Player (UserID id)
     {
@@ -82,10 +77,6 @@ public class Player implements Serializable {
     public PlayerStats getStats() {
         return stats;
     }
-
-    public void setPiece(GridSpace gamePiece) {this.gamePiece = gamePiece;}
-
-    public GridSpace getPiece() {return gamePiece;}
 
 
     // returns stats for a specific game type.
