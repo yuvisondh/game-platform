@@ -79,7 +79,6 @@ public class GameBridge extends BridgeBase {
         } else if (result.isDraw()) {
             engine.executeScript("showDraw();");
             engine.executeScript("lockBoard();");
->>>>>>> integration/game
         }
     }
 
