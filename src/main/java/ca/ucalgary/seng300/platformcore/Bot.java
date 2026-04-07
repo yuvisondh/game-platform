@@ -21,6 +21,11 @@ public class Bot extends Player{
     this.ELO = 400;
   }
 
+  /**
+   * chooses game move based on current game state
+   * @param state state of the game
+   * @return move the bot chooses
+   */
   public GameMove makeMove(GameState state) {
     gameState = state;
     GameType game = state.getGameType();
@@ -30,7 +35,6 @@ public class Bot extends Player{
   }
 
   private GameMove getMoveEasy() {
-    int targetPieces = gameState.getGameType() == GameType.TICTACTOE ? 3 : 4;
     GameMove forcedMove = playForcedMove();
     if (forcedMove != null) {
       return forcedMove;
@@ -41,17 +45,12 @@ public class Bot extends Player{
 
   private GameMove playForcedMove() {
     int targetPieces = gameState.getGameType() == GameType.TICTACTOE ? 3 : 4;
-    GameMove winMove = findForcedMove(piece, targetPieces);
-    if (winMove != null) {
+    GameMove winMove = findForcedMove(piece, targetPieces); //finds move that wins game
+    if (winMove != null) { //game winning move found
       return winMove;
     }
-    GameMove survivalMove = findForcedMove(piece.opposite(), targetPieces);
-    if (survivalMove != null) {
-      return survivalMove;
-    }
-    return null;
+    return findForcedMove(piece.opposite(), targetPieces); //returns move needed to block opponent win, null if none exists
   }
-
   private ArrayList<GameMove> getPossibleMoves() {
     Piece[][] gameBoard = gameState.getGameBoard();
     GameType game = gameState.getGameType();
@@ -72,7 +71,7 @@ public class Bot extends Player{
     ArrayList<Integer[]> spaces = new ArrayList<>();
     for (int i = 0; i < board.length; i++) {
       for (int j = 0; j < board[0].length; j++) {
-        if (board[i][j] == null) {
+        if (board[i][j] == null) { //empty space found, available move
           spaces.add(new Integer[]{i, j});
         }
       }
@@ -82,8 +81,8 @@ public class Bot extends Player{
   private static ArrayList<Integer[]> openC4Spaces(Piece[][] board) {
     ArrayList<Integer[]> spaces = new ArrayList<>();
     for (int col = 0; col < board.length; col++) {
-      for (int row = board[0].length-1; row >= 0; row--) {
-        if (board[row][col] == null) {
+      for (int row = board[0].length-1; row >= 0; row--) { //starts from bottom of column until empty space is found, only lowest space of each column is available due to gravity
+        if (board[row][col] == null) { //empty space found
           spaces.add(new Integer[]{row, col});
           break;
         }
@@ -95,15 +94,26 @@ public class Bot extends Player{
     Piece[][] board = gameState.getGameBoard();
     for (int i = board.length-1; i >= 0; i--) { //starts in bottom left corner, more efficient for C4
       for (int j = 0; j < board[0].length; j++) {
+        //checks each grid space for forced moves to complete line or block opponent's line
         int[] result = checkCell(new int[]{i,j}, piece, 0, null, true, target-1);
-        if (result[2] >= target-1) {
+        if (result[2] >= target-1) { //forced move found
           return new GameMove(new GridSpace(result[0], result[1]));
         }
       }
     }
-    return null;
+    return null; //no forced moves
   }
 
+  /**
+   * recursively finds empty square at the end of lines of a certain piece of target length from start square
+   * @param coord current coordinate
+   * @param piece piece being checked
+   * @param line length of line of adjacent pieces
+   * @param dir direction the line is going
+   * @param continuous true if no empty spaces encountered yet
+   * @param target target length of line (2 for Tic Tac Toe, 3 for connect four)
+   * @return coordinate of square found
+   */
   private int[] checkCell(int[] coord, Piece piece, int line, Direction dir, boolean continuous, int target) {
     Piece[][] board = gameState.getGameBoard();
     if (dir == null) {
