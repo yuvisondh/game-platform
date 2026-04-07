@@ -121,6 +121,125 @@ public class GameValidationTestNew {
         assertEquals("Missing game data", result.getMessage());
     }
 
+    /**
+     * MOVE VALIDATION TESTS FOR TIC-TAC-TOE GAMES
+     * Tests that check for: valid moves, invalid moves: out of bounds, cell occupied, wrong player turn, wrong piece placed
+     * 1 test for valid move, 2 for out-of-bounds, 1 for cell occupied, 2 for wrong player turn, 2 for wrong player piece
+     */
+
+    // Test for a(ny) valid tic-tac-toe move (in board bounds, open cell, correct player move, etc.), SHOULD RETURN TRUE.
+    @Test
+    void validateMove_validMove_ticTacToe() {
+        Piece[][] board = emptyTicTacToe();
+        GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
+        GameMove testMove = new GameMove(Player1, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.X);
+
+        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
+
+        assertTrue(result.isValid());
+        assertNull(result.getErrorCode());
+        assertEquals("Move Accepted", result.getMessage());
+    }
+
+    // Test to see if a move is out of bounds (larger index) in tic-tac-toe
+    @Test
+    void validateMove_invalidMove_outOfBounds_largeIndex_ticTacToe() {
+        Piece[][] board = emptyTicTacToe();
+        GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
+        GameMove testMove = new GameMove(Player1, new GridSpace(4, 4), new GridSpace(-1, -1), TicTacToePiece.X);
+
+        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.OUT_OF_BOUNDS, result.getErrorCode());
+        assertEquals("This move is out of bounds", result.getMessage());
+    }
+
+    // Test to see if a move is out of bounds (negative index) in tic-tac-toe
+    @Test
+    void validateMove_invalidMove_outOfBounds_negativeIndex_ticTacToe() {
+        Piece[][] board = emptyTicTacToe();
+        GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
+        GameMove testMove = new GameMove(Player1, new GridSpace(-2, -2), new GridSpace(-1, -1), TicTacToePiece.X);
+
+        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.OUT_OF_BOUNDS, result.getErrorCode());
+        assertEquals("This move is out of bounds", result.getMessage());
+    }
+
+    // Test to see if a cell is occupied by any piece in tic-tac-toe
+    @Test
+    void validateMove_invalidMove_cellOccupied_ticTacToe() {
+        Piece[][] board = emptyTicTacToe();
+        GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
+        board[1][1] = TicTacToePiece.O;
+        GameMove testMove = new GameMove(Player1, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.X);
+
+        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.CELL_OCCUPIED, result.getErrorCode());
+        assertEquals("This cell is already taken", result.getMessage());
+    }
+
+    // Two tests that check for invalid turns from players 1 and 2 in tic-tac-toe, P1 moves, but it's P2's turn
+    @Test
+    void validateMove_invalidMove_wrongPlayerTurn1_ticTacToe() {
+        Piece[][] board = emptyTicTacToe();
+        GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
+        GameMove testMove = new GameMove(Player1, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.X);
+
+        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player2, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.INVALID_TURN, result.getErrorCode());
+        assertEquals("It is not your turn", result.getMessage());
+    }
+
+    // Two tests that check for invalid turns from players 1 and 2 in tic-tac-toe, P2 moves, but it's P1's turn
+    @Test
+    void validateMove_invalidMove_wrongPlayerTurn2_ticTacToe() {
+        Piece[][] board = emptyTicTacToe();
+        GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
+        GameMove testMove = new GameMove(Player2, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.O);
+
+        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.INVALID_TURN, result.getErrorCode());
+        assertEquals("It is not your turn", result.getMessage());
+    }
+
+    // Test for wrong piece placed by P1
+    @Test
+    void validateMove_invalidMove_wrongPieceForPlayer1_ticTacToe() {
+        Piece[][] board = emptyTicTacToe();
+        GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
+        GameMove testMove = new GameMove(Player1, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.O);
+
+        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
+        assertEquals("You cannot place your opponent's piece", result.getMessage());
+    }
+
+    // Test for wrong piece placed by P2
+    @Test
+    void validateMove_invalidMove_wrongPieceForPlayer2_ticTacToe() {
+        Piece[][] board = emptyTicTacToe();
+        GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
+        GameMove testMove = new GameMove(Player2, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.X);
+
+        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player2, testMove);
+
+        assertFalse(result.isValid());
+        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
+        assertEquals("You cannot place your opponent's piece", result.getMessage());
+    }
+
 
 
 
