@@ -29,6 +29,10 @@ public class lobbyBridge extends BridgeBase {
             if (newState == Worker.State.SUCCEEDED) {
                 JSObject window = (JSObject) engine.executeScript("window");
                 window.setMember("javaLobby", this);
+
+                if(currentLobbyId != null && engine.getLocation().contains("lobbyWait.html")){
+                    engine.executeScript("setLobbyID('" + escapeJs(currentLobbyId) + "')");
+                }
             }
         });
     }
@@ -105,6 +109,10 @@ public class lobbyBridge extends BridgeBase {
                 case "BACK":
                     navigateTo("lobby.html");
                     break;
+                case "LOBBYWAIT":
+                    navigateTo("lobbyWait.html");
+                    break;
+
                 default:
                     System.out.println("Unknown action: " + action);
             }
@@ -153,6 +161,11 @@ public class lobbyBridge extends BridgeBase {
         return value
                 .replace("\\", "\\\\")
                 .replace("\"", "\\\"");
+    }
+    private String currentLobbyId;
+    public void joinLobby(String lobbyId){
+        this.currentLobbyId = lobbyId;
+        navigateTo("lobbyWait.html");
     }
 
 }
