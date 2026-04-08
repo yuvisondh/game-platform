@@ -127,6 +127,7 @@ public class LobbyBridge extends BridgeBase {
             Platform.runLater(() -> {
                 engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
                     if (newState == Worker.State.SUCCEEDED) {
+                        gameBridge.setMyId(id);
                         gameBridge.onStart();
                     }
                 });

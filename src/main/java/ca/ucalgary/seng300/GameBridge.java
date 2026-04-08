@@ -27,11 +27,16 @@ public class GameBridge extends BridgeBase {
     private final Logger logger = Logging.getLogger("GameBridge");
 
     private int gameId;
+    private UserID myId;
 
     public GameBridge(WebEngine engine, Client client) {
         super(engine);
         this.gameHandler = client.router.getHandler(GameHandler.class);
         setUpHandlers();
+    }
+
+    public void setMyId(UserID id) {
+        this.myId = id;
     }
 
     public void attachBridge() {
@@ -69,19 +74,21 @@ public class GameBridge extends BridgeBase {
             startGame(
                 playerOneName, 
                 playerTwoName, 
-                playerOneId.toString(), 
-                playerTwoId.toString(),
+                playerOneId.id(),
+                playerTwoId.id(),
                 playerOneElo,
-                playerTwoElo
+                playerTwoElo,
+                myId.id()
             );
         } else {
             startGame(
                 playerTwoName, 
                 playerOneName, 
-                playerTwoId.toString(), 
-                playerOneId.toString(),
+                playerTwoId.id(), 
+                playerOneId.id(),
                 playerTwoElo,
-                playerOneElo
+                playerOneElo,
+                myId.id()
             );
         }
     }
@@ -148,11 +155,12 @@ public class GameBridge extends BridgeBase {
         String idX, 
         String idO,
         int eloX,
-        int eloO
+        int eloO,
+        String myId
     ) {
         Platform.runLater(() -> {
-            String command = String.format("startGame(%s, %s, %s, %s, %s, %s);",
-                js(usernameX), js(usernameO), js(idX), js(idO), eloX, eloO
+            String command = String.format("startGame(%s, %s, %s, %s, %d, %d, %s);",
+                js(usernameX), js(usernameO), js(idX), js(idO), eloX, eloO, js(myId)
             );
 
             System.out.println("Executing command: " + command);
