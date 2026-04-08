@@ -6,9 +6,10 @@ import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.gamevalidation.GameValidation;
 import ca.ucalgary.seng300.validation.gamevalidation.results.WinValidationResult;
 
+import java.io.Serializable;
 import java.util.HashMap;
 
-public abstract class Game {
+public abstract class Game implements Serializable {
     private final GameType gameType;
     private final int rowSize;
     private final int colSize;

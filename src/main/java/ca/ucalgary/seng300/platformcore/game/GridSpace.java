@@ -1,6 +1,8 @@
 package ca.ucalgary.seng300.platformcore.game;
 
-public class GridSpace {
+import java.io.Serializable;
+
+public class GridSpace implements Serializable {
 
     public int row;
     public int column;

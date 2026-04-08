@@ -3,7 +3,6 @@ package ca.ucalgary.seng300.platformcore.game.tictactoe;
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.platformcore.game.*;
-import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.gamevalidation.results.MoveValidationResult;
 
 public class TicTacToeGame extends Game {

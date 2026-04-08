@@ -67,11 +67,12 @@
   function setUpGame(username, code, gameType, players, hostId) {
     joinCodeBox.innerText = code;
     gameTypeDisplay.innerText = `Game: ${gameType}`;
+    playerChip.innerText = username;
     updatePlayerList(username, players, hostId);
   }
 
   function startMatch() {
-    sendAction('START_MATCH');
+    javaLobby.startMatch();
   }
 
   function readyPlayer() {
@@ -82,6 +83,7 @@
   function setAsHost() {
     readyStartBtn.innerText = "START";
     readyStartBtn.onclick = () => startMatch();
+    playerChip.innerText += " (Host)";
   }
 
 
@@ -89,12 +91,10 @@
   function updatePlayerList(username, players, hostId){
     const playerListContainer = document.querySelector('.player-list');
     playerListContainer.innerHTML = ''; // Clear existing list
-    playerChip.innerText = username;
     players.forEach(player => {
       const playerSlot = document.createElement('div');
       playerSlot.classList.add('player-slot', 'filled');
       if(player[1] === hostId) {
-        playerChip.innerText += " (Host)";
         playerSlot.innerHTML = `<p>Host</p><p>${player[0]}</p>`;
       } else {
         playerSlot.innerHTML = `<p>Player</p><p>${player[0]}</p>`;

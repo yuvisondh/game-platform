@@ -1,6 +1,8 @@
 package ca.ucalgary.seng300.platformcore.game;
 
-public class GameMove {
+import java.io.Serializable;
+
+public class GameMove implements Serializable {
     private GridSpace pos;
 
     private Piece serverAssignedPiece;

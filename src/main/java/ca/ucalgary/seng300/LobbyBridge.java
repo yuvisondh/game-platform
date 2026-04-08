@@ -289,6 +289,10 @@ public class LobbyBridge extends BridgeBase {
         engine.executeScript("startGame('" + u1 + "', '" + u2 + "')");
     }
 
+    public void startMatch() {
+        lobbyHandler.startGame();
+    }
+
     public void sendLobbyData() {
         // pulls data from LobbyStubData to the variable "entries"
         List<LobbyEntry> entries = LobbyStubData.getLobbyEntries();
