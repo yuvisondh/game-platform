@@ -75,6 +75,10 @@ public class LobbyRoom implements Serializable {
     return startGame() != null;
   }
 
+  public LobbyState getState() {
+    return state;
+  }
+
   public LobbyJoinResponse admitPlayer(Player player, String codeInput) {
     if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //lobby must be waiting for players to add players
       assert players.size() < capacity; //waiting for players state assumes there is space

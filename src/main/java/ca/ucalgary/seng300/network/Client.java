@@ -50,6 +50,7 @@ public class Client {
         this.router.register(new LobbyHandler());
         this.router.register(new AuthHandler());
         this.router.register(new ProfileHandler());
+        this.router.register(new ca.ucalgary.seng300.network.handler.client.MatchmakingHandler());
 
         this.router.wireAll(this::send);
     }

@@ -4,8 +4,6 @@ import java.io.Serializable;
 
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
-// Serializable just temporarily for account database
-// Tends to change
 public class Player implements Serializable {
     private PlayerState state;
     private UserID ID;
@@ -22,8 +20,8 @@ public class Player implements Serializable {
     }
 
     public UserID getID() {
-		return ID;
-	}
+        return ID;
+    }
 
 	public String getUsername() {
         return username;
@@ -33,12 +31,13 @@ public class Player implements Serializable {
 		ID = iD;
 	}
 
-	public LobbyID getLobbyId() {
+    public LobbyID getLobbyId() {
         return lobbyId;
     }
 
-	public Player(PlayerStats statsPerGame) {
-	    this.stats = statsPerGame;
+    public Player(PlayerStats statsPerGame) {
+        this.stats = statsPerGame;
+        this.state = PlayerState.DASHBOARD;
     }
 
     public PlayerState getState() {
@@ -58,13 +57,15 @@ public class Player implements Serializable {
     }
 
     public void joinLobby(LobbyID lobbyId) {
-        assert state == PlayerState.DASHBOARD : "Player must be on dashboard to join lobby";
+        assert state == PlayerState.DASHBOARD || state == PlayerState.POST_GAME
+                : "Player must be on dashboard or post-game to join lobby";
         this.lobbyId = lobbyId;
         this.state = PlayerState.IN_LOBBY;
     }
 
     public void leaveLobby() {
-        assert state == PlayerState.IN_LOBBY : "Player must be in lobby to leave lobby";
+        assert state == PlayerState.IN_LOBBY || state == PlayerState.READY_FOR_MATCH
+                : "Player must be in lobby to leave lobby";
         this.lobbyId = null;
         this.state = PlayerState.DASHBOARD;
     }
@@ -75,12 +76,12 @@ public class Player implements Serializable {
     }
 
     public void redirectToDashboard() {
+        this.lobbyId = null;
         this.state = PlayerState.DASHBOARD;
-        // TODO: Redirect player to dashboard
     }
 
     public void setState(PlayerState state) {
-        assert state != PlayerState.READY_FOR_MATCH : "Use method readyForMatch() to set state to READY_FOR_MATCH";
+        assert state != PlayerState.READY_FOR_MATCH : "Use readyForMatch() for READY_FOR_MATCH";
         this.state = state;
     }
 
@@ -88,15 +89,11 @@ public class Player implements Serializable {
         return stats;
     }
 
-
-    // returns stats for a specific game type.
-    public GameStats getGameStats(GameType gameType)
-    {
+    public GameStats getGameStats(GameType gameType) {
         return stats.getStatsForGame(gameType);
     }
 
-    public void setGameStats(GameType gameType, GameStats stats)
-    {
+    public void setGameStats(GameType gameType, GameStats stats) {
         this.stats.updateStatsForGame(gameType, stats);
     }
 
@@ -104,13 +101,10 @@ public class Player implements Serializable {
         this.stats = stats;
     }
 
-    // recods the outcome of a completed match for the given game type. ELO recalc should be done externally by an EloCalc before calling this!!!
-    public void recordResult(GameType gameType, MatchResult result, int newElo)
-    {
+    public void recordResult(GameType gameType, MatchResult result, int newElo) {
         GameStats stats = getGameStats(gameType);
 
-        switch (result)
-        {
+        switch (result) {
             case WIN -> stats.recordWin();
             case LOSS -> stats.recordLoss();
             case DRAW -> stats.recordDraws();
@@ -120,29 +114,18 @@ public class Player implements Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
-        {
-            return true;
-        }
-        if (!(obj instanceof Player other)) {
-            return false;
-        }
-
+        if (this == obj) return true;
+        if (!(obj instanceof Player other)) return false;
         return ID.equals(other.ID);
     }
 
-    public int hashCode()
-    {
+    @Override
+    public int hashCode() {
         return ID.hashCode();
     }
 
-    public String toString()
-    {
+    @Override
+    public String toString() {
         return "Player{id=" + ID + "}";
     }
-// represents a player on the platform
-// holds id and per-game stats
-
-
-
 }
