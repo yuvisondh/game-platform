@@ -202,11 +202,13 @@
     let playerXId = 'player1';
     let playerOId = 'player2';
 
-    function startGame(usernameX, usernameO, idX, idO) {
+    function startGame(usernameX, usernameO, idX, idO, playerXElo, playerOElo) {
         playerXId = idX;
         playerOId = idO;
         document.querySelector('#card-x .player-name').textContent = usernameX;
         document.querySelector('#card-o .player-name').textContent = usernameO;
+        document.querySelector('#card-x .player-elo').textContent = '⚔ ' + playerXElo + ' Elo';
+        document.querySelector('#card-o .player-elo').textContent = '⚔ ' + playerOElo + ' Elo';
     }
 
     function makeMove(index) {

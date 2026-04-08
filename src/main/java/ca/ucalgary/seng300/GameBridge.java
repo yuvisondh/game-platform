@@ -61,11 +61,28 @@ public class GameBridge extends BridgeBase {
         UserID playerOneId = players[0].getID();
         UserID playerTwoId = players[1].getID();
 
+        int playerOneElo = players[0].getGameStats(game.getGameType()).getEloRating();
+        int playerTwoElo = players[1].getGameStats(game.getGameType()).getEloRating();
+
         TicTacToePiece playerOnePiece = playerPieceMapping.get(playerOneId);
         if (playerOnePiece == TicTacToePiece.X) {
-            startGame(playerOneName, playerTwoName, playerOneId.toString(), playerTwoId.toString());
+            startGame(
+                playerOneName, 
+                playerTwoName, 
+                playerOneId.toString(), 
+                playerTwoId.toString(),
+                playerOneElo,
+                playerTwoElo
+            );
         } else {
-            startGame(playerTwoName, playerOneName, playerTwoId.toString(), playerOneId.toString());
+            startGame(
+                playerTwoName, 
+                playerOneName, 
+                playerTwoId.toString(), 
+                playerOneId.toString(),
+                playerTwoElo,
+                playerOneElo
+            );
         }
     }
 
@@ -125,10 +142,17 @@ public class GameBridge extends BridgeBase {
         }
     }
 
-    public void startGame(String usernameX, String usernameO, String idX, String idO) {
+    public void startGame(
+        String usernameX, 
+        String usernameO, 
+        String idX, 
+        String idO,
+        int eloX,
+        int eloO
+    ) {
         Platform.runLater(() -> {
-            String command = String.format("startGame(%s, %s, %s, %s);",
-                js(usernameX), js(usernameO), js(idX), js(idO)
+            String command = String.format("startGame(%s, %s, %s, %s, %s, %s);",
+                js(usernameX), js(usernameO), js(idX), js(idO), eloX, eloO
             );
 
             System.out.println("Executing command: " + command);
