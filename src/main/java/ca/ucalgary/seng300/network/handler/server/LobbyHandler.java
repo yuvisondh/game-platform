@@ -4,10 +4,11 @@ import ca.ucalgary.seng300.platformcore.LobbyID;
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Res;
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Req;
 import ca.ucalgary.seng300.platformcore.GameType;
-import ca.ucalgary.seng300.platformcore.Lobby;
+import ca.ucalgary.seng300.platformcore.LobbyRoom;
 import ca.ucalgary.seng300.platformcore.LobbyJoinResponse;
 import ca.ucalgary.seng300.platformcore.LobbyManager;
 import ca.ucalgary.seng300.platformcore.Player;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.Config;
 
 import ca.ucalgary.seng300.database.LobbyDatabase;
@@ -24,11 +25,11 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
     @Override
     public Res handle(Req req, ClientData clientData) {
         return switch (req) {
-            case Req.Join r     -> joinLobbyHandler(r, clientData);
-            case Req.List r     -> listLobbiesHandler(r);
-            case Req.Create r   -> createLobbyHandler(r, clientData);
-            case Req.Chat r     -> chatMessageHandler(r, clientData);
-            case Req.Start r    -> startLobbyHandler(r, clientData);
+            case Req.Join r         -> joinLobbyHandler(r, clientData);
+            case Req.List r         -> listLobbiesHandler(r);
+            case Req.Create r       -> createLobbyHandler(r, clientData);
+            case Req.Chat r         -> chatMessageHandler(r, clientData);
+            case Req.Start r        -> startLobbyHandler(r, clientData);
         };
     }
 
@@ -40,9 +41,15 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
 
         Player player = clientData.getPlayer();
         LobbyJoinResponse res = lobbyManager.joinLobby(player, lobbyID, joinCode);
+        LobbyRoom lobby = null;
+        if (lobbyID != null) {
+            lobby = lobbyManager.getLobby(lobbyID);
+        } else {
+            lobby = lobbyManager.getLobbyByJoinCode(joinCode);
+        }
         if (res.success) {
             lobbyDatabase.save();
-            return new Res.Join(player.getID(), res);
+            return new Res.Join(player.getID(), lobby, res);
         }
         return new Error("Failed to join lobby: " + res.message);
     }
@@ -53,17 +60,14 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         GameType gameType           = create.gameType();
         
         LobbyManager lobbyManager   = lobbyDatabase.getData();
-        Lobby newLobby              = lobbyManager.newLobby(gameType, Config.DEFAULT_MAX_CAPACITY_LOBBY);
+        LobbyRoom newLobby              = lobbyManager.newLobby(gameType, Config.DEFAULT_MAX_CAPACITY_LOBBY);
         Player player               = clientData.getPlayer();
 
         newLobby.addHost(player);
         lobbyManager.addLobby(newLobby);
-
-        LobbyID lobbyID = newLobby.getID();
-        String joinCode = newLobby.getJoinCode();
         
         lobbyDatabase.save();
-        return new Res.Create(lobbyID, joinCode);
+        return new Res.Create(newLobby);
     }
 
     private Res.Chat chatMessageHandler(Req.Chat chat, ClientData clientData) {
@@ -74,7 +78,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
     private Res startLobbyHandler(Req.Start start, ClientData clientData) {
         Player player = clientData.getPlayer();
         LobbyManager lobbyManager = lobbyDatabase.getData();
-        Lobby lobby = lobbyManager.getLobby(player.getLobbyId());
+        LobbyRoom lobby = lobbyManager.getLobby(player.getLobbyId());
 
         if (lobby == null) {
             return new Error("Player is not in a lobby");

@@ -7,6 +7,7 @@ import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.LeaderboardExport;
 import ca.ucalgary.seng300.platformcore.LobbyID;
 import ca.ucalgary.seng300.platformcore.LobbyJoinResponse;
+import ca.ucalgary.seng300.platformcore.LobbyRoom;
 import ca.ucalgary.seng300.platformcore.PlayerStats;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
@@ -53,7 +54,7 @@ public sealed interface Payload extends Serializable permits
             Auth.Res.Login, Auth.Res.Logout, Auth.Res.LoginToken,
             Auth.Res.Signup, Error
         {
-            record Login(SessionToken token) implements Res {}
+            record Login(UserID id, SessionToken token) implements Res {}
             record Logout() implements Res {}
             record Signup() implements Res {}
             record LoginToken() implements Res {}
@@ -84,8 +85,8 @@ public sealed interface Payload extends Serializable permits
             Lobby.Res.Start,
             Error
         {
-            record Create(LobbyID lobbyId, String joinCode) implements Res {}
-            record Join(UserID playerJoin, LobbyJoinResponse joinRes) implements Res, Pushable {}
+            record Create(LobbyRoom lobby) implements Res {}
+            record Join(UserID playerJoin, LobbyRoom lobby, LobbyJoinResponse joinRes) implements Res, Pushable {}
             record List(LobbyID[] lobbyIds) implements Res {}
             record Chat(UserID userChat, String message) implements Res, Pushable {}
             record Start() implements Res, Pushable {}

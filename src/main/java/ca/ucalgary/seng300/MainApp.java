@@ -16,6 +16,7 @@ import ca.ucalgary.seng300.database.SessionStore;
 import ca.ucalgary.seng300.logger.Logging;
 import ca.ucalgary.seng300.network.Client;
 import ca.ucalgary.seng300.network.handler.client.AuthHandler;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 
 public class MainApp extends Application {

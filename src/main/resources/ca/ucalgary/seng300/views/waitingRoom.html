@@ -25,14 +25,14 @@
   </div>
 
   <div class="player-list">
-    <div class="player-slot filled">
-      <p>Host</p>
-      <p>Player User</p>
-    </div>
-
-    <div class="player-slot" id="opponent-slot">
-      <p>Searching...</p>
-    </div>
+    <!-- <div class="player-slot filled"> -->
+    <!--   <p>Host</p> -->
+    <!--   <p>Player User</p> -->
+    <!-- </div> -->
+    <!---->
+    <!-- <div class="player-slot" id="opponent-slot"> -->
+    <!--   <p>Searching...</p> -->
+    <!-- </div> -->
   </div>
 
   <div style="display: flex; gap: 20px;">
@@ -63,9 +63,10 @@
     }
   }
 
-  function setUpGame(code, gameType) {
+  function setUpGame(code, gameType, players, hostId) {
     joinCodeBox.innerText = code;
     gameTypeDisplay.innerText = `Game: ${gameType}`;
+    updatePlayerList(players, hostId);
   }
 
   function startMatch() {
@@ -80,6 +81,23 @@
   function setAsHost() {
     readyStartBtn.innerText = "START";
     readyStartBtn.onclick = () => startMatch();
+  }
+
+
+  // Player is [username, playerId]
+  function updatePlayerList(players, hostId){
+    const playerListContainer = document.querySelector('.player-list');
+    playerListContainer.innerHTML = ''; // Clear existing list
+    players.forEach(player => {
+      const playerSlot = document.createElement('div');
+      playerSlot.classList.add('player-slot', 'filled');
+      if(player[1] === hostId) {
+        playerSlot.innerHTML = `<p>Host</p><p>${player[0]}</p>`;
+      } else {
+        playerSlot.innerHTML = `<p>Player</p><p>${player[0]}</p>`;
+      }
+      playerListContainer.appendChild(playerSlot);
+    });
   }
 
 </script>

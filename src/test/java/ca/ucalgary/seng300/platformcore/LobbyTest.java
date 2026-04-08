@@ -11,12 +11,12 @@ import java.util.Objects;
 import static org.junit.jupiter.api.Assertions.*;
 
 class LobbyTest {
-  Lobby lobby;
+  LobbyRoom lobby;
   Player player;
 
   @BeforeEach
   void initializeLobbyAndPlayer() {
-    lobby = new Lobby(new LobbyID("0"), GameType.CONNECTFOUR, 2, "1234");
+    lobby = new LobbyRoom(new LobbyID("0"), GameType.CONNECTFOUR, 2, "1234");
     player = new Player(new UserID("testPlayer"));
   }
 

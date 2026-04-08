@@ -12,7 +12,7 @@ import java.util.logging.Logger;
 
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
-public class Lobby implements Serializable {
+public class LobbyRoom implements Serializable {
   private LobbyID ID;
   private GameType game;
   private boolean isPublic;
@@ -26,7 +26,7 @@ public class Lobby implements Serializable {
   private Game lobbyGame;
   private static final Logger logger = Logging.getLogger("Lobby");
 
-  public Lobby(LobbyID ID, GameType game, int capacity, String joinCode) {
+  public LobbyRoom(LobbyID ID, GameType game, int capacity, String joinCode) {
     this.ID = ID;
     this.game = game;
     isPublic = true;
@@ -45,6 +45,13 @@ public class Lobby implements Serializable {
 
   public LobbyID getID() {return ID;}
   public void setID(LobbyID ID) {this.ID = ID;}
+
+  public UserID getHostID() {
+    if (host == null) {
+      return null;
+    }
+    return host.getID();
+  }
 
   public void addHost(Player player) {
     // WARNING: This bypass all the checks
@@ -79,6 +86,9 @@ public class Lobby implements Serializable {
         else if (!codeInput.equals(joinCode)) {
           return new LobbyJoinResponse(false, "Incorrect access code", LobbyResponseType.PRIVATE);
         }
+      }
+      if (playerMap.containsKey(player.getID())) { //player is already in the lobby
+        return new LobbyJoinResponse(false, "Player already in lobby", LobbyResponseType.FAILURE);
       }
       //user join attempt valid
       player.joinLobby(ID);

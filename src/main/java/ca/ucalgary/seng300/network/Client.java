@@ -215,7 +215,7 @@ public class Client {
         
         LobbyHandler lobbyHandler = client.router.getHandler(LobbyHandler.class);
         lobbyHandler.setOnCreate(res -> {
-            System.out.println("Lobby created with ID: " + res.lobbyId());
+            System.out.println("Lobby created with ID: " + res.lobby().getID());
         });
         
         Scanner sc = new Scanner(System.in);
