@@ -7,7 +7,7 @@ import ca.ucalgary.seng300.network.message.Payload.Error;
 import ca.ucalgary.seng300.network.message.Payload.Matchmaking.Req;
 import ca.ucalgary.seng300.network.message.Payload.Matchmaking.Res;
 import ca.ucalgary.seng300.platformcore.GameType;
-import ca.ucalgary.seng300.platformcore.Lobby;
+import ca.ucalgary.seng300.platformcore.LobbyRoom;
 //import ca.ucalgary.seng300.platformcore.LobbyDatabase;
 import ca.ucalgary.seng300.platformcore.LobbyManager;
 import ca.ucalgary.seng300.platformcore.Match;
@@ -42,9 +42,6 @@ public class MatchmakingHandler extends ServerHandler<Req, Payload.Response> {
 
     private Payload.Response handleJoin(Req.Join join, ClientData clientData) {
         Player player = clientData.getPlayer();
-        if (player == null) {
-            return new Error("Player not found. Please log in first.");
-        }
         if (player.getLobbyId() != null || player.getState() != PlayerState.DASHBOARD) {
             return new Error("Player must be on dashboard to join matchmaking.");
         }
@@ -73,7 +70,7 @@ public class MatchmakingHandler extends ServerHandler<Req, Payload.Response> {
         }
 
         LobbyManager lobbyManager = lobbyDatabase.getData();
-        Lobby lobby = lobbyManager.newLobby(gameType, 2);
+        LobbyRoom lobby = lobbyManager.newLobby(gameType, 2);
 
         lobby.addHost(player);
         lobby.admitPlayer(opponent, "");
