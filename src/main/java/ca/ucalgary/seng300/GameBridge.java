@@ -1,13 +1,21 @@
 package ca.ucalgary.seng300;
 
+import java.util.HashMap;
 import java.util.logging.Logger;
 
 import ca.ucalgary.seng300.logger.Logging;
 import ca.ucalgary.seng300.network.Client;
 import ca.ucalgary.seng300.network.handler.client.GameHandler;
+import ca.ucalgary.seng300.network.handler.client.ProfileHandler;
+import ca.ucalgary.seng300.platformcore.GameType;
+import ca.ucalgary.seng300.platformcore.Player;
+import ca.ucalgary.seng300.platformcore.game.GameAbstract;
 import ca.ucalgary.seng300.platformcore.game.GameMove;
 import ca.ucalgary.seng300.platformcore.game.GridSpace;
 import ca.ucalgary.seng300.platformcore.game.MoveResult;
+import ca.ucalgary.seng300.platformcore.game.Piece;
+import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToeGame;
+import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToePiece;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import javafx.application.Platform;
 import javafx.scene.web.WebEngine;
@@ -36,12 +44,47 @@ public class GameBridge extends BridgeBase {
     }
 
     private void setUpHandlers() {
+        setUpGameHandler();
+    }
+    
+    public void onStart() {
+        gameHandler.requestState();
+    }
+
+    private void handleTicTacToe(TicTacToeGame game){
+        HashMap<UserID, TicTacToePiece> playerPieceMapping = game.getPlayerPieceMapping();
+        Player[] players = game.getPlayers();
+        
+        String playerOneName = players[0].getUsername();
+        String playerTwoName = players[1].getUsername();
+
+        UserID playerOneId = players[0].getID();
+        UserID playerTwoId = players[1].getID();
+
+        TicTacToePiece playerOnePiece = playerPieceMapping.get(playerOneId);
+        if (playerOnePiece == TicTacToePiece.X) {
+            startGame(playerOneName, playerTwoName, playerOneId.toString(), playerTwoId.toString());
+        } else {
+            startGame(playerTwoName, playerOneName, playerTwoId.toString(), playerOneId.toString());
+        }
+    }
+
+    private void setUpGameHandler(){
         gameHandler.setOnMove(move -> {
             Platform.runLater(() -> {
                 GameMove moveData = move.move();
                 MoveResult result = move.result();
 
                 handleMoveResult(moveData, result);
+            });
+        });
+
+        gameHandler.setOnState(state -> {
+            Platform.runLater(() -> {
+                GameAbstract<?> game = state.game();
+                if (game.getGameType() == GameType.TICTACTOE) {
+                    handleTicTacToe((TicTacToeGame) game);
+                }
             });
         });
 
@@ -82,15 +125,14 @@ public class GameBridge extends BridgeBase {
         }
     }
 
-    public void startGame(String playerOneName, String playerTwoName, String currentTurnColor) {
+    public void startGame(String usernameX, String usernameO, String idX, String idO) {
         Platform.runLater(() -> {
-            engine.executeScript(
-                "startGame(" +
-                    js(playerOneName) + "," +
-                    js(playerTwoName) + "," +
-                    js(currentTurnColor) +
-                ");"
+            String command = String.format("startGame(%s, %s, %s, %s);",
+                js(usernameX), js(usernameO), js(idX), js(idO)
             );
+
+            System.out.println("Executing command: " + command);
+            engine.executeScript(command);
         });
     }
 

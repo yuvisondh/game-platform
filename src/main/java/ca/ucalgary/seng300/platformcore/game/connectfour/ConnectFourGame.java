@@ -6,7 +6,7 @@ import ca.ucalgary.seng300.platformcore.game.*;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.gamevalidation.results.MoveValidationResult;
 
-public class ConnectFourGame extends Game {
+public class ConnectFourGame extends GameAbstract<ConnectFourPiece> {
     private static final int DEFAULT_ROWS = 6;
     private static final int DEFAULT_COLS = 7;
     private static final int QUIT_COLUMN = -1;

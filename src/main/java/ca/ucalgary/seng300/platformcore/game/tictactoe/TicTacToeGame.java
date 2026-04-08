@@ -5,7 +5,7 @@ import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.platformcore.game.*;
 import ca.ucalgary.seng300.validation.gamevalidation.results.MoveValidationResult;
 
-public class TicTacToeGame extends Game {
+public class TicTacToeGame extends GameAbstract<TicTacToePiece> {
     private static final int DEFAULT_SIZE = 3;
     private static final int QUIT_COORDINATE = -1;
 

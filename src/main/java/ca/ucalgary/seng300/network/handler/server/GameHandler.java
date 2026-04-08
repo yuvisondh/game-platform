@@ -8,7 +8,7 @@ import ca.ucalgary.seng300.platformcore.LobbyManager;
 import ca.ucalgary.seng300.platformcore.LobbyState;
 import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.platformcore.PlayerState;
-import ca.ucalgary.seng300.platformcore.game.Game;
+import ca.ucalgary.seng300.platformcore.game.GameAbstract;
 import ca.ucalgary.seng300.platformcore.game.MoveResult;
 import ca.ucalgary.seng300.database.LobbyDatabase;
 import ca.ucalgary.seng300.network.ClientData;
@@ -23,7 +23,8 @@ public class GameHandler extends ServerHandler<Req, Res> {
     @Override
     public Res handle(Req req, ClientData clientData) {
         return switch (req) {
-            case Req.Move r -> handleMove(r, clientData);
+            case Req.State r    -> handleState(r, clientData);
+            case Req.Move r     -> handleMove(r, clientData);
         };
     }
 
@@ -31,7 +32,7 @@ public class GameHandler extends ServerHandler<Req, Res> {
         Player player = clientData.getPlayer();
         LobbyManager manager = lobbyDatabase.getData();
         LobbyRoom lobby = manager.getLobby(player.getLobbyId());
-        Game lobbyGame = lobby.getGame();
+        GameAbstract lobbyGame = lobby.getGame();
         
         if (lobbyGame == null) {
             return new Error("Game has not started yet");
@@ -57,5 +58,18 @@ public class GameHandler extends ServerHandler<Req, Res> {
             nextPlayer.getID(),
             result
         );
+    }
+
+    public Res handleState(Req.State req, ClientData clientData) {
+        Player player = clientData.getPlayer();
+        LobbyManager manager = lobbyDatabase.getData();
+        LobbyRoom lobby = manager.getLobby(player.getLobbyId());
+        GameAbstract lobbyGame = lobby.getGame();
+
+        if (lobbyGame == null) {
+            return new Error("Game has not started yet");
+        }
+
+        return new Res.State(lobbyGame);
     }
 }

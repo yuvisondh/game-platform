@@ -217,14 +217,6 @@
         const currentPlayerId = currentPlayer === 'X' ? playerXId : playerOId;
 
         // Build move object to send to Java for validation
-        const moveData = {
-            gameType: "TIC_TAC_TOE",
-            gameState: JSON.stringify(board),
-            row: row,
-            column: col,
-            playerIds: [playerXId, playerOId],
-            currentTurnId: currentPlayerId
-        };
 
         if (typeof javaApp !== 'undefined') {
             // Ask Java to validate — Java calls back applyMove() if valid

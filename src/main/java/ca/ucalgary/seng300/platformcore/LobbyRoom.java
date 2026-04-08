@@ -1,7 +1,7 @@
 package ca.ucalgary.seng300.platformcore;
 
 import ca.ucalgary.seng300.logger.Logging;
-import ca.ucalgary.seng300.platformcore.game.Game;
+import ca.ucalgary.seng300.platformcore.game.GameAbstract;
 import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToeGame;
 import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourGame;
 
@@ -23,7 +23,7 @@ public class LobbyRoom implements Serializable {
   private int capacity;
   private LobbyState state;
   private int readyPlayers;
-  private Game lobbyGame;
+  private GameAbstract lobbyGame;
   private static final Logger logger = Logging.getLogger("Lobby");
 
   public LobbyRoom(LobbyID ID, GameType game, int capacity, String joinCode) {
@@ -122,13 +122,13 @@ public class LobbyRoom implements Serializable {
 
   private void setHost(Player newHost) {host = newHost;}
   public GameType getGameType() {return game;}
-  public Game getGame() {return lobbyGame;}
+  public GameAbstract getGame() {return lobbyGame;}
 
   /**
    * Starts the game for all players in the lobby.
    * @return A new Game object representing the started game.
    */
-  public Game startGame() {
+  public GameAbstract startGame() {
     if (!state.equals(LobbyState.WAITING_FOR_PLAYERS)) {
       throw new IllegalStateException("Cannot start game: Lobby is not waiting for players.");
     }
@@ -142,7 +142,7 @@ public class LobbyRoom implements Serializable {
     }
     this.state = LobbyState.IN_GAME;
 
-    Game lobbyGame = switch (game) {
+    GameAbstract lobbyGame = switch (game) {
       case TICTACTOE -> new TicTacToeGame( 3, 3, players.get(0), players.get(1));
       case CONNECTFOUR -> new ConnectFourGame( 6, 7, players.get(0), players.get(1));
       default -> null;

@@ -27,19 +27,21 @@ public class LobbyBridge extends BridgeBase {
     private LobbyHandler lobbyHandler;
     private SessionStore sessionDb;
     private ProfileHandler profileHandler;
+    private GameBridge gameBridge;
 
     // UI-managed states
     private UserID id;
     private String gameType;
     private String username;
 
-    public LobbyBridge(WebEngine engine, Client client, SessionStore sessionDb) {
+    public LobbyBridge(WebEngine engine, Client client, SessionStore sessionDb, GameBridge gameBridge) {
         super(engine);
         this.authHandler = client.router.getHandler(AuthHandler.class);
         this.lobbyHandler = client.router.getHandler(LobbyHandler.class);
         this.sessionDb = sessionDb;
         this.profileHandler = client.router.getHandler(ProfileHandler.class);
         this.id = sessionDb.getData().userID;
+        this.gameBridge = gameBridge;
         setUpHandlers();
     }
 
@@ -123,6 +125,11 @@ public class LobbyBridge extends BridgeBase {
 
         lobbyHandler.setOnStart(res -> {
             Platform.runLater(() -> {
+                engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+                    if (newState == Worker.State.SUCCEEDED) {
+                        gameBridge.onStart();
+                    }
+                });
                 handleNavigation(gameType);
             });
         });
