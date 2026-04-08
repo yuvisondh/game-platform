@@ -31,7 +31,12 @@ public class Bot extends Player{
     GameType game = state.getGameType();
     piece = state.getPlayerIDToPiece().get(ID);
 
-    return new GameMove(new GridSpace(0, 0));
+    return getMoveEasy();
+  }
+
+  public void updateGameState(GameState state) {
+    gameState = state;
+    piece = state.getPlayerIDToPiece().get(ID);
   }
 
   private GameMove getMoveEasy() {
@@ -63,7 +68,7 @@ public class Bot extends Player{
     }
     ArrayList<GameMove> possibleMoves = new ArrayList<>();
     for (Integer[] space : openSpaces) {
-      possibleMoves.add(new GameMove(new GridSpace(space[0], space[1])));
+      possibleMoves.add(new GameMove(new GridSpace(space[0], space[1]), piece));
     }
     return possibleMoves;
   }
@@ -90,14 +95,14 @@ public class Bot extends Player{
     }
     return spaces;
   }
-  private GameMove findForcedMove(Piece piece, int target) {
+  public GameMove findForcedMove(Piece piece, int target) {
     Piece[][] board = gameState.getGameBoard();
     for (int i = board.length-1; i >= 0; i--) { //starts in bottom left corner, more efficient for C4
       for (int j = 0; j < board[0].length; j++) {
         //checks each grid space for forced moves to complete line or block opponent's line
         int[] result = checkCell(new int[]{i,j}, piece, 0, null, true, target-1);
         if (result[2] >= target-1) { //forced move found
-          return new GameMove(new GridSpace(result[0], result[1]));
+          return new GameMove(new GridSpace(result[0], result[1]), this.piece);
         }
       }
     }
@@ -114,7 +119,7 @@ public class Bot extends Player{
    * @param target target length of line (2 for Tic Tac Toe, 3 for connect four)
    * @return coordinate of square found
    */
-  private int[] checkCell(int[] coord, Piece piece, int line, Direction dir, boolean continuous, int target) {
+  public int[] checkCell(int[] coord, Piece piece, int line, Direction dir, boolean continuous, int target) {
     Piece[][] board = gameState.getGameBoard();
     if (dir == null) {
       if (board[coord[0]][coord[1]] != piece) {
@@ -137,15 +142,24 @@ public class Bot extends Player{
       if (Misc.inBounds(board, dir.move(coord))) {
         return checkCell(dir.move(coord), piece, line+1, dir, continuous, target);
       }
-      return new int[]{-1,-1,line};
+      if (continuous) {
+        return new int[]{0, 0,-1};
+      }
+      return new int[]{-1,-1,line+1};
     }
     else if (board[coord[0]][coord[1]] == null) {
       if (continuous && Misc.inBounds(board, dir.move(coord))) {
         return new int[]{coord[0], coord[1], checkCell(dir.move(coord), piece, line, dir, false, target)[2]};
       }
-      return new int[]{coord[0],coord[1],line};
+      if (continuous) {
+        return new int[]{coord[0], coord[1], line};
+      }
+      return new int[]{0, 0, -1};
     }
-    return new int[]{0,0,-1};
+    if (continuous) {
+      return new int[]{0,0,-1};
+    }
+    return new int[]{0,0,line};
   }
 
   public UserID getID() {
@@ -165,5 +179,9 @@ public class Bot extends Player{
 
   public boolean isReadyForMatch() {
     return true;
+  }
+
+  public Piece getPiece() {
+    return piece;
   }
 }
