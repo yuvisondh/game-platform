@@ -54,12 +54,16 @@ public class Lobby implements Serializable {
 
   public void hostStart(UserID hostID) {
     if (
-      host != null && 
+      host != null &&
       host.getID().equals(hostID) &&
       state.equals(LobbyState.WAITING_FOR_PLAYERS)
     ) {
       startGame();
     }
+  }
+
+  public LobbyState getState() {
+    return state;
   }
 
   public LobbyJoinResponse admitPlayer(Player player, String codeInput) {
