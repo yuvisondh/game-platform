@@ -109,15 +109,36 @@
             const row = document.createElement('tr');
             row.classList.add("lobby-row");
 
-            row.innerHTML = `
+            if(entry.game === "TICTACTOE"){
+                row.innerHTML = `
                 <td class="lobby-cell lobby-id"> ID ${entry.id}</td>
+                <td class="lobby-cell"> <img src="..\\Images\\TicTacToe.drawio.png" width="40" height="40" alt="Game Type Indicator"> </td>
+                <td>
+                <button class="lobby-cell public-btn" data-id="${entry.id}" data-game="${entry.game}" data-type="${entry.type}">Join</button>
+                </td>
+            `
+            } else if(entry.game === "CONNECTFOUR"){
+                row.innerHTML = `
+                <td class="lobby-cell lobby-id"> ID ${entry.id}</td>
+
+                <td class="lobby-cell"> <img src="..\\Images\\ConnectFour.drawio.png" width="40" height="40" alt="Game Type Indicator"> </td>
+
+                <td>
+                <button class="lobby-cell public-btn" data-id="${entry.id}" data-game="${entry.game}" data-type="${entry.type}">Join</button>
+                </td>
+            `
+            }
+            else{
+                row.innerHTML = `
+                <td class="lobby-cell lobby-id"> ID ${entry.id}</td>
+
                 <td class="lobby-cell"> <img src="..\\Images\\eye-closed.png" width="40" height="40" alt="Game Type Indicator"> </td>
 
                 <td>
-                <button class="lobby-cell public-btn" data-id="${entry.id}">Join</button>
+                <button class="lobby-cell public-btn" data-id="${entry.id}" data-game="${entry.game}" data-type="${entry.type}">Join</button>
                 </td>
-            `;
-
+            `
+            }
             tbody.appendChild(row);
         });
 
@@ -127,11 +148,17 @@
             //attaches a new event handler for button
             button.addEventListener('click', () => {
                 const lobbyID = button.getAttribute('data-id');
+                const lobbyGame = button.getAttribute('data-game');
+                const lobbyType = button.getAttribute('data-type');
+                // shouldnt all of this information be available just through the unique lobby ID?
+                // like however its stored on PC side, it can be accessed as long as I know the ID.
+                javaLobby.joinLobby(lobbyID);
+
 
                 // console.log(`Joining lobby ${lobbyID}`);
                 alert(`Joining lobby ${lobbyID}`);
                 if(typeof javaLobby !== "undefined"){
-                    javaLobby.log (`joining Lobby: ${lobbyID}`)
+                    javaLobby.log (`joining Lobby: ${lobbyID}, game: ${lobbyGame}, type:${lobbyType}`)
                 }
             });
         })
