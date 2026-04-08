@@ -226,27 +226,7 @@
 
         // Build move object to send to Java for validation
 
-        if (typeof javaApp !== 'undefined') {
-            // Ask Java to validate — Java calls back applyMove() if valid
-            javaApp.sendMove(
-                moveData.gameType,
-                board,
-                moveData.row,
-                moveData.column,
-                moveData.playerIds.at(0)
-            );
-            javaApp.receiveMove(
-                moveData.gameType,
-                board,
-                moveData.row,
-                moveData.column,
-                JSON.stringify(moveData.playerIds),
-                moveData.currentTurnId
-            )
-        } else {
-            // Fallback for browser testing without Java
-            applyMove(index);
-        }
+        window.GameBridge.ticTacToePlace(row, col);
     }
 
     // Called by Java after validation passes
@@ -266,14 +246,6 @@
             oMoves++;
             document.getElementById('o-moves').textContent = oMoves + ' moves played';
         }
-
-        // Ask Java to validate win state
-        if (typeof javaApp !== 'undefined') {
-            javaApp.validateWinState("TIC_TAC_TOE", JSON.stringify(board));
-        } else {
-            checkWinLocal();
-        }
-        // TODO: send move to Platform Core
 
         currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
         updateActiveCard();
