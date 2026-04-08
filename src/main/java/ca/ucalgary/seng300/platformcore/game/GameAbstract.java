@@ -70,15 +70,6 @@ public abstract class GameAbstract<P extends Piece> implements Serializable {
         }
     }
 
-    protected boolean isBoardFull() {
-        for (int r = 0; r < rowSize; r++) {
-            for (int c = 0; c < colSize; c++) {
-                if (board.getCellPiece(r, c) == null) return false;
-            }
-        }
-        return true;
-    }
-
     protected void updateState() {
         gameState = createGameState();
         WinValidationResult winResult = validator.validateWin(gameState, playerPieceMapping);
@@ -86,7 +77,7 @@ public abstract class GameAbstract<P extends Piece> implements Serializable {
             status = (currentPlayer == players[0]) ? GameStatus.PLAYER_ONE_WON : GameStatus.PLAYER_TWO_WON;
             return;
         }
-        if (isBoardFull()) {
+        if (winResult.isTie()) {
             status = GameStatus.DRAW;
             return;
         }
