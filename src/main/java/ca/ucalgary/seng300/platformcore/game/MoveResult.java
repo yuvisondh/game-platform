@@ -1,8 +1,10 @@
 package ca.ucalgary.seng300.platformcore.game;
 
+import java.io.Serializable;
+
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
-public abstract class MoveResult {
+public abstract class MoveResult implements Serializable {
     private final boolean accepted;
     private final String errorMessage;
     private final boolean hasWinner;

@@ -1,6 +1,8 @@
 package ca.ucalgary.seng300.platformcore;
 
-public enum PlayerState {
+import java.io.Serializable;
+
+public enum PlayerState implements Serializable {
     DASHBOARD,
     IN_LOBBY,
     READY_FOR_MATCH,

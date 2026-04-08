@@ -1,6 +1,8 @@
 package ca.ucalgary.seng300.platformcore.game;
 
-public class Board {
+import java.io.Serializable;
+
+public class Board implements Serializable {
     private final int rowSize;
     private final int colSize;
     private final Piece[][] grid;

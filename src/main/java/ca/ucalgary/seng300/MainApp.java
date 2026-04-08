@@ -102,7 +102,7 @@ public class MainApp extends Application {
         Bridge bridge = new Bridge(engine);
         PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client);
         GameBridge gameBridge = new GameBridge(engine, client);
-        LobbyBridge lobbyBridge = new LobbyBridge(engine, client, sessionDb);
+        LobbyBridge lobbyBridge = new LobbyBridge(engine, client, sessionDb, gameBridge);
 
         bridge.attachBridge();
         pgrBridge.attachBridge();

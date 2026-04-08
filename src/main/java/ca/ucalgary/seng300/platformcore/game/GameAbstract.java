@@ -6,22 +6,23 @@ import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.gamevalidation.GameValidation;
 import ca.ucalgary.seng300.validation.gamevalidation.results.WinValidationResult;
 
+import java.io.Serializable;
 import java.util.HashMap;
 
-public abstract class Game {
+public abstract class GameAbstract<P extends Piece> implements Serializable {
     private final GameType gameType;
     private final int rowSize;
     private final int colSize;
     protected final Board board;
     protected final Player[] players;
-    protected final HashMap<UserID, Piece> playerPieceMapping = new HashMap<>();
+    protected final HashMap<UserID, P> playerPieceMapping = new HashMap<>();
     protected final GameValidation validator = new GameValidation();
     protected GameStatus status;
     protected Player currentPlayer;
     protected GameState gameState;
     protected String lastMoveError;
 
-    protected Game(GameType gameType, int rowSize, int colSize, Player p1, Player p2) {
+    protected GameAbstract(GameType gameType, int rowSize, int colSize, Player p1, Player p2) {
         this.gameType = gameType;
         this.rowSize = rowSize;
         this.colSize = colSize;
@@ -36,6 +37,10 @@ public abstract class Game {
     public GameType getGameType() { return gameType; }
     public GameStatus getStatus() { return status; }
     public Player getCurrentPlayer() { return currentPlayer; }
+
+    public HashMap<UserID, P> getPlayerPieceMapping() { return playerPieceMapping; }
+
+    public Player[] getPlayers() { return players; }
 
     public abstract MoveResult makeMove(GameMove move, Player player);
 
