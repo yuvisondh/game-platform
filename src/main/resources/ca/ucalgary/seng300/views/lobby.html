@@ -102,6 +102,18 @@
     function renderLobbies(lobbies){
         const tbody = document.getElementById('lobbyTableBody');
 
+        tbody.querySelectorAll('.public-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const lobbyID = button.getAttribute('data-id');
+
+                if(typeof javaLobby !== "undefined"){
+                    javaLobby.joinLobby(lobbyID); //Navigates to the game with a specific code
+                } else {
+                    console.log(`Joining lobby ${lobbyID} (No Java Bridge)`); //Fall back mechanism
+                }
+            });
+        });
+
         tbody.innerHTML = '';
         // removes old rows. Like a fresh table.
 

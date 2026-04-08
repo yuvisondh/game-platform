@@ -165,7 +165,7 @@ public class lobbyBridge extends BridgeBase {
     private String currentLobbyId;
     public void joinLobby(String lobbyId){
         this.currentLobbyId = lobbyId;
-        navigateTo("lobbyWait.html");
+        navigateTo("waitingRoom2.html");
     }
 
 }
