@@ -5,6 +5,7 @@ import java.io.Serializable;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
 public class SessionToken implements Serializable {
+    private static final long serialVersionUID = 1L;
     public String tokenValue;
     public long createdAt;
     public UserID userID;

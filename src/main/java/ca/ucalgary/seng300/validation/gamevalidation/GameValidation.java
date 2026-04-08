@@ -15,6 +15,7 @@ import java.util.HashMap;
  * GameValidation: Central logic unit for move and win validation
  */
 public class GameValidation implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     //---MAIN---VALIDATORS---
 

@@ -12,6 +12,7 @@ public class DatabaseTest {
     private static final String TEST_DB_NAME = "test_database";
 
     static class TestData implements Serializable {
+    private static final long serialVersionUID = 1L;
         private String value;
 
         public TestData(String value) {

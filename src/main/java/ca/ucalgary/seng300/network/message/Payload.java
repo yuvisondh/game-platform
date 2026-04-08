@@ -63,14 +63,13 @@ public sealed interface Payload extends Serializable permits
      */
     sealed interface Lobby extends Payload permits Lobby.Req, Lobby.Res {
         sealed interface Req extends Lobby, Protected permits
-            Lobby.Req.Create, Lobby.Req.Join, Lobby.Req.List, Lobby.Req.Chat,
+            Lobby.Req.Create, Lobby.Req.Join, Lobby.Req.List,
             Lobby.Req.Leave, Lobby.Req.Start, Lobby.Req.Rematch,
             Lobby.Req.ReturnLobby, Lobby.Req.ReturnDashboard
         {
             record Create(GameType gameType) implements Req {}
             record Join(LobbyID lobbyId, String joinCode) implements Req {}
             record List() implements Req {}
-            record Chat(String message) implements Req {}
             record Leave() implements Req {}
             record Rematch() implements Req {}
             record ReturnLobby() implements Req {}
@@ -79,7 +78,7 @@ public sealed interface Payload extends Serializable permits
         }
 
         sealed interface Res extends Lobby, Response permits
-            Lobby.Res.Create, Lobby.Res.Join, Lobby.Res.List, Lobby.Res.Chat,
+            Lobby.Res.Create, Lobby.Res.Join, Lobby.Res.List,
             Lobby.Res.Leave, Lobby.Res.Start, Lobby.Res.RematchVote,
             Lobby.Res.AllReady, Lobby.Res.ReturnedLobby, Lobby.Res.ReturnedDashboard,
             Error
@@ -87,7 +86,6 @@ public sealed interface Payload extends Serializable permits
             record Create(LobbyRoom lobby) implements Res {}
             record Join(UserID playerJoin, LobbyRoom lobby, LobbyJoinResponse joinRes) implements Res, Pushable {}
             record List(LobbyID[] lobbyIds) implements Res {}
-            record Chat(UserID userChat, String message) implements Res, Pushable {}
             record Leave() implements Res {}
             record RematchVote(UserID player) implements Res, Pushable {}
             record AllReady() implements Res, Pushable {}
@@ -102,14 +100,15 @@ public sealed interface Payload extends Serializable permits
      */
     sealed interface Game extends Payload permits Game.Req, Game.Res {
         sealed interface Req extends Game, Protected permits
-            Game.Req.Move, Game.Req.State
+            Game.Req.Move, Game.Req.State, Game.Req.Chat
         {
             record State() implements Req {}
             record Move(GameMove move) implements Req {}
+            record Chat(String message) implements Req {}
         }
 
         sealed interface Res extends Game, Response permits
-            Game.Res.Move, Game.Res.State,
+            Game.Res.Move, Game.Res.State, Game.Res.Chat,
             Error, Compound
         {
             record State(GameAbstract<?> game) implements Res {}
@@ -119,6 +118,7 @@ public sealed interface Payload extends Serializable permits
                     UserID newCurrentPlayer,
                     MoveResult result
             ) implements Res, Pushable {}
+            record Chat(UserID userChat, String message) implements Res, Pushable {}
         }
     }
 

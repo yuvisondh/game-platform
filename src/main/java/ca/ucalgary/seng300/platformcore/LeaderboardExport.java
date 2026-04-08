@@ -5,6 +5,7 @@ import java.io.Serializable;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
 public class LeaderboardExport implements Serializable {
+    private static final long serialVersionUID = 1L;
     private UserID playerId;
     private PlayerStats playerStats;
 

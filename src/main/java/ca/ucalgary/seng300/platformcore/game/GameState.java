@@ -7,6 +7,7 @@ import java.io.Serializable;
 import java.util.HashMap;
 
 public class GameState implements Serializable {
+    private static final long serialVersionUID = 1L;
     private Piece[][] gameBoard;
     private GameType gameType;
     private UserID[] playerIDs;

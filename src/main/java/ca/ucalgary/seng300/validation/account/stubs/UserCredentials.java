@@ -3,6 +3,7 @@ package ca.ucalgary.seng300.validation.account.stubs;
 import java.io.Serializable;
 
 public class UserCredentials implements Serializable {
+    private static final long serialVersionUID = 1L;
     public UserProfile profile;
     public String hashedPassword;
     private long createdTime;

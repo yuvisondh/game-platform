@@ -3,6 +3,7 @@ package ca.ucalgary.seng300.platformcore.game;
 import java.io.Serializable;
 
 public class GameMove implements Serializable {
+    private static final long serialVersionUID = 1L;
     private GridSpace pos;
 
     private Piece serverAssignedPiece;

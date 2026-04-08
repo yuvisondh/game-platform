@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class LobbyManager implements Serializable {
+    private static final long serialVersionUID = 1L;
     private static LobbyManager instance = null;
 
     private HashMap<LobbyID, LobbyRoom> lobbiesByID; // maps lobby ID to lobby

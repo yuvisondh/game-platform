@@ -13,6 +13,7 @@ import ca.ucalgary.seng300.validation.account.records.UserID;
  * rankings.
  */
 public class Leaderboard implements Serializable {
+    private static final long serialVersionUID = 1L;
     // Map of player IDs to their corresponding GameStats
     private HashMap<UserID, PlayerStats> playerStatsMap;
     private static final Logger logger = Logging.getLogger("Leaderboard");

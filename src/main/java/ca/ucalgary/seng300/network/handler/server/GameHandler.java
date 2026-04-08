@@ -29,7 +29,16 @@ public class GameHandler extends ServerHandler<Req, Res> {
         return switch (req) {
             case Req.State r    -> handleState(r, clientData);
             case Req.Move r     -> handleMove(r, clientData);
+            case Req.Chat r     -> chatMessageHandler(r, clientData);
         };
+    }
+
+    private Res chatMessageHandler(Req.Chat chat, ClientData clientData) {
+        Player player = clientData.getPlayer();
+        if (player == null) {
+            return new Error("Player not found.");
+        }
+        return new Res.Chat(player.getID(), chat.message());
     }
 
     public Res handleMove(Req.Move req, ClientData clientData) {

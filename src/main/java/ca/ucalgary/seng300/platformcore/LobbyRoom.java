@@ -13,6 +13,7 @@ import java.util.logging.Logger;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
 public class LobbyRoom implements Serializable {
+  private static final long serialVersionUID = 1L;
   private LobbyID ID;
   private GameType game;
   private boolean isPublic;
@@ -126,13 +127,13 @@ public class LobbyRoom implements Serializable {
 
   private void setHost(Player newHost) {host = newHost;}
   public GameType getGameType() {return game;}
-  public GameAbstract getGame() {return lobbyGame;}
+  public GameAbstract<?> getGame() {return lobbyGame;}
 
   /**
    * Starts the game for all players in the lobby.
    * @return A new Game object representing the started game.
    */
-  public GameAbstract startGame() {
+  public GameAbstract<?> startGame() {
     if (!state.equals(LobbyState.WAITING_FOR_PLAYERS)) {
       throw new IllegalStateException("Cannot start game: Lobby is not waiting for players.");
     }
@@ -146,7 +147,7 @@ public class LobbyRoom implements Serializable {
     }
     this.state = LobbyState.IN_GAME;
 
-    GameAbstract lobbyGame = switch (game) {
+    GameAbstract<?> lobbyGame = switch (game) {
       case TICTACTOE -> new TicTacToeGame( 3, 3, players.get(0), players.get(1));
       case CONNECTFOUR -> new ConnectFourGame( 6, 7, players.get(0), players.get(1));
       default -> null;

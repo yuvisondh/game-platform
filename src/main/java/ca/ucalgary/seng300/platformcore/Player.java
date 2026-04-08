@@ -5,6 +5,7 @@ import java.io.Serializable;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
 public class Player implements Serializable {
+    private static final long serialVersionUID = 1L;
     private PlayerState state;
     private UserID ID;
     private PlayerStats stats;
