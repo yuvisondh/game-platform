@@ -32,7 +32,9 @@ public class LeaderboardBridge extends BridgeBase {
 
     public void setUpLeaderboard() {
         leaderboardHandler.setOnGetLeaderboard(res -> {
-            StringBuilder sb = new StringBuilder("renderLeaderboard(");
+
+            // Build one JS array and call renderLeaderboard ONCE outside the loop
+            StringBuilder sb = new StringBuilder("renderLeaderboard([");
 
             for (int i = 0; i < res.entries().size(); i++) {
                 var entry = res.entries().get(i);
@@ -54,18 +56,32 @@ public class LeaderboardBridge extends BridgeBase {
 
                 int wins = tttWins + c4Wins;
                 int losses = tttLosses + c4Losses;
-                int ELO = (tttELO + c4ELO)/2;
+                int ELO = (tttELO + c4ELO) / 2;
                 int totalGames = tttTotalGames + c4TotalGames;
                 int draws = tttDraws + c4Draws;
-                double winRate = (tttWinRate + c4WinRate)/2;
-                // username, elo, wins, losses, draws, totalGames, winRate
-                sb.append(escapeJs(entry.getPlayerId() + ", " + ELO + ", " + wins + ", "  + losses + ", " + draws + ", " +  totalGames + ", " + winRate));
-                Platform.runLater(() -> {
-                    System.out.println(sb);
-                    engine.executeScript(sb.toString()+ ")");
-                });
+                double winRate = (tttWinRate + c4WinRate) / 2;
+                String username = escapeJs(entry.getPlayerId().id());
+
+                // Build a JS object per entry
+                sb.append("{")
+                        .append("username:\"").append(username).append("\",")
+                        .append("elo:").append(ELO).append(",")
+                        .append("wins:").append(wins).append(",")
+                        .append("losses:").append(losses).append(",")
+                        .append("draws:").append(draws).append(",")
+                        .append("totalGames:").append(totalGames).append(",")
+                        .append("winRate:").append(Math.floor(winRate * 100))
+                        .append("}");
+
+                if (i < res.entries().size() - 1) sb.append(",");
             }
 
+            sb.append("])");
+
+            Platform.runLater(() -> {
+                System.out.println(sb);
+                engine.executeScript(sb.toString());
+            });
         });
 
         leaderboardHandler.setOnError(err -> {
@@ -76,10 +92,8 @@ public class LeaderboardBridge extends BridgeBase {
         });
     }
 
-
-
     public void getTTTLeaderboard() {
-        leaderboardHandler.getLeaderboard(GameType.CONNECTFOUR, 10);
+        leaderboardHandler.getLeaderboard(GameType.TICTACTOE, 10);
     }
 
     public void getC4Leaderboard() {

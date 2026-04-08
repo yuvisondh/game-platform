@@ -143,20 +143,32 @@
 </div>
 
 <script>
-    function renderLeaderboard(username, elo, wins, losses, draws, totalGames, winRate) {
+    // Now receives an array of objects
+    function renderLeaderboard(entries) {
         const tbody = document.getElementById('leaderboardBody');
         tbody.innerHTML = '';
+        entries.forEach((g, i) => {
             const row = document.createElement('tr');
             row.innerHTML = `
-                <td class="player-cell">${username}</td>
-                <td class="elo-cell">${elo}</td>
-                <td class="wins-cell">${wins}</td>
-                <td class="losses-cell">${losses}</td>
-                <td class="winrate-cell">${winRate}</td>
-                <td class="totalGames-cell">${totalGames}</td>
-            `;
+            <td>${i + 1}</td>
+            <td class="player-cell">${g.username}</td>
+            <td class="elo-cell">${g.elo}</td>
+            <td class="wins-cell">${g.wins}</td>
+            <td class="losses-cell">${g.losses}</td>
+            <td class="winrate-cell">${g.winRate}%</td>
+        `;
             tbody.appendChild(row);
+        });
     }
+
+    function initLeaderboard() {
+        if (typeof window.bridge !== 'undefined') {
+            window.bridge.getTTTLeaderboard();
+        } else {
+            setTimeout(initLeaderboard, 50);
+        }
+    }
+    document.addEventListener('DOMContentLoaded', initLeaderboard);
 
     function setUserStats(elo, wins, losses, draws, totalGames, winRate) {
         document.getElementById('eloRating').textContent = elo;
@@ -198,14 +210,6 @@
         }
     }
 
-    function initLeaderboard() {
-        if (typeof window.javaLobby !== 'undefined') {
-            window.javaLeaderboard.getTTTLeaderboard()
-        } else {
-            // If bridge isn't ready, try again in 50ms
-            setTimeout(initLeaderboard, 50);
-        }
-    }
 </script>
 
 </body>
