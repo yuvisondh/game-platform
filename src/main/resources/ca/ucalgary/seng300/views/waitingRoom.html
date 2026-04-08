@@ -9,7 +9,7 @@
 
 <header>
   <div class="logo">GAME PLATFORM</div>
-  <div class="player-chip">Player User (Host)</div>
+  <div class="player-chip"></div>
 </header>
 
 <main class="waiting-container">
@@ -54,6 +54,7 @@
   const readyStartBtn = document.getElementById('ready-start-btn');
   const joinCodeBox = document.querySelector('.join-code-box');
   const gameTypeDisplay = document.getElementById('game-type');
+  const playerChip = document.querySelector('.player-chip');
   
   function sendAction(action) {
     if (typeof javaLobby !== 'undefined') {
@@ -63,10 +64,10 @@
     }
   }
 
-  function setUpGame(code, gameType, players, hostId) {
+  function setUpGame(username, code, gameType, players, hostId) {
     joinCodeBox.innerText = code;
     gameTypeDisplay.innerText = `Game: ${gameType}`;
-    updatePlayerList(players, hostId);
+    updatePlayerList(username, players, hostId);
   }
 
   function startMatch() {
@@ -85,13 +86,15 @@
 
 
   // Player is [username, playerId]
-  function updatePlayerList(players, hostId){
+  function updatePlayerList(username, players, hostId){
     const playerListContainer = document.querySelector('.player-list');
     playerListContainer.innerHTML = ''; // Clear existing list
+    playerChip.innerText = username;
     players.forEach(player => {
       const playerSlot = document.createElement('div');
       playerSlot.classList.add('player-slot', 'filled');
       if(player[1] === hostId) {
+        playerChip.innerText += " (Host)";
         playerSlot.innerHTML = `<p>Host</p><p>${player[0]}</p>`;
       } else {
         playerSlot.innerHTML = `<p>Player</p><p>${player[0]}</p>`;

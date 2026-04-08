@@ -68,7 +68,7 @@ public class LobbyBridge extends BridgeBase {
                 // Listen for the waiting room to finish loading
                 engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
                     if (newState == Worker.State.SUCCEEDED) {
-                        String command = String.format("setUpGame('%s','%s',[['%s', '%s']], '%s')", joinCode, gameType, username, id.id(), id.id());
+                        String command = String.format("setUpGame('%s', '%s','%s',[['%s', '%s']], '%s')", username, joinCode, gameType, username, id.id(), id.id());
                         System.out.println("Executing script: " + command);
                         engine.executeScript(command);
                         engine.executeScript("setAsHost()");
@@ -102,7 +102,8 @@ public class LobbyBridge extends BridgeBase {
                 engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
                     if (newState == Worker.State.SUCCEEDED) {
                         String hostId = room.getHostID().id();
-                        String command = String.format("setUpGame('%s','%s',%s, '%s')",
+                        String command = String.format("setUpGame('%s', '%s','%s',%s, '%s')",
+                                escapeJs(username),
                                 escapeJs(joinCode), escapeJs(gameType), sb.toString(), escapeJs(hostId));
 
                         System.out.println("Executing script: " + command);
@@ -113,7 +114,7 @@ public class LobbyBridge extends BridgeBase {
                     handleNavigation("WAITINGROOM");
                 } else {
                     String hostId = room.getHostID().id();
-                    String command = String.format("updatePlayerList(%s, '%s')", sb.toString(), escapeJs(hostId));
+                    String command = String.format("updatePlayerList('%s', %s, '%s')", escapeJs(username), sb.toString(), escapeJs(hostId));
                     System.out.println("Executing script: " + command);
                     engine.executeScript(command);
                 }
