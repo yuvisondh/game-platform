@@ -19,8 +19,8 @@ import java.util.Base64;
 
 public class AccountValidation implements Serializable {
 
-    //token expiry: 30 minutes in milliseconds
-    private static final long TOKEN_EXPIRY_MS = 30 * 60 * 1000L;
+    //token expiry: 3 days in milliseconds
+    private static final long TOKEN_EXPIRY_MS = 3L * 24 * 60 * 60 * 1000;
 
     //username: 3–20 chars,alphanumeric + underscores only
     private static final Pattern USERNAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_]{3,20}$");

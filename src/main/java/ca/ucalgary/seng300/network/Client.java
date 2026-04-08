@@ -217,6 +217,11 @@ public class Client {
         lobbyHandler.setOnCreate(res -> {
             System.out.println("Lobby created with ID: " + res.lobby().getID());
         });
+        lobbyHandler.setOnJoin(res -> {
+            System.out.println("Joined lobby with ID: " + res.lobby().getID());
+            System.out.println("Players in lobby:");
+            res.lobby().getPlayers().forEach(p -> System.out.println("- " + p.getUsername()));
+        });
         
         Scanner sc = new Scanner(System.in);
         while (true) {
@@ -227,24 +232,30 @@ public class Client {
             }
             if (message.startsWith("signup")) {
                 String[] parts = message.split(" ");
-                if (parts.length != 3) {
+                if (parts.length < 2) {
                     System.out.println("Usage: signup <username> <password>");
                     continue;
                 }
                 String username = parts[1];
-                String password = parts[2];
+                String password = "a1234567"; //default
+                if (parts.length == 3) {
+                    password = parts[2];
+                }
                 Request req = new Payload.Auth.Req.Signup(username, password);
                 client.send(req);
                 continue;
             }
             if (message.startsWith("login")) {
                 String[] parts = message.split(" ");
-                if (parts.length != 3) {
+                if (parts.length < 2) {
                     System.out.println("Usage: login <username> <password>");
                     continue;
                 }
                 String username = parts[1];
-                String password = parts[2];
+                String password = "a1234567"; //default
+                if (parts.length == 3) {
+                    password = parts[2];
+                }
                 Request req = new Payload.Auth.Req.Login(username, password);
                 client.send(req);
                 continue;
@@ -257,7 +268,12 @@ public class Client {
             }
 
             if (message.startsWith("createlobby")) {
-                Request req = new Payload.Lobby.Req.Create(GameType.TICTACTOE);
+                if (message.split(" ").length != 2) {
+                    System.out.println("Usage: createlobby <gametype>");
+                    continue;
+                }
+                GameType gameType = GameType.valueOf(message.split(" ")[1].toUpperCase());
+                Request req = new Payload.Lobby.Req.Create(gameType);
                 client.send(req);
                 continue;
             }

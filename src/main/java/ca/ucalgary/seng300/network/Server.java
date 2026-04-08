@@ -74,11 +74,15 @@ public class Server {
     }
 
     public void send(ObjectOutputStream out, Response res) throws IOException {
-        out.writeObject(res);
-        out.flush();
+        synchronized (out) {
+            out.reset();
+            out.writeObject(res);
+            out.flush();
+        }
     }
 
     private void broadcast(LobbyID lobbyId, Response payload, UserID exclude) {
+        logger.info("Broadcasting to lobby " + lobbyId + ": " + payload);
         LobbyManager lobbyManager = Database.getInstance(LobbyDatabase.class).getData();
         for (ClientData client : clients) {
             if (
