@@ -345,3 +345,10 @@ body {
     color: #eef3ff;
     font-weight: 700;
 }
+
+.leaderboard-subtitle {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--text-soft);
+    font-weight: 500;
+}
