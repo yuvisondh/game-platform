@@ -1,6 +1,8 @@
 package ca.ucalgary.seng300.platformcore.game;
 
-public class GridSpace {
+import java.io.Serializable;
+
+public class GridSpace implements Serializable {
 
     public int row;
     public int column;
@@ -8,5 +10,18 @@ public class GridSpace {
     public GridSpace(int row, int column) {
         this.row = row;
         this.column = column;
+    }
+
+    public String toString() {
+        return row + ", " + column;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (!obj.getClass().equals(this.getClass())) {
+            return false;
+        }
+        GridSpace other = (GridSpace) obj;
+        return row == other.row && column == other.column;
     }
 }

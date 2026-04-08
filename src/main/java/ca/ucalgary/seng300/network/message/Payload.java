@@ -7,41 +7,39 @@ import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.LeaderboardExport;
 import ca.ucalgary.seng300.platformcore.LobbyID;
 import ca.ucalgary.seng300.platformcore.LobbyJoinResponse;
+import ca.ucalgary.seng300.platformcore.LobbyRoom;
 import ca.ucalgary.seng300.platformcore.PlayerStats;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import ca.ucalgary.seng300.validation.account.stubs.UserProfile;
+import ca.ucalgary.seng300.platformcore.game.GameAbstract;
 import ca.ucalgary.seng300.platformcore.game.GameMove;
 import ca.ucalgary.seng300.platformcore.game.MoveResult;
 
-/**
- * An interface for all payloads sent between client and server.
- * Organized into nested interfaces for different categories of messages.
- *
- * Payload types are categorized into Auth, Lobby, Game
- * Each category has its own nested Request and Response interfaces (use the interface of payload.request and payload.response for type safety)
- * There's an extra broadcast interface for requests that should be forwarded to other clients in the same lobby (e.g. game moves)
- */
 public sealed interface Payload extends Serializable permits
-    Payload.Auth, Payload.Lobby, Payload.Game,
-    Payload.Request, Payload.Response, Payload.Profile,
-    Payload.Leaderboard
+        Payload.Auth, Payload.Lobby, Payload.Game, Payload.Matchmaking,
+        Payload.Profile, Payload.Leaderboard,
+        Payload.Request, Payload.Response
 {
     non-sealed interface Request extends Payload {}
     interface Protected extends Request {}
-    interface Pushable extends Response {}
 
     non-sealed interface Response extends Payload {}
-    
+    interface Pushable extends Response {}
+
+    // Used for targeted pushes (needed for matchmaking)
+    record Direct(UserID target, Response payload) implements Response {}
+
+    // Used when one request needs to produce multiple outbound responses
+    record Compound(Response[] responses) implements Game.Res {}
 
     /*
-     * Auth payloads for login/logout/signup
-    */
+     * Auth
+     */
     sealed interface Auth extends Payload permits Auth.Req, Auth.Res {
-
         sealed interface Req extends Auth, Request permits
-            Auth.Req.Login, Auth.Req.Logout, 
-            Auth.Req.Signup, Auth.Req.LoginToken
+                Auth.Req.Login, Auth.Req.Logout,
+                Auth.Req.Signup, Auth.Req.LoginToken
         {
             record Login(String username, String password) implements Req {}
             record Logout(String token) implements Req {}
@@ -50,80 +48,114 @@ public sealed interface Payload extends Serializable permits
         }
 
         sealed interface Res extends Auth, Response permits
-            Auth.Res.Login, Auth.Res.Logout, Auth.Res.LoginToken,
-            Auth.Res.Signup, Error
+                Auth.Res.Login, Auth.Res.Logout,
+                Auth.Res.Signup, Auth.Res.LoginToken, Error
         {
-            record Login(SessionToken token) implements Res {}
+            record Login(UserID id, SessionToken token) implements Res {}
             record Logout() implements Res {}
             record Signup() implements Res {}
             record LoginToken() implements Res {}
         }
     }
 
-
     /*
-     * Lobby payloads for creating/joining/listing game lobbies
-    */
+     * Lobby
+     */
     sealed interface Lobby extends Payload permits Lobby.Req, Lobby.Res {
-
         sealed interface Req extends Lobby, Protected permits
-            Lobby.Req.Join,     Lobby.Req.List, 
-            Lobby.Req.Create,   Lobby.Req.Chat
+            Lobby.Req.Create, Lobby.Req.Join, Lobby.Req.List, Lobby.Req.Chat,
+            Lobby.Req.Leave, Lobby.Req.Start, Lobby.Req.Rematch,
+            Lobby.Req.ReturnLobby, Lobby.Req.ReturnDashboard
         {
             record Create(GameType gameType) implements Req {}
             record Join(LobbyID lobbyId, String joinCode) implements Req {}
             record List() implements Req {}
             record Chat(String message) implements Req {}
+            record Leave() implements Req {}
+            record Rematch() implements Req {}
+            record ReturnLobby() implements Req {}
+            record ReturnDashboard() implements Req {}
+            record Start() implements Req {}
         }
 
         sealed interface Res extends Lobby, Response permits
-            Lobby.Res.Join,     Lobby.Res.List, 
-            Lobby.Res.Create,   Lobby.Res.Chat,
+            Lobby.Res.Create, Lobby.Res.Join, Lobby.Res.List, Lobby.Res.Chat,
+            Lobby.Res.Leave, Lobby.Res.Start, Lobby.Res.RematchVote,
+            Lobby.Res.AllReady, Lobby.Res.ReturnedLobby, Lobby.Res.ReturnedDashboard,
             Error
         {
-            record Create(LobbyID lobbyId, String joinCode) implements Res {}
-            record Join(UserID playerJoin, LobbyJoinResponse joinRes) implements Res, Pushable {}
+            record Create(LobbyRoom lobby) implements Res {}
+            record Join(UserID playerJoin, LobbyRoom lobby, LobbyJoinResponse joinRes) implements Res, Pushable {}
             record List(LobbyID[] lobbyIds) implements Res {}
             record Chat(UserID userChat, String message) implements Res, Pushable {}
+            record Leave() implements Res {}
+            record RematchVote(UserID player) implements Res, Pushable {}
+            record AllReady() implements Res, Pushable {}
+            record ReturnedLobby() implements Res {}
+            record ReturnedDashboard() implements Res {}
+            record Start() implements Res, Pushable {}
         }
     }
 
     /*
-     * Game payloads for handling game moves, states, and validation
-    */
+     * Game
+     */
     sealed interface Game extends Payload permits Game.Req, Game.Res {
         sealed interface Req extends Game, Protected permits
-            Game.Req.Move
+            Game.Req.Move, Game.Req.State
         {
+            record State() implements Req {}
             record Move(GameMove move) implements Req {}
         }
 
         sealed interface Res extends Game, Response permits
-            Game.Res.Move, Error, Compound
+            Game.Res.Move, Game.Res.State,
+            Error, Compound
         {
+            record State(GameAbstract<?> game) implements Res {}
             record Move(
-                UserID playerMove, 
-                GameMove move, 
-                UserID newCurrentPlayer,
-                MoveResult result
+                    UserID playerMove,
+                    GameMove move,
+                    UserID newCurrentPlayer,
+                    MoveResult result
             ) implements Res, Pushable {}
         }
     }
 
     /*
-     * Profile payloads for fetching user profile information
+     * Matchmaking
+     */
+    sealed interface Matchmaking extends Payload permits Matchmaking.Req, Matchmaking.Res {
+        sealed interface Req extends Matchmaking, Protected permits
+                Matchmaking.Req.Join, Matchmaking.Req.Leave
+        {
+            record Join(GameType gameType) implements Req {}
+            record Leave(GameType gameType) implements Req {}
+        }
+
+        sealed interface Res extends Matchmaking, Response permits
+                Matchmaking.Res.Queued, Matchmaking.Res.Matched,
+                Matchmaking.Res.Left, Error
+        {
+            record Queued() implements Res {}
+            record Matched(LobbyID lobbyId, UserID opponentId) implements Res {}
+            record Left() implements Res {}
+        }
+    }
+
+    /*
+     * Profile
      */
     sealed interface Profile extends Payload permits Profile.Req, Profile.Res {
         sealed interface Req extends Profile, Protected permits
-            Profile.Req.Get, Profile.Req.Stats
+                Profile.Req.Get, Profile.Req.Stats
         {
             record Get() implements Req {}
             record Stats() implements Req {}
         }
 
         sealed interface Res extends Profile, Response permits
-            Profile.Res.Get, Profile.Res.Stats,
-            Error
+                Profile.Res.Get, Profile.Res.Stats, Error
         {
             record Get(UserProfile profile) implements Res {}
             record Stats(PlayerStats stat) implements Res {}
@@ -131,30 +163,26 @@ public sealed interface Payload extends Serializable permits
     }
 
     /*
-     * Leaderboard payloads for fetching leaderboard information
+     * Leaderboard
      */
     sealed interface Leaderboard extends Payload permits Leaderboard.Req, Leaderboard.Res {
         sealed interface Req extends Leaderboard, Protected permits
-            Leaderboard.Req.Get
+                Leaderboard.Req.Get
         {
             record Get(GameType gameType, int topN) implements Req {}
         }
 
         sealed interface Res extends Leaderboard, Response permits
-            Leaderboard.Res.Get, Error
+                Leaderboard.Res.Get, Error
         {
             record Get(ArrayList<LeaderboardExport> entries) implements Res {}
         }
     }
 
-
     /*
-     * Generic error response for any request that fails
+     * Generic error
      */
-    record Error(String message) implements 
-        Auth.Res, Lobby.Res, Game.Res, 
-        Profile.Res, Leaderboard.Res, Request {}
-
-    record Compound(Response[] responses) implements 
-        Game.Res {}
+    record Error(String message) implements
+            Auth.Res, Lobby.Res, Game.Res, Matchmaking.Res,
+            Profile.Res, Leaderboard.Res, Request {}
 }

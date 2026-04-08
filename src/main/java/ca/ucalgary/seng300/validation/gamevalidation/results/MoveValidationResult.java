@@ -1,8 +1,10 @@
 package ca.ucalgary.seng300.validation.gamevalidation.results;
 
+import java.io.Serializable;
+
 import ca.ucalgary.seng300.validation.gamevalidation.enums.ValidationErrorCode;
 
-public class MoveValidationResult {
+public class MoveValidationResult implements Serializable {
 
     private boolean isValid;
     private ValidationErrorCode errorCode;

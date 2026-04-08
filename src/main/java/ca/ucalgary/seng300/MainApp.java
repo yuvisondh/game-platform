@@ -17,6 +17,7 @@ import ca.ucalgary.seng300.database.SessionStore;
 import ca.ucalgary.seng300.logger.Logging;
 import ca.ucalgary.seng300.network.Client;
 import ca.ucalgary.seng300.network.handler.client.AuthHandler;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 
 public class MainApp extends Application {
@@ -102,7 +103,7 @@ public class MainApp extends Application {
         Bridge bridge = new Bridge(engine);
         PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client);
         GameBridge gameBridge = new GameBridge(engine, client);
-        LobbyBridge lobbyBridge = new LobbyBridge(engine, client, sessionDb);
+        LobbyBridge lobbyBridge = new LobbyBridge(engine, client, sessionDb, gameBridge);
         LeaderboardBridge leaderboardBridge = new LeaderboardBridge(engine, client);
 
         bridge.attachBridge();

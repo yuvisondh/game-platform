@@ -15,6 +15,7 @@ import ca.ucalgary.seng300.validation.account.results.AccountCreationResult;
 import ca.ucalgary.seng300.validation.account.results.AccountValidationResult;
 import ca.ucalgary.seng300.validation.account.results.ValidationResult;
 import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
+import ca.ucalgary.seng300.validation.account.stubs.CredentialsStoreStub;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 
 public class AuthHandler extends ServerHandler<Req, Res> {
@@ -39,8 +40,8 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         };
     }
 
-    private void loadOnLogin(SessionToken token, ClientData clientData) {
-        Player player = new Player(token.userID);
+    private void loadOnLogin(SessionToken token, ClientData clientData, String username) {
+        Player player = new Player(token.userID, username);
         Leaderboard leaderboard = leaderboardDatabase.getData();
         PlayerStats stat = leaderboard.getPlayerStats(token.userID);
         player.setStats(stat);
@@ -63,11 +64,11 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         UserCredentials creds = manager.getUserCredentials(username);
         SessionToken token = manager.getSessionToken(creds.profile.userID);
 
-        loadOnLogin(token, clientData);
+        loadOnLogin(token, clientData, creds.profile.username);
 
         accountDatabase.save();
 
-        return new Res.Login(token);
+        return new Res.Login(creds.profile.userID, token);
     }
 
     private Res handleLogout(Req.Logout logout) {
@@ -98,8 +99,11 @@ public class AuthHandler extends ServerHandler<Req, Res> {
         if (!result.isValid) {
             return new Error(result.message);
         }
+        AccountDatabaseManager manager = accountDatabase.getData();
+        CredentialsStoreStub credentialsStore = manager.getCredentialsStore();
+        UserCredentials creds = credentialsStore.getCredentialsByUserID(token.userID);
         
-        loadOnLogin(token, clientData);
+        loadOnLogin(token, clientData, creds.profile.username);
         return new Res.LoginToken();
     }
 }

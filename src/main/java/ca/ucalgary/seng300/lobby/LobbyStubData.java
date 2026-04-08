@@ -3,7 +3,6 @@ import java.util.List;
 import static ca.ucalgary.seng300.platformcore.GameType.CONNECTFOUR;
 import static ca.ucalgary.seng300.platformcore.GameType.TICTACTOE;
 
-
 public class LobbyStubData {
     private LobbyStubData(){
 

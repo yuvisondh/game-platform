@@ -1,6 +1,8 @@
 package ca.ucalgary.seng300.platformcore.game;
 
-public interface Piece {
+import java.io.Serializable;
+
+public interface Piece extends Serializable {
     @Override
     public String toString();
     char getSymbol();
