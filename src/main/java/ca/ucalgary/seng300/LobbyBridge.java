@@ -18,8 +18,6 @@ import ca.ucalgary.seng300.network.handler.client.ProfileHandler;
 
 import java.util.List;
 
-import static ca.ucalgary.seng300.lobby.GameType.CONNECTFOUR;
-import static ca.ucalgary.seng300.lobby.GameType.TICTACTOE;
 
 
 public class LobbyBridge extends BridgeBase {
@@ -27,6 +25,7 @@ public class LobbyBridge extends BridgeBase {
     private LobbyHandler lobbyHandler;
     private SessionStore sessionDb;
     private ProfileHandler profileHandler;
+    private GameType selectedGame;
 
     public LobbyBridge(WebEngine engine, Client client, SessionStore sessionDb) {
         super(engine);
@@ -55,13 +54,30 @@ public class LobbyBridge extends BridgeBase {
     public void setUpLobby(){
         lobbyHandler.setOnCreate(res -> {
             Platform.runLater(() -> {
-                engine.executeScript("sendAction('WAITINGROOM')");
+                String joinCode = res.joinCode();
+                String gameType = this.selectedGame.toString();
+
+                // Listen for the waiting room to finish loading
+                engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+                    if (newState == Worker.State.SUCCEEDED) {
+                        engine.executeScript("setUpGame('" + joinCode + "','" + gameType + "')");
+                        engine.executeScript("setAsHost()");
+                    }
+                });
+
+                handleNavigation("WAITINGROOM");
             });
         });
 
         lobbyHandler.setOnJoin(res -> {
             Platform.runLater(() -> {
-                engine.executeScript("sendAction('WAITINGROOM')");
+                handleNavigation("WAITINGROOM");
+            });
+        });
+
+        lobbyHandler.setOnStart(res -> {
+            Platform.runLater(() -> {
+                handleNavigation(this.selectedGame.toString());
             });
         });
 
@@ -75,6 +91,7 @@ public class LobbyBridge extends BridgeBase {
 
     public void onCreateLobby(String selectedGame) {
         GameType type = selectedGame.equals("Tic Tac Toe") ? GameType.TICTACTOE : GameType.CONNECTFOUR;
+        this.selectedGame = type;
         lobbyHandler.createLobby(type);
     }
 
@@ -95,7 +112,7 @@ public class LobbyBridge extends BridgeBase {
                 SessionToken returnToken = res.token();
                 token.setToken(returnToken);
                 sessionDb.save();
-                navigateTo("dashboard.html");
+                handleNavigation("DASHBOARD");
             });
         });
 
@@ -245,9 +262,9 @@ public class LobbyBridge extends BridgeBase {
 
             sb.append("{")
                     .append("id:\"").append(escapeJs(entry.getID())).append("\",");
-            if(entry.getGame() == TICTACTOE){
+            if(entry.getGame() == GameType.TICTACTOE){
                 sb.append("game:\"").append("TICTACTOE").append("\",");
-            } else if (entry.getGame() == CONNECTFOUR) {
+            } else if (entry.getGame() == GameType.CONNECTFOUR) {
                 sb.append("game:\"").append("CONNECTFOUR").append("\",");
             }
             sb.append("capacity:").append(entry.getCapacity())

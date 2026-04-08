@@ -17,10 +17,11 @@
     <h1 id="game-title">Waiting for Opponent...</h1>
   </div>
 
-  <div class="match-info" id="private-info" style="display: none;">
+  <div class="match-info" id="private-info">
     <label>JOIN CODE</label>
     <div class="join-code-box">XJ92L</div>
     <p>Share this code with your friend to join</p>
+    <div id="game-type"></div>
   </div>
 
   <div class="player-list">
@@ -34,20 +35,51 @@
     </div>
   </div>
 
-  <div class="action-area">
-    <button class="cancel-trigger" onclick="sendAction('CANCEL')">
-      CANCEL MATCH
-    </button>
+  <div style="display: flex; gap: 20px;">
+    <div class="action-area">
+      <button id="ready-start-btn" class="cancel-trigger" onClick="readyPlayer()">
+          READY
+      </button>
+    </div>
+
+    <div class="action-area">
+      <button class="cancel-trigger" onclick="sendAction('CANCEL')">
+        CANCEL MATCH
+      </button>
+    </div>
   </div>
 </main>
 
 <script>
+  const readyStartBtn = document.getElementById('ready-start-btn');
+  const joinCodeBox = document.querySelector('.join-code-box');
+  const gameTypeDisplay = document.getElementById('game-type');
+  
   function sendAction(action) {
     if (typeof javaLobby !== 'undefined') {
       javaLobby.handleNavigation(action);
     } else {
       console.log("Not in Java environment. Action: " + action);
     }
+  }
+
+  function setUpGame(code, gameType) {
+    joinCodeBox.innerText = code;
+    gameTypeDisplay.innerText = `Game: ${gameType}`;
+  }
+
+  function startMatch() {
+    sendAction('START_MATCH');
+  }
+
+  function readyPlayer() {
+    // readyStartBtn.innerText = "CANCEL READY";
+    // readyStartBtn.onclick = () => cancelReady();
+  }
+
+  function setAsHost() {
+    readyStartBtn.innerText = "START";
+    readyStartBtn.onclick = () => startMatch();
   }
 
 </script>
