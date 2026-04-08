@@ -52,14 +52,12 @@ public class Lobby implements Serializable {
     player.joinLobby(ID);
   }
 
-  public void hostStart(UserID hostID) {
-    if (
-      host != null && 
-      host.getID().equals(hostID) &&
-      state.equals(LobbyState.WAITING_FOR_PLAYERS)
-    ) {
-      startGame();
-    }
+  public boolean hostStart(UserID hostID) {
+    if (host == null) return false;
+    if (!host.getID().equals(hostID)) return false;
+    if (!state.equals(LobbyState.WAITING_FOR_PLAYERS)) return false;
+    
+    return startGame() != null;
   }
 
   public LobbyJoinResponse admitPlayer(Player player, String codeInput) {
@@ -113,6 +111,12 @@ public class Lobby implements Serializable {
    * @return A new Game object representing the started game.
    */
   public Game startGame() {
+    if (!state.equals(LobbyState.WAITING_FOR_PLAYERS)) {
+      throw new IllegalStateException("Cannot start game: Lobby is not waiting for players.");
+    }
+    if (players.size() < 2) {
+      return null;
+    }
     this.readyPlayers = 0;
     for (Player player : players) {
       player.playGame();
@@ -144,7 +148,8 @@ public class Lobby implements Serializable {
 
     // Auto start if all players are ready, idk or we could let the host manually start the game
     if (this.readyPlayers == this.players.size()) {
-      startGame();
+      // Implement this later (idk if it should be needed)
+      // startGame();
     }
   }
   public void requestRematch(UserID playerID) {

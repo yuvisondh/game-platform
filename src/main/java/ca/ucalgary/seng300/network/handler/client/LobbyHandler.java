@@ -13,12 +13,14 @@ public class LobbyHandler extends ClientHandler<Res>{
     private Consumer<Res.Create>    onCreate;
     private Consumer<Res.Join>      onJoin;
     private Consumer<Res.List>      onList;
+    private Consumer<Res.Start>     onStart;
     private Consumer<Res.Error>     onError;
 
     public void setOnChat       (Consumer<Res.Chat> cb)         { this.onChat = cb; }
     public void setOnCreate     (Consumer<Res.Create> cb)       { this.onCreate = cb; }
     public void setOnJoin       (Consumer<Res.Join> cb)         { this.onJoin = cb; }
     public void setOnList       (Consumer<Res.List> cb)         { this.onList = cb; }
+    public void setOnStart      (Consumer<Res.Start> cb)        { this.onStart = cb; }
     public void setOnError      (Consumer<Res.Error> cb)        { this.onError = cb; }
     
 	@Override
@@ -28,6 +30,7 @@ public class LobbyHandler extends ClientHandler<Res>{
 		    case Res.Create r   -> onCreate.accept(r);
 		    case Res.Join r     -> onJoin.accept(r);
 		    case Res.List r     -> onList.accept(r);
+		    case Res.Start r    -> onStart.accept(r);
 		    case Res.Error e    -> onError.accept(e);
         }
 	}
@@ -48,6 +51,7 @@ public class LobbyHandler extends ClientHandler<Res>{
 	    Objects.requireNonNull(onCreate,    "LobbyHandler: onCreate not set");
 	    Objects.requireNonNull(onJoin,      "LobbyHandler: onJoin not set");
 	    Objects.requireNonNull(onList,      "LobbyHandler: onList not set");
+	    Objects.requireNonNull(onCreate,    "LobbyHandler: onCreate not set");
 	    Objects.requireNonNull(onError,     "LobbyHandler: onError not set");
 	}
 }
