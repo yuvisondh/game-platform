@@ -143,39 +143,41 @@
 </div>
 
 <script>
-    function renderLeaderboard(data) {
+    // Now receives an array of objects
+    function renderLeaderboard(entries) {
         const tbody = document.getElementById('leaderboardBody');
         tbody.innerHTML = '';
-
-        data.forEach(entry => {
+        entries.forEach((g, i) => {
             const row = document.createElement('tr');
-
-            if (entry.rank <= 3) {
-                row.classList.add('top-three');
-            }
-
             row.innerHTML = `
-                <td class="rank-cell">#${entry.rank}</td>
-                <td class="player-cell">${entry.player}</td>
-                <td class="elo-cell">${entry.elo}</td>
-                <td class="wins-cell">${entry.wins}</td>
-                <td class="losses-cell">${entry.losses}</td>
-                <td class="winrate-cell">${entry.winRate}</td>
-            `;
-
+            <td>${i + 1}</td>
+            <td class="player-cell">${g.username}</td>
+            <td class="elo-cell">${g.elo}</td>
+            <td class="wins-cell">${g.wins}</td>
+            <td class="losses-cell">${g.losses}</td>
+            <td class="winrate-cell">${g.winRate}%</td>
+        `;
             tbody.appendChild(row);
         });
     }
 
-    function setUserStats(stats) {
-        document.getElementById('currentRank').textContent = stats.currentRank;
-        document.getElementById('eloRating').textContent = stats.eloRating;
-        document.getElementById('winsValue').textContent = stats.wins;
-        document.getElementById('lossesValue').textContent = stats.losses;
-        document.getElementById('winRateValue').textContent = stats.winRate;
-        document.getElementById('gamesPlayedValue').textContent = stats.totalGamesPlayed;
+    function initLeaderboard() {
+        if (typeof window.bridge !== 'undefined') {
+            window.bridge.getTTTLeaderboard();
+        } else {
+            setTimeout(initLeaderboard, 50);
+        }
+    }
+    document.addEventListener('DOMContentLoaded', initLeaderboard);
 
-        const percent = parseFloat(stats.winRate);
+    function setUserStats(elo, wins, losses, draws, totalGames, winRate) {
+        document.getElementById('eloRating').textContent = elo;
+        document.getElementById('winsValue').textContent = wins;
+        document.getElementById('lossesValue').textContent = losses;
+        document.getElementById('winRateValue').textContent = winRate;
+        document.getElementById('gamesPlayedValue').textContent = totalGames;
+
+        const percent = parseFloat(winRate);
         if (!Number.isNaN(percent)) {
             document.getElementById('winRateBar').style.width = percent + '%';
         }
@@ -207,6 +209,7 @@
             javaApp.navigateTo('dashboard.html');
         }
     }
+
 </script>
 
 </body>

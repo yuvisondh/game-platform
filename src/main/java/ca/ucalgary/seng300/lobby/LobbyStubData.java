@@ -1,6 +1,5 @@
 package ca.ucalgary.seng300.lobby;
 import java.util.List;
-
 import static ca.ucalgary.seng300.platformcore.GameType.CONNECTFOUR;
 import static ca.ucalgary.seng300.platformcore.GameType.TICTACTOE;
 

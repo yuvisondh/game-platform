@@ -129,6 +129,9 @@
         statData.total.wins   = wins   || 0;
         statData.total.losses = losses || 0;
         statData.total.draws  = draws  || 0;
+        statData.total.elo = elo || 0;
+        statData.total.totalGames = totalGames || 0;
+        statData.total.winRate = winRate || 0;
 
         document.getElementById('stat-wins').textContent   = statData.total.wins;
         document.getElementById('stat-losses').textContent = statData.total.losses;

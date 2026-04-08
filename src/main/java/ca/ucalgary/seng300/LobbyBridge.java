@@ -20,8 +20,6 @@ import ca.ucalgary.seng300.network.handler.client.ProfileHandler;
 
 import java.util.List;
 
-
-
 public class LobbyBridge extends BridgeBase {
     private AuthHandler authHandler;
     private LobbyHandler lobbyHandler;

@@ -10,10 +10,7 @@ import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.database.Database;
 import ca.ucalgary.seng300.database.SessionStore;
 import ca.ucalgary.seng300.logger.Logging;
-import ca.ucalgary.seng300.network.handler.client.AuthHandler;
-import ca.ucalgary.seng300.network.handler.client.GameHandler;
-import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
-import ca.ucalgary.seng300.network.handler.client.ProfileHandler;
+import ca.ucalgary.seng300.network.handler.client.*;
 import ca.ucalgary.seng300.network.message.ClientRouter;
 import ca.ucalgary.seng300.network.message.Payload;
 import ca.ucalgary.seng300.network.message.Payload.Request;
@@ -50,7 +47,8 @@ public class Client {
         this.router.register(new LobbyHandler());
         this.router.register(new AuthHandler());
         this.router.register(new ProfileHandler());
-        this.router.register(new ca.ucalgary.seng300.network.handler.client.MatchmakingHandler());
+        this.router.register(new LeaderboardHandler());
+        this.router.register(new MatchmakingHandler());
 
         this.router.wireAll(this::send);
     }

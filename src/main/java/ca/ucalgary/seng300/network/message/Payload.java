@@ -169,7 +169,7 @@ public sealed interface Payload extends Serializable permits
         sealed interface Req extends Leaderboard, Protected permits
                 Leaderboard.Req.Get
         {
-            record Get(GameType gameType) implements Req {}
+            record Get(GameType gameType, int topN) implements Req {}
         }
 
         sealed interface Res extends Leaderboard, Response permits
