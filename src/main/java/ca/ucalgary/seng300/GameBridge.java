@@ -148,7 +148,7 @@ public class GameBridge extends BridgeBase {
                 }
             }
             
-            String command = String.format("showWin(%s);", js(winnerName));
+            String command = String.format("onWinDetected(%s);", js(winnerName));
             System.out.println("Executing command: " + command);
             engine.executeScript(command);
         } else if (result.isDraw()) {
