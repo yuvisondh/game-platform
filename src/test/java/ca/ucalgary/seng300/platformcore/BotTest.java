@@ -178,4 +178,168 @@ class BotTest {
       assertNull(board[space.row][space.column]);
     }
   }
+
+  @Test
+  void testDetectWinningC4MoveVertical() {
+    Piece[][] board = {
+            {null, null, null,   null, null, null, null},
+            {null, null, null,   null, null, null, null},
+            {null, null, null,   null, null, null, null},
+            {null, null, null,   RED, null, null, null},
+            {null, null, null,   RED, null, YELLOW, null},
+            {null, YELLOW, null, RED, null, YELLOW, null}
+    };
+    GameState state = createGameState(GameType.CONNECTFOUR, board);
+    bot.updateGameState(state);
+
+    GameMove expected = new GameMove(new GridSpace(2,3), RED);
+    GameMove actual = bot.findForcedMove(bot.getPiece(), 4);
+    assertEquals(expected, actual);
+  }
+
+  @Test
+  void testDetectWinningC4MoveHorizontal() {
+    Piece[][] board = {
+            {null, null, null, null, null, null, null},
+            {null, null, null, null, null, null, null},
+            {null, null, null, null, null, null, null},
+            {null, null, null, null, null, null, null},
+            {null, null, YELLOW, null, null, null, null},
+            {YELLOW, YELLOW, RED, RED, null, RED, null}
+    };
+    GameState state = createGameState(GameType.CONNECTFOUR, board);
+    bot.updateGameState(state);
+
+    GameMove expected = new GameMove(new GridSpace(5,4), RED);
+    GameMove actual = bot.findForcedMove(bot.getPiece(), 4);
+    assertEquals(expected, actual);
+  }
+
+  @Test
+  void testDetectWinningC4MoveLDiag() {
+    Piece[][] board = {
+            {null, null, null, null, null, null, null},
+            {null, null, null, null, null, null, null},
+            {null, null, RED, null, null, null, null},
+            {null, null, YELLOW, null, null, null, null},
+            {null, null, YELLOW, YELLOW, RED, null, null},
+            {null, null, YELLOW, RED, YELLOW, RED, null}
+    };
+    GameState state = createGameState(GameType.CONNECTFOUR, board);
+    bot.updateGameState(state);
+
+    GameMove expected = new GameMove(new GridSpace(3,3), RED);
+    GameMove actual = bot.findForcedMove(bot.getPiece(), 4);
+    assertEquals(expected, actual);
+  }
+
+  @Test
+  void testDetectWinningC4MoveRDiag() {
+    Piece[][] board = {
+            {null, null, null, null, null, null, null},
+            {null, null, null, null, null, null, null},
+            {null, null, null, null, null, null, null},
+            {null, null, null, null, RED, YELLOW, null},
+            {null, null, null, RED, YELLOW, YELLOW, null},
+            {null, null, RED, YELLOW, YELLOW, RED, null}
+    };
+    GameState state = createGameState(GameType.CONNECTFOUR, board);
+    bot.updateGameState(state);
+
+    GameMove expected = new GameMove(new GridSpace(2,5), RED);
+    GameMove actual = bot.findForcedMove(bot.getPiece(), 4);
+    assertEquals(expected, actual);
+  }
+
+  @Test
+  void testDetectSurvivalC4MoveVertical() {
+    Piece[][] board = {
+            {null, null, null, null, null, null, null},
+            {null, null, null, null, null, null, null},
+            {null, null, null, null, null, null, null},
+            {null, YELLOW, null, null, null, null, null},
+            {null, YELLOW, null, RED, null, null, null},
+            {null, YELLOW, null, RED, RED, null, null}
+    };
+    GameState state = createGameState(GameType.CONNECTFOUR, board);
+    bot.updateGameState(state);
+
+    GameMove expected = new GameMove(new GridSpace(2, 1), RED);
+    GameMove actual = bot.findForcedMove(bot.getPiece().opposite(), 4);
+    assertEquals(expected, actual);
+  }
+
+  @Test
+  void testDetectSurvivalC4MoveHorizontal() {
+    Piece[][] board = {
+            {null, null, null, null, null, null, null},
+            {null, null, null, null, null, null, null},
+            {null, null, null, null, null, null, null},
+            {null, null, null, null, null, null, null},
+            {null, null, RED, null, null, null, null},
+            {null, RED, YELLOW, YELLOW, YELLOW, null, null}
+    };
+    GameState state = createGameState(GameType.CONNECTFOUR, board);
+    bot.updateGameState(state);
+
+    GameMove expected = new GameMove(new GridSpace(5, 5), RED);
+    GameMove actual = bot.findForcedMove(bot.getPiece().opposite(), 4);
+    assertEquals(expected, actual);
+  }
+
+  @Test
+  void testDetectSurvivalC4MoveLDiag() {
+    Piece[][] board = {
+            {null, null,   null, null,     null, null, null},
+            {null, null,   null, null,     null, null, null},
+            {null, YELLOW, null, null,     null, null, null},
+            {null, RED,    null, null,     null, null, null},
+            {null, RED,    RED,  YELLOW,   null, null, null},
+            {null, RED,    RED,  YELLOW,   YELLOW, null, null}
+    };
+    GameState state = createGameState(GameType.CONNECTFOUR, board);
+    bot.updateGameState(state);
+
+    GameMove expected = new GameMove(new GridSpace(3, 2), RED);
+    GameMove actual = bot.findForcedMove(bot.getPiece().opposite(), 4);
+    assertEquals(expected, actual);
+  }
+
+  @Test
+  void testDetectSurvivalC4MoveRDiag() {
+    Piece[][] board = {
+            {null, null, null, null, null,  null,   null},
+            {null, null, null, null, null,  null,   null},
+            {null, null, null, null, null,  null,   YELLOW},
+            {null, null, null, null, null,  YELLOW, RED},
+            {null, null, null, null, null,  RED,    YELLOW},
+            {null, null, null, YELLOW, RED, RED,    RED}
+    };
+    GameState state = createGameState(GameType.CONNECTFOUR, board);
+    bot.updateGameState(state);
+
+    GameMove expected = new GameMove(new GridSpace(4, 4), RED);
+    GameMove actual = bot.findForcedMove(bot.getPiece().opposite(), 4);
+    assertEquals(expected, actual);
+  }
+
+  @Test
+  void testRandomC4MoveValid() {
+    for (int i = 0; i < 1000; i++) { //tests randomness repeatedly
+      Piece[][] board = {
+              {null,   null,   null, null,   null,   null,   null},
+              {null,   null,   null, null,   null,   null,   null},
+              {null,   null,   null, null,   null,   YELLOW, null},
+              {null,   null,   null, RED,    null,   RED,    null},
+              {null,   YELLOW, null, RED,    YELLOW, RED,    null},
+              {YELLOW, RED,    RED,  YELLOW, RED,    YELLOW, YELLOW}
+      };
+      GameState state = createGameState(GameType.CONNECTFOUR, board);
+
+      GameMove move = bot.makeMove(state);
+      GridSpace space = move.getPos();
+
+      assertNull(board[space.row][space.column]);
+    }
+  }
 }

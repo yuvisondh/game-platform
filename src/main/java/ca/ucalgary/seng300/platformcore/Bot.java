@@ -45,7 +45,7 @@ public class Bot extends Player{
       return forcedMove;
     }
     ArrayList<GameMove> possibleMoves = getPossibleMoves();
-    return possibleMoves.get(Misc.random(0, possibleMoves.size())); //returns random available move
+    return possibleMoves.get(Misc.random(0, possibleMoves.size()-1)); //returns random available move
   }
 
   private GameMove playForcedMove() {
@@ -85,8 +85,8 @@ public class Bot extends Player{
   }
   private static ArrayList<Integer[]> openC4Spaces(Piece[][] board) {
     ArrayList<Integer[]> spaces = new ArrayList<>();
-    for (int col = 0; col < board.length; col++) {
-      for (int row = board[0].length-1; row >= 0; row--) { //starts from bottom of column until empty space is found, only lowest space of each column is available due to gravity
+    for (int col = 0; col < board[0].length; col++) {
+      for (int row = board.length-1; row >= 0; row--) { //starts from bottom of column until empty space is found, only lowest space of each column is available due to gravity
         if (board[row][col] == null) { //empty space found
           spaces.add(new Integer[]{row, col});
           break;
@@ -149,7 +149,10 @@ public class Bot extends Player{
     }
     else if (board[coord[0]][coord[1]] == null) {
       if (continuous && Misc.inBounds(board, dir.move(coord))) {
-        return new int[]{coord[0], coord[1], checkCell(dir.move(coord), piece, line, dir, false, target)[2]};
+        if (line < target) { //target length not found, check if more on other side of empty space
+          return new int[]{coord[0], coord[1], checkCell(dir.move(coord), piece, line, dir, false, target)[2]};
+        }
+        return new int[]{coord[0], coord[1], line}; //target space found
       }
       if (continuous) {
         return new int[]{coord[0], coord[1], line};
