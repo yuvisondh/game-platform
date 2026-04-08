@@ -120,12 +120,37 @@ public class GameBridge extends BridgeBase {
             });
         });
 
+        gameHandler.setOnChat(chat -> {
+            Platform.runLater(() -> {
+                if (chat.userChat().equals(myId)) {
+                    String command = String.format("onSuccessChat(%s);", js(chat.message()));
+                    System.out.println("Executing command: " + command);
+                    engine.executeScript(command);
+                    return;
+                }
+                String username = null;
+                for (Player player : players) {
+                    if (player.getID().equals(chat.userChat())) {
+                        username = player.getUsername();
+                        break;
+                    }
+                }
+                String command = String.format("receiveMessage(%s, %s);", js(username), js(chat.message()));
+                System.out.println("Executing command: " + command);
+                engine.executeScript(command);
+            });
+        });
+
         gameHandler.setOnError(err -> {
             Platform.runLater(() -> {
                 logger.warning("Game error: " + err.message());
                 showError(err.message());
             });
         });
+    }
+
+    public void sendMessage(String message) {
+        gameHandler.sendChat(message);
     }
 
     private void handleTicTacToeMove(TicTacToeMove moveData, MoveResult result) {

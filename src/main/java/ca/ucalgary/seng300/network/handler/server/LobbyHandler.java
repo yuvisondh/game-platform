@@ -27,7 +27,6 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
             case Req.Join r            -> joinLobbyHandler(r, clientData);
             case Req.List r            -> listLobbiesHandler(r);
             case Req.Create r          -> createLobbyHandler(r, clientData);
-            case Req.Chat r            -> chatMessageHandler(r, clientData);
             case Req.Leave r           -> leaveLobbyHandler(r, clientData);
             case Req.Start r           -> startLobbyHandler(r, clientData);
             case Req.Rematch r         -> rematchHandler(r, clientData);
@@ -80,14 +79,6 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
                 .toArray(LobbyID[]::new);
 
         return new Res.List(lobbyIds);
-    }
-
-    private Res chatMessageHandler(Req.Chat chat, ClientData clientData) {
-        Player player = clientData.getPlayer();
-        if (player == null) {
-            return new Error("Player not found.");
-        }
-        return new Res.Chat(player.getID(), chat.message());
     }
 
     private Res leaveLobbyHandler(Req.Leave leave, ClientData clientData) {

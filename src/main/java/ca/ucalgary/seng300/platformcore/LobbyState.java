@@ -1,8 +1,6 @@
 package ca.ucalgary.seng300.platformcore;
 
-import java.io.Serializable;
-
-public enum LobbyState implements Serializable {
+public enum LobbyState {
     WAITING_FOR_PLAYERS,
     FULL,
     IN_GAME,

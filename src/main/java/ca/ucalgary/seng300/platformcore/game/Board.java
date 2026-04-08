@@ -3,6 +3,7 @@ package ca.ucalgary.seng300.platformcore.game;
 import java.io.Serializable;
 
 public class Board implements Serializable {
+    private static final long serialVersionUID = 1L;
     private final int rowSize;
     private final int colSize;
     private final Piece[][] grid;

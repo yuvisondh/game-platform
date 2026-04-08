@@ -5,6 +5,7 @@ import java.io.Serializable;
 import ca.ucalgary.seng300.validation.gamevalidation.enums.ValidationErrorCode;
 
 public class MoveValidationResult implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private boolean isValid;
     private ValidationErrorCode errorCode;

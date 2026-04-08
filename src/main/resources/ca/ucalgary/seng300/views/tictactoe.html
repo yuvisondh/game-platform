@@ -78,13 +78,16 @@
         }
     }
 
+    function onSuccessChat(text) {
+        appendMessage("You", text, "self");
+        chatInput.value = "";
+    }
+
     function handleSend() {
         const text = chatInput.value.trim();
         if (!text) return;
-        appendMessage("You", text, "self");
-        chatInput.value = "";
-        try { chatApp.sendMessage(text); }
-        catch (e) { console.warn("chatApp bridge not available:", e); }
+        try { window.GameBridge.sendMessage(text); }
+        catch (e) { console.warn("GameBridge bridge not available:", e); }
     }
 
     function receiveMessage(sender, message) {

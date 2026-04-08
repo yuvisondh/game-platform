@@ -18,6 +18,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 
 public class AccountValidation implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     //token expiry: 3 days in milliseconds
     private static final long TOKEN_EXPIRY_MS = 3L * 24 * 60 * 60 * 1000;

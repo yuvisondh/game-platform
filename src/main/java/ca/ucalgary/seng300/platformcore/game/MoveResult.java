@@ -5,6 +5,7 @@ import java.io.Serializable;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
 public abstract class MoveResult implements Serializable {
+    private static final long serialVersionUID = 1L;
     private final boolean accepted;
     private final String errorMessage;
     private final boolean hasWinner;

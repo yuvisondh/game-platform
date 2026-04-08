@@ -118,23 +118,26 @@
         return String(n.getHours()).padStart(2,"0") + ":" + String(n.getMinutes()).padStart(2,"0");
     }
 
+    function onSuccessChat(text) {
+        appendMessage("You", text, "self");
+        input.value = "";
+    }
+
     function handleSend() {
-            const text = input.value.trim();
-            if (!text) return;
-            appendMessage("You", text, "self");
-            input.value = "";
-            try { chatApp.sendMessage(text); }
-            catch (e) { console.warn("chatApp bridge not available:", e); }
-        }
+        const text = input.value.trim();
+        if (!text) return;
+        try { window.parent.GameBridge.sendMessage(text); }
+        catch (e) { console.warn("chatApp bridge not available:", e); }
+    }
 
     function receiveMessage(sender, message) {
-            appendMessage(sender, message, "other");
-            if (!isOpen) {
-                unread++;
-                badge.textContent = unread;
-                badge.style.display = "flex";
-            }
+        appendMessage(sender, message, "other");
+        if (!isOpen) {
+            unread++;
+            badge.textContent = unread;
+            badge.style.display = "flex";
         }
+    }
 
 
 </script>

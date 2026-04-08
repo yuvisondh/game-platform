@@ -10,6 +10,7 @@ import java.io.Serializable;
 import java.util.HashMap;
 
 public abstract class GameAbstract<P extends Piece> implements Serializable {
+    private static final long serialVersionUID = 1L;
     private final GameType gameType;
     private final int rowSize;
     private final int colSize;

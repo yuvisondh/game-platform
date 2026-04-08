@@ -6,6 +6,7 @@ import java.util.HashMap;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
 public class TokenManager implements Serializable {
+    private static final long serialVersionUID = 1L;
     private HashMap<UserID, SessionToken> tokenStore = new HashMap<>();
 
     public HashMap<UserID, SessionToken> getTokenStore() {

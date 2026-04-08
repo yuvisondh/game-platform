@@ -3,6 +3,7 @@ package ca.ucalgary.seng300.platformcore.game;
 import java.io.Serializable;
 
 public class GridSpace implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     public int row;
     public int column;
