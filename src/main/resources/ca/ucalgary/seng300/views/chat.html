@@ -126,7 +126,7 @@
     function handleSend() {
         const text = input.value.trim();
         if (!text) return;
-        try { window.javaLobby.sendMessage(text); }
+        try { window.parent.GameBridge.sendMessage(text); }
         catch (e) { console.warn("chatApp bridge not available:", e); }
     }
 
