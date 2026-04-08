@@ -28,6 +28,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
             case Req.List r     -> listLobbiesHandler(r);
             case Req.Create r   -> createLobbyHandler(r, clientData);
             case Req.Chat r     -> chatMessageHandler(r, clientData);
+            case Req.Start r    -> startLobbyHandler(r, clientData);
         };
     }
 
@@ -68,6 +69,22 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
     private Res.Chat chatMessageHandler(Req.Chat chat, ClientData clientData) {
         Player player = clientData.getPlayer();
         return new Res.Chat(player.getID(), chat.message());
+    }
+
+    private Res startLobbyHandler(Req.Start start, ClientData clientData) {
+        Player player = clientData.getPlayer();
+        LobbyManager lobbyManager = lobbyDatabase.getData();
+        Lobby lobby = lobbyManager.getLobby(player.getLobbyId());
+
+        if (lobby == null) {
+            return new Error("Player is not in a lobby");
+        }
+        if (!lobby.hostStart(player.getID())) {
+            return new Error("Failed to start lobby. Ensure you are the host and all players are ready. (at least 2 players in the lobby)");
+        }
+
+        lobbyDatabase.save();
+        return new Res.Start();
     }
 }
 

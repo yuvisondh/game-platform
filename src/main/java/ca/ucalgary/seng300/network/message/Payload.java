@@ -68,23 +68,27 @@ public sealed interface Payload extends Serializable permits
 
         sealed interface Req extends Lobby, Protected permits
             Lobby.Req.Join,     Lobby.Req.List, 
-            Lobby.Req.Create,   Lobby.Req.Chat
+            Lobby.Req.Create,   Lobby.Req.Chat,
+            Lobby.Req.Start
         {
             record Create(GameType gameType) implements Req {}
             record Join(LobbyID lobbyId, String joinCode) implements Req {}
             record List() implements Req {}
             record Chat(String message) implements Req {}
+            record Start() implements Req {}
         }
 
         sealed interface Res extends Lobby, Response permits
             Lobby.Res.Join,     Lobby.Res.List, 
             Lobby.Res.Create,   Lobby.Res.Chat,
+            Lobby.Res.Start,
             Error
         {
             record Create(LobbyID lobbyId, String joinCode) implements Res {}
             record Join(UserID playerJoin, LobbyJoinResponse joinRes) implements Res, Pushable {}
             record List(LobbyID[] lobbyIds) implements Res {}
             record Chat(UserID userChat, String message) implements Res, Pushable {}
+            record Start() implements Res, Pushable {}
         }
     }
 

@@ -1,5 +1,6 @@
 package ca.ucalgary.seng300.platformcore;
 
+import ca.ucalgary.seng300.logger.Logging;
 import ca.ucalgary.seng300.platformcore.game.Game;
 import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToeGame;
 import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourGame;
@@ -7,6 +8,7 @@ import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourGame;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.logging.Logger;
 
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
@@ -22,6 +24,7 @@ public class Lobby implements Serializable {
   private LobbyState state;
   private int readyPlayers;
   private Game lobbyGame;
+  private static final Logger logger = Logging.getLogger("Lobby");
 
   public Lobby(LobbyID ID, GameType game, int capacity, String joinCode) {
     this.ID = ID;
@@ -52,14 +55,17 @@ public class Lobby implements Serializable {
     player.joinLobby(ID);
   }
 
-  public void hostStart(UserID hostID) {
-    if (
-      host != null && 
-      host.getID().equals(hostID) &&
-      state.equals(LobbyState.WAITING_FOR_PLAYERS)
-    ) {
-      startGame();
+  public boolean hostStart(UserID hostID) {
+    if (host == null) {
+      logger.warning("Host start failed: No host assigned to lobby " + ID);
+      return false;
     }
+    if (!host.getID().equals(hostID)) {
+      logger.warning("Host start failed: Player " + hostID + " is not the host of lobby " + ID);
+      return false;
+    }
+    
+    return startGame() != null;
   }
 
   public LobbyJoinResponse admitPlayer(Player player, String codeInput) {
@@ -113,6 +119,13 @@ public class Lobby implements Serializable {
    * @return A new Game object representing the started game.
    */
   public Game startGame() {
+    if (!state.equals(LobbyState.WAITING_FOR_PLAYERS)) {
+      throw new IllegalStateException("Cannot start game: Lobby is not waiting for players.");
+    }
+    if (players.size() < 2) {
+      logger.warning("Cannot start game: Not enough players in lobby " + ID);
+      return null;
+    }
     this.readyPlayers = 0;
     for (Player player : players) {
       player.playGame();
@@ -144,7 +157,8 @@ public class Lobby implements Serializable {
 
     // Auto start if all players are ready, idk or we could let the host manually start the game
     if (this.readyPlayers == this.players.size()) {
-      startGame();
+      // Implement this later (idk if it should be needed)
+      // startGame();
     }
   }
   public void requestRematch(UserID playerID) {
