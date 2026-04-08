@@ -45,6 +45,11 @@ public class LobbyHandler extends ClientHandler<Res>{
         this.sender.accept(req);
     }
 
+    public void startGame() {
+        Req.Start req = new Req.Start();
+        this.sender.accept(req);
+    }
+
 	@Override
 	public void validate() {
 	    Objects.requireNonNull(onChat,      "LobbyHandler: onChat not set");

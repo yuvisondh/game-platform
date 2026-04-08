@@ -28,7 +28,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
             case Req.List r     -> listLobbiesHandler(r);
             case Req.Create r   -> createLobbyHandler(r, clientData);
             case Req.Chat r     -> chatMessageHandler(r, clientData);
-            case Req.Create r   -> createLobbyHandler(r, clientData);
+            case Req.Start r    -> startLobbyHandler(r, clientData);
         };
     }
 

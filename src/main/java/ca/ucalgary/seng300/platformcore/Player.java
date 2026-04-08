@@ -44,6 +44,10 @@ public class Player implements Serializable {
     }
 
     public void playGame(){
+        // Dont know if UI has the ready yet?
+        // if (state != PlayerState.READY_FOR_MATCH) {
+        //     throw new IllegalStateException("Player must be ready for match to play game");
+        // }
         this.state = PlayerState.IN_GAME;
     }
 
