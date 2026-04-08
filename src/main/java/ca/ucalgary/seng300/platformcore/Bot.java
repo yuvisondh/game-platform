@@ -50,11 +50,11 @@ public class Bot extends Player{
 
   private GameMove playForcedMove() {
     int targetPieces = gameState.getGameType() == GameType.TICTACTOE ? 3 : 4;
-    GameMove winMove = findForcedMove(piece, targetPieces); //finds move that wins game
+    GameMove winMove = findForcedMove(gameState.getGameBoard(), piece, targetPieces); //finds move that wins game
     if (winMove != null) { //game winning move found
       return winMove;
     }
-    return findForcedMove(piece.opposite(), targetPieces); //returns move needed to block opponent win, null if none exists
+    return findForcedMove(gameState.getGameBoard(), piece.opposite(), targetPieces); //returns move needed to block opponent win, null if none exists
   }
   private ArrayList<GameMove> getPossibleMoves() {
     Piece[][] gameBoard = gameState.getGameBoard();
@@ -95,14 +95,15 @@ public class Bot extends Player{
     }
     return spaces;
   }
-  public GameMove findForcedMove(Piece piece, int target) {
-    Piece[][] board = gameState.getGameBoard();
+  public static GameMove findForcedMove(Piece[][] board, Piece checkPiece, int target) {
     for (int i = board.length-1; i >= 0; i--) { //starts in bottom left corner, more efficient for C4
       for (int j = 0; j < board[0].length; j++) {
         //checks each grid space for forced moves to complete line or block opponent's line
-        int[] result = checkCell(new int[]{i,j}, piece, 0, null, true, target-1);
+        int[] result = checkCell(board, new int[]{i,j}, checkPiece, 0, null, true, target-1);
         if (result[2] >= target-1) { //forced move found
-          return new GameMove(new GridSpace(result[0], result[1]), this.piece);
+          if (target == 3 || validGravity(board, new int[]{result[0],result[1]})) {
+            return new GameMove(new GridSpace(result[0], result[1]));
+          }
         }
       }
     }
@@ -119,8 +120,7 @@ public class Bot extends Player{
    * @param target target length of line (2 for Tic Tac Toe, 3 for connect four)
    * @return coordinate of square found
    */
-  public int[] checkCell(int[] coord, Piece piece, int line, Direction dir, boolean continuous, int target) {
-    Piece[][] board = gameState.getGameBoard();
+  public static int[] checkCell(Piece[][] board, int[] coord, Piece piece, int line, Direction dir, boolean continuous, int target) {
     if (dir == null) {
       if (board[coord[0]][coord[1]] != piece) {
         return new int[]{0,0,-1};
@@ -131,7 +131,7 @@ public class Bot extends Player{
         if (!Misc.inBounds(board, direction.move(coord))) {
           continue;
         }
-        int[] result = checkCell(direction.move(coord), piece, 1, direction, continuous, target);
+        int[] result = checkCell(board, direction.move(coord), piece, 1, direction, continuous, target);
         if (result[2] >= target) {
           return result;
         }
@@ -140,7 +140,7 @@ public class Bot extends Player{
     }
     if (board[coord[0]][coord[1]] == piece) {
       if (Misc.inBounds(board, dir.move(coord))) {
-        return checkCell(dir.move(coord), piece, line+1, dir, continuous, target);
+        return checkCell(board, dir.move(coord), piece, line+1, dir, continuous, target);
       }
       if (continuous) {
         return new int[]{0, 0,-1};
@@ -150,7 +150,7 @@ public class Bot extends Player{
     else if (board[coord[0]][coord[1]] == null) {
       if (continuous && Misc.inBounds(board, dir.move(coord))) {
         if (line < target) { //target length not found, check if more on other side of empty space
-          return new int[]{coord[0], coord[1], checkCell(dir.move(coord), piece, line, dir, false, target)[2]};
+          return new int[]{coord[0], coord[1], checkCell(board, dir.move(coord), piece, line, dir, false, target)[2]};
         }
         return new int[]{coord[0], coord[1], line}; //target space found
       }
@@ -163,6 +163,13 @@ public class Bot extends Player{
       return new int[]{0,0,-1};
     }
     return new int[]{0,0,line};
+  }
+
+  public static boolean validGravity(Piece[][] board, int[] coord) {
+    if (coord[0] == 5) {
+      return true;
+    }
+    return board[coord[0]+1][coord[1]] != null;
   }
 
   public UserID getID() {
