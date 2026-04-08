@@ -3,7 +3,7 @@ package ca.ucalgary.seng300.network.handler.server;
 import ca.ucalgary.seng300.network.message.Payload.Game.Res;
 import ca.ucalgary.seng300.network.message.Payload.Game.Req;
 import ca.ucalgary.seng300.network.message.Payload.Error;
-import ca.ucalgary.seng300.platformcore.Lobby;
+import ca.ucalgary.seng300.platformcore.LobbyRoom;
 import ca.ucalgary.seng300.platformcore.LobbyManager;
 import ca.ucalgary.seng300.platformcore.LobbyState;
 import ca.ucalgary.seng300.platformcore.Player;
@@ -30,7 +30,7 @@ public class GameHandler extends ServerHandler<Req, Res> {
     public Res handleMove(Req.Move req, ClientData clientData) {
         Player player = clientData.getPlayer();
         LobbyManager manager = lobbyDatabase.getData();
-        Lobby lobby = manager.getLobby(player.getLobbyId());
+        LobbyRoom lobby = manager.getLobby(player.getLobbyId());
         Game lobbyGame = lobby.getGame();
         
         if (lobbyGame == null) {

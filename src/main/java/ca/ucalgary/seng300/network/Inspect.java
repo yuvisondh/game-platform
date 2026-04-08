@@ -3,10 +3,13 @@ package ca.ucalgary.seng300.network;
 import ca.ucalgary.seng300.database.AccountDatabase;
 import ca.ucalgary.seng300.database.Database;
 import ca.ucalgary.seng300.database.LeaderboardDatabase;
+import ca.ucalgary.seng300.database.LobbyDatabase;
 import ca.ucalgary.seng300.database.SessionStore;
 import ca.ucalgary.seng300.platformcore.GameStats;
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.Leaderboard;
+import ca.ucalgary.seng300.platformcore.LobbyManager;
+import ca.ucalgary.seng300.platformcore.LobbyRoom;
 import ca.ucalgary.seng300.platformcore.PlayerStats;
 import ca.ucalgary.seng300.validation.account.AccountDatabaseManager;
 import ca.ucalgary.seng300.validation.account.records.UserID;
@@ -19,6 +22,7 @@ public class Inspect {
     private static AccountDatabase accountDb = Database.getInstance(AccountDatabase.class);
     private static SessionStore sessionStore = Database.getInstance(SessionStore.class);
     private static LeaderboardDatabase leaderboardDatabase = Database.getInstance(LeaderboardDatabase.class);
+    private static LobbyDatabase lobbyDatabase = Database.getInstance(LobbyDatabase.class);
 
     public static void printSession(SessionToken token) {
         System.out.println("Session Token:");
@@ -87,19 +91,35 @@ public class Inspect {
         }
     }
 
+    public static void inspectLobby(String joinCode) {
+        LobbyManager lobbyManager = lobbyDatabase.getData();
+        LobbyRoom lobby = lobbyManager.getLobbyByJoinCode(joinCode);
+        System.out.println("Lobby ID: " + lobby.getID());
+        System.out.println("Game Type: " + lobby.getGameType());
+        System.out.println("Spots left: " + lobby.getRemainingSpots());
+        System.out.println("Current Players:");
+        lobby.getPlayers().forEach(player -> {
+            System.out.println("  Player ID: " + player.getID());
+            System.out.println("  Username: " + player.getUsername());
+        });
+    }
+
     public static void main(String[] args) {
         accountDb.connect();
         sessionStore.connect();
         leaderboardDatabase.connect();
+        lobbyDatabase.connect();
 
         // inspectActiveSessions();
         // inspectCurrentSession();
         // inspectAccounts();
-        PlayerStats newStats = new PlayerStats();
-        newStats.setGameStats(GameType.TICTACTOE, new GameStats(1000, 5, 3, 7));
-        newStats.setGameStats(GameType.CONNECTFOUR, new GameStats(1100, 8, 2, 9));
-        writeStats("Bilal", newStats);
+        // PlayerStats newStats = new PlayerStats();
+        // newStats.setGameStats(GameType.TICTACTOE, new GameStats(1000, 5, 3, 7));
+        // newStats.setGameStats(GameType.CONNECTFOUR, new GameStats(1100, 8, 2, 9));
+        // writeStats("Bilal", newStats);
+        //
+        // inspectLeaderboard();
 
-        inspectLeaderboard();
+        inspectLobby("aOMv2V");
     }
 }

@@ -9,9 +9,12 @@ public class Player implements Serializable {
     private UserID ID;
     private PlayerStats stats;
     private LobbyID lobbyId;
+    private String username;
 
-    public Player(UserID id) {
+    public Player (UserID id, String username)
+    {
         this.ID = id;
+        this.username = username;
         this.stats = new PlayerStats();
         this.state = PlayerState.DASHBOARD;
     }
@@ -20,9 +23,13 @@ public class Player implements Serializable {
         return ID;
     }
 
-    public void setID(UserID iD) {
-        ID = iD;
+	public String getUsername() {
+        return username;
     }
+
+	public void setID(UserID iD) {
+		ID = iD;
+	}
 
     public LobbyID getLobbyId() {
         return lobbyId;
@@ -41,7 +48,11 @@ public class Player implements Serializable {
         return state == PlayerState.READY_FOR_MATCH;
     }
 
-    public void playGame() {
+    public void playGame(){
+        // Dont know if UI has the ready yet?
+        // if (state != PlayerState.READY_FOR_MATCH) {
+        //     throw new IllegalStateException("Player must be ready for match to play game");
+        // }
         this.state = PlayerState.IN_GAME;
     }
 

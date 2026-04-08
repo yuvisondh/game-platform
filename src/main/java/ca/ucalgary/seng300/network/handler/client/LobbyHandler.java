@@ -21,7 +21,7 @@ public class LobbyHandler extends ClientHandler<Res> {
     private Consumer<Res.Leave>             onLeave;
     private Consumer<Res.List>              onList;
     private Consumer<Res.Chat>              onChat;
-    private Consumer<Res.GameStarted>       onGameStarted;
+    private Consumer<Res.Start>             onStart;
     private Consumer<Res.RematchVote>       onRematchVote;
     private Consumer<Res.AllReady>          onAllReady;
     private Consumer<Res.ReturnedLobby>     onReturnedLobby;
@@ -33,7 +33,7 @@ public class LobbyHandler extends ClientHandler<Res> {
     public void setOnLeave              (Consumer<Res.Leave> cb)             { this.onLeave              = cb; }
     public void setOnList               (Consumer<Res.List> cb)              { this.onList               = cb; }
     public void setOnChat               (Consumer<Res.Chat> cb)              { this.onChat               = cb; }
-    public void setOnGameStarted        (Consumer<Res.GameStarted> cb)       { this.onGameStarted        = cb; }
+    public void setOnStart              (Consumer<Res.Start> cb)             { this.onStart = cb; }
     public void setOnRematchVote        (Consumer<Res.RematchVote> cb)       { this.onRematchVote        = cb; }
     public void setOnAllReady           (Consumer<Res.AllReady> cb)          { this.onAllReady           = cb; }
     public void setOnReturnedLobby      (Consumer<Res.ReturnedLobby> cb)     { this.onReturnedLobby      = cb; }
@@ -48,12 +48,12 @@ public class LobbyHandler extends ClientHandler<Res> {
             case Res.Leave r             -> onLeave.accept(r);
             case Res.List r              -> onList.accept(r);
             case Res.Chat r              -> onChat.accept(r);
-            case Res.GameStarted r       -> onGameStarted.accept(r);
+		    case Res.Start r             -> onStart.accept(r);
             case Res.RematchVote r       -> onRematchVote.accept(r);
             case Res.AllReady r          -> onAllReady.accept(r);
             case Res.ReturnedLobby r     -> onReturnedLobby.accept(r);
             case Res.ReturnedDashboard r -> onReturnedDashboard.accept(r);
-            case Error e                 -> onError.accept(e);
+            case Res.Error e             -> onError.accept(e);
         }
     }
 
@@ -63,6 +63,10 @@ public class LobbyHandler extends ClientHandler<Res> {
 
     public void joinLobby(LobbyID lobbyId, String joinCode) {
         this.sender.accept(new Req.Join(lobbyId, joinCode));
+    }
+    public void startGame() {
+        Req.Start req = new Req.Start();
+        this.sender.accept(req);
     }
 
     public void leaveLobby() {
@@ -75,10 +79,6 @@ public class LobbyHandler extends ClientHandler<Res> {
 
     public void sendChat(String message) {
         this.sender.accept(new Req.Chat(message));
-    }
-
-    public void startGame() {
-        this.sender.accept(new Req.StartGame());
     }
 
     public void requestRematch() {
@@ -100,7 +100,7 @@ public class LobbyHandler extends ClientHandler<Res> {
         Objects.requireNonNull(onLeave,             "LobbyHandler: onLeave not set");
         Objects.requireNonNull(onList,              "LobbyHandler: onList not set");
         Objects.requireNonNull(onChat,              "LobbyHandler: onChat not set");
-        Objects.requireNonNull(onGameStarted,       "LobbyHandler: onGameStarted not set");
+        Objects.requireNonNull(onStart,             "LobbyHandler: onStart not set");
         Objects.requireNonNull(onRematchVote,       "LobbyHandler: onRematchVote not set");
         Objects.requireNonNull(onAllReady,          "LobbyHandler: onAllReady not set");
         Objects.requireNonNull(onReturnedLobby,     "LobbyHandler: onReturnedLobby not set");

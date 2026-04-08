@@ -12,8 +12,9 @@ import java.util.UUID;
 public class LobbyManager implements Serializable {
     private static LobbyManager instance = null;
 
-    private HashMap<LobbyID, Lobby> lobbiesByID;
-    private HashMap<String, Lobby> lobbiesByJoinCode;
+    private HashMap<LobbyID, LobbyRoom> lobbiesByID; // maps lobby ID to lobby
+
+    private HashMap<String, LobbyRoom> lobbiesByJoinCode; //maps join code to lobby;
 
     private LobbyManager() {
         lobbiesByID = new HashMap<>();
@@ -26,7 +27,7 @@ public class LobbyManager implements Serializable {
     }
 
     public Boolean IsPlayerInLobby(LobbyID lobbyID, UserID playerId) {
-        Lobby lobby = lobbiesByID.get(lobbyID);
+        LobbyRoom lobby = lobbiesByID.get(lobbyID);
         return lobby != null && lobby.hasPlayer(playerId);
     }
 
@@ -41,10 +42,13 @@ public class LobbyManager implements Serializable {
             return new LobbyJoinResponse(false, "ID or Join Code Required", LobbyResponseType.FAILURE);
         }
 
-        Lobby lobby = (lobbyID == null)
-                ? lobbiesByJoinCode.get(joinCode)
-                : lobbiesByID.get(lobbyID);
-
+        LobbyRoom lobby;
+        if (lobbyID == null) {
+            lobby = lobbiesByJoinCode.get(joinCode);
+        }
+        else {
+            lobby = lobbiesByID.get(lobbyID);
+        }
         return lobby.admitPlayer(player, joinCode);
     }
 
@@ -55,10 +59,11 @@ public class LobbyManager implements Serializable {
         return instance;
     }
 
-    public Lobby newLobby(GameType game, int capacity) {
+
+    public LobbyRoom newLobby(GameType game, int capacity){
         String joinCode = this.generateJoinCode();
-        LobbyID ID = new LobbyID(game.toString() + UUID.randomUUID());
-        Lobby lobby = new Lobby(ID, game, capacity, joinCode);
+        LobbyID ID = new LobbyID(game.toString() + UUID.randomUUID() + "-" + joinCode);
+        LobbyRoom lobby = new LobbyRoom(ID, game, capacity, joinCode);
         this.addLobby(lobby);
         return lobby;
     }
@@ -67,32 +72,40 @@ public class LobbyManager implements Serializable {
         if (!lobbiesByID.containsKey(lobbyID)) {
             throw new IllegalArgumentException("Lobby not found: " + lobbyID + " for game type: " + gameType);
         }
-        Lobby lobby = lobbiesByID.get(lobbyID);
+        LobbyRoom lobby = lobbiesByID.get(lobbyID);
         return lobby.getPlayer(playerID);
     }
 
-    public Lobby getLobby(LobbyID lobbyID) {
+    public LobbyRoom getLobby(LobbyID lobbyID) {
         if (!lobbiesByID.containsKey(lobbyID)) {
             throw new IllegalArgumentException("Lobby not found: " + lobbyID);
         }
         return lobbiesByID.get(lobbyID);
     }
 
-    public List<Lobby> getLobbies() {
+    public List<LobbyRoom> getLobbies() {
         return new ArrayList<>(lobbiesByID.values());
     }
 
-    public void addLobby(Lobby lobby) {
+    public LobbyRoom getLobbyByJoinCode(String joinCode) {
+        if (!lobbiesByJoinCode.containsKey(joinCode)) {
+            throw new IllegalArgumentException("Lobby not found with join code: " + joinCode);
+        }
+        return lobbiesByJoinCode.get(joinCode);
+    }
+
+    public void addLobby(LobbyRoom lobby) {
         lobbiesByID.put(lobby.getID(), lobby);
         lobbiesByJoinCode.put(lobby.getJoinCode(), lobby);
     }
 
-    public void removeLobby(Lobby lobby) {
-        if (!lobbiesByID.containsKey(lobby.getID())) {
-            throw new IllegalArgumentException("Lobby not found: " + lobby.getID());
+    public void removeLobby(LobbyRoom lobby) {
+        if (lobbiesByID.containsKey(lobby.getID())) {
+            lobbiesByID.remove(lobby.getID());
         }
-        lobbiesByID.remove(lobby.getID());
-        lobbiesByJoinCode.remove(lobby.getJoinCode());
+        if (lobbiesByJoinCode.containsKey(lobby.getJoinCode())) {
+            lobbiesByJoinCode.remove(lobby.getJoinCode());
+        }
     }
 
     public Boolean validJoinCode(String joinCode) {
@@ -114,7 +127,11 @@ public class LobbyManager implements Serializable {
         }
     }
 
-    public void cancelRematch(Lobby lobby) {
+    /**
+     * Cancels the rematch and redirects all players back to the dashboard, then
+     * deletes the lobby.
+     */
+    public void cancelRematch(LobbyRoom lobby) {
         for (Player player : lobby.getPlayers()) {
             player.redirectToDashboard();
         }

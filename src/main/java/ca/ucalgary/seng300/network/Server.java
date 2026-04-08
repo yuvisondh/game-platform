@@ -23,6 +23,7 @@ import ca.ucalgary.seng300.network.handler.server.LobbyHandler;
 import ca.ucalgary.seng300.network.handler.server.MatchmakingHandler;
 import ca.ucalgary.seng300.network.handler.server.ProfileHandler;
 import ca.ucalgary.seng300.network.message.Payload;
+import ca.ucalgary.seng300.network.message.Payload.Compound;
 import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Response;
 import ca.ucalgary.seng300.network.message.ServerRouter;
@@ -76,6 +77,7 @@ public class Server {
 
     public void send(ObjectOutputStream out, Response res) throws IOException {
         synchronized (out) {
+            out.reset();
             out.writeObject(res);
             out.flush();
         }
@@ -96,6 +98,7 @@ public class Server {
     }
 
     private void broadcast(LobbyID lobbyId, Response payload, UserID exclude) {
+        logger.info("Broadcasting to lobby " + lobbyId + ": " + payload);
         LobbyManager lobbyManager = Database.getInstance(LobbyDatabase.class).getData();
         for (ClientData client : clients) {
             if (client.getPlayer() == null) {
@@ -183,23 +186,14 @@ public class Server {
 
                 Response res = router.route(req, clientData);
                 logger.info("Responding with: " + res);
-
-                Response[] responses = (res instanceof Payload.Compound c)
-                        ? c.responses()
-                        : new Response[]{res};
-
+                
+                Response[] responses = res instanceof Compound c ? c.responses() : new Response[]{res};
+                Player player = clientData.getPlayer();
                 for (Response r : responses) {
-                    if (r instanceof Payload.Direct d) {
-                        pushToUser(d.target(), d.payload());
-                    } else if (r instanceof Payload.Pushable p) {
-                        Player sender = clientData.getPlayer();
-                        if (sender != null && sender.getLobbyId() != null) {
-                            broadcast(sender.getLobbyId(), p, null);
-                        } else {
-                            send(out, p);
-                        }
-                    } else {
-                        send(out, r);
+                    switch (r) {
+                        case Response.Pushable p    -> broadcast(player.getLobbyId(), p, null);
+                        case Response.Direct   d    -> pushToUser(d.target(), d.payload());
+                        default                     -> send(out, r);
                     }
                 }
             }

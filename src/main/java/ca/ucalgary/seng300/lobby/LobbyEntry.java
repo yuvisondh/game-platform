@@ -1,5 +1,7 @@
 package ca.ucalgary.seng300.lobby;
 
+import ca.ucalgary.seng300.platformcore.GameType;
+
 public class LobbyEntry {
     // ID shouldn't change after lobby creation?
     private final String id;
