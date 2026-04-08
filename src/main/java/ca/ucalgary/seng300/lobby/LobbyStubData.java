@@ -1,9 +1,8 @@
 package ca.ucalgary.seng300.lobby;
 import java.util.List;
 
-import static ca.ucalgary.seng300.lobby.GameType.CONNECTFOUR;
-import static ca.ucalgary.seng300.lobby.GameType.TICTACTOE;
-
+import static ca.ucalgary.seng300.platformcore.GameType.CONNECTFOUR;
+import static ca.ucalgary.seng300.platformcore.GameType.TICTACTOE;
 
 public class LobbyStubData {
     private LobbyStubData(){

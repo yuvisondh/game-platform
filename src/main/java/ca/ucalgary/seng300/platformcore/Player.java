@@ -11,10 +11,12 @@ public class Player implements Serializable {
     private UserID ID;
     private PlayerStats stats;
     private LobbyID lobbyId;
+    private String username;
 
-    public Player (UserID id)
+    public Player (UserID id, String username)
     {
         this.ID = id;
+        this.username = username;
         this.stats = new PlayerStats();
         this.state = PlayerState.DASHBOARD;
     }
@@ -22,6 +24,10 @@ public class Player implements Serializable {
     public UserID getID() {
 		return ID;
 	}
+
+	public String getUsername() {
+        return username;
+    }
 
 	public void setID(UserID iD) {
 		ID = iD;

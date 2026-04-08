@@ -16,7 +16,7 @@ public class Bot extends Player{
   private Piece piece;
 
   public Bot(UserID ID) {
-    super(ID);
+    super(ID, "Bot");
     this.ID = ID;
     this.ELO = 400;
   }

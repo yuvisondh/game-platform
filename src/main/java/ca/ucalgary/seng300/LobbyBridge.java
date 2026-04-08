@@ -8,6 +8,8 @@ import ca.ucalgary.seng300.network.Client;
 import ca.ucalgary.seng300.network.handler.client.AuthHandler;
 import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
 import ca.ucalgary.seng300.platformcore.GameType;
+import ca.ucalgary.seng300.platformcore.LobbyRoom;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import javafx.application.Platform;
 import javafx.concurrent.Worker;
@@ -18,8 +20,6 @@ import ca.ucalgary.seng300.network.handler.client.ProfileHandler;
 
 import java.util.List;
 
-import static ca.ucalgary.seng300.lobby.GameType.CONNECTFOUR;
-import static ca.ucalgary.seng300.lobby.GameType.TICTACTOE;
 
 
 public class LobbyBridge extends BridgeBase {
@@ -28,12 +28,18 @@ public class LobbyBridge extends BridgeBase {
     private SessionStore sessionDb;
     private ProfileHandler profileHandler;
 
+    // UI-managed states
+    private UserID id;
+    private String gameType;
+    private String username;
+
     public LobbyBridge(WebEngine engine, Client client, SessionStore sessionDb) {
         super(engine);
         this.authHandler = client.router.getHandler(AuthHandler.class);
         this.lobbyHandler = client.router.getHandler(LobbyHandler.class);
         this.sessionDb = sessionDb;
         this.profileHandler = client.router.getHandler(ProfileHandler.class);
+        this.id = sessionDb.getData().userID;
         setUpHandlers();
     }
 
@@ -55,13 +61,69 @@ public class LobbyBridge extends BridgeBase {
     public void setUpLobby(){
         lobbyHandler.setOnCreate(res -> {
             Platform.runLater(() -> {
-                engine.executeScript("sendAction('WAITINGROOM')");
+                LobbyRoom room = res.lobby();
+                String joinCode = room.getJoinCode();
+                gameType = room.getGameType().toString();
+
+                // Listen for the waiting room to finish loading
+                engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+                    if (newState == Worker.State.SUCCEEDED) {
+                        String command = String.format("setUpGame('%s', '%s','%s',[['%s', '%s']], '%s')", username, joinCode, gameType, username, id.id(), id.id());
+                        System.out.println("Executing script: " + command);
+                        engine.executeScript(command);
+                        engine.executeScript("setAsHost()");
+                    }
+                });
+
+                handleNavigation("WAITINGROOM");
             });
         });
 
         lobbyHandler.setOnJoin(res -> {
             Platform.runLater(() -> {
-                engine.executeScript("sendAction('WAITINGROOM')");
+                UserID playerJoined = res.playerJoin();
+                LobbyRoom room = res.lobby();
+                String joinCode = room.getJoinCode();
+                gameType = room.getGameType().toString();
+                StringBuilder sb = new StringBuilder("[");
+                String[] players = room.getPlayers().stream().map(p -> p.getUsername()).toArray(String[]::new);
+                UserID[] playerIds = room.getPlayers().stream().map(p -> p.getID()).toArray(UserID[]::new);
+
+                for (int i = 0; i < players.length; i++) {
+                    sb.append("[\"")
+                    .append(escapeJs(players[i]))
+                    .append("\", \"")
+                    .append(escapeJs(playerIds[i].id()))
+                    .append("\"]");
+                    if (i < players.length - 1) sb.append(",");
+                }
+                sb.append("]");
+
+                engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+                    if (newState == Worker.State.SUCCEEDED) {
+                        String hostId = room.getHostID().id();
+                        String command = String.format("setUpGame('%s', '%s','%s',%s, '%s')",
+                                escapeJs(username),
+                                escapeJs(joinCode), escapeJs(gameType), sb.toString(), escapeJs(hostId));
+
+                        System.out.println("Executing script: " + command);
+                        engine.executeScript(command);
+                    }
+                });
+                if (playerJoined.equals(id)) {
+                    handleNavigation("WAITINGROOM");
+                } else {
+                    String hostId = room.getHostID().id();
+                    String command = String.format("updatePlayerList('%s', %s, '%s')", escapeJs(username), sb.toString(), escapeJs(hostId));
+                    System.out.println("Executing script: " + command);
+                    engine.executeScript(command);
+                }
+            });
+        });
+
+        lobbyHandler.setOnStart(res -> {
+            Platform.runLater(() -> {
+                handleNavigation(gameType);
             });
         });
 
@@ -91,11 +153,13 @@ public class LobbyBridge extends BridgeBase {
 
         authHandler.setOnLogin(res -> {
             Platform.runLater(() -> {
+                UserID userId = res.id();
+                this.id = userId;
                 SessionToken token = sessionDb.getData();
                 SessionToken returnToken = res.token();
                 token.setToken(returnToken);
                 sessionDb.save();
-                navigateTo("dashboard.html");
+                handleNavigation("DASHBOARD");
             });
         });
 
@@ -106,13 +170,10 @@ public class LobbyBridge extends BridgeBase {
             });
         });
     }
-    String username = "";
     public void setUpProfile() {
         profileHandler.setOnGetProfile((res) -> {
-            System.out.println(res.profile().username);
-
             Platform.runLater(() -> {
-               username = res.profile().username;
+               this.username = res.profile().username;
                engine.executeScript("updateDashboardUI('" + res.profile().username + "')");
             });
         });
@@ -245,9 +306,9 @@ public class LobbyBridge extends BridgeBase {
 
             sb.append("{")
                     .append("id:\"").append(escapeJs(entry.getID())).append("\",");
-            if(entry.getGame() == TICTACTOE){
+            if(entry.getGame() == GameType.TICTACTOE){
                 sb.append("game:\"").append("TICTACTOE").append("\",");
-            } else if (entry.getGame() == CONNECTFOUR) {
+            } else if (entry.getGame() == GameType.CONNECTFOUR) {
                 sb.append("game:\"").append("CONNECTFOUR").append("\",");
             }
             sb.append("capacity:").append(entry.getCapacity())
