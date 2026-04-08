@@ -84,7 +84,7 @@
                         <option>ConnectFour</option>
                     </select>
                 </div>
-                <button id="refresh-btn"> Refresh </button>
+                <button onclick="refreshingPage()"> Refresh </button>
 
             </div>
         <table class="lobby-table">
@@ -256,6 +256,10 @@
         }
         else{console.log("Not in a Java environment.")}
     }
+    function refreshingPage() {
+        location.reload();
+    }
+
 
 </script>
 </body>
