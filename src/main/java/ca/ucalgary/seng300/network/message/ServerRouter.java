@@ -9,7 +9,7 @@ public class ServerRouter extends AbstractRouter<ServerHandler<?, ?>> {
     @SuppressWarnings("unchecked")
     public Response route(Request req, ClientData clientData) {
         ServerHandler<Request, Response> h = (ServerHandler<Request, Response>) resolveUnknown(req.getClass());
-        if (h == null) throw new IllegalStateException("No handler: " + req.getClass());
+        if (h == null) throw new IllegalStateException("No handler for: " + req.getClass());
         return h.handle(req, clientData);
     }
 }
