@@ -117,7 +117,7 @@ public class MainApp extends Application {
                 netscape.javascript.JSObject window = (netscape.javascript.JSObject) engine.executeScript("window");
                 window.setMember("javaApp", bridge);
                 window.setMember("javaLobby", lobbyBridge);
-
+                window.setMember("javaLeaderboard", leaderboardBridge);
                 lobbyBridge.sendLobbyData();
 
                 bridge.sendLeaderboardData();

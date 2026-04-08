@@ -32,7 +32,40 @@ public class LeaderboardBridge extends BridgeBase {
 
     public void setUpLeaderboard() {
         leaderboardHandler.setOnGetLeaderboard(res -> {
-            System.out.println(res.entries());
+            StringBuilder sb = new StringBuilder("renderLeaderboard(");
+
+            for (int i = 0; i < res.entries().size(); i++) {
+                var entry = res.entries().get(i);
+                var stats = entry.getPlayerStats();
+
+                int tttWins = stats.getStatsForGame(GameType.TICTACTOE).getWins();
+                int tttLosses = stats.getStatsForGame(GameType.TICTACTOE).getLosses();
+                int tttDraws = stats.getStatsForGame(GameType.TICTACTOE).getDraws();
+                int tttELO = stats.getStatsForGame(GameType.TICTACTOE).getEloRating();
+                int tttTotalGames = stats.getStatsForGame(GameType.TICTACTOE).getTotalGames();
+                double tttWinRate = stats.getStatsForGame(GameType.TICTACTOE).getWinRate();
+
+                int c4Wins = stats.getStatsForGame(GameType.CONNECTFOUR).getWins();
+                int c4Losses = stats.getStatsForGame(GameType.CONNECTFOUR).getLosses();
+                int c4Draws = stats.getStatsForGame(GameType.CONNECTFOUR).getDraws();
+                int c4ELO = stats.getStatsForGame(GameType.CONNECTFOUR).getEloRating();
+                int c4TotalGames = stats.getStatsForGame(GameType.CONNECTFOUR).getTotalGames();
+                double c4WinRate = stats.getStatsForGame(GameType.CONNECTFOUR).getWinRate();
+
+                int wins = tttWins + c4Wins;
+                int losses = tttLosses + c4Losses;
+                int ELO = (tttELO + c4ELO)/2;
+                int totalGames = tttTotalGames + c4TotalGames;
+                int draws = tttDraws + c4Draws;
+                double winRate = (tttWinRate + c4WinRate)/2;
+                // username, elo, wins, losses, draws, totalGames, winRate
+                sb.append(escapeJs(entry.getPlayerId() + ", " + ELO + ", " + wins + ", "  + losses + ", " + draws + ", " +  totalGames + ", " + winRate));
+                Platform.runLater(() -> {
+                    System.out.println(sb);
+                    engine.executeScript(sb.toString()+ ")");
+                });
+            }
+
         });
 
         leaderboardHandler.setOnError(err -> {
@@ -42,6 +75,8 @@ public class LeaderboardBridge extends BridgeBase {
             });
         });
     }
+
+
 
     public void getTTTLeaderboard() {
         leaderboardHandler.getLeaderboard(GameType.CONNECTFOUR, 10);
