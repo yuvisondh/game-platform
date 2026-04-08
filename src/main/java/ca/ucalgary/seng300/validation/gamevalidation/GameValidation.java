@@ -7,13 +7,15 @@ import ca.ucalgary.seng300.platformcore.game.GameState;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.gamevalidation.enums.ValidationErrorCode;
 import ca.ucalgary.seng300.validation.gamevalidation.results.*;
+
+import java.io.Serializable;
 import java.util.HashMap;
 
 /**
  * GameValidation: Central logic unit for move and win validation
  */
 
-public class GameValidation {
+public class GameValidation implements Serializable {
 
     //---MAIN---VALIDATORS---
 

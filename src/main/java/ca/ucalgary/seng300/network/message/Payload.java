@@ -12,6 +12,7 @@ import ca.ucalgary.seng300.platformcore.PlayerStats;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 import ca.ucalgary.seng300.validation.account.stubs.UserProfile;
+import ca.ucalgary.seng300.platformcore.game.GameAbstract;
 import ca.ucalgary.seng300.platformcore.game.GameMove;
 import ca.ucalgary.seng300.platformcore.game.MoveResult;
 
@@ -101,15 +102,17 @@ public sealed interface Payload extends Serializable permits
      */
     sealed interface Game extends Payload permits Game.Req, Game.Res {
         sealed interface Req extends Game, Protected permits
-                Game.Req.Move
+            Game.Req.Move, Game.Req.State
         {
+            record State() implements Req {}
             record Move(GameMove move) implements Req {}
         }
 
         sealed interface Res extends Game, Response permits
-                Game.Res.Move, 
-                Error, Compound
+            Game.Res.Move, Game.Res.State,
+            Error, Compound
         {
+            record State(GameAbstract<?> game) implements Res {}
             record Move(
                     UserID playerMove,
                     GameMove move,

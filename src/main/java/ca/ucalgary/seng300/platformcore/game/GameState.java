@@ -3,9 +3,10 @@ package ca.ucalgary.seng300.platformcore.game;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.platformcore.GameType;
 
+import java.io.Serializable;
 import java.util.HashMap;
 
-public class GameState {
+public class GameState implements Serializable {
     private Piece[][] gameBoard;
     private GameType gameType;
     private UserID[] playerIDs;

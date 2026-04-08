@@ -1,13 +1,21 @@
 package ca.ucalgary.seng300;
 
+import java.util.HashMap;
 import java.util.logging.Logger;
 
 import ca.ucalgary.seng300.logger.Logging;
 import ca.ucalgary.seng300.network.Client;
 import ca.ucalgary.seng300.network.handler.client.GameHandler;
+import ca.ucalgary.seng300.network.handler.client.ProfileHandler;
+import ca.ucalgary.seng300.platformcore.GameType;
+import ca.ucalgary.seng300.platformcore.Player;
+import ca.ucalgary.seng300.platformcore.game.GameAbstract;
 import ca.ucalgary.seng300.platformcore.game.GameMove;
 import ca.ucalgary.seng300.platformcore.game.GridSpace;
 import ca.ucalgary.seng300.platformcore.game.MoveResult;
+import ca.ucalgary.seng300.platformcore.game.Piece;
+import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToeGame;
+import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToePiece;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import javafx.application.Platform;
 import javafx.scene.web.WebEngine;
@@ -19,11 +27,16 @@ public class GameBridge extends BridgeBase {
     private final Logger logger = Logging.getLogger("GameBridge");
 
     private int gameId;
+    private UserID myId;
 
     public GameBridge(WebEngine engine, Client client) {
         super(engine);
         this.gameHandler = client.router.getHandler(GameHandler.class);
         setUpHandlers();
+    }
+
+    public void setMyId(UserID id) {
+        this.myId = id;
     }
 
     public void attachBridge() {
@@ -36,12 +49,66 @@ public class GameBridge extends BridgeBase {
     }
 
     private void setUpHandlers() {
+        setUpGameHandler();
+    }
+    
+    public void onStart() {
+        gameHandler.requestState();
+    }
+
+    private void handleTicTacToe(TicTacToeGame game){
+        HashMap<UserID, TicTacToePiece> playerPieceMapping = game.getPlayerPieceMapping();
+        Player[] players = game.getPlayers();
+        
+        String playerOneName = players[0].getUsername();
+        String playerTwoName = players[1].getUsername();
+
+        UserID playerOneId = players[0].getID();
+        UserID playerTwoId = players[1].getID();
+
+        int playerOneElo = players[0].getGameStats(game.getGameType()).getEloRating();
+        int playerTwoElo = players[1].getGameStats(game.getGameType()).getEloRating();
+
+        TicTacToePiece playerOnePiece = playerPieceMapping.get(playerOneId);
+        if (playerOnePiece == TicTacToePiece.X) {
+            startGame(
+                playerOneName, 
+                playerTwoName, 
+                playerOneId.id(),
+                playerTwoId.id(),
+                playerOneElo,
+                playerTwoElo,
+                myId.id()
+            );
+        } else {
+            startGame(
+                playerTwoName, 
+                playerOneName, 
+                playerTwoId.id(), 
+                playerOneId.id(),
+                playerTwoElo,
+                playerOneElo,
+                myId.id()
+            );
+        }
+    }
+
+    private void setUpGameHandler(){
         gameHandler.setOnMove(move -> {
             Platform.runLater(() -> {
                 GameMove moveData = move.move();
                 MoveResult result = move.result();
 
                 handleMoveResult(moveData, result);
+            });
+        });
+
+        gameHandler.setOnState(state -> {
+            Platform.runLater(() -> {
+                GameAbstract<?> game = state.game();
+                if (game.getGameType() == GameType.TICTACTOE) {
+                    handleTicTacToe((TicTacToeGame) game);
+                }
             });
         });
 
@@ -82,15 +149,22 @@ public class GameBridge extends BridgeBase {
         }
     }
 
-    public void startGame(String playerOneName, String playerTwoName, String currentTurnColor) {
+    public void startGame(
+        String usernameX, 
+        String usernameO, 
+        String idX, 
+        String idO,
+        int eloX,
+        int eloO,
+        String myId
+    ) {
         Platform.runLater(() -> {
-            engine.executeScript(
-                "startGame(" +
-                    js(playerOneName) + "," +
-                    js(playerTwoName) + "," +
-                    js(currentTurnColor) +
-                ");"
+            String command = String.format("startGame(%s, %s, %s, %s, %d, %d, %s);",
+                js(usernameX), js(usernameO), js(idX), js(idO), eloX, eloO, js(myId)
             );
+
+            System.out.println("Executing command: " + command);
+            engine.executeScript(command);
         });
     }
 
