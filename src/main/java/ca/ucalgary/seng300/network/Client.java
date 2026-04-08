@@ -88,7 +88,7 @@ public class Client {
 
     private InetAddress discoverServerSubnetScan() throws IOException {
         try (DatagramSocket udp = new DatagramSocket()) {
-            udp.setSoTimeout(5000);
+            udp.setSoTimeout(15000);
 
             AtomicReference<InetAddress> found = new AtomicReference<>(null);
 

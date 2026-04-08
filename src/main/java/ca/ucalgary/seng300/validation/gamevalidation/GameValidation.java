@@ -27,9 +27,10 @@ public class GameValidation implements Serializable {
         // UNIVERSAL CHECKS
 
         // 0.) Turn Authorization Check
-        if (!java.util.Objects.equals(move.getPlayerID(), currentPlayerID)) {
-            return new MoveValidationResult(false, ValidationErrorCode.INVALID_TURN, "It is not your turn");
-        }
+        // We dont have id here yet
+        // if (!java.util.Objects.equals(move.getPlayerID(), currentPlayerID)) {
+        //     return new MoveValidationResult(false, ValidationErrorCode.INVALID_TURN, "It is not your turn");
+        // }
 
         // 1.) Correct Player to Piece
         // Piece assignedPiece = gameState.getPlayerIDToPiece().get(currentPlayerID);
@@ -62,7 +63,7 @@ public class GameValidation implements Serializable {
     public WinValidationResult validateWin(GameState gameState, HashMap<UserID, ? extends Piece> playerIDToPiece) {
         // NULL SAFETY
         if (gameState == null || playerIDToPiece == null) {
-            return new WinValidationResult(false, null);
+            return new WinValidationResult(false, false, null);
         }
 
         WinValidationResult result;
@@ -77,14 +78,14 @@ public class GameValidation implements Serializable {
         } else if (type == GameType.CONNECTFOUR) {
             result = checkConnect4Win(gameState, playerIDToPiece);
         } else {
-            return new WinValidationResult(false, null);
+            return new WinValidationResult(false, false, null);
         }
 
         // UNIVERSAL CHECKS
 
         // 3.) DRAW CHECK
         if (!result.hasWinner() && isBoardFull(gameState.getGameBoard())) {
-            return new WinValidationResult(false, null);
+            return new WinValidationResult(false, true, null);
         }
 
         return result;
@@ -139,7 +140,7 @@ public class GameValidation implements Serializable {
                 return new WinValidationResult(true, false, getPlayerFromPiece(board[i][0], playerIDToPiece));
             }
             if (board[0][i] != null && board[0][i] == board[1][i] && board[1][i] == board[2][i]) {
-                return new WinValidationResult(true, getPlayerFromPiece(board[0][i], playerIDToPiece));
+                return new WinValidationResult(true, false, getPlayerFromPiece(board[0][i], playerIDToPiece));
             }
         }
         if (board[1][1] != null) {
@@ -147,7 +148,7 @@ public class GameValidation implements Serializable {
                 return new WinValidationResult(true, false, getPlayerFromPiece(board[1][1], playerIDToPiece));
             }
         }
-        return new WinValidationResult(false, null);
+        return new WinValidationResult(false, false, null);
     }
 
 
@@ -185,6 +186,6 @@ public class GameValidation implements Serializable {
                 }
             }
         }
-        return new WinValidationResult(false, null);
+        return new WinValidationResult(false, false, null);
     }
 }

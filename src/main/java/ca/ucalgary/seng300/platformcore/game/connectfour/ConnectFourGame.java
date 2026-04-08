@@ -25,14 +25,6 @@ public class ConnectFourGame extends GameAbstract<ConnectFourPiece> {
     }
 
     @Override
-    protected boolean isBoardFull() {
-        for (int col = 0; col < getColSize(); col++) {
-            if (board.getCellPiece(0, col) == null) return false;
-        }
-        return true;
-    }
-
-    @Override
     public ConnectFourResult makeMove(GameMove move, Player player) {
         if (player == null || !player.equals(currentPlayer)) {
             return ConnectFourResult.error(QUIT_COLUMN, "It's not your turn!");
