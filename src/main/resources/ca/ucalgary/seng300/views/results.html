@@ -67,28 +67,29 @@
     }
 
     function rematch() {
-        if (typeof javaApp !== 'undefined') {
-            javaApp.rematch();
+        if (typeof pgrBridge !== 'undefined') {
+            pgrBridge.rematch();
         } else {
             console.log("Rematch clicked - no Java bridge");
         }
     }
 
     function returnToLobby() {
-        if (typeof javaApp !== 'undefined') {
-            javaApp.returnToLobby();
+        if (typeof pgrBridge !== 'undefined') {
+            pgrBridge.returnToLobby();
         } else {
             console.log("Return to lobby clicked - no Java bridge");
         }
     }
 
     function returnToDashboard() {
-        if (typeof javaApp !== 'undefined') {
-            javaApp.returnToDashboard();
+        if (typeof pgrBridge !== 'undefined') {
+            pgrBridge.returnToDashboard();
         } else {
             console.log("Return to dashboard clicked - no Java bridge");
         }
     }
+    console.log("pgrBridge available:", typeof pgrBridge !== 'undefined');
 </script>
 
 </body>

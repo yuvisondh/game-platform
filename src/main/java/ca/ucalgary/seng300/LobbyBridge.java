@@ -133,12 +133,21 @@ public class LobbyBridge extends BridgeBase {
             });
         });
 
+        lobbyHandler.setOnLeave(res -> {});
+
+        lobbyHandler.setOnList(res -> {});
+
         lobbyHandler.setOnError(err -> {
             Platform.runLater(() -> {
                 String msg = escapeJs(err.message());
                 engine.executeScript("onLobbyError('" + msg + "')");
             });
         });
+        lobbyHandler.setOnRematchVote(res -> {});
+        lobbyHandler.setOnAllReady(res -> {
+        });
+        lobbyHandler.setOnReturnedLobby(res -> {});
+        lobbyHandler.setOnReturnedDashboard(res -> {});
     }
 
     public void onCreateLobby(String selectedGame) {
