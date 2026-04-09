@@ -3,7 +3,9 @@ package ca.ucalgary.seng300.network.handler.server;
 import ca.ucalgary.seng300.network.message.Payload.Game.Res;
 import ca.ucalgary.seng300.network.message.Payload.Game.Req;
 import ca.ucalgary.seng300.network.message.Payload.Error;
+import ca.ucalgary.seng300.network.message.Payload.Compound;
 import ca.ucalgary.seng300.platformcore.LobbyRoom;
+import ca.ucalgary.seng300.platformcore.Bot;
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.LobbyManager;
 import ca.ucalgary.seng300.platformcore.LobbyState;
@@ -42,20 +44,32 @@ public class GameHandler extends ServerHandler<Req, Res> {
         return new Res.Chat(player.getID(), chat.message());
     }
 
+    private GameMove preprocessMove(GameMove move, GameAbstract<?> game, Player player) {
+        return switch (game.getGameType()) {
+            case TICTACTOE      -> new TicTacToeMove(move.getPos());
+            case CONNECTFOUR    -> {
+                ConnectFourPiece piece = (ConnectFourPiece) game.getPlayerPieceMapping().get(player.getID());
+                yield new ConnectFourMove(move.getPos(), piece);
+            }
+        };
+    }
+
     public Res handleMove(Req.Move req, ClientData clientData) {
         Player player = clientData.getPlayer();
         LobbyManager manager = lobbyDatabase.getData();
         LobbyRoom lobby = manager.getLobby(player.getLobbyId());
         GameAbstract<?> lobbyGame = lobby.getGame();
-        
         if (lobbyGame == null) {
             return new Error("Game has not started yet");
         }
+        GameType gameType = lobbyGame.getGameType();
+        
         MoveResult result = lobbyGame.makeMove(req.move(), player);
         if (!result.isAccepted()){
             return new Error("Invalid move");
         }
-        Player nextPlayer = lobbyGame.getNextPlayer();
+        // I think the make move auto updates the state
+        Player nextPlayer = lobbyGame.getCurrentPlayer();
 
         if (result.hasWinner() || result.isDraw()) {
             lobby.setState(LobbyState.GAME_OVER);
@@ -64,22 +78,35 @@ public class GameHandler extends ServerHandler<Req, Res> {
             }
         }
 
-        lobbyDatabase.save();
-
-        GameMove moveToSend = req.move();
-        switch (lobbyGame.getGameType()) {
-            case TICTACTOE      -> moveToSend = new TicTacToeMove(req.move().getPos());
-            case CONNECTFOUR    -> {
-                moveToSend = new ConnectFourMove(req.move().getPos(), (ConnectFourPiece) req.move().getServerAssignedPiece());
-            }
-        }
-
-        return new Res.Move(
+        GameMove moveToSend = preprocessMove(req.move(), lobbyGame, player);
+        Res.Move moveResult = new Res.Move(
             player.getID(),
             moveToSend,
             nextPlayer.getID(),
             result
         );
+
+        Res.Move botRes = null;
+        if (nextPlayer.isBot()) {
+            GameMove botMove = ((Bot)nextPlayer).makeMove(lobbyGame.getGameState());
+            MoveResult botResult = lobbyGame.makeMove(botMove, nextPlayer);
+
+            GameMove botMoveToSend = preprocessMove(botMove, lobbyGame, nextPlayer);
+            if (botResult.isAccepted()) {
+                botRes = new Res.Move(
+                    nextPlayer.getID(),
+                    botMoveToSend,
+                    lobbyGame.getNextPlayer().getID(),
+                    botResult
+                );
+            }
+        }
+
+        lobbyDatabase.save();
+        if (botRes != null) {
+            return new Compound(new Res[] { moveResult, botRes });
+        }
+        return moveResult;
     }
 
     public Res handleState(Req.State req, ClientData clientData) {
