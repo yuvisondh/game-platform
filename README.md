@@ -140,7 +140,7 @@ In order to run the JUnit tests pertaining to the lobby bridge, must first edit 
 - Beside the "Class" option, navigate to the path where the JUnit file is located
 - Lastly, in the VM field, enter "-Dnet.bytebuddy.experimental=true"
 - From here, you can click "apply" followed by "ok" where you can then run the rest cases
-
+- Note that this configuration is only required with 
 ---
 
 
