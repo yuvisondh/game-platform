@@ -1,10 +1,12 @@
 package ca.ucalgary.seng300.platformcore;
 
+import java.io.Serializable;
 import java.util.Map;
 
 import ca.ucalgary.seng300.Config;
 
-public class PlayerStats {
+public class PlayerStats implements Serializable {
+    private static final long serialVersionUID = 1L;
     private final Map<GameType, GameStats> statsPerGame;
 
     public PlayerStats() {

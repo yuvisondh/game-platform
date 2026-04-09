@@ -1,21 +1,33 @@
 package ca.ucalgary.seng300.platformcore;
 
+import ca.ucalgary.seng300.logger.Logging;
+import ca.ucalgary.seng300.platformcore.game.GameAbstract;
+import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToeGame;
+import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourGame;
+
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.logging.Logger;
 
-public class Lobby {
-  private String ID;
+import ca.ucalgary.seng300.validation.account.records.UserID;
+
+public class LobbyRoom implements Serializable {
+  private static final long serialVersionUID = 1L;
+  private LobbyID ID;
   private GameType game;
   private boolean isPublic;
   private String joinCode;
   private ArrayList<Player> players;
-  private HashMap<String, Player> playerMap;
+  private HashMap<UserID, Player> playerMap;
   private Player host;
   private int capacity;
   private LobbyState state;
   private int readyPlayers;
+  private GameAbstract lobbyGame;
+  private static final Logger logger = Logging.getLogger("Lobby");
 
-  public Lobby(String ID, GameType game, int capacity, String joinCode) {
+  public LobbyRoom(LobbyID ID, GameType game, int capacity, String joinCode) {
     this.ID = ID;
     this.game = game;
     isPublic = true;
@@ -29,11 +41,44 @@ public class Lobby {
   }
 
   public String toString() {
-    return ID;
+    return ID.id();
   }
 
-  public String getID() {return ID;}
-  public void setID(String ID) {this.ID = ID;}
+  public LobbyID getID() {return ID;}
+  public void setID(LobbyID ID) {this.ID = ID;}
+
+  public UserID getHostID() {
+    if (host == null) {
+      return null;
+    }
+    return host.getID();
+  }
+
+  public void addHost(Player player) {
+    // WARNING: This bypass all the checks
+    // Only use this for the host when creating the lobby, not for admitting players
+    setHost(player);
+    players.add(player);
+    playerMap.put(player.getID(), player);
+    player.joinLobby(ID);
+  }
+
+  public boolean hostStart(UserID hostID) {
+    if (host == null) {
+      logger.warning("Host start failed: No host assigned to lobby " + ID);
+      return false;
+    }
+    if (!host.getID().equals(hostID)) {
+      logger.warning("Host start failed: Player " + hostID + " is not the host of lobby " + ID);
+      return false;
+    }
+    
+    return startGame() != null;
+  }
+
+  public LobbyState getState() {
+    return state;
+  }
 
   public LobbyJoinResponse admitPlayer(Player player, String codeInput) {
     if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //lobby must be waiting for players to add players
@@ -47,12 +92,16 @@ public class Lobby {
           return new LobbyJoinResponse(false, "Incorrect access code", LobbyResponseType.PRIVATE);
         }
       }
+      if (playerMap.containsKey(player.getID())) { //player is already in the lobby
+        return new LobbyJoinResponse(false, "Player already in lobby", LobbyResponseType.FAILURE);
+      }
       //user join attempt valid
-      player.setState(PlayerState.IN_LOBBY);
+      player.joinLobby(ID);
       if (players.isEmpty()) { //player is first in the lobby, set as host
         setHost(player);
       }
       players.add(player);
+      playerMap.put(player.getID(), player);
       return new LobbyJoinResponse(true, "Successfully joined lobby " + ID, LobbyResponseType.SUCCESS);
     }
     else if (state.equals(LobbyState.FULL)) {
@@ -65,32 +114,46 @@ public class Lobby {
 
   public void removePlayer(Player player) {
     if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //only removes player if lobby is not in a game
-      player.setState(PlayerState.DASHBOARD);
+      player.leaveLobby();
       players.remove(player);
       playerMap.remove(player.getID());
     }
   }
   public ArrayList<Player> getPlayers() {return players;}
-  public Player getPlayer(String playerID) {return playerMap.get(playerID);}
+  public Player getPlayer(UserID playerID) {return playerMap.get(playerID);}
   public void setPublicity(boolean publicity) {isPublic = publicity;}
   public void setState(LobbyState newState) {state = newState;}
   public String getJoinCode() {return joinCode;}
 
   private void setHost(Player newHost) {host = newHost;}
   public GameType getGameType() {return game;}
+  public GameAbstract<?> getGame() {return lobbyGame;}
 
   /**
    * Starts the game for all players in the lobby.
    * @return A new Game object representing the started game.
    */
-  public Game startGame() {
+  public GameAbstract<?> startGame() {
+    if (!state.equals(LobbyState.WAITING_FOR_PLAYERS)) {
+      throw new IllegalStateException("Cannot start game: Lobby is not waiting for players.");
+    }
+    if (players.size() < 2) {
+      logger.warning("Cannot start game: Not enough players in lobby " + ID);
+      return null;
+    }
     this.readyPlayers = 0;
     for (Player player : players) {
       player.playGame();
     }
     this.state = LobbyState.IN_GAME;
 
-      return new Game(new ArrayList<>(players), game);
+    GameAbstract<?> lobbyGame = switch (game) {
+      case TICTACTOE -> new TicTacToeGame( 3, 3, players.get(0), players.get(1));
+      case CONNECTFOUR -> new ConnectFourGame( 6, 7, players.get(0), players.get(1));
+      default -> null;
+    };
+    this.lobbyGame = lobbyGame;
+    return lobbyGame;
   }
 
   public int getRemainingSpots() {
@@ -109,10 +172,11 @@ public class Lobby {
 
     // Auto start if all players are ready, idk or we could let the host manually start the game
     if (this.readyPlayers == this.players.size()) {
-      startGame();
+      // Implement this later (idk if it should be needed)
+      // startGame();
     }
   }
-  public void requestRematch(String playerID) {
+  public void requestRematch(UserID playerID) {
     if (!playerMap.containsKey(playerID)) {
       throw new IllegalArgumentException("Player with ID " + playerID + " not found in lobby.");
     }
@@ -120,10 +184,10 @@ public class Lobby {
   }
 
   public void returnLobby(Player player) {
-    player.setState(PlayerState.IN_LOBBY);
+    player.joinLobby(ID);
   }
 
-  public void returnLobby(String playerID) {
+  public void returnLobby(UserID playerID) {
     if (!playerMap.containsKey(playerID)) {
       throw new IllegalArgumentException("Player with ID " + playerID + " not found in lobby.");
     }
@@ -136,14 +200,14 @@ public class Lobby {
     playerMap.remove(player.getID());
   }
 
-  public void returnDashboard(String playerID) {
+  public void returnDashboard(UserID playerID) {
     if (!playerMap.containsKey(playerID)) {
       throw new IllegalArgumentException("Player with ID " + playerID + " not found in lobby.");
     }
     this.returnDashboard(playerMap.get(playerID));
   }
 
-  public Boolean hasPlayer(String playerID) {
+  public Boolean hasPlayer(UserID playerID) {
     return playerMap.containsKey(playerID);
   }
 }

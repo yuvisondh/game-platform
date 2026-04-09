@@ -1,47 +1,102 @@
 package ca.ucalgary.seng300.network.handler.client;
 
+import ca.ucalgary.seng300.network.message.Payload.Error;
+import ca.ucalgary.seng300.network.message.Payload.Lobby.Res;
+import ca.ucalgary.seng300.network.message.Payload.Lobby.Req;
+import ca.ucalgary.seng300.platformcore.GameType;
+import ca.ucalgary.seng300.platformcore.LobbyID;
+
 import java.util.Objects;
 import java.util.function.Consumer;
 
-import ca.ucalgary.seng300.network.message.Payload.Lobby.Res;
-import ca.ucalgary.seng300.network.message.Payload.Lobby.Req;
+// Client-side handler for lobby responses from the server.
+//
+// UI team: set all callbacks before calling client.connect(), then use the
+// convenience methods to send requests.
 
-public class LobbyHandler extends ClientHandler<Res>{
-    private Consumer<Res.Chat>      onChat;
-    private Consumer<Res.ChatSync>  onChatSync;
-    private Consumer<Res.Create>    onCreate;
-    private Consumer<Res.Join>      onJoin;
-    private Consumer<Res.List>      onList;
-    private Consumer<Res.Error>     onError;
+public class LobbyHandler extends ClientHandler<Res> {
 
-    public void setOnChat       (Consumer<Res.Chat> cb)         { this.onChat = cb; }
-    public void setOnChatSync   (Consumer<Res.ChatSync> cb)     { this.onChatSync = cb; }
-    public void setOnCreate     (Consumer<Res.Create> cb)       { this.onCreate = cb; }
-    public void setOnJoin       (Consumer<Res.Join> cb)         { this.onJoin = cb; }
-    public void setOnList       (Consumer<Res.List> cb)         { this.onList = cb; }
-    public void setOnError      (Consumer<Res.Error> cb)        { this.onError = cb; }
-    
-	@Override
-	public void handle(Res serverResponse) {
-		switch (serverResponse) {
-		    case Res.Chat r     -> onChat.accept(r);
-		    case Res.ChatSync r -> onChatSync.accept(r);
-		    case Res.Create r   -> onCreate.accept(r);
-		    case Res.Join r     -> onJoin.accept(r);
-		    case Res.List r     -> onList.accept(r);
-		    case Res.Error e    -> onError.accept(e);
+    private Consumer<Res.Create>            onCreate;
+    private Consumer<Res.Join>              onJoin;
+    private Consumer<Res.Leave>             onLeave;
+    private Consumer<Res.List>              onList;
+    private Consumer<Res.Start>             onStart;
+    private Consumer<Res.RematchVote>       onRematchVote;
+    private Consumer<Res.AllReady>          onAllReady;
+    private Consumer<Res.ReturnedLobby>     onReturnedLobby;
+    private Consumer<Res.ReturnedDashboard> onReturnedDashboard;
+    private Consumer<Error>                 onError;
+
+    public void setOnCreate             (Consumer<Res.Create> cb)            { this.onCreate             = cb; }
+    public void setOnJoin               (Consumer<Res.Join> cb)              { this.onJoin               = cb; }
+    public void setOnLeave              (Consumer<Res.Leave> cb)             { this.onLeave              = cb; }
+    public void setOnList               (Consumer<Res.List> cb)              { this.onList               = cb; }
+    public void setOnStart              (Consumer<Res.Start> cb)             { this.onStart = cb; }
+    public void setOnRematchVote        (Consumer<Res.RematchVote> cb)       { this.onRematchVote        = cb; }
+    public void setOnAllReady           (Consumer<Res.AllReady> cb)          { this.onAllReady           = cb; }
+    public void setOnReturnedLobby      (Consumer<Res.ReturnedLobby> cb)     { this.onReturnedLobby      = cb; }
+    public void setOnReturnedDashboard  (Consumer<Res.ReturnedDashboard> cb) { this.onReturnedDashboard  = cb; }
+    public void setOnError              (Consumer<Error> cb)                 { this.onError              = cb; }
+
+    @Override
+    public void handle(Res serverResponse) {
+        switch (serverResponse) {
+            case Res.Create r            -> onCreate.accept(r);
+            case Res.Join r              -> onJoin.accept(r);
+            case Res.Leave r             -> onLeave.accept(r);
+            case Res.List r              -> onList.accept(r);
+		    case Res.Start r             -> onStart.accept(r);
+            case Res.RematchVote r       -> onRematchVote.accept(r);
+            case Res.AllReady r          -> onAllReady.accept(r);
+            case Res.ReturnedLobby r     -> onReturnedLobby.accept(r);
+            case Res.ReturnedDashboard r -> onReturnedDashboard.accept(r);
+            case Res.Error e             -> onError.accept(e);
         }
-	}
+    }
 
-	@Override
-	public void validate() {
-	    Objects.requireNonNull(onChat,      "LobbyHandler: onChat not set");
-	    Objects.requireNonNull(onChatSync,  "LobbyHandler: onChatSync not set");
-	    Objects.requireNonNull(onCreate,    "LobbyHandler: onCreate not set");
-	    Objects.requireNonNull(onJoin,      "LobbyHandler: onJoin not set");
-	    Objects.requireNonNull(onList,      "LobbyHandler: onList not set");
-	    Objects.requireNonNull(onError,     "LobbyHandler: onError not set");
-	}
+    public void createLobby(GameType gameType) {
+        this.sender.accept(new Req.Create(gameType));
+    }
+
+    public void joinLobby(LobbyID lobbyId, String joinCode) {
+        this.sender.accept(new Req.Join(lobbyId, joinCode));
+    }
+    public void startGame() {
+        Req.Start req = new Req.Start();
+        this.sender.accept(req);
+    }
+
+    public void leaveLobby() {
+        this.sender.accept(new Req.Leave());
+    }
+
+    public void listLobbies() {
+        this.sender.accept(new Req.List());
+    }
+
+    public void requestRematch() {
+        this.sender.accept(new Req.Rematch());
+    }
+
+    public void returnToLobby() {
+        this.sender.accept(new Req.ReturnLobby());
+    }
+
+    public void returnToDashboard() {
+        this.sender.accept(new Req.ReturnDashboard());
+    }
+
+    @Override
+    public void validate() {
+        Objects.requireNonNull(onCreate,            "LobbyHandler: onCreate not set");
+        Objects.requireNonNull(onJoin,              "LobbyHandler: onJoin not set");
+        Objects.requireNonNull(onLeave,             "LobbyHandler: onLeave not set");
+        Objects.requireNonNull(onList,              "LobbyHandler: onList not set");
+        Objects.requireNonNull(onStart,             "LobbyHandler: onStart not set");
+        Objects.requireNonNull(onRematchVote,       "LobbyHandler: onRematchVote not set");
+        Objects.requireNonNull(onAllReady,          "LobbyHandler: onAllReady not set");
+        Objects.requireNonNull(onReturnedLobby,     "LobbyHandler: onReturnedLobby not set");
+        Objects.requireNonNull(onReturnedDashboard, "LobbyHandler: onReturnedDashboard not set");
+        Objects.requireNonNull(onError,             "LobbyHandler: onError not set");
+    }
 }
-
-

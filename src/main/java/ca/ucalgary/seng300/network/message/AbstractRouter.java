@@ -26,20 +26,25 @@ public abstract class AbstractRouter<H>{
         handlerInstances.put(handler.getClass(), handler);
     }
 
-    protected H resolveUnknown(Class<?> payloadType) {
-        if (payloadType == null) return null;
-        logger.info("Superclass of payload type: " + payloadType.getName() + " is " + payloadType.getSuperclass().getName());
-        H handler = handlers.get(payloadType);
-        if (handler != null) return handler;
-        for (Class<?> iface : payloadType.getInterfaces()) {
+    private H resolveUnknown(Class<?> original, Class<?> current) {
+        if (current == null) return null;
+        H handler = handlers.get(current);
+        if (handler != null) {
+            handlers.put(original, handler);
+            return handler;
+        }
+        for (Class<?> iface : current.getInterfaces()) {
             handler = handlers.get(iface);
             if (handler != null) {
-                // Cache the handler for this payload type for future lookups
-                handlers.put(payloadType, handler);
+                handlers.put(original, handler);
                 return handler;
             }
         }
-        return resolveUnknown(payloadType.getSuperclass());
+        return resolveUnknown(original, current.getSuperclass());
+    }
+
+    protected H resolveUnknown(Class<?> payloadType) {
+        return resolveUnknown(payloadType, payloadType);
     }
 
     @SuppressWarnings("unchecked")

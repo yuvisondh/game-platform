@@ -9,7 +9,7 @@
 <body>
 <header>
   <h1>Dashboard</h1>
-  <div class="player-chip" id="username-display">Authenticating</div>
+  <div class="player-chip" id="username-display"><a style="color: white" href="ManageProfile.html">Player One</a></div>
 </header>
 <main>
   <p>Let Us Know Where You Want To Go!</p>
@@ -22,7 +22,6 @@
 </main>
 
 <script>
-
   function updateDashboardUI(username) {
     const usernameDisplay = document.getElementById('username-display');
     if (usernameDisplay) {
@@ -31,15 +30,26 @@
   }
 
   function sendAction(action) {
-    if (typeof javaApp !== 'undefined') {
-      javaApp.handleNavigation(action);
+    if (typeof javaLobby !== 'undefined') {
+      javaLobby.handleNavigation(action);
     } else {
       console.log("Not in Java environment. Action: " + action);
     }
   }
-</script>
 
-// manage profile validation
+  document.addEventListener('DOMContentLoaded', initDashboard);
+
+  function initDashboard() {
+    if (typeof window.javaLobby !== 'undefined') {
+      const username = window.javaLobby.setUsername();
+      updateDashboardUI(username);
+    } else {
+      // If bridge isn't ready, try again in 50ms
+      setTimeout(initDashboard, 50);
+    }
+  }
+
+</script>
 
 </body>
 </html>

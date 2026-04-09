@@ -189,6 +189,10 @@ body {
     color: #dfe7f8;
 }
 
+.totalGames-cell {
+    color: #dfe7f8;
+}
+
 .sidebar {
     display: flex;
     flex-direction: column;

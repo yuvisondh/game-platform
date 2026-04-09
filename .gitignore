@@ -23,4 +23,5 @@ out/
 .classpath
 .project
 
-database/
+database_files/
+.gitlab-ci-local/

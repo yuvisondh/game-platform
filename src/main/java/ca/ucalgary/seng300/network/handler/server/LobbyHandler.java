@@ -1,13 +1,18 @@
 package ca.ucalgary.seng300.network.handler.server;
 
+import ca.ucalgary.seng300.platformcore.LobbyID;
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Res;
+import ca.ucalgary.seng300.network.message.Payload.Lobby.Req;
 import ca.ucalgary.seng300.platformcore.GameType;
+import ca.ucalgary.seng300.platformcore.LobbyRoom;
 import ca.ucalgary.seng300.platformcore.LobbyJoinResponse;
 import ca.ucalgary.seng300.platformcore.LobbyManager;
 import ca.ucalgary.seng300.platformcore.Player;
+import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.database.LobbyDatabase;
-import ca.ucalgary.seng300.network.message.Payload.Lobby.Req;
+import ca.ucalgary.seng300.network.ClientData;
 import ca.ucalgary.seng300.network.message.Payload.Error;
+import ca.ucalgary.seng300.platformcore.LobbyState;
 
 public class LobbyHandler extends ServerHandler<Req, Res> {
     private final LobbyDatabase lobbyDatabase;
@@ -15,40 +20,125 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
     public LobbyHandler(LobbyDatabase lobbyDatabase) {
         this.lobbyDatabase = lobbyDatabase;
     }
-    
+
     @Override
-    public Res handle(Req req) {
+    public Res handle(Req req, ClientData clientData) {
         return switch (req) {
-            case Req.Join r     -> joinLobbyHandler(r);
-            case Req.List r     -> listLobbiesHandler(r);
-            case Req.Create r   -> createLobbyHandler(r);
-            case Req.Chat r     -> chatMessageHandler(r);
+            case Req.Join r            -> joinLobbyHandler(r, clientData);
+            case Req.List r            -> listLobbiesHandler(r);
+            case Req.Create r          -> createLobbyHandler(r, clientData);
+            case Req.Leave r           -> leaveLobbyHandler(r, clientData);
+            case Req.Start r           -> startLobbyHandler(r, clientData);
+            case Req.Rematch r         -> rematchHandler(r, clientData);
+            case Req.ReturnLobby r     -> returnLobbyHandler(r, clientData);
+            case Req.ReturnDashboard r -> returnDashboardHandler(r, clientData);
         };
     }
 
-    private Res joinLobbyHandler(Req.Join join) {
+    private Res joinLobbyHandler(Req.Join join, ClientData clientData) {
         LobbyManager lobbyManager = lobbyDatabase.getData();
+        Player player = clientData.getPlayer();
 
-        GameType gameType = join.gameType();
-        String lobbyID = join.lobbyId();
-        String playerID = join.playerId();
+        LobbyID lobbyID = join.lobbyId();
         String joinCode = join.joinCode();
-        
-        Player player = lobbyManager.getPlayer(gameType, lobbyID, playerID);
-        LobbyJoinResponse res = lobbyManager.joinLobby(player, lobbyID, gameType, joinCode);
+
+        LobbyJoinResponse res = lobbyManager.joinLobby(player, lobbyID, joinCode);
+        LobbyRoom lobby = null;
+        if (lobbyID != null) {
+            lobby = lobbyManager.getLobby(lobbyID);
+        } else {
+            lobby = lobbyManager.getLobbyByJoinCode(joinCode);
+        }
         if (res.success) {
             lobbyDatabase.save();
-            return new Res.Join(res);
+            return new Res.Join(player.getID(), lobby, res);
         }
-        return new Error("Failed to join lobby: " + res.message);
+        return new Error(res.message);
     }
 
-    private Res.List listLobbiesHandler(Req.List list) { return null; }
+    private Res.Create createLobbyHandler(Req.Create create, ClientData clientData) {
+        GameType gameType           = create.gameType();
+        
+        LobbyManager lobbyManager   = lobbyDatabase.getData();
+        LobbyRoom newLobby              = lobbyManager.newLobby(gameType, Config.DEFAULT_MAX_CAPACITY_LOBBY);
+        Player player               = clientData.getPlayer();
 
-    private Res.Create createLobbyHandler(Req.Create create) { return null; }
+        newLobby.addHost(player);
+        lobbyManager.addLobby(newLobby);
+        
+        lobbyDatabase.save();
+        return new Res.Create(newLobby);
+    }
 
-    private Res.Chat chatMessageHandler(Req.Chat chat) {
-        return new Res.Chat();
+    private Res.List listLobbiesHandler(Req.List list) {
+        LobbyManager lobbyManager = lobbyDatabase.getData();
+
+        LobbyID[] lobbyIds = lobbyManager.getLobbies().stream()
+                .filter(lobby -> lobby.getState() == LobbyState.WAITING_FOR_PLAYERS)
+                .map(LobbyRoom::getID)
+                .toArray(LobbyID[]::new);
+
+        return new Res.List(lobbyIds);
+    }
+
+    private Res leaveLobbyHandler(Req.Leave leave, ClientData clientData) {
+        Player player = clientData.getPlayer();
+        LobbyManager manager = lobbyDatabase.getData();
+        LobbyRoom lobby = manager.getLobby(player.getLobbyId());
+        lobby.removePlayer(player);
+
+        lobbyDatabase.save();
+        return new Res.Leave();
+    }
+
+    private Res startLobbyHandler(Req.Start start, ClientData clientData) {
+        Player player = clientData.getPlayer();
+        LobbyManager lobbyManager = lobbyDatabase.getData();
+        LobbyRoom lobby = lobbyManager.getLobby(player.getLobbyId());
+
+        if (lobby == null) {
+            return new Error("Player is not in a lobby");
+        }
+        if (!lobby.hostStart(player.getID())) {
+            return new Error("Failed to start lobby. Ensure you are the host and all players are ready. (at least 2 players in the lobby)");
+        }
+
+        lobbyDatabase.save();
+        return new Res.Start();
+    }
+
+    private Res rematchHandler(Req.Rematch rematch, ClientData clientData) {
+        Player player = clientData.getPlayer();
+        LobbyManager manager = lobbyDatabase.getData();
+        LobbyRoom lobby = manager.getLobby(player.getLobbyId());
+
+        lobby.requestRematch(player);
+        lobbyDatabase.save();
+
+        if (lobby.getState() == LobbyState.IN_GAME) {
+            return new Res.AllReady();
+        }
+
+        return new Res.RematchVote(player.getID());
+    }
+
+    private Res returnLobbyHandler(Req.ReturnLobby ret, ClientData clientData) {
+        Player player = clientData.getPlayer();
+        LobbyManager manager = lobbyDatabase.getData();
+        LobbyRoom lobby = manager.getLobby(player.getLobbyId());
+
+        lobby.returnLobby(player);
+        lobbyDatabase.save();
+        return new Res.ReturnedLobby();
+    }
+
+    private Res returnDashboardHandler(Req.ReturnDashboard dashboard, ClientData clientData) {
+        Player player = clientData.getPlayer();
+        LobbyManager manager = lobbyDatabase.getData();
+        LobbyRoom lobby = manager.getLobby(player.getLobbyId());
+
+        lobby.returnDashboard(player);
+        lobbyDatabase.save();
+        return new Res.ReturnedDashboard();
     }
 }
-

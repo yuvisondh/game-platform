@@ -7,19 +7,24 @@ import java.util.logging.Logger;
 import java.util.Scanner;
 
 import ca.ucalgary.seng300.Config;
+import ca.ucalgary.seng300.database.Database;
+import ca.ucalgary.seng300.database.SessionStore;
 import ca.ucalgary.seng300.logger.Logging;
-import ca.ucalgary.seng300.network.handler.client.GameHandler;
-import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
+import ca.ucalgary.seng300.network.handler.client.*;
 import ca.ucalgary.seng300.network.message.ClientRouter;
 import ca.ucalgary.seng300.network.message.Payload;
 import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Response;
+import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
+import ca.ucalgary.seng300.platformcore.GameType;
 
 public class Client {
     private Socket socket;
     private ObjectOutputStream out;
     private final static Logger logger = Logging.getLogger("NetworkClient");
     private final InetAddress serverAddress;
+    private final String clientId = Util.getRandomClientId();
+    private final SessionStore sessionStore = Database.getInstance(SessionStore.class);        
 
     public final ClientRouter router = new ClientRouter();
 
@@ -40,6 +45,10 @@ public class Client {
     private void registerRouters() {
         this.router.register(new GameHandler());
         this.router.register(new LobbyHandler());
+        this.router.register(new AuthHandler());
+        this.router.register(new ProfileHandler());
+        this.router.register(new LeaderboardHandler());
+        this.router.register(new MatchmakingHandler());
 
         this.router.wireAll(this::send);
     }
@@ -79,7 +88,7 @@ public class Client {
 
     private InetAddress discoverServerSubnetScan() throws IOException {
         try (DatagramSocket udp = new DatagramSocket()) {
-            udp.setSoTimeout(5000);
+            udp.setSoTimeout(15000);
 
             AtomicReference<InetAddress> found = new AtomicReference<>(null);
 
@@ -100,7 +109,7 @@ public class Client {
                     e.printStackTrace();
                     return;
                 }
-            }, "udp-discovery-listener-subnet");
+            }, "udp-discovery-listener-subnet" + clientId);
 
             listener.setDaemon(true);
             listener.start();
@@ -139,6 +148,7 @@ public class Client {
                     logger.warning("Received unknown message type from server: " + obj.getClass().getName());
                     continue;
                 }
+                logger.info("Received response from server: " + obj);
                 Response res = (Response) obj;
                 router.route(res);
             }
@@ -148,26 +158,21 @@ public class Client {
     }
 
     // Default to validate before connect
-    public void connect() {
+    public void connect() throws IOException {
         connect(false);
     }
 
-    public void connect(Boolean skipValidation) {
-        try {
-            socket = new Socket(this.serverAddress, Config.GAME_PORT);
-            out = new ObjectOutputStream(socket.getOutputStream());
-            logger.info("Connected to server at " + this.serverAddress);
+    public void connect(Boolean skipValidation) throws IOException {
+        socket = new Socket(this.serverAddress, Config.GAME_PORT);
+        out = new ObjectOutputStream(socket.getOutputStream());
+        logger.info("Connected to server at " + this.serverAddress);
 
-            if (!skipValidation) {
-                this.router.validateAll();
-            }
-
-            // Listen to response from server and update state or do something
-            new Thread(this::handleServerMessage, "tcp-listener").start();
-        } catch (IOException e) {
-            logger.severe("Failed to connect to server: " + e.getMessage());
-            return;
+        if (!skipValidation) {
+            this.router.validateAll();
         }
+
+        // Listen to response from server and update state or do something
+        new Thread(this::handleServerMessage, "tcp-listener" + clientId).start();
     }
 
     public void send(Request req) { 
@@ -186,14 +191,104 @@ public class Client {
         } else {
             client = new Client();
         }
+        client.connect(true);
+        SessionStore store = Database.getInstance(SessionStore.class);
+        store.connect();
+        
+        AuthHandler authHandler = client.router.getHandler(AuthHandler.class);
+        authHandler.setOnSignup(res -> {
+            System.out.println("Signup successful!");
+        });
+        authHandler.setOnLogin(res -> {
+            System.out.println("Login successful! Token: " + res.token());
+            SessionToken current = store.getData();
+            current.setToken(res.token());
+            store.save();
+        });
+        authHandler.setOnLoginToken(res -> {
+            System.out.println("Login with token successful!");
+        });
+        authHandler.setOnError(res -> {
+            System.out.println("Error: " + res.message());
+        });
+        
+        LobbyHandler lobbyHandler = client.router.getHandler(LobbyHandler.class);
+        lobbyHandler.setOnCreate(res -> {
+            System.out.println("Lobby created with ID: " + res.lobby().getID());
+        });
+        lobbyHandler.setOnJoin(res -> {
+            System.out.println("Joined lobby with ID: " + res.lobby().getID());
+            System.out.println("Players in lobby:");
+            res.lobby().getPlayers().forEach(p -> System.out.println("- " + p.getUsername()));
+        });
+        
         Scanner sc = new Scanner(System.in);
         while (true) {
+            System.out.print("> ");
             String message = sc.nextLine();
             if (message.equalsIgnoreCase("exit")) {
                 break;
             }
-            Request req = new Payload.Lobby.Req.Chat("123", message);
-            client.send(req);
+            if (message.startsWith("signup")) {
+                String[] parts = message.split(" ");
+                if (parts.length < 2) {
+                    System.out.println("Usage: signup <username> <password>");
+                    continue;
+                }
+                String username = parts[1];
+                String password = "a1234567"; //default
+                if (parts.length == 3) {
+                    password = parts[2];
+                }
+                Request req = new Payload.Auth.Req.Signup(username, password);
+                client.send(req);
+                continue;
+            }
+            if (message.startsWith("login")) {
+                String[] parts = message.split(" ");
+                if (parts.length < 2) {
+                    System.out.println("Usage: login <username> <password>");
+                    continue;
+                }
+                String username = parts[1];
+                String password = "a1234567"; //default
+                if (parts.length == 3) {
+                    password = parts[2];
+                }
+                Request req = new Payload.Auth.Req.Login(username, password);
+                client.send(req);
+                continue;
+            }
+            if (message.startsWith("tokenlogin")) {
+                SessionToken myToken = store.getData();
+                Request req = new Payload.Auth.Req.LoginToken(myToken);
+                client.send(req);
+                continue;
+            }
+
+            if (message.startsWith("createlobby")) {
+                if (message.split(" ").length != 2) {
+                    System.out.println("Usage: createlobby <gametype>");
+                    continue;
+                }
+                GameType gameType = GameType.valueOf(message.split(" ")[1].toUpperCase());
+                Request req = new Payload.Lobby.Req.Create(gameType);
+                client.send(req);
+                continue;
+            }
+            if (message.startsWith("joinlobby")) {
+                String[] parts = message.split(" ");
+                if (parts.length != 2) {
+                    System.out.println("Usage: joinlobby <joinCode>");
+                    continue;
+                }
+                String joinCode = parts[1];
+                Request req = new Payload.Lobby.Req.Join(null, joinCode);
+                client.send(req);
+                continue;
+            }
+            // Request req = new Payload.Lobby.Req.Chat("123", message);
+            // client.send(req);
         }
         sc.close();
         client.socket.close();

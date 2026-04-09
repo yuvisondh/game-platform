@@ -1,41 +1,44 @@
 package ca.ucalgary.seng300.platformcore;
 
 import java.io.Serializable;
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.UUID;
 
-import ca.ucalgary.seng300.platformcore.MatchResult;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 
-// Serializable just temporarily for account database
-// Tends to change
 public class Player implements Serializable {
+    private static final long serialVersionUID = 1L;
     private PlayerState state;
-    private String ID;
+    private UserID ID;
     private PlayerStats stats;
+    private LobbyID lobbyId;
+    private String username;
 
-    public Player() {
-        // Temporary before merging with validation
-        this.ID = UUID.randomUUID().toString();
-        this.stats = new PlayerStats();
-    }
-
-    public Player (String id)
+    public Player (UserID id, String username)
     {
         this.ID = id;
+        this.username = username;
         this.stats = new PlayerStats();
+        this.state = PlayerState.DASHBOARD;
     }
 
-    public String getID() {
-		return ID;
-	}
+    public UserID getID() {
+        return ID;
+    }
 
-	public void setID(String iD) {
+	public String getUsername() {
+        return username;
+    }
+
+	public void setID(UserID iD) {
 		ID = iD;
 	}
 
-	public Player(PlayerStats statsPerGame) {
-	    this.stats = statsPerGame;
+    public LobbyID getLobbyId() {
+        return lobbyId;
+    }
+
+    public Player(PlayerStats statsPerGame) {
+        this.stats = statsPerGame;
+        this.state = PlayerState.DASHBOARD;
     }
 
     public PlayerState getState() {
@@ -47,7 +50,25 @@ public class Player implements Serializable {
     }
 
     public void playGame(){
+        // Dont know if UI has the ready yet?
+        // if (state != PlayerState.READY_FOR_MATCH) {
+        //     throw new IllegalStateException("Player must be ready for match to play game");
+        // }
         this.state = PlayerState.IN_GAME;
+    }
+
+    public void joinLobby(LobbyID lobbyId) {
+        assert state == PlayerState.DASHBOARD || state == PlayerState.POST_GAME
+                : "Player must be on dashboard or post-game to join lobby";
+        this.lobbyId = lobbyId;
+        this.state = PlayerState.IN_LOBBY;
+    }
+
+    public void leaveLobby() {
+        assert state == PlayerState.IN_LOBBY || state == PlayerState.READY_FOR_MATCH
+                : "Player must be in lobby to leave lobby";
+        this.lobbyId = null;
+        this.state = PlayerState.DASHBOARD;
     }
 
     public void readyForMatch() {
@@ -56,12 +77,12 @@ public class Player implements Serializable {
     }
 
     public void redirectToDashboard() {
+        this.lobbyId = null;
         this.state = PlayerState.DASHBOARD;
-        // TODO: Redirect player to dashboard
     }
 
     public void setState(PlayerState state) {
-        assert state != PlayerState.READY_FOR_MATCH : "Use method readyForMatch() to set state to READY_FOR_MATCH";
+        assert state != PlayerState.READY_FOR_MATCH : "Use readyForMatch() for READY_FOR_MATCH";
         this.state = state;
     }
 
@@ -69,15 +90,11 @@ public class Player implements Serializable {
         return stats;
     }
 
-
-    // returns stats for a specific game type.
-    public GameStats getGameStats(GameType gameType)
-    {
+    public GameStats getGameStats(GameType gameType) {
         return stats.getStatsForGame(gameType);
     }
 
-    public void setGameStats(GameType gameType, GameStats stats)
-    {
+    public void setGameStats(GameType gameType, GameStats stats) {
         this.stats.updateStatsForGame(gameType, stats);
     }
 
@@ -85,13 +102,10 @@ public class Player implements Serializable {
         this.stats = stats;
     }
 
-    // recods the outcome of a completed match for the given game type. ELO recalc should be done externally by an EloCalc before calling this!!!
-    public void recordResult(GameType gameType, MatchResult result, int newElo)
-    {
+    public void recordResult(GameType gameType, MatchResult result, int newElo) {
         GameStats stats = getGameStats(gameType);
 
-        switch (result)
-        {
+        switch (result) {
             case WIN -> stats.recordWin();
             case LOSS -> stats.recordLoss();
             case DRAW -> stats.recordDraws();
@@ -101,29 +115,18 @@ public class Player implements Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
-        {
-            return true;
-        }
-        if (!(obj instanceof Player other)) {
-            return false;
-        }
-
+        if (this == obj) return true;
+        if (!(obj instanceof Player other)) return false;
         return ID.equals(other.ID);
     }
 
-    public int hashCode()
-    {
+    @Override
+    public int hashCode() {
         return ID.hashCode();
     }
 
-    public String toString()
-    {
+    @Override
+    public String toString() {
         return "Player{id=" + ID + "}";
     }
-// represents a player on the platform
-// holds id and per-game stats
-
-
-
 }
