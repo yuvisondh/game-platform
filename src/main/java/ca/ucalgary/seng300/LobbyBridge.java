@@ -3,7 +3,6 @@ import ca.ucalgary.seng300.database.SessionStore;
 // import ca.ucalgary.seng300.platformcore.*; //Stubbing the import needed for methods that will be called from platform core
 import ca.ucalgary.seng300.lobby.LobbyEntry;
 
-import ca.ucalgary.seng300.lobby.LobbyStubData;
 import ca.ucalgary.seng300.network.Client;
 import ca.ucalgary.seng300.network.handler.client.AuthHandler;
 import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
@@ -130,6 +129,12 @@ public class LobbyBridge extends BridgeBase {
                     }
                 });
                 handleNavigation(gameType);
+            });
+        });
+
+        lobbyHandler.setOnList(res -> {
+            Platform.runLater(() -> {
+                engine.executeScript("setLobbies(" + convertRoomsToJsArray(res.lobbies()) + ");");
             });
         });
 
@@ -300,31 +305,21 @@ public class LobbyBridge extends BridgeBase {
     }
 
     public void sendLobbyData() {
-        // pulls data from LobbyStubData to the variable "entries"
-        List<LobbyEntry> entries = LobbyStubData.getLobbyEntries();
-
-        // performs some kind of action on "entries"
-        engine.executeScript("renderLobbies(" + convertEntriesToJsArray(entries) + ");");
+        lobbyHandler.listLobbies();
     }
 
-    private String convertEntriesToJsArray(List<LobbyEntry> entries) {
-    StringBuilder sb = new StringBuilder("[");
+    private String convertRoomsToJsArray(LobbyRoom[] rooms) {
+        StringBuilder sb = new StringBuilder("[");
 
-        for (int i = 0; i < entries.size(); i++) {
-            LobbyEntry entry = entries.get(i);
-
+        for (int i = 0; i < rooms.length; i++) {
+            LobbyRoom room = rooms[i];
 
             sb.append("{")
-                    .append("id:\"").append(escapeJs(entry.getID())).append("\",");
-            if(entry.getGame() == GameType.TICTACTOE){
-                sb.append("game:\"").append("TICTACTOE").append("\",");
-            } else if (entry.getGame() == GameType.CONNECTFOUR) {
-                sb.append("game:\"").append("CONNECTFOUR").append("\",");
-            }
-            sb.append("capacity:").append(entry.getCapacity())
+                    .append("id:\"").append(escapeJs(room.getID().toString())).append("\",")
+                    .append("game:\"").append(escapeJs(room.getGameType().toString())).append("\"")
                     .append("}");
 
-            if (i < entries.size() - 1) {
+            if (i < rooms.length - 1) {
                 sb.append(",");
             }
         }
@@ -332,7 +327,6 @@ public class LobbyBridge extends BridgeBase {
         sb.append("]");
         return sb.toString();
     }
-
     private String escapeJs(String value) {
         return value
                 .replace("\\", "\\\\")

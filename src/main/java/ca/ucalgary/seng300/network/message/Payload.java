@@ -85,7 +85,7 @@ public sealed interface Payload extends Serializable permits
         {
             record Create(LobbyRoom lobby) implements Res {}
             record Join(UserID playerJoin, LobbyRoom lobby, LobbyJoinResponse joinRes) implements Res, Pushable {}
-            record List(LobbyID[] lobbyIds) implements Res {}
+            record List(LobbyRoom[] lobbies) implements Res {}
             record Leave() implements Res {}
             record RematchVote(UserID player) implements Res, Pushable {}
             record AllReady() implements Res, Pushable {}

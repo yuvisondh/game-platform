@@ -17,13 +17,6 @@
             <h1>Find a Game </h1>
         </div>
 
-        <div class="header-right">
-            <div class="logged-in-text">
-                <div class="logged-in-label">Logged in as</div>
-                <div class="player-name">PlayerOne</div>
-            </div>
-            <div class="avatar-badge">P1</div>
-        </div>
     </div>
 
     <!--    <div class = "top-bar">-->
@@ -75,7 +68,7 @@
     <div class="public-lobbies">
 
         <div class="table-options">
-            <h1 class = "lobby-title">Open Public Lobbies</h1>
+            <h1 class = "lobby-title">Open Lobbies</h1>
             <div class="filter-group">
                 <label for="gameMode">Game Type:</label>
                 <select id="gameMode" onchange="onFilterChanged()">
@@ -178,11 +171,11 @@
         }
         renderLobbies(filtered)
     }
-
-    setLobbies([
-        { id: 1, game: "TICTACTOE", capacity: 4 },
-        { id: 2, game: "CONNECTFOUR", capacity: 6 }
-    ]);
+//test data
+    //  setLobbies([
+        //{ id: 1, game: "TICTACTOE", capacity: 4 },
+        //{ id: 2, game: "CONNECTFOUR", capacity: 6 }
+    //]);
 
     const format = unit => String(unit).padStart(2, '0');
 
@@ -261,7 +254,6 @@
     function onFilterChanged() {
         applyFilter();
         if (typeof javaLobby !== "undefined") {
-            javaLobby.joinLobby()
             javaLobby.log('Filter changed ' + document.getElementById('gameMode').value);
         }
     }
@@ -275,6 +267,12 @@
     function refreshingPage() {
         location.reload();
     }
+
+    window.onload = function () {
+        if (typeof javaLobby !== "undefined") {
+            javaLobby.sendLobbyData();
+        }
+    };
 
 
 </script>

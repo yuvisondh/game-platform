@@ -73,12 +73,11 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
     private Res.List listLobbiesHandler(Req.List list) {
         LobbyManager lobbyManager = lobbyDatabase.getData();
 
-        LobbyID[] lobbyIds = lobbyManager.getLobbies().stream()
+        LobbyRoom[] lobbyRooms = lobbyManager.getLobbies().stream()
                 .filter(lobby -> lobby.getState() == LobbyState.WAITING_FOR_PLAYERS)
-                .map(LobbyRoom::getID)
-                .toArray(LobbyID[]::new);
+                .toArray(LobbyRoom[]::new);
 
-        return new Res.List(lobbyIds);
+        return new Res.List(lobbyRooms);
     }
 
     private Res leaveLobbyHandler(Req.Leave leave, ClientData clientData) {
