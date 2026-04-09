@@ -11,13 +11,23 @@ public class Player implements Serializable {
     private PlayerStats stats;
     private LobbyID lobbyId;
     private String username;
+    private isBot;
 
     public Player (UserID id, String username)
     {
         this.ID = id;
+        this.isBot = false;
         this.username = username;
         this.stats = new PlayerStats();
         this.state = PlayerState.DASHBOARD;
+    }
+
+    public setAsBot() {
+        this.isBot = true;
+    }
+
+    public boolean isBot() {
+        return isBot;
     }
 
     public UserID getID() {

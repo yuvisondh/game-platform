@@ -8,7 +8,7 @@ import ca.ucalgary.seng300.validation.account.records.UserID;
 import java.util.ArrayList;
 import java.util.Arrays;
 
-public class Bot extends Player{
+public class Bot extends Player {
   private UserID ID;
   private int ELO;
   private LobbyID lobbyID;
@@ -19,6 +19,7 @@ public class Bot extends Player{
     super(ID, "Bot");
     this.ID = ID;
     this.ELO = 400;
+    this.setAsBot();
   }
 
   /**

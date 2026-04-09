@@ -3,7 +3,9 @@ package ca.ucalgary.seng300.network.handler.server;
 import ca.ucalgary.seng300.network.message.Payload.Game.Res;
 import ca.ucalgary.seng300.network.message.Payload.Game.Req;
 import ca.ucalgary.seng300.network.message.Payload.Error;
+import ca.ucalgary.seng300.network.message.Payload.Compound;
 import ca.ucalgary.seng300.platformcore.LobbyRoom;
+import ca.ucalgary.seng300.platformcore.Bot;
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.LobbyManager;
 import ca.ucalgary.seng300.platformcore.LobbyState;
@@ -74,12 +76,31 @@ public class GameHandler extends ServerHandler<Req, Res> {
             }
         }
 
-        return new Res.Move(
+        Res.Move moveResult = new Res.Move(
             player.getID(),
             moveToSend,
             nextPlayer.getID(),
             result
         );
+
+
+        Res.Move botRes = null;
+        if (nextPlayer.isBot()) {
+            GameMove botMove = ((Bot)nextPlayer).makeMove(lobbyGame.getGameState());
+            MoveResult botResult = lobbyGame.makeMove(botMove, nextPlayer);
+            if (botResult.isAccepted()) {
+                botRes = new Res.Move(
+                    nextPlayer.getID(),
+                    botMove,
+                    lobbyGame.getNextPlayer().getID(),
+                    botResult
+                );
+            }
+        }
+        if (botRes != null) {
+            return new Compound(new Res[] { moveResult, botRes });
+        }
+        return moveResult;
     }
 
     public Res handleState(Req.State req, ClientData clientData) {
