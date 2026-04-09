@@ -15,6 +15,7 @@ public class Bot extends Player {
   private GameState gameState;
   private Piece piece;
   private GamePossibilityNode possibilityTree;
+  private int difficulty;
 
   public Bot(UserID ID) {
     super(ID);
@@ -31,6 +32,10 @@ public class Bot extends Player {
     piece = state.getPlayerIDToPiece().get(ID);
 
     return possibilityTree.getBestMove();
+  }
+
+  public void setDifficulty(int difficulty) {
+    this.difficulty = difficulty;
   }
 
   public void updateGameState(GameState state, boolean botTurn) {
