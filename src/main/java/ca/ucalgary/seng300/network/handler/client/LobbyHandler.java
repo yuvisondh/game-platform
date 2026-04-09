@@ -86,6 +86,10 @@ public class LobbyHandler extends ClientHandler<Res> {
         this.sender.accept(new Req.ReturnDashboard());
     }
 
+    public void addBot() {
+        this.sender.accept(new Req.AddBot());
+    }
+
     @Override
     public void validate() {
         Objects.requireNonNull(onCreate,            "LobbyHandler: onCreate not set");

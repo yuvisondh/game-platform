@@ -11,7 +11,7 @@ public class Player implements Serializable {
     private PlayerStats stats;
     private LobbyID lobbyId;
     private String username;
-    private isBot;
+    private boolean isBot;
 
     public Player (UserID id, String username)
     {
@@ -22,7 +22,7 @@ public class Player implements Serializable {
         this.state = PlayerState.DASHBOARD;
     }
 
-    public setAsBot() {
+    public void setAsBot() {
         this.isBot = true;
     }
 

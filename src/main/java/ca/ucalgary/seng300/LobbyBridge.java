@@ -299,6 +299,10 @@ public class LobbyBridge extends BridgeBase {
         lobbyHandler.startGame();
     }
 
+    public void addBot() {
+        lobbyHandler.addBot();
+    }
+
     public void sendLobbyData() {
         // pulls data from LobbyStubData to the variable "entries"
         List<LobbyEntry> entries = LobbyStubData.getLobbyEntries();
