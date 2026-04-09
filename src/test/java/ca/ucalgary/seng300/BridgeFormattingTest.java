@@ -3,7 +3,6 @@ package ca.ucalgary.seng300;
 import ca.ucalgary.seng300.leaderboard.LeaderboardEntry;
 import ca.ucalgary.seng300.leaderboard.SeasonProgress;
 import ca.ucalgary.seng300.leaderboard.UserStats;
-import javafx.scene.web.WebEngine;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -11,7 +10,7 @@ import java.lang.reflect.Method;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
+
 
 class BridgeFormattingTest {
 
@@ -19,8 +18,7 @@ class BridgeFormattingTest {
 
     @BeforeEach
     void setUp() {
-        WebEngine engine = mock(WebEngine.class);
-        bridge = new Bridge(engine);
+        bridge = new Bridge(null);
     }
 
     @Test
