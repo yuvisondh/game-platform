@@ -1,25 +1,16 @@
-# First-Day Setup Checklist — JavaFX Maven Project
+## Required Software
 
-Use this checklist **before you start working** on the project.  
-If all items pass, your environment is correctly set up.
+Confirm you have **all** the following:
 
----
-
-## 1. Required Software
-
-Confirm you have **all** of the following:
-
-- ✅ **JDK 25** installed
+- ✅ **JDK 25** ([Download here](https://jdk.java.net/25/))
 - ✅ **IntelliJ IDEA** (Community or Ultimate)
 - ✅ Git installed
 
-> ⚠ **IntelliJ is the expected IDE for this course.**  
-> Students using any other IDE may encounter setup and collaboration issues when working in groups that use IntelliJ exclusively.  
-> If you use something other than IntelliJ, you are responsible for resolving any IDE-specific issues.
+> ⚠ **IntelliJ is the expected IDE for this setup.**
 
 ---
 
-## 2. Clone the Repository
+## Clone the Repository or Download the .zip file
 
 Clone the starter repository using Git (HTTPS or SSH):
 
@@ -28,51 +19,71 @@ git clone <repo-url>
 cd <repo-directory>
 ```
 
-Do not copy files manually between machines.
+Otherwise, download the .zip containing all the necessary files that are needed to run the project
 
 ---
 
-## 3. Open the Project in IntelliJ
+## Open the Project in IntelliJ
 
 1. Open IntelliJ IDEA
 2. Choose Open
-3. Select the root folder of the repository
+3. Select the root folder of the repository (or navigate to the directory where the project files are located)
 4. When prompted:
     - Trust the project
     - Allow IntelliJ to import the Maven project
 
 IntelliJ should detect this as a Maven project automatically.
 
----
-
-## 4. Verify the JDK in IntelliJ
-
-In IntelliJ:
-
-1. File -> Project Structure -> Project
-2. Confirm:
-    - Project SDK: JDK 25
-    - Language level: 25
-
-If this is incorrect, fix it before continuing.
+# JavaFX WebView Setup Guide
 
 ---
 
-## 5. Do NOT Run MainApp Directly
+## Step 1 — Set Project SDK to JDK 25
+1. Once project is open, go to **File → Project Structure → Project**
+2. Under **SDK**, select `openjdk-25` (or click **Download JDK** and select version 25)
+3. Hit **Apply → OK**
 
-Do not click the green Run button on MainApp.
+---
 
-Doing so will result in the following error:
+## Step 2 — Add JavaFX Web Dependency to `pom.xml`
+Open `pom.xml` and make sure all three of these dependencies are inside `<dependencies>`:
+
+```xml
+<dependency>
+    <groupId>org.openjfx</groupId>
+    <artifactId>javafx-controls</artifactId>
+    <version>25.0.2</version>
+</dependency>
+
+<dependency>
+    <groupId>org.openjfx</groupId>
+    <artifactId>javafx-fxml</artifactId>
+    <version>25.0.2</version>
+</dependency>
+
+<dependency>
+    <groupId>org.openjfx</groupId>
+    <artifactId>javafx-web</artifactId>
+    <version>25.0.2</version>
+</dependency>
+```
+### Step 3 — Reload Maven
+1. After saving pom.xml, click the 🐘 elephant icon in the top right of IntelliJ.
+2. Or right-click pom.xml → Maven → Reload Project.
+3. You should see javafx-web:25.0.2 appear under External Libraries.
+
+## Step 4 - Run App
+- Do NOT use the green play button. Always run via:
+- Maven panel (right side) → Plugins → javafx → double-click javafx:run
+- Doing so will result in the following error:
 
 ```
 JavaFX runtime components are missing
 ```
 
-This project must be run using Maven, which correctly configures JavaFX.
-
 ---
 
-## 6. Run the Project (Choose One Method)
+## Run the Project (Choose One Method)
 
 ### Option A - Run in IntelliJ (recommended)
 
@@ -110,18 +121,30 @@ The first run may take one to two minutes while dependencies download. This is n
 
 ---
 
-## 7. Expected Result
+## Expected Result
 
 If everything is correct:
 - A JavaFX window opens
 - No JavaFX runtime errors appear
 - No additional setup is required
 
-You are ready to start the project.
+You are ready to use the project.
 
 ---
 
-## 8. Common Problems (Quick Check)
+## JUnit Test Cases
+In order to run the JUnit tests pertaining to the lobby bridge, must first edit its configuration
+- You must first edit the configuration of the given JUnit file that you want to run
+- To run a JUnit file, first navigate to the top under "run" and select "edit configuration"
+- Then click the + icon on the top left of the new window and select "JUnit"
+- Beside the "Class" option, navigate to the path where the JUnit file is located
+- Lastly, in the VM field, enter "-Dnet.bytebuddy.experimental=true"
+- From here, you can click "apply" followed by "ok" where you can then run the rest cases
+- Note that this configuration is only required for test case files that use WebEngine
+---
+
+
+## Common Problems (Quick Check)
 
 If something goes wrong, check these first:
 
