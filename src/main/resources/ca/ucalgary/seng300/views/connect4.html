@@ -82,10 +82,8 @@
     function handleSend() {
         const text = chatInput.value.trim();
         if (!text) return;
-        appendMessage("You", text, "self");
-        chatInput.value = "";
-        try { chatApp.sendMessage(text); }
-        catch (e) { console.warn("chatApp bridge not available:", e); }
+        try { window.GameBridge.sendMessage(text); }
+        catch (e) { console.warn("GameBridge bridge not available:", e); }
     }
 
     function receiveMessage(sender, message) {
@@ -116,6 +114,11 @@
         messages.scrollTop = messages.scrollHeight;
     }
 
+    function onSuccessChat(text) {
+        appendMessage("You", text, "self");
+        chatInput.value = "";
+    }
+
     function getTime() {
         const n = new Date();
         return String(n.getHours()).padStart(2,"0") + ":" + String(n.getMinutes()).padStart(2,"0");
@@ -138,7 +141,7 @@
                 <div class="avatar player-one-avatar">R</div>
                 <div>
                     <div class="player-name" id="player-one-name">Player One</div>
-                    <div class="player-elo">ELO 1200</div>
+                    <div class="player-elo" id="player-one-elo">ELO 1200</div>
                 </div>
             </div>
             <div class="timer">05:00</div>
@@ -208,7 +211,7 @@
                 <div class="avatar player-two-avatar">Y</div>
                 <div>
                     <div class="player-name" id="player-two-name">Player Two</div>
-                    <div class="player-elo">ELO 1200</div>
+                    <div class="player-elo" id="player-two-elo">ELO 1200</div>
                 </div>
             </div>
             <div class="timer">05:00</div>
@@ -235,9 +238,16 @@
     let playerOneMoves = 0;
     let playerTwoMoves = 0;
 
-    function startGame(playerOneName, playerTwoName, currentTurnColor) {
+    function startGame(playerOneName, playerTwoName, eloOne, eloTwo, meColor, currentTurnColor) {
         document.getElementById("player-one-name").textContent = playerOneName;
         document.getElementById("player-two-name").textContent = playerTwoName;
+        if (meColor === red) {
+            document.getElementById("player-one-name").textContent += " (You)";
+        } else {
+            document.getElementById("player-two-name").textContent += " (You)";
+        }
+        document.getElementById("player-one-elo").textContent = `ELO ${eloOne}`;
+        document.getElementById("player-two-elo").textContent = `ELO ${eloTwo}`;
         document.getElementById("win-banner").style.display = "none";
         playerOneMoves = 0;
         playerTwoMoves = 0;
@@ -324,8 +334,8 @@
             cell.addEventListener("click", () => {
                 if (boardLocked || cell.classList.contains("taken")) return;
                 const col = parseInt(cell.dataset.col, 10);
-                if (window.connect4Bridge && typeof window.connect4Bridge.connect4DropInColumn === "function") {
-                    window.connect4Bridge.connect4DropInColumn(col);
+                if (window.GameBridge && typeof window.GameBridge.connect4DropInColumn === "function") {
+                    window.GameBridge.connect4DropInColumn(col);
                 } else {
                     alert("Java bridge not connected.");
                 }

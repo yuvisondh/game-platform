@@ -276,7 +276,7 @@ public class LobbyBridge extends BridgeBase {
                 case "TICTACTOE":
                     navigateTo("tictactoe.html");
                     break;
-                case "CONNECT4":
+                case "CONNECTFOUR":
                     navigateTo("connect4.html");
                     break;
                 case "DASHBOARD":

@@ -13,6 +13,7 @@ import ca.ucalgary.seng300.platformcore.game.GameAbstract;
 import ca.ucalgary.seng300.platformcore.game.GameMove;
 import ca.ucalgary.seng300.platformcore.game.MoveResult;
 import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourMove;
+import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourPiece;
 import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToeMove;
 import ca.ucalgary.seng300.database.LobbyDatabase;
 import ca.ucalgary.seng300.network.ClientData;
@@ -68,7 +69,9 @@ public class GameHandler extends ServerHandler<Req, Res> {
         GameMove moveToSend = req.move();
         switch (lobbyGame.getGameType()) {
             case TICTACTOE      -> moveToSend = new TicTacToeMove(req.move().getPos());
-            case CONNECTFOUR    -> moveToSend = new ConnectFourMove(req.move().getPos());
+            case CONNECTFOUR    -> {
+                moveToSend = new ConnectFourMove(req.move().getPos(), (ConnectFourPiece) req.move().getServerAssignedPiece());
+            }
         }
 
         return new Res.Move(
