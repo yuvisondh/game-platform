@@ -14,11 +14,20 @@ public class Bot extends Player{
   private LobbyID lobbyID;
   private GameState gameState;
   private Piece piece;
+  private int difficulty;
 
   public Bot(UserID ID) {
     super(ID);
     this.ID = ID;
     this.ELO = 400;
+  }
+
+  /**
+   * sets the difficulty of the bot based on player ELO
+   * @param difficulty difficulty score (1 - easy -> 10 - very hard)
+   */
+  public void setDifficulty(int difficulty) {
+    this.difficulty = difficulty;
   }
 
   /**
