@@ -8,17 +8,14 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 
 class PostGameResultsBridgeTest {
 
-    private WebEngine engine;
     private PostGameResultsBridge bridge;
 
     @BeforeEach
     void setUp() {
-        engine = mock(WebEngine.class);
-        bridge = new PostGameResultsBridge(engine);
+        bridge = new PostGameResultsBridge(null);
     }
 
     @Test

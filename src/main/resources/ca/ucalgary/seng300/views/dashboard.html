@@ -9,7 +9,18 @@
 <body>
 <header>
   <h1>Dashboard</h1>
-  <div class="player-chip" id="username-display"><a style="color: white" href="ManageProfile.html">Player One</a></div>
+
+  <div class="profile-menu-container">
+    <div class="player-chip" id="username-display" onclick="toggleProfileDropdown()">
+      Authenticating
+    </div>
+
+    <div class="profile-dropdown" id="profile-dropdown">
+      <button class="profile-dropdown-item" onclick="goToViewProfile()">
+        View Profile
+      </button>
+    </div>
+  </div>
 </header>
 <main>
   <p>Let Us Know Where You Want To Go!</p>
@@ -25,7 +36,20 @@
   function updateDashboardUI(username) {
     const usernameDisplay = document.getElementById('username-display');
     if (usernameDisplay) {
-      usernameDisplay.innerHTML = username;
+      usernameDisplay.textContent = username + ' ▼';
+    }
+  }
+
+  function toggleProfileDropdown() {
+    document.getElementById('profile-dropdown').classList.toggle('show');
+  }
+
+  function goToViewProfile() {
+    document.getElementById('profile-dropdown').classList.remove('show');
+    if (typeof javaLobby !== 'undefined') {
+      javaLobby.handleNavigation('PROFILE');
+    } else {
+      console.log('Not in Java environment. Action: PROFILE');
     }
   }
 
@@ -36,6 +60,12 @@
       console.log("Not in Java environment. Action: " + action);
     }
   }
+  document.addEventListener('click', function(event) {
+    const container = document.querySelector('.profile-menu-container');
+    if (container && !container.contains(event.target)) {
+      document.getElementById('profile-dropdown').classList.remove('show');
+    }
+  });
 
   document.addEventListener('DOMContentLoaded', initDashboard);
 
@@ -48,8 +78,6 @@
       setTimeout(initDashboard, 50);
     }
   }
-
 </script>
-
 </body>
 </html>
