@@ -49,4 +49,15 @@ public class LobbyTest {
         bridge.handleNavigation("HOME");
         verify(engine, never()).load(anyString());
     }
+
+    @Test
+    void testSendLobbyData_callsRenderLobbies() {
+        assertDoesNotThrow(() -> bridge.sendLobbyData());
+        verify(engine).executeScript(startsWith("renderLobbies(["));
+    }
+
+    @Test
+    void testJoinLobby_doesNotThrow() {
+        assertDoesNotThrow(() -> bridge.joinLobby("lobby-123"));
+    }
 }
