@@ -7,27 +7,18 @@ import ca.ucalgary.seng300.validation.account.records.UserID;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Objects;
 
-public class Bot extends Player{
+public class Bot extends Player {
   private UserID ID;
-  private int ELO;
-  private LobbyID lobbyID;
   private GameState gameState;
   private Piece piece;
-  private int difficulty;
+  private GamePossibilityNode possibilityTree;
 
   public Bot(UserID ID) {
     super(ID);
     this.ID = ID;
-    this.ELO = 400;
-  }
-
-  /**
-   * sets the difficulty of the bot based on player ELO
-   * @param difficulty difficulty score (1 - easy -> 10 - very hard)
-   */
-  public void setDifficulty(int difficulty) {
-    this.difficulty = difficulty;
   }
 
   /**
@@ -36,16 +27,33 @@ public class Bot extends Player{
    * @return move the bot chooses
    */
   public GameMove makeMove(GameState state) {
-    gameState = state;
-    GameType game = state.getGameType();
+    updateGameState(state, true);
     piece = state.getPlayerIDToPiece().get(ID);
 
-    return getMoveEasy();
+    return possibilityTree.getBestMove();
   }
 
-  public void updateGameState(GameState state) {
+  public void updateGameState(GameState state, boolean botTurn) {
     gameState = state;
     piece = state.getPlayerIDToPiece().get(ID);
+    if (possibilityTree == null) {
+      setPossibilityTree();
+    }
+    GamePossibilityNode newTree = possibilityTree.getChild(state);
+    Player human = new Player(getOpponentID(state));
+    Player player = botTurn ? this : human;
+    Player opponent = botTurn ? human : this;
+
+    possibilityTree = Objects.requireNonNullElseGet(newTree, () -> new GamePossibilityNode(gameState, null, player, opponent, -1));
+  }
+
+  private UserID getOpponentID(GameState state) {
+    for (UserID ID : state.getPlayerIDs()) {
+      if (!ID.equals(this.ID)) {
+        return ID;
+      }
+    }
+    return null;
   }
 
   private GameMove getMoveEasy() {
@@ -53,8 +61,8 @@ public class Bot extends Player{
     if (forcedMove != null) {
       return forcedMove;
     }
-    ArrayList<GameMove> possibleMoves = getPossibleMoves();
-    return possibleMoves.get(Misc.random(0, possibleMoves.size()-1)); //returns random available move
+    ArrayList<GameMove> possibleMoves = getPossibleMoves(gameState, piece);
+    return possibleMoves.get(Misc.random(0, possibleMoves.size())); //returns random available move
   }
 
   private GameMove playForcedMove() {
@@ -65,7 +73,7 @@ public class Bot extends Player{
     }
     return findForcedMove(gameState.getGameBoard(), piece.opposite(), targetPieces); //returns move needed to block opponent win, null if none exists
   }
-  private ArrayList<GameMove> getPossibleMoves() {
+  public static ArrayList<GameMove> getPossibleMoves(GameState gameState, Piece piece) {
     Piece[][] gameBoard = gameState.getGameBoard();
     GameType game = gameState.getGameType();
     ArrayList<Integer[]> openSpaces;
@@ -94,8 +102,8 @@ public class Bot extends Player{
   }
   private static ArrayList<Integer[]> openC4Spaces(Piece[][] board) {
     ArrayList<Integer[]> spaces = new ArrayList<>();
-    for (int col = 0; col < board[0].length; col++) {
-      for (int row = board.length-1; row >= 0; row--) { //starts from bottom of column until empty space is found, only lowest space of each column is available due to gravity
+    for (int col = 0; col < board.length; col++) {
+      for (int row = board[0].length-1; row >= 0; row--) { //starts from bottom of column until empty space is found, only lowest space of each column is available due to gravity
         if (board[row][col] == null) { //empty space found
           spaces.add(new Integer[]{row, col});
           break;
@@ -181,6 +189,15 @@ public class Bot extends Player{
     return board[coord[0]+1][coord[1]] != null;
   }
 
+  private void setPossibilityTree() {
+    Player human = new Player(getOpponentID(gameState));
+    possibilityTree = new GamePossibilityNode(gameState, null, this, human, -1);
+  }
+
+  public GamePossibilityNode getPossibilityTree() {
+    return possibilityTree;
+  }
+
   public UserID getID() {
     return ID;
   }
@@ -188,18 +205,13 @@ public class Bot extends Player{
     this.ID = ID;
   }
 
-  public LobbyID getLobbyID() {
-    return lobbyID;
-  }
-
-  public PlayerState getState() {
-    return PlayerState.READY_FOR_MATCH;
-  }
-
   public boolean isReadyForMatch() {
     return true;
   }
 
+  public void setPiece(Piece piece) {
+    this.piece = piece;
+  }
   public Piece getPiece() {
     return piece;
   }

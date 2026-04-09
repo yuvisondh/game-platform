@@ -1,5 +1,6 @@
 package ca.ucalgary.seng300.platformcore.game;
 
+import ca.ucalgary.seng300.platformcore.Misc;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.platformcore.GameType;
 
@@ -16,6 +17,13 @@ public class GameState {
         this.playerIDs = playerIDs;
         this.playerIDToPiece = playerIDToPiece;
         this.gameBoard = gameBoard;
+    }
+
+    public GameState(GameState state) {
+        gameType = state.gameType;
+        playerIDs = state.playerIDs;
+        playerIDToPiece = state.playerIDToPiece;
+        gameBoard = Misc.copyBoard(state.gameBoard);
     }
 
     public Piece[][] getGameBoard() { return gameBoard; }
