@@ -14,6 +14,9 @@ import ca.ucalgary.seng300.platformcore.game.GameMove;
 import ca.ucalgary.seng300.platformcore.game.GridSpace;
 import ca.ucalgary.seng300.platformcore.game.MoveResult;
 import ca.ucalgary.seng300.platformcore.game.Piece;
+import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourGame;
+import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourMove;
+import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourPiece;
 import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToeGame;
 import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToeMove;
 import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToePiece;
@@ -57,6 +60,48 @@ public class GameBridge extends BridgeBase {
         gameHandler.requestState();
     }
 
+    private void handleConnectFour(ConnectFourGame game) {
+        ConnectFourPiece piece = (ConnectFourPiece) game.currentPlayerPiece();
+        
+        HashMap<UserID, ConnectFourPiece> playerPieceMapping = game.getPlayerPieceMapping();
+        Player[] players = game.getPlayers();
+        this.players = players;
+        
+        String playerOneName = players[0].getUsername();
+        String playerTwoName = players[1].getUsername();
+
+        UserID playerOneId = players[0].getID();
+
+        int playerOneElo = players[0].getGameStats(game.getGameType()).getEloRating();
+        int playerTwoElo = players[1].getGameStats(game.getGameType()).getEloRating();
+
+        ConnectFourPiece playerOnePiece = playerPieceMapping.get(playerOneId);
+
+        String colorTurn = piece.toString();
+
+        String meColor = playerPieceMapping.get(myId).toString();
+
+        if (playerOnePiece == ConnectFourPiece.RED) {
+            startConnect4Game(
+                playerOneName, 
+                playerTwoName, 
+                playerOneElo,
+                playerTwoElo,
+                meColor,
+                colorTurn
+            );
+        } else {
+            startConnect4Game(
+                playerTwoName, 
+                playerOneName, 
+                playerTwoElo,
+                playerOneElo,
+                meColor,
+                colorTurn
+            );
+        }
+    }
+
     private void handleTicTacToe(TicTacToeGame game){
         HashMap<UserID, TicTacToePiece> playerPieceMapping = game.getPlayerPieceMapping();
         Player[] players = game.getPlayers();
@@ -73,7 +118,7 @@ public class GameBridge extends BridgeBase {
 
         TicTacToePiece playerOnePiece = playerPieceMapping.get(playerOneId);
         if (playerOnePiece == TicTacToePiece.X) {
-            startGame(
+            startTTTGame(
                 playerOneName, 
                 playerTwoName, 
                 playerOneId.id(),
@@ -83,7 +128,7 @@ public class GameBridge extends BridgeBase {
                 myId.id()
             );
         } else {
-            startGame(
+            startTTTGame(
                 playerTwoName, 
                 playerOneName, 
                 playerTwoId.id(), 
@@ -101,12 +146,15 @@ public class GameBridge extends BridgeBase {
                 GameMove moveData = move.move();
                 MoveResult result = move.result();
 
+                logger.info("Received move: " + moveData.toString() + ", result: " + result.isAccepted());
                 if (moveData instanceof TicTacToeMove) {
-                    logger.info("Received move: " + moveData.toString() + ", result: " + result.isAccepted());
+                    logger.info("Handling Tic Tac Toe move");
                     handleTicTacToeMove((TicTacToeMove) moveData, result);
+                } else if (moveData instanceof ConnectFourMove) {
+                    logger.info("Handling Connect Four move");
+                    handleConnectFourMove((ConnectFourMove) moveData, result);
                 } else {
-                    logger.info("Received move, result accepted: " + result.isAccepted());
-                    logger.info("Move data: " + moveData.toString());
+                    logger.warning("Unknown move type received: " + moveData.getClass().getName());
                 }
             });
         });
@@ -116,6 +164,10 @@ public class GameBridge extends BridgeBase {
                 GameAbstract<?> game = state.game();
                 if (game.getGameType() == GameType.TICTACTOE) {
                     handleTicTacToe((TicTacToeGame) game);
+                    return;
+                }
+                if (game.getGameType() == GameType.CONNECTFOUR) {
+                    handleConnectFour((ConnectFourGame) game);
                 }
             });
         });
@@ -153,6 +205,26 @@ public class GameBridge extends BridgeBase {
         gameHandler.sendChat(message);
     }
 
+    private void handleConnectFourMove(ConnectFourMove moveData, MoveResult result) {
+        int row = moveData.getPos().row;
+        int column = moveData.getPos().column;
+        String color = moveData.getServerAssignedPiece().toString();
+        
+        String commandApply = String.format("applyMove(%d, %d, %s);", row, column, js(color));
+        System.out.println("Executing command: " + commandApply);
+        engine.executeScript(commandApply);
+
+        if (result.hasWinner()) {
+            String command = String.format("showWinner(%s)", js(color));
+            System.out.println("Executing command: " + command);
+            engine.executeScript(command);
+        } else if (result.isDraw()) {
+            String command = "showDraw()";
+            System.out.println("Executing command: " + command);
+            engine.executeScript(command);
+        }
+    }
+
     private void handleTicTacToeMove(TicTacToeMove moveData, MoveResult result) {
         int row = moveData.getPos().row;
         int col = moveData.getPos().column;
@@ -183,7 +255,20 @@ public class GameBridge extends BridgeBase {
         }
     }
 
-    public void startGame(
+    public void startConnect4Game(String playerRedUsername, String playerYellowUsername, int elo1, int elo2, String meColor, String colorTurn){
+        Platform.runLater(() -> {
+            String command = String.format("startGame(%s, %s, %d, %d, %s, %s);",
+                js(playerRedUsername),
+                js(playerYellowUsername), elo1, elo2,
+                js(meColor), js(colorTurn)
+            );
+
+            System.out.println("Executing command: " + command);
+            engine.executeScript(command);
+        });
+    }
+
+    public void startTTTGame(
         String usernameX, 
         String usernameO, 
         String idX, 
