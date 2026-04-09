@@ -3,11 +3,13 @@ package ca.ucalgary.seng300.network.handler.server;
 import ca.ucalgary.seng300.platformcore.LobbyID;
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Res;
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Req;
+import ca.ucalgary.seng300.platformcore.Bot;
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.LobbyRoom;
 import ca.ucalgary.seng300.platformcore.LobbyJoinResponse;
 import ca.ucalgary.seng300.platformcore.LobbyManager;
 import ca.ucalgary.seng300.platformcore.Player;
+import ca.ucalgary.seng300.platformcore.RandomUserID;
 import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.database.LobbyDatabase;
 import ca.ucalgary.seng300.network.ClientData;
@@ -32,6 +34,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
             case Req.Rematch r         -> rematchHandler(r, clientData);
             case Req.ReturnLobby r     -> returnLobbyHandler(r, clientData);
             case Req.ReturnDashboard r -> returnDashboardHandler(r, clientData);
+            case Req.AddBot r          -> addBotHandler(r, clientData);
         };
     }
 
@@ -139,5 +142,25 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         lobby.returnDashboard(player);
         lobbyDatabase.save();
         return new Res.ReturnedDashboard();
+    }
+
+    private Res addBotHandler(Req.AddBot addBot, ClientData clientData) {
+        Player player = clientData.getPlayer();
+        LobbyManager manager = lobbyDatabase.getData();
+        LobbyRoom lobby = manager.getLobby(player.getLobbyId());
+
+        if (lobby == null) {
+            return new Error("Player is not in a lobby");
+        }
+        if (lobby.getRemainingSpots() <= 0) {
+            return new Error("Lobby is full");
+        }
+        Bot bot = new Bot(RandomUserID.createRandomID());
+        String joinCode = lobby.getJoinCode();
+        LobbyJoinResponse res = lobby.admitPlayer(bot, joinCode);
+
+        lobbyDatabase.save();
+
+        return new Res.Join(bot.getID(), lobby, res);
     }
 }

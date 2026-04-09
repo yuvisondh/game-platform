@@ -1,0 +1,113 @@
+package ca.ucalgary.seng300.platformcore;
+
+import ca.ucalgary.seng300.platformcore.game.GameState;
+import ca.ucalgary.seng300.platformcore.game.Piece;
+
+/*
+    This class determines the weight of the game state. It can be used to determine which moves are the best to preform
+    Partly uses the following video as a basis: https://www.youtube.com/watch?v=DV5d31z1xTI
+*/
+public class BotWeightDetection {
+
+    // Not 100% on if using == will work with pieces, so gotta make this
+    static boolean pieceEqual(Piece a, Piece b){
+        if(a == null || b == null) return false;
+
+        return a.getSymbol() == b.getSymbol();
+    }
+
+    static int TTTBoardWeight[][] = {
+            {3,2,3},
+            {2,4,2},
+            {3,2,3},
+    };
+
+    /**
+     * This calculates the score of a specific player using a weighted board.
+     * The weight is determined by how many ways there are to win by having
+     * a piece in that particular spot.
+     *
+     * Takes into account the opponents placement to calculate score.
+     * @param gameState The current state of the game
+     * @param playerPiece The piece you want to calculate the score in favor of (flipping this just negates the score)
+     * @return The score of the player in this board setup
+     */
+    public static int TTT_calculatePlayerScore(GameState gameState, Piece playerPiece){
+        // We loop through the board and add up the weights for each player
+        int playerWeight = 0;
+        int opponentWeight = 0;
+
+        // Cache the board to save my fingers :)
+        Piece[][] board = gameState.getGameBoard();
+
+        // Loop through every spot on the board
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                // Grab the piece at this grid spot
+                Piece spotPiece = board[i][j];
+
+                if(pieceEqual(spotPiece, playerPiece)){
+                    // This means the piece is the players
+                    // We add score using the weighted board
+                    playerWeight += TTTBoardWeight[i][j];
+                }else if(pieceEqual(spotPiece, playerPiece.opposite())){
+                    // This means the piece is the opponents
+                    // We add score using the weighted board
+                    opponentWeight += TTTBoardWeight[i][j];
+                }
+            }
+        }
+
+        // We subtract the scores to get the final score for the assigned player
+        return playerWeight - opponentWeight;
+    }
+
+    static int C4BoardWeight[][] = {
+            {3,4,5 ,7 ,5 ,4,3},
+            {4,6,8 ,10,8 ,6,4},
+            {5,7,11,13,11,7,5},
+            {5,7,11,13,11,7,5},
+            {4,6,8 ,10,8 ,6,4},
+            {3,4,5 ,7 ,5 ,4,3},
+    };
+
+    /**
+     * This calculates the score of a specific player using a weighted board.
+     * The weight is determined by how many ways there are to win by having
+     * a piece in that particular spot.
+     *
+     * Takes into account the opponents placement to calculate score.
+     * @param gameState The current state of the game
+     * @param playerPiece The piece you want to calculate the score in favor of (flipping this just negates the score)
+     * @return The score of the player in this board setup
+     */
+    public static int C4_calculatePlayerScore(GameState gameState, Piece playerPiece){
+        // We loop through the board and add up the weights for each player
+        int playerWeight = 0;
+        int opponentWeight = 0;
+
+        // Cache the board to save my fingers :)
+        Piece[][] board = gameState.getGameBoard();
+
+        // Loop through every spot on the board
+        for (int i = 0; i < 6; i++) {
+            for (int j = 0; j < 7; j++) {
+                // Grab the piece at this grid spot
+                Piece spotPiece = board[i][j];
+
+                if(pieceEqual(spotPiece, playerPiece)){
+                    // This means the piece is the players
+                    // We add score using the weighted board
+                    playerWeight += C4BoardWeight[i][j];
+                }else if(pieceEqual(spotPiece, playerPiece.opposite())){
+                    // This means the piece is the opponents
+                    // We add score using the weighted board
+                    opponentWeight += C4BoardWeight[i][j];
+                }
+            }
+        }
+
+        // We subtract the scores to get the final score for the assigned player
+        return playerWeight - opponentWeight;
+    }
+}

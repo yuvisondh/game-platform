@@ -304,6 +304,10 @@ public class LobbyBridge extends BridgeBase {
         lobbyHandler.startGame();
     }
 
+    public void addBot() {
+        lobbyHandler.addBot();
+    }
+
     public void sendLobbyData() {
         lobbyHandler.listLobbies();
     }
