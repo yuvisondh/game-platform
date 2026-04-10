@@ -34,7 +34,6 @@ public class GameBridge extends BridgeBase {
 
     private UserID myId;
     private Player[] players;
-    /** Last finished match; used if the user opens the results screen again from the in-game button. */
     private MoveResult lastFinishedMatch;
 
     public GameBridge(WebEngine engine, Client client) {
@@ -271,10 +270,6 @@ public class GameBridge extends BridgeBase {
         }
     }
 
-    /**
-     * Opens the results page with the last match outcome (Connect Four / Tic Tac Toe).
-     * Exposed to JS for the in-game &quot;View results&quot; control.
-     */
     public void showResultsScreen() {
         if (lastFinishedMatch != null) {
             presentResultsScreen(lastFinishedMatch);

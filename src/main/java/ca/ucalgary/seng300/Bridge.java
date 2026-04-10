@@ -25,7 +25,6 @@ public class Bridge extends BridgeBase {
         });
     }
 
-    // Called from JavaScript
     public void navigateTo(String page) {
         var resource = getClass().getResource("/ca/ucalgary/seng300/views/" + page);
 
@@ -42,7 +41,6 @@ public class Bridge extends BridgeBase {
         engine.executeScript("updateDashboardUI('" + username + "')");
     }
 
-    // Called from JavaScript
     public void log(String message) {
         System.out.println("[JS]: " + message);
     }
@@ -89,8 +87,6 @@ public class Bridge extends BridgeBase {
         engine.executeScript("startGame('" + u1 + "', '" + u2 + "')");
     }
 
-    // ---------------- Leaderboard ----------------
-
     public void sendLeaderboardData() {
         List<LeaderboardEntry> entries = LeaderboardStubData.getLeaderboardEntries();
         engine.executeScript("renderLeaderboard(" + convertEntriesToJsArray(entries) + ");");
@@ -105,25 +101,7 @@ public class Bridge extends BridgeBase {
         SeasonProgress progress = LeaderboardStubData.getSeasonProgress();
         engine.executeScript("setSeasonProgress(" + convertSeasonProgressToJsObject(progress) + ");");
     }
-    /**
-     * This is the real non-mockup methods
-    public void sendLeaderboardData() {
-        List<LeaderboardEntry> entries = getLeaderboardEntries();
-        engine.executeScript("renderLeaderboard(" + convertEntriesToJsArray(entries) + ");");
-    }
 
-    public void sendUserStats() {
-        UserStats stats = getUserStats();
-        engine.executeScript("setUserStats(" + convertUserStatsToJsObject(stats) + ");");
-    }
-
-    public void sendSeasonProgress() {
-        SeasonProgress progress = getSeasonProgress();
-        engine.executeScript("setSeasonProgress(" + convertSeasonProgressToJsObject(progress) + ");");
-    }
-    **/
-
-    // Platform core integration stubs
     private List<LeaderboardEntry> getLeaderboardEntries() {
         throw new UnsupportedOperationException("TODO: implement leaderboard entries retrieval from platform core");
     }

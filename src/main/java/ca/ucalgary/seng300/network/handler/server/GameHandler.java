@@ -108,6 +108,37 @@ public class GameHandler extends ServerHandler<Req, Res> {
         leaderboardDatabase.save();
     }
 
+    public void handleDisconnect(Player player) {
+        if (player == null) return;
+        LobbyID lid = player.getLobbyId();
+        if (lid == null) return;
+
+        LobbyManager mgr = lobbyDatabase.getData();
+        LobbyRoom lobby = mgr.getLobbyOrNull(lid);
+        if (lobby == null || lobby.getState() != LobbyState.IN_GAME) return;
+
+        GameType gameType = lobby.getGameType();
+        Player opponent = null;
+        for (Player p : lobby.getPlayers()) {
+            if (!p.equals(player)) {
+                opponent = p;
+                break;
+            }
+        }
+        if (opponent == null) return;
+
+        int rw = opponent.getGameStats(gameType).getEloRating();
+        int rl = player.getGameStats(gameType).getEloRating();
+        int[] newR = EloCalculator.newRatingsAfterGame(rw, rl, true, false);
+        if (!opponent.isBot()) {
+            opponent.recordResult(gameType, MatchResult.WIN, newR[0]);
+        }
+        if (!player.isBot()) {
+            player.recordResult(gameType, MatchResult.LOSS, newR[1]);
+        }
+        leaderboardDatabase.save();
+    }
+
     public Res handleMove(Req.Move req, ClientData clientData) {
         Player player = clientData.getPlayer();
         if (player == null) {

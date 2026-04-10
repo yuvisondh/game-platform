@@ -33,7 +33,6 @@ public class LeaderboardBridge extends BridgeBase {
     public void setUpLeaderboard() {
         leaderboardHandler.setOnGetLeaderboard(res -> {
 
-            // Build one JS array and call renderLeaderboard ONCE outside the loop
             StringBuilder sb = new StringBuilder("renderLeaderboard([");
 
             for (int i = 0; i < res.entries().size(); i++) {
@@ -57,15 +56,12 @@ public class LeaderboardBridge extends BridgeBase {
                 int ELO = (tttELO + c4ELO) / 2;
                 int totalGames = tttTotalGames + c4TotalGames;
                 int draws = tttDraws + c4Draws;
-                // Aggregate wins / total games (same as GameStats), not average of per-game rates
-                // (averaging would treat "no games yet" in one mode as 0% and halve the real rate).
                 double winRate = totalGames > 0 ? (double) wins / totalGames : 0.0;
                 String rawName = entry.getDisplayUsername() != null && !entry.getDisplayUsername().isBlank()
                         ? entry.getDisplayUsername()
                         : entry.getPlayerId().id();
                 String username = escapeJs(rawName);
 
-                // Build a JS object per entry
                 sb.append("{")
                         .append("username:\"").append(username).append("\",")
                         .append("elo:").append(ELO).append(",")

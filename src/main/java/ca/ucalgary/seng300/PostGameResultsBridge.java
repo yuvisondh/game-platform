@@ -7,15 +7,17 @@ import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
 import netscape.javascript.JSObject;
 
-/**
- * Wires the post-game HTML page to the shared {@link LobbyHandler} so rematch
- * and navigation requests reach the server.
- */
 public class PostGameResultsBridge extends BridgeBase {
     private final LobbyHandler lobbyHandler;
+    private final LobbyBridge lobbyBridge;
 
     public PostGameResultsBridge(WebEngine engine, Client client) {
+        this(engine, client, null);
+    }
+
+    public PostGameResultsBridge(WebEngine engine, Client client, LobbyBridge lobbyBridge) {
         super(engine);
+        this.lobbyBridge = lobbyBridge;
         if (client != null) {
             this.lobbyHandler = client.router.getHandler(LobbyHandler.class);
             setUpHandlers();
@@ -35,17 +37,25 @@ public class PostGameResultsBridge extends BridgeBase {
 
     private void setUpHandlers() {
         lobbyHandler.setOnRematchVote(res -> {
+            String pid = res.player().id().replace("\\", "\\\\").replace("'", "\\'");
             Platform.runLater(() ->
-                    engine.executeScript("onRematchVote('" + res.player().id() + "')")
+                    engine.executeScript(
+                            "if(typeof onRematchVote==='function')onRematchVote('" + pid + "')")
             );
         });
 
         lobbyHandler.setOnAllReady(res -> {
-            // all players voted rematch — host can start again from waiting room when that flow exists
+            Platform.runLater(() ->
+                    engine.executeScript("if(typeof onAllReady==='function')onAllReady()"));
         });
 
         lobbyHandler.setOnReturnedLobby(res -> {
-            Platform.runLater(() -> navigateTo("waitingRoom.html"));
+            Platform.runLater(() -> {
+                navigateTo("waitingRoom.html");
+                if (lobbyBridge != null) {
+                    lobbyBridge.scheduleWaitingRoomPopulateFromLobby();
+                }
+            });
         });
 
         lobbyHandler.setOnReturnedDashboard(res -> {

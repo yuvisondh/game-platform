@@ -246,6 +246,16 @@ public class LobbyRoom implements Serializable {
 
   public void returnLobby(Player player) {
     player.joinLobby(ID);
+    if (state == LobbyState.GAME_OVER) {
+      state = LobbyState.WAITING_FOR_PLAYERS;
+      lobbyGame = null;
+      resetRematchState();
+      for (Player p : players) {
+        if (p.getState() == PlayerState.POST_GAME) {
+          p.joinLobby(ID);
+        }
+      }
+    }
   }
 
   public void returnLobby(UserID playerID) {
@@ -256,9 +266,18 @@ public class LobbyRoom implements Serializable {
   }
 
   public void returnDashboard(Player player) {
+    boolean wasHost = host != null && host.getID().equals(player.getID());
     player.redirectToDashboard();
     players.remove(player);
     playerMap.remove(player.getID());
+    if (players.isEmpty()) {
+      host = null;
+      lobbyGame = null;
+      return;
+    }
+    if (wasHost) {
+      setHost(players.get(0));
+    }
   }
 
   public void returnDashboard(UserID playerID) {

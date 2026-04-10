@@ -44,6 +44,8 @@
         </div>
     </div>
 
+    <div id="rematchBanner" class="rematch-banner" style="display: none;" role="status"></div>
+
     <!-- Buttons Section -->
     <div class="buttons-section">
         <button class="btn rematch-btn" onclick="rematch()">↺ Rematch</button>
@@ -100,9 +102,21 @@
         b.returnToDashboard();
     }
 
-    /** Optional UI hook when the server broadcasts a rematch vote (see PostGameResultsBridge). */
     function onRematchVote(playerId) {
+        const el = document.getElementById('rematchBanner');
+        if (!el) return;
+        el.style.display = 'block';
+        el.classList.remove('rematch-banner--all');
+        el.textContent = 'Another player voted to rematch. Click Rematch if you want another game.';
         void playerId;
+    }
+
+    function onAllReady() {
+        const el = document.getElementById('rematchBanner');
+        if (!el) return;
+        el.style.display = 'block';
+        el.classList.add('rematch-banner--all');
+        el.textContent = 'Everyone voted to rematch — use "Go to Lobby" to get back to the waiting room.';
     }
 
     function applyResultsFromQuery() {

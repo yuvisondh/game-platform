@@ -85,7 +85,8 @@ public sealed interface Payload extends Serializable permits
             Lobby.Res.Create, Lobby.Res.Join, Lobby.Res.List,
             Lobby.Res.Leave, Lobby.Res.Start, Lobby.Res.RematchVote,
             Lobby.Res.AllReady, Lobby.Res.ReturnedLobby, Lobby.Res.ReturnedDashboard,
-            Lobby.Res.PlayerReady,
+            Lobby.Res.PlayerReady, Lobby.Res.LobbyUpdated,
+            Lobby.Res.PlayerDisconnected,
             Error
         {
             record Create(LobbyRoom lobby) implements Res {}
@@ -94,10 +95,12 @@ public sealed interface Payload extends Serializable permits
             record Leave() implements Res {}
             record RematchVote(UserID player) implements Res, Pushable {}
             record AllReady() implements Res, Pushable {}
+            record LobbyUpdated(LobbyRoom lobby) implements Res, Pushable {}
             record ReturnedLobby() implements Res {}
             record ReturnedDashboard() implements Res {}
             record Start() implements Res, Pushable {}
             record PlayerReady(UserID playerId, boolean ready) implements Res, Pushable {}
+            record PlayerDisconnected(UserID disconnectedPlayer, boolean lobbyDissolved) implements Res {}
         }
     }
 

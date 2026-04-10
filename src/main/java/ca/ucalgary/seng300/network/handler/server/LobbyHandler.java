@@ -1,6 +1,7 @@
 package ca.ucalgary.seng300.network.handler.server;
 
 import ca.ucalgary.seng300.platformcore.LobbyID;
+import ca.ucalgary.seng300.network.message.Payload.Direct;
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Res;
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Req;
 import ca.ucalgary.seng300.platformcore.Bot;
@@ -13,9 +14,14 @@ import ca.ucalgary.seng300.platformcore.RandomUserID;
 import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.database.LobbyDatabase;
 import ca.ucalgary.seng300.network.ClientData;
+import ca.ucalgary.seng300.network.message.Payload.Compound;
 import ca.ucalgary.seng300.network.message.Payload.Error;
+import ca.ucalgary.seng300.network.message.Payload.Response;
 import ca.ucalgary.seng300.platformcore.LobbyState;
 import ca.ucalgary.seng300.platformcore.PlayerState;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class LobbyHandler extends ServerHandler<Req, Res> {
     private final LobbyDatabase lobbyDatabase;
@@ -164,24 +170,38 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
     private Res returnLobbyHandler(Req.ReturnLobby ret, ClientData clientData) {
         Player player = clientData.getPlayer();
         LobbyManager manager = lobbyDatabase.getData();
-        LobbyRoom lobby = manager.getLobby(player.getLobbyId());
+        LobbyRoom lobby = manager.getLobbyOrNull(player.getLobbyId());
+        if (lobby == null) {
+            return new Error("Player is not in a lobby");
+        }
 
         lobby.returnLobby(player);
         lobbyDatabase.save();
-        return new Res.ReturnedLobby();
+        return new Compound(new Response[] {
+                new Res.LobbyUpdated(lobby),
+                new Res.ReturnedLobby()
+        });
     }
 
     private Res returnDashboardHandler(Req.ReturnDashboard dashboard, ClientData clientData) {
         Player player = clientData.getPlayer();
         LobbyManager manager = lobbyDatabase.getData();
-        LobbyRoom lobby = manager.getLobby(player.getLobbyId());
+        LobbyRoom lobby = manager.getLobbyOrNull(player.getLobbyId());
+        if (lobby == null) {
+            return new Error("Player is not in a lobby");
+        }
 
         lobby.returnDashboard(player);
         if (lobby.getPlayers().isEmpty()) {
             manager.removeLobby(lobby);
+            lobbyDatabase.save();
+            return new Res.ReturnedDashboard();
         }
         lobbyDatabase.save();
-        return new Res.ReturnedDashboard();
+        return new Compound(new Response[] {
+                new Res.LobbyUpdated(lobby),
+                new Res.ReturnedDashboard()
+        });
     }
 
     private Res addBotHandler(Req.AddBot addBot, ClientData clientData) {
@@ -202,5 +222,43 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         lobbyDatabase.save();
 
         return new Res.Join(bot.getID(), lobby, res);
+    }
+
+    public List<Response> handleDisconnect(Player player) {
+        if (player == null) {
+            return List.of();
+        }
+
+        LobbyID lobbyId = player.getLobbyId();
+        LobbyManager mgr = lobbyDatabase.getData();
+
+        boolean wasInGame = false;
+        List<Player> peersToNotify = new ArrayList<>();
+
+        if (lobbyId != null) {
+            LobbyRoom lobby = mgr.getLobbyOrNull(lobbyId);
+            if (lobby != null) {
+                wasInGame = lobby.getState() == LobbyState.IN_GAME;
+                for (Player p : lobby.getPlayers()) {
+                    if (!p.equals(player) && !p.isBot()) {
+                        peersToNotify.add(p);
+                    }
+                }
+            }
+        }
+
+        mgr.handlePlayerDisconnected(player);
+        boolean dissolved = lobbyId != null && mgr.getLobbyOrNull(lobbyId) == null;
+        lobbyDatabase.save();
+
+        List<Response> notifications = new ArrayList<>();
+        if (!peersToNotify.isEmpty()) {
+            Res.PlayerDisconnected msg = new Res.PlayerDisconnected(
+                    player.getID(), dissolved || wasInGame);
+            for (Player peer : peersToNotify) {
+                notifications.add(new Direct(peer.getID(), msg));
+            }
+        }
+        return notifications;
     }
 }

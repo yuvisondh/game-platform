@@ -79,7 +79,7 @@ public class MainApp extends Application {
             AccountBridge accountBridge = new AccountBridge(engine, client, sessionDb);
             GameBridge gameBridge = new GameBridge(engine, client);
             LobbyBridge lobbyBridge = new LobbyBridge(engine, client, sessionDb, gameBridge, accountBridge, bridge);
-            PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client);
+            PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client, lobbyBridge);
             accountBridge.setBridgeHooks(bridge, lobbyBridge);
             accountBridge.attachBridge();
             lobbyBridge.attachBridge();
@@ -133,7 +133,7 @@ public class MainApp extends Application {
         LobbyBridge lobbyBridge = new LobbyBridge(engine, client, sessionDb, gameBridge, accountBridge, bridge);
         accountBridge.setBridgeHooks(bridge, lobbyBridge);
         accountBridge.attachBridge();
-        PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client);
+        PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client, lobbyBridge);
         LeaderboardBridge leaderboardBridge = new LeaderboardBridge(engine, client);
 
         bridge.attachBridge();
