@@ -80,12 +80,19 @@
             <button onclick="refreshingPage()"> Refresh </button>
 
         </div>
+        <div class="lobby-table-scroll">
         <table class="lobby-table">
             <thead>
+            <tr>
+                <th scope="col">Lobby</th>
+                <th scope="col">Game</th>
+                <th scope="col">Join code</th>
+                <th scope="col">Join</th>
+            </tr>
             </thead>
-            <tbody id = "lobbyTableBody"></tbody>
-
+            <tbody id="lobbyTableBody"></tbody>
         </table>
+        </div>
 
     </div>
 
@@ -98,59 +105,60 @@
         const tbody = document.getElementById('lobbyTableBody');
         tbody.innerHTML = '';
 
+        if (!lobbies || lobbies.length === 0) {
+            const row = document.createElement('tr');
+            row.className = 'lobby-row lobby-row--empty';
+            row.innerHTML = '<td class="lobby-cell" colspan="4" style="padding:20px;color:rgba(255,255,255,0.6);">No open lobbies right now. Create one or try again after refresh.</td>';
+            tbody.appendChild(row);
+            return;
+        }
+
         lobbies.forEach(entry =>{
             const row = document.createElement('tr');
             row.classList.add("lobby-row");
-
-            if(entry.game === "TICTACTOE"){
-                row.innerHTML = `
-                <td class="lobby-cell lobby-id"> ID ${entry.id}</td>
-                <td class="lobby-cell"> <img src="..\\Images\\TicTacToe.drawio.png" width="40" height="40" alt="Game Type Indicator"> </td>
-                <td>
-                <button class="lobby-cell public-btn" data-id="${entry.id}" data-game="${entry.game}" data-type="${entry.type}">Join</button>
-                </td>
-            `
-            } else if(entry.game === "CONNECTFOUR"){
-                row.innerHTML = `
-                <td class="lobby-cell lobby-id"> ID ${entry.id}</td>
-
-                <td class="lobby-cell"> <img src="..\\Images\\ConnectFour.drawio.png" width="40" height="40" alt="Game Type Indicator"> </td>
-
-                <td>
-                <button class="lobby-cell public-btn" data-id="${entry.id}" data-game="${entry.game}" data-type="${entry.type}">Join</button>
-                </td>
-            `
+            const jc = entry.joinCode || '';
+            const pub = entry.isPublic === true;
+            let imgSrc = '../Images/eye-closed.png';
+            let alt = 'Game';
+            if (entry.game === "TICTACTOE") {
+                imgSrc = '../Images/TicTacToe.drawio.png';
+                alt = 'Tic Tac Toe';
+            } else if (entry.game === "CONNECTFOUR") {
+                imgSrc = '../Images/ConnectFour.drawio.png';
+                alt = 'Connect Four';
             }
-            else{
-                row.innerHTML = `
-                <td class="lobby-cell lobby-id"> ID ${entry.id}</td>
-
-                <td class="lobby-cell"> <img src="..\\Images\\eye-closed.png" width="40" height="40" alt="Game Type Indicator"> </td>
-
-                <td>
-                <button class="lobby-cell public-btn" data-id="${entry.id}" data-game="${entry.game}" data-type="${entry.type}">Join</button>
-                </td>
-            `
-            }
+            row.innerHTML = `
+                <td class="lobby-cell lobby-id">ID ${entry.id}</td>
+                <td class="lobby-cell"><img src="${imgSrc}" width="40" height="40" alt="${alt}"></td>
+                <td class="lobby-cell lobby-code"></td>
+                <td><button type="button" class="lobby-cell public-btn" data-id="${entry.id}" data-game="${entry.game}" data-type="${entry.type}" data-public="${pub}">Join</button></td>
+            `;
+            const codeCell = row.querySelector('.lobby-code');
+            codeCell.textContent = '';
+            codeCell.appendChild(document.createTextNode(pub ? 'Public' : 'Private'));
+            codeCell.appendChild(document.createElement('br'));
+            const span = document.createElement('span');
+            span.className = 'mono';
+            span.textContent = jc;
+            codeCell.appendChild(span);
+            const btn = row.querySelector('.public-btn');
+            btn.dataset.joinCode = jc;
             tbody.appendChild(row);
         });
 
-        // button
-        // finds all buttons with the class .lobby-btn, and essentially loops the following code for each one.
         tbody.querySelectorAll('.public-btn').forEach(button =>{
-            //attaches a new event handler for button
             button.addEventListener('click', () => {
                 const lobbyID = button.getAttribute('data-id');
                 const lobbyGame = button.getAttribute('data-game');
                 const lobbyType = button.getAttribute('data-type');
-                // shouldnt all of this information be available just through the unique lobby ID?
-                // like however its stored on PC side, it can be accessed as long as I know the ID.
-                javaLobby.joinLobby(lobbyID);
-
-
-                // console.log(`Joining lobby ${lobbyID}`);
-                if(typeof javaLobby !== "undefined"){
-                    javaLobby.log (`joining Lobby: ${lobbyID}, game: ${lobbyGame}, type:${lobbyType}`)
+                const isPublic = button.getAttribute('data-public') === 'true';
+                const joinCode = button.dataset.joinCode || '';
+                const codeArg = isPublic ? '' : joinCode;
+                if (typeof javaLobby !== 'undefined' && typeof javaLobby.joinLobbyFromList === 'function') {
+                    javaLobby.joinLobbyFromList(lobbyID, codeArg);
+                }
+                if (typeof javaLobby !== 'undefined') {
+                    javaLobby.log('joining Lobby: ' + lobbyID + ', game: ' + lobbyGame + ', type:' + lobbyType);
                 }
             });
         })
@@ -265,13 +273,38 @@
         else{console.log("Not in a Java environment.")}
     }
     function refreshingPage() {
-        location.reload();
+        if (typeof javaLobby !== 'undefined') {
+            if (typeof javaLobby.refreshLobbyList === 'function') {
+                javaLobby.refreshLobbyList();
+            } else if (typeof javaLobby.sendLobbyData === 'function') {
+                javaLobby.sendLobbyData();
+            } else {
+                location.reload();
+            }
+        } else {
+            location.reload();
+        }
+    }
+
+    function onLobbyError(msg) {
+        alert(msg || 'Lobby error');
+    }
+
+    function tryLoadLobbyList(attempts) {
+        if (attempts > 40) return;
+        if (typeof javaLobby !== 'undefined') {
+            if (typeof javaLobby.refreshLobbyList === 'function') {
+                javaLobby.refreshLobbyList();
+            } else if (typeof javaLobby.sendLobbyData === 'function') {
+                javaLobby.sendLobbyData();
+            }
+            return;
+        }
+        setTimeout(function () { tryLoadLobbyList(attempts + 1); }, 50);
     }
 
     window.onload = function () {
-        if (typeof javaLobby !== "undefined") {
-            javaLobby.sendLobbyData();
-        }
+        tryLoadLobbyList(0);
     };
 
 

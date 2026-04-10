@@ -8,10 +8,12 @@ import ca.ucalgary.seng300.database.LobbyDatabase;
 
 import java.io.*;
 import java.net.*;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import ca.ucalgary.seng300.logger.Logging;
@@ -24,11 +26,14 @@ import ca.ucalgary.seng300.network.handler.server.MatchmakingHandler;
 import ca.ucalgary.seng300.network.handler.server.ProfileHandler;
 import ca.ucalgary.seng300.network.message.Payload;
 import ca.ucalgary.seng300.network.message.Payload.Compound;
+import ca.ucalgary.seng300.network.message.Payload.Direct;
+import ca.ucalgary.seng300.network.message.Payload.Lobby;
 import ca.ucalgary.seng300.network.message.Payload.Request;
 import ca.ucalgary.seng300.network.message.Payload.Response;
 import ca.ucalgary.seng300.network.message.ServerRouter;
 import ca.ucalgary.seng300.platformcore.LobbyID;
 import ca.ucalgary.seng300.platformcore.LobbyManager;
+import ca.ucalgary.seng300.platformcore.LobbyRoom;
 import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
@@ -62,8 +67,8 @@ public class Server {
         router.register(new MatchmakingHandler(lobbyDatabase));
         router.register(new ErrorHandler());
         router.register(new ProfileHandler(accountDatabase));
-        router.register(new GameHandler(lobbyDatabase));
-        router.register(new LeaderboardHandler(leaderboardDatabase));
+        router.register(new GameHandler(lobbyDatabase, leaderboardDatabase));
+        router.register(new LeaderboardHandler(leaderboardDatabase, accountDatabase));
     }
 
     public void start() throws Exception {
@@ -98,8 +103,12 @@ public class Server {
     }
 
     private void broadcast(LobbyID lobbyId, Response payload, UserID exclude) {
+        if (lobbyId == null) {
+            logger.warning("broadcast called with null lobbyId; skipping");
+            return;
+        }
         logger.info("Broadcasting to lobby " + lobbyId + ": " + payload);
-        LobbyManager lobbyManager = Database.getInstance(LobbyDatabase.class).getData();
+        LobbyManager lobbyManager = lobbyDatabase.getData();
         for (ClientData client : clients) {
             if (client.getPlayer() == null) {
                 continue;
@@ -112,6 +121,41 @@ public class Server {
                 } catch (IOException e) {
                     logger.warning("Failed to broadcast to a client");
                 }
+            }
+        }
+    }
+
+    private void dispatchResponses(Response res, ClientData clientData, ObjectOutputStream out)
+            throws IOException {
+        Response[] responses = res instanceof Compound c ? c.responses() : new Response[]{res};
+        Player player = clientData.getPlayer();
+        LobbyManager lobbyManager = lobbyDatabase.getData();
+        for (Response r : responses) {
+            switch (r) {
+                case Response.Pushable p -> {
+                    LobbyID lid = null;
+                    if (p instanceof Lobby.Res.LobbyUpdated lu) {
+                        lid = lu.lobby().getID();
+                    } else if (p instanceof Lobby.Res.Join j) {
+                        lid = j.lobby().getID();
+                    } else if (player != null) {
+                        lid = player.getLobbyId();
+                        if (lid == null) {
+                            LobbyRoom room = lobbyManager.getLobbyContainingPlayer(player.getID());
+                            if (room != null) {
+                                lid = room.getID();
+                            }
+                        }
+                    }
+                    if (lid == null) {
+                        logger.warning("Pushable with no lobby id; sending direct to requester");
+                        send(out, p);
+                    } else {
+                        broadcast(lid, p, null);
+                    }
+                }
+                case Response.Direct d -> pushToUser(d.target(), d.payload());
+                default -> send(out, r);
             }
         }
     }
@@ -165,51 +209,92 @@ public class Server {
         try {
             in = new ObjectInputStream(client.getInputStream());
             out = new ObjectOutputStream(client.getOutputStream());
+            client.setTcpNoDelay(true);
+            client.setKeepAlive(true);
 
             clientData = new ClientData(out);
             clients.add(clientData);
 
-            Object obj;
-            while ((obj = in.readObject()) != null) {
-                if (!(obj instanceof Request req)) {
-                    logger.warning("Received invalid payload from client: " + obj.getClass());
+            while (true) {
+                final Request req;
+                try {
+                    Object obj = in.readObject();
+                    if (!(obj instanceof Request r)) {
+                        logger.warning("Received invalid payload from client: " + obj.getClass());
+                        continue;
+                    }
+                    req = r;
+                } catch (EOFException e) {
+                    logger.info("Client disconnected (EOF): " + client.getInetAddress());
+                    break;
+                } catch (ClassNotFoundException e) {
+                    logger.log(Level.WARNING, "Unknown serialized type from client", e);
                     continue;
+                } catch (IOException e) {
+                    logger.info("Client read ended: " + client.getInetAddress() + " — " + e.getMessage());
+                    break;
                 }
 
                 logger.info("Received: " + req);
 
                 if (req instanceof Payload.Protected && clientData.getPlayer() == null) {
                     logger.warning("User is not authenticated, rejecting request");
-                    send(out, new Payload.Error("Authentication required"));
+                    try {
+                        send(out, new Payload.Error("Authentication required"));
+                    } catch (IOException e) {
+                        break;
+                    }
                     continue;
                 }
 
-                Response res = router.route(req, clientData);
-                logger.info("Responding with: " + res);
-                
-                Response[] responses = res instanceof Compound c ? c.responses() : new Response[]{res};
-                Player player = clientData.getPlayer();
-                for (Response r : responses) {
-                    switch (r) {
-                        case Response.Pushable p    -> broadcast(player.getLobbyId(), p, null);
-                        case Response.Direct   d    -> pushToUser(d.target(), d.payload());
-                        default                     -> send(out, r);
+                try {
+                    Response res = router.route(req, clientData);
+                    logger.info("Responding with: " + res);
+                    dispatchResponses(res, clientData, out);
+                } catch (IOException e) {
+                    logger.info("Client write failed, closing connection: " + e.getMessage());
+                    break;
+                } catch (Exception e) {
+                    logger.log(Level.WARNING, "Request handling failed: " + req.getClass().getSimpleName(), e);
+                    try {
+                        send(out, new Payload.Error("Server error"));
+                    } catch (IOException io) {
+                        break;
                     }
                 }
             }
-        } catch (EOFException e) {
-            logger.info("Client disconnected: " + client.getInetAddress());
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (IOException e) {
+            logger.warning("Client I/O failed: " + client.getInetAddress() + " — " + e.getMessage());
         } finally {
-            try {
-                if (clientData != null && clientData.getPlayer() != null) {
-                    MatchmakingHandler matchmakingHandler = router.getHandler(MatchmakingHandler.class);
-                    if (matchmakingHandler != null) {
-                        matchmakingHandler.unregisterPlayer(clientData.getPlayer());
-                    }
+            Player player = (clientData != null) ? clientData.getPlayer() : null;
+
+            if (player != null) {
+                try {
+                    GameHandler gh = router.getHandler(GameHandler.class);
+                    if (gh != null) gh.handleDisconnect(player);
+                } catch (Exception e) {
+                    logger.warning("Game disconnect cleanup failed: " + e.getMessage());
                 }
-            } catch (Exception ignored) {
+
+                try {
+                    LobbyHandler lh = router.getHandler(LobbyHandler.class);
+                    if (lh != null) {
+                        for (Response r : lh.handleDisconnect(player)) {
+                            if (r instanceof Direct d) {
+                                pushToUser(d.target(), d.payload());
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    logger.warning("Lobby disconnect cleanup failed: " + e.getMessage());
+                }
+
+                try {
+                    MatchmakingHandler mm = router.getHandler(MatchmakingHandler.class);
+                    if (mm != null) mm.unregisterPlayer(player);
+                } catch (Exception e) {
+                    logger.warning("Matchmaking disconnect cleanup failed: " + e.getMessage());
+                }
             }
 
             if (out != null) {

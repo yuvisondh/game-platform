@@ -27,11 +27,7 @@ public sealed interface Payload extends Serializable permits
     non-sealed interface Response extends Payload {}
     interface Pushable extends Response {}
 
-    // Used for targeted pushes (needed for matchmaking)
     record Direct(UserID target, Response payload) implements Response {}
-
-    // Used when one request needs to produce multiple outbound responses
-    record Compound(Response[] responses) implements Game.Res {}
 
     /*
      * Auth
@@ -66,7 +62,7 @@ public sealed interface Payload extends Serializable permits
             Lobby.Req.Create, Lobby.Req.Join, Lobby.Req.List,
             Lobby.Req.Leave, Lobby.Req.Start, Lobby.Req.Rematch,
             Lobby.Req.ReturnLobby, Lobby.Req.ReturnDashboard,
-            Lobby.Req.AddBot
+            Lobby.Req.AddBot, Lobby.Req.SetReady
         {
             record Create(GameType gameType) implements Req {}
             record Join(LobbyID lobbyId, String joinCode) implements Req {}
@@ -77,13 +73,17 @@ public sealed interface Payload extends Serializable permits
             record ReturnDashboard() implements Req {}
             record Start() implements Req {}
             record AddBot() implements Req {}
+            /** In the waiting room: mark yourself ready / not ready before the host can start. */
+            record SetReady(boolean ready) implements Req {}
         }
 
         sealed interface Res extends Lobby, Response permits
             Lobby.Res.Create, Lobby.Res.Join, Lobby.Res.List,
             Lobby.Res.Leave, Lobby.Res.Start, Lobby.Res.RematchVote,
             Lobby.Res.AllReady, Lobby.Res.ReturnedLobby, Lobby.Res.ReturnedDashboard,
-            Error
+            Lobby.Res.PlayerReady, Lobby.Res.LobbyUpdated,
+            Lobby.Res.PlayerDisconnected,
+            Error, Compound
         {
             record Create(LobbyRoom lobby) implements Res {}
             record Join(UserID playerJoin, LobbyRoom lobby, LobbyJoinResponse joinRes) implements Res, Pushable {}
@@ -91,9 +91,12 @@ public sealed interface Payload extends Serializable permits
             record Leave() implements Res {}
             record RematchVote(UserID player) implements Res, Pushable {}
             record AllReady() implements Res, Pushable {}
+            record LobbyUpdated(LobbyRoom lobby) implements Res, Pushable {}
             record ReturnedLobby() implements Res {}
             record ReturnedDashboard() implements Res {}
             record Start() implements Res, Pushable {}
+            record PlayerReady(UserID playerId, boolean ready) implements Res, Pushable {}
+            record PlayerDisconnected(UserID disconnectedPlayer, boolean lobbyDissolved) implements Res {}
         }
     }
 
@@ -123,6 +126,8 @@ public sealed interface Payload extends Serializable permits
             record Chat(UserID userChat, String message) implements Res, Pushable {}
         }
     }
+
+    record Compound(Response[] responses) implements Lobby.Res, Game.Res {}
 
     /*
      * Matchmaking

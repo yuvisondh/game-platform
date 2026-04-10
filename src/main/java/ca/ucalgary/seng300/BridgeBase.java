@@ -1,6 +1,5 @@
 package ca.ucalgary.seng300;
 
-import ca.ucalgary.seng300.network.Client;
 import javafx.application.Platform;
 import javafx.scene.web.WebEngine;
 
@@ -12,12 +11,18 @@ public abstract class BridgeBase {
     }
 
     public void navigateTo(String page) {
+        navigateTo(page, null);
+    }
+
+    public void navigateTo(String page, String queryString) {
         var resource = getClass().getResource("/ca/ucalgary/seng300/views/" + page);
         if (resource == null) {
             System.out.println("Could not find page: " + page);
             return;
         }
-        String url = resource.toExternalForm();
+        final String url = (queryString != null && !queryString.isEmpty())
+                ? resource.toExternalForm() + "?" + queryString
+                : resource.toExternalForm();
         Platform.runLater(() -> engine.load(url));
     }
 

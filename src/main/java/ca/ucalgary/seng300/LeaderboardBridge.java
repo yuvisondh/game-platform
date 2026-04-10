@@ -33,7 +33,6 @@ public class LeaderboardBridge extends BridgeBase {
     public void setUpLeaderboard() {
         leaderboardHandler.setOnGetLeaderboard(res -> {
 
-            // Build one JS array and call renderLeaderboard ONCE outside the loop
             StringBuilder sb = new StringBuilder("renderLeaderboard([");
 
             for (int i = 0; i < res.entries().size(); i++) {
@@ -45,24 +44,24 @@ public class LeaderboardBridge extends BridgeBase {
                 int tttDraws = stats.getStatsForGame(GameType.TICTACTOE).getDraws();
                 int tttELO = stats.getStatsForGame(GameType.TICTACTOE).getEloRating();
                 int tttTotalGames = stats.getStatsForGame(GameType.TICTACTOE).getTotalGames();
-                double tttWinRate = stats.getStatsForGame(GameType.TICTACTOE).getWinRate();
 
                 int c4Wins = stats.getStatsForGame(GameType.CONNECTFOUR).getWins();
                 int c4Losses = stats.getStatsForGame(GameType.CONNECTFOUR).getLosses();
                 int c4Draws = stats.getStatsForGame(GameType.CONNECTFOUR).getDraws();
                 int c4ELO = stats.getStatsForGame(GameType.CONNECTFOUR).getEloRating();
                 int c4TotalGames = stats.getStatsForGame(GameType.CONNECTFOUR).getTotalGames();
-                double c4WinRate = stats.getStatsForGame(GameType.CONNECTFOUR).getWinRate();
 
                 int wins = tttWins + c4Wins;
                 int losses = tttLosses + c4Losses;
                 int ELO = (tttELO + c4ELO) / 2;
                 int totalGames = tttTotalGames + c4TotalGames;
                 int draws = tttDraws + c4Draws;
-                double winRate = (tttWinRate + c4WinRate) / 2;
-                String username = escapeJs(entry.getPlayerId().id());
+                double winRate = totalGames > 0 ? (double) wins / totalGames : 0.0;
+                String rawName = entry.getDisplayUsername() != null && !entry.getDisplayUsername().isBlank()
+                        ? entry.getDisplayUsername()
+                        : entry.getPlayerId().id();
+                String username = escapeJs(rawName);
 
-                // Build a JS object per entry
                 sb.append("{")
                         .append("username:\"").append(username).append("\",")
                         .append("elo:").append(ELO).append(",")

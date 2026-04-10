@@ -12,6 +12,8 @@ public class Player implements Serializable {
     private LobbyID lobbyId;
     private String username;
     private boolean isBot;
+    /** Set after a game ends; cleared when a new match starts in the lobby. */
+    private boolean rematchVote;
 
     public Player (UserID id, String username)
     {
@@ -86,6 +88,13 @@ public class Player implements Serializable {
         state = PlayerState.READY_FOR_MATCH;
     }
 
+    /** Return to not-ready while still in the waiting room (before the match starts). */
+    public void cancelReady() {
+        if (state == PlayerState.READY_FOR_MATCH) {
+            state = PlayerState.IN_LOBBY;
+        }
+    }
+
     public void redirectToDashboard() {
         this.lobbyId = null;
         this.state = PlayerState.DASHBOARD;
@@ -110,6 +119,19 @@ public class Player implements Serializable {
 
     public void setStats(PlayerStats stats) {
         this.stats = stats;
+    }
+
+    public boolean hasRematchVote() {
+        return rematchVote;
+    }
+
+    public void markRematchVote() {
+        assert state == PlayerState.POST_GAME : "Rematch vote only after a finished game";
+        this.rematchVote = true;
+    }
+
+    public void clearRematchVote() {
+        this.rematchVote = false;
     }
 
     public void recordResult(GameType gameType, MatchResult result, int newElo) {

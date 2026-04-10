@@ -12,8 +12,7 @@ public class Config {
     public static final String LOBBY_FILE = "lobby";
     public static final String ACCOUNT_FILE = "accounts";
 
-    // This is stored locally on the client
-    public static final String SESSION_FILE = "sessions";
+    public static final String SESSION_ACCOUNTS_FILE = "session_accounts";
 
     public static int GAME_PORT = 2005;
     public static int DISCOVERY_PORT = 2006;

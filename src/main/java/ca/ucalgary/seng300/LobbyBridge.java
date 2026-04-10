@@ -1,15 +1,17 @@
 package ca.ucalgary.seng300;
+import ca.ucalgary.seng300.database.SessionAccounts;
 import ca.ucalgary.seng300.database.SessionStore;
-// import ca.ucalgary.seng300.platformcore.*; //Stubbing the import needed for methods that will be called from platform core
-import ca.ucalgary.seng300.lobby.LobbyEntry;
 
 import ca.ucalgary.seng300.network.Client;
 import ca.ucalgary.seng300.network.handler.client.AuthHandler;
 import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
 import ca.ucalgary.seng300.platformcore.GameType;
+import ca.ucalgary.seng300.platformcore.LobbyID;
 import ca.ucalgary.seng300.platformcore.LobbyRoom;
+import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
+
 import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
@@ -17,7 +19,10 @@ import netscape.javascript.JSObject;
 
 import ca.ucalgary.seng300.network.handler.client.ProfileHandler;
 
-import java.util.List;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
+
+import java.util.ArrayList;
 
 public class LobbyBridge extends BridgeBase {
     private AuthHandler authHandler;
@@ -25,21 +30,57 @@ public class LobbyBridge extends BridgeBase {
     private SessionStore sessionDb;
     private ProfileHandler profileHandler;
     private GameBridge gameBridge;
+    private final AccountBridge accountBridge;
+    private final Bridge appBridge;
 
-    // UI-managed states
     private UserID id;
     private String gameType;
     private String username;
+    private String pendingAuthUsername;
+    private LobbyRoom pendingWaitingRoom;
 
-    public LobbyBridge(WebEngine engine, Client client, SessionStore sessionDb, GameBridge gameBridge) {
+    public LobbyBridge(WebEngine engine, Client client, SessionStore sessionDb, GameBridge gameBridge,
+            AccountBridge accountBridge, Bridge appBridge) {
         super(engine);
         this.authHandler = client.router.getHandler(AuthHandler.class);
         this.lobbyHandler = client.router.getHandler(LobbyHandler.class);
         this.sessionDb = sessionDb;
         this.profileHandler = client.router.getHandler(ProfileHandler.class);
-        this.id = sessionDb.getData().userID;
+        this.appBridge = appBridge;
+        SessionAccounts acc = sessionDb.getData();
+        SessionToken t = acc.getActiveToken();
+        if (t == null && acc.size() == 1) {
+            t = acc.getOnlyToken();
+        }
+        this.id = t != null && t.userID != null ? t.userID : new UserID("");
         this.gameBridge = gameBridge;
+        this.accountBridge = accountBridge;
+        if (id != null && id.id() != null && !id.id().isEmpty()) {
+            String u = acc.displayName(id.id());
+            if (u != null && !u.isBlank()) {
+                this.username = u;
+            }
+        }
         setUpHandlers();
+    }
+
+    private void navigateToAccountsWithBridge() {
+        accountBridge.setBridgeHooks(appBridge, this);
+        ChangeListener<Worker.State> listener = new ChangeListener<>() {
+            @Override
+            public void changed(ObservableValue<? extends Worker.State> obs, Worker.State o, Worker.State n) {
+                if (n == Worker.State.SUCCEEDED) {
+                    JSObject window = (JSObject) engine.executeScript("window");
+                    window.setMember("accountBridge", accountBridge);
+                    window.setMember("javaApp", appBridge);
+                    window.setMember("javaLobby", LobbyBridge.this);
+                    engine.executeScript("if(typeof refreshAccountList==='function') refreshAccountList()");
+                    engine.getLoadWorker().stateProperty().removeListener(this);
+                }
+            }
+        };
+        engine.getLoadWorker().stateProperty().addListener(listener);
+        navigateTo("accounts.html");
     }
 
     public void attachBridge() {
@@ -64,13 +105,17 @@ public class LobbyBridge extends BridgeBase {
                 String joinCode = room.getJoinCode();
                 gameType = room.getGameType().toString();
 
-                // Listen for the waiting room to finish loading
                 engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
                     if (newState == Worker.State.SUCCEEDED) {
-                        String command = String.format("setUpGame('%s', '%s','%s',[['%s', '%s']], '%s')", username, joinCode, gameType, username, id.id(), id.id());
+                        String readyArr = buildReadyStatesJsArray(room.getPlayers());
+                        String command = String.format("setUpGame('%s', '%s','%s','%s',[['%s', '%s']], '%s', %s, '%s')",
+                                escapeJs(username), escapeJs(joinCode), escapeJs(gameType),
+                                escapeJs(room.getID().id()),
+                                escapeJs(username), escapeJs(id.id()), escapeJs(room.getHostID().id()),
+                                readyArr, escapeJs(id.id()));
                         System.out.println("Executing script: " + command);
                         engine.executeScript(command);
-                        engine.executeScript("setAsHost()");
+                        engine.executeScript("if(typeof setAsHost==='function')setAsHost()");
                     }
                 });
 
@@ -101,9 +146,12 @@ public class LobbyBridge extends BridgeBase {
                 engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
                     if (newState == Worker.State.SUCCEEDED) {
                         String hostId = room.getHostID().id();
-                        String command = String.format("setUpGame('%s', '%s','%s',%s, '%s')",
+                        String readyArr = buildReadyStatesJsArray(room.getPlayers());
+                        String command = String.format("setUpGame('%s', '%s','%s','%s',%s, '%s', %s, '%s')",
                                 escapeJs(username),
-                                escapeJs(joinCode), escapeJs(gameType), sb.toString(), escapeJs(hostId));
+                                escapeJs(joinCode), escapeJs(gameType), escapeJs(room.getID().id()),
+                                sb.toString(), escapeJs(hostId),
+                                readyArr, escapeJs(id.id()));
 
                         System.out.println("Executing script: " + command);
                         engine.executeScript(command);
@@ -113,7 +161,11 @@ public class LobbyBridge extends BridgeBase {
                     handleNavigation("WAITINGROOM");
                 } else {
                     String hostId = room.getHostID().id();
-                    String command = String.format("updatePlayerList('%s', %s, '%s')", escapeJs(username), sb.toString(), escapeJs(hostId));
+                    String readyArr = buildReadyStatesJsArray(room.getPlayers());
+                    String command = String.format(
+                            "if(typeof updatePlayerList==='function'){updatePlayerList('%s', %s, '%s', %s, '%s', '%s', '%s');}",
+                            escapeJs(username), sb.toString(), escapeJs(hostId), readyArr, escapeJs(id.id()),
+                            escapeJs(room.getID().id()), escapeJs(room.getJoinCode()));
                     System.out.println("Executing script: " + command);
                     engine.executeScript(command);
                 }
@@ -122,26 +174,71 @@ public class LobbyBridge extends BridgeBase {
 
         lobbyHandler.setOnStart(res -> {
             Platform.runLater(() -> {
-                engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
-                    if (newState == Worker.State.SUCCEEDED) {
-                        gameBridge.setMyId(id);
-                        gameBridge.onStart();
+                ChangeListener<Worker.State> gamePageListener = new ChangeListener<>() {
+                    @Override
+                    public void changed(ObservableValue<? extends Worker.State> obs, Worker.State o, Worker.State n) {
+                        if (n == Worker.State.SUCCEEDED) {
+                            gameBridge.setMyId(id);
+                            gameBridge.onStart();
+                            engine.getLoadWorker().stateProperty().removeListener(this);
+                        }
                     }
-                });
+                };
+                engine.getLoadWorker().stateProperty().addListener(gamePageListener);
                 handleNavigation(gameType);
             });
         });
 
+        lobbyHandler.setOnLeave(res -> {});
         lobbyHandler.setOnList(res -> {
             Platform.runLater(() -> {
-                engine.executeScript("setLobbies(" + convertRoomsToJsArray(res.lobbies()) + ");");
+                engine.executeScript(
+                        "if(typeof setLobbies==='function')setLobbies(" + convertRoomsToJsArray(res.lobbies()) + ");");
             });
         });
 
         lobbyHandler.setOnError(err -> {
             Platform.runLater(() -> {
                 String msg = escapeJs(err.message());
-                engine.executeScript("onLobbyError('" + msg + "')");
+                engine.executeScript(
+                        "if(typeof onLobbyError==='function')onLobbyError('" + msg + "')");
+            });
+        });
+        lobbyHandler.setOnRematchVote(res -> {});
+        lobbyHandler.setOnAllReady(res -> {});
+        lobbyHandler.setOnLobbyUpdated(res -> {
+            Platform.runLater(() -> {
+                LobbyRoom room = res.lobby();
+                pendingWaitingRoom = room;
+                if (room.getPlayers().isEmpty()) {
+                    return;
+                }
+                gameType = room.getGameType().toString();
+                syncWaitingRoomFromLobby(room);
+            });
+        });
+        lobbyHandler.setOnReturnedLobby(res -> {});
+        lobbyHandler.setOnReturnedDashboard(res -> {});
+        lobbyHandler.setOnPlayerReady(res -> {
+            Platform.runLater(() ->
+                    engine.executeScript(String.format(
+                            "if(typeof onPlayerReady==='function')onPlayerReady('%s', %s)",
+                            escapeJs(res.playerId().id()),
+                            res.ready()))
+            );
+        });
+
+        lobbyHandler.setOnPlayerDisconnected(res -> {
+            Platform.runLater(() -> {
+                String uid = escapeJs(res.disconnectedPlayer().id());
+                if (res.lobbyDissolved()) {
+                    engine.executeScript(
+                            "if(typeof onOpponentDisconnected==='function') onOpponentDisconnected('" + uid + "')");
+                    handleNavigation("DASHBOARD");
+                } else {
+                    engine.executeScript(
+                            "if(typeof onPlayerLeft==='function') onPlayerLeft('" + uid + "')");
+                }
             });
         });
     }
@@ -158,7 +255,7 @@ public class LobbyBridge extends BridgeBase {
     public void setUpAuth() {
         authHandler.setOnSignup(res -> {
             Platform.runLater(() -> {
-                engine.executeScript("onSignupSuccess()");
+                engine.executeScript("if(typeof onSignupSuccess==='function')onSignupSuccess()");
             });
         });
 
@@ -166,9 +263,10 @@ public class LobbyBridge extends BridgeBase {
             Platform.runLater(() -> {
                 UserID userId = res.id();
                 this.id = userId;
-                SessionToken token = sessionDb.getData();
-                SessionToken returnToken = res.token();
-                token.setToken(returnToken);
+                SessionAccounts acc = sessionDb.getData();
+                acc.addOrUpdate(userId, res.token(), pendingAuthUsername);
+                this.username = sessionDb.getData().displayName(userId.id());
+                pendingAuthUsername = null;
                 sessionDb.save();
                 handleNavigation("DASHBOARD");
             });
@@ -177,15 +275,20 @@ public class LobbyBridge extends BridgeBase {
         authHandler.setOnError(err -> {
             Platform.runLater(() -> {
                 String msg = escapeJs(err.message());
-                engine.executeScript("onAuthFail('" + msg + "')");
+                engine.executeScript(
+                        "if(typeof onAuthFail==='function')onAuthFail('" + msg + "')");
             });
         });
     }
     public void setUpProfile() {
         profileHandler.setOnGetProfile((res) -> {
             Platform.runLater(() -> {
-               this.username = res.profile().username;
-               engine.executeScript("updateDashboardUI('" + res.profile().username + "')");
+                String u = res.profile().username;
+                this.username = u;
+                String e = escapeJs(u);
+                engine.executeScript("if(typeof updateDashboardUI==='function') updateDashboardUI('" + e + "')");
+                engine.executeScript("if(typeof updateViewProfileUsername==='function') updateViewProfileUsername('" + e + "')");
+                engine.executeScript("if(typeof updateLobbyUI==='function') updateLobbyUI('" + e + "')");
             });
         });
 
@@ -210,14 +313,12 @@ public class LobbyBridge extends BridgeBase {
             int ELO = (tttELO + c4ELO)/2;
             int totalGames = tttTotalGames + c4TotalGames;
             int draws = tttDraws + c4Draws;
-            double winRate = (tttWinRate + c4WinRate)/2;
+            double winRate = totalGames > 0 ? (double) wins / totalGames : 0.0;
 
             Platform.runLater(() -> {
                 System.out.println("( username: " + username + ", wins: " + wins + ", losess: " + losses + ", ELO: " + ELO + "," + " TOTAL GAMES " + totalGames + ", WIN RATE " + Math.floor(winRate*100) +")");
-                // send (username, elo, wins, losses, draws, totalGames, winRate)
-                engine.executeScript("updateViewProfileUsername('" + username + "')");
+                engine.executeScript("if(typeof updateViewProfileUsername==='function') updateViewProfileUsername('" + escapeJs(username) + "')");
                 engine.executeScript("loadProfile(" + ELO + "," + wins + "," + losses + "," + draws + ", " + totalGames + "," +  Math.floor(winRate*100) +")");
-                // send (gameKey, wins, losses, draws, elo, totalGames, winRate)
                 engine.executeScript("loadGameStats('ttt'," + tttWins + "," + tttLosses + "," + tttDraws + "," + tttELO + ", " + tttTotalGames + ", " + Math.floor(tttWinRate*100) + ")");
                 engine.executeScript("loadGameStats('c4',"  + c4Wins  + "," + c4Losses  + "," + c4Draws + "," + c4ELO + ", " + c4TotalGames + ", " + Math.floor(c4WinRate*100)  + ")" );
             });
@@ -235,6 +336,7 @@ public class LobbyBridge extends BridgeBase {
 
     public void onLogin(String username, String password) {
         System.out.println("Login clicked: " + username);
+        pendingAuthUsername = username;
         authHandler.login(username, password);
     }
 
@@ -243,16 +345,31 @@ public class LobbyBridge extends BridgeBase {
         authHandler.createAccount(username, password);
     }
 
-    public void setUsername()
-    {
+    public String getUsername() {
+        if (username != null && !username.isBlank()) {
+            return username;
+        }
+        if (id != null && id.id() != null && !id.id().isEmpty()) {
+            String u = sessionDb.getData().displayName(id.id());
+            if (u != null && !u.isBlank()) {
+                username = u;
+                return username;
+            }
+        }
+        return "";
+    }
+
+    public void refreshUsernameFromServer() {
         profileHandler.getProfile();
+    }
+
+    public void setUsername() {
+        refreshUsernameFromServer();
     }
 
     public void requestProfileData() {
         profileHandler.getStats();
     }
-
-    // Stats Functions
 
     public void handleNavigation(String action) {
         Platform.runLater(() -> {
@@ -267,12 +384,17 @@ public class LobbyBridge extends BridgeBase {
                     navigateTo("leaderboard.html");
                     break;
                 case "LOGOUT":
-                    navigateTo("login-signup.html");
+                    if (sessionDb.getData().size() > 1) {
+                        navigateToAccountsWithBridge();
+                    } else {
+                        navigateTo("login-signup.html");
+                    }
                     break;
                 case "WAITINGROOM":
                     navigateTo("waitingRoom.html");
                     break;
                 case "CANCEL":
+                    lobbyHandler.leaveLobby();
                     navigateTo("lobbyCreateMatch.html");
                     break;
                 case "RETURNPRIVATE":
@@ -285,6 +407,7 @@ public class LobbyBridge extends BridgeBase {
                     navigateTo("connect4.html");
                     break;
                 case "DASHBOARD":
+                    lobbyHandler.returnToDashboard();
                     navigateTo("dashboard.html");
                     break;
                 case "BACK":
@@ -308,8 +431,131 @@ public class LobbyBridge extends BridgeBase {
         lobbyHandler.addBot();
     }
 
+    public void setReady(boolean ready) {
+        lobbyHandler.setReady(ready);
+    }
+
+    public void scheduleWaitingRoomPopulateFromLobby() {
+        LobbyRoom room = pendingWaitingRoom;
+        if (room == null || room.getPlayers().isEmpty()) {
+            return;
+        }
+        Runnable apply = () -> populateWaitingRoomFromLobby(room);
+        if (engine.getLoadWorker().getState() == Worker.State.SUCCEEDED) {
+            Platform.runLater(apply);
+            return;
+        }
+        ChangeListener<Worker.State> listener = new ChangeListener<>() {
+            @Override
+            public void changed(ObservableValue<? extends Worker.State> obs, Worker.State o, Worker.State n) {
+                if (n == Worker.State.SUCCEEDED) {
+                    apply.run();
+                    engine.getLoadWorker().stateProperty().removeListener(this);
+                }
+            }
+        };
+        engine.getLoadWorker().stateProperty().addListener(listener);
+    }
+
+    private void populateWaitingRoomFromLobby(LobbyRoom room) {
+        if (room.getHostID() == null) {
+            return;
+        }
+        String joinCode = room.getJoinCode();
+        gameType = room.getGameType().toString();
+        StringBuilder sb = new StringBuilder("[");
+        ArrayList<Player> plist = room.getPlayers();
+        for (int i = 0; i < plist.size(); i++) {
+            Player p = plist.get(i);
+            sb.append("[\"")
+                    .append(escapeJs(p.getUsername()))
+                    .append("\", \"")
+                    .append(escapeJs(p.getID().id()))
+                    .append("\"]");
+            if (i < plist.size() - 1) {
+                sb.append(",");
+            }
+        }
+        sb.append("]");
+        String hostId = room.getHostID().id();
+        String readyArr = buildReadyStatesJsArray(room.getPlayers());
+        String command = String.format("setUpGame('%s', '%s','%s','%s',%s, '%s', %s, '%s')",
+                escapeJs(username),
+                escapeJs(joinCode), escapeJs(gameType), escapeJs(room.getID().id()),
+                sb.toString(), escapeJs(hostId),
+                readyArr, escapeJs(id.id()));
+        engine.executeScript(command);
+        if (id.equals(room.getHostID())) {
+            engine.executeScript("if(typeof setAsHost==='function')setAsHost()");
+        }
+    }
+
+    private void syncWaitingRoomFromLobby(LobbyRoom room) {
+        if (room.getHostID() == null) {
+            return;
+        }
+        StringBuilder sb = new StringBuilder("[");
+        ArrayList<Player> plist = room.getPlayers();
+        for (int i = 0; i < plist.size(); i++) {
+            Player p = plist.get(i);
+            sb.append("[\"")
+                    .append(escapeJs(p.getUsername()))
+                    .append("\", \"")
+                    .append(escapeJs(p.getID().id()))
+                    .append("\"]");
+            if (i < plist.size() - 1) {
+                sb.append(",");
+            }
+        }
+        sb.append("]");
+        String hostId = room.getHostID().id();
+        String readyArr = buildReadyStatesJsArray(room.getPlayers());
+        String command = String.format(
+                "if(typeof updatePlayerList==='function'){updatePlayerList('%s', %s, '%s', %s, '%s', '%s', '%s');}",
+                escapeJs(username), sb.toString(), escapeJs(hostId), readyArr, escapeJs(id.id()),
+                escapeJs(room.getID().id()), escapeJs(room.getJoinCode()));
+        engine.executeScript(command);
+    }
+
+    private String buildReadyStatesJsArray(ArrayList<Player> players) {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < players.size(); i++) {
+            sb.append(players.get(i).isReadyForMatch());
+            if (i < players.size() - 1) {
+                sb.append(",");
+            }
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
     public void sendLobbyData() {
         lobbyHandler.listLobbies();
+    }
+
+    /** Re-fetches open lobbies for the lobby browser table (same as {@link #sendLobbyData}). */
+    public void refreshLobbyList() {
+        sendLobbyData();
+    }
+
+    public void joinLobby(String lobbyId) {
+        joinLobby(lobbyId, "");
+    }
+
+    public void joinLobbyFromList(String lobbyId, String joinCode) {
+        joinLobby(lobbyId, joinCode);
+    }
+
+    public void joinLobby(String lobbyId, String joinCode) {
+        if (lobbyId == null || lobbyId.isBlank()) {
+            return;
+        }
+        String code = joinCode == null ? "" : joinCode.trim();
+        lobbyHandler.joinLobby(new LobbyID(lobbyId.trim()), code);
+    }
+
+    public void log(String message) {
+        System.out.println("[Lobby UI] " + message);
     }
 
     private String convertRoomsToJsArray(LobbyRoom[] rooms) {
@@ -319,8 +565,11 @@ public class LobbyBridge extends BridgeBase {
             LobbyRoom room = rooms[i];
 
             sb.append("{")
-                    .append("id:\"").append(escapeJs(room.getID().toString())).append("\",")
-                    .append("game:\"").append(escapeJs(room.getGameType().toString())).append("\"")
+                    .append("id:\"").append(escapeJs(room.getID().id())).append("\",")
+                    .append("game:\"").append(escapeJs(room.getGameType().toString())).append("\",")
+                    .append("type:\"casual\",")
+                    .append("isPublic:").append(room.isPublic()).append(",")
+                    .append("joinCode:\"").append(escapeJs(room.getJoinCode())).append("\"")
                     .append("}");
 
             if (i < rooms.length - 1) {
@@ -332,9 +581,15 @@ public class LobbyBridge extends BridgeBase {
         return sb.toString();
     }
     private String escapeJs(String value) {
+        if (value == null) {
+            return "";
+        }
         return value
                 .replace("\\", "\\\\")
-                .replace("\"", "\\\"");
+                .replace("'", "\\'")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "");
     }
 
 }

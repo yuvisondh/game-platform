@@ -1,24 +1,29 @@
 package ca.ucalgary.seng300;
 
 import ca.ucalgary.seng300.network.Client;
+import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
+import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
 import netscape.javascript.JSObject;
 
 public class PostGameResultsBridge extends BridgeBase {
-    private Client client;
+    private final LobbyHandler lobbyHandler;
+    private final LobbyBridge lobbyBridge;
 
     public PostGameResultsBridge(WebEngine engine, Client client) {
-        super(engine);
-        this.client = client;
+        this(engine, client, null);
     }
 
-    // Called from JavaScript - handles navigation
-    public void navigateTo(String page) {
-        String url = getClass().getResource(
-                "/ca/ucalgary/seng300/views/" + page
-        ).toExternalForm();
-        javafx.application.Platform.runLater(() -> engine.load(url));
+    public PostGameResultsBridge(WebEngine engine, Client client, LobbyBridge lobbyBridge) {
+        super(engine);
+        this.lobbyBridge = lobbyBridge;
+        if (client != null) {
+            this.lobbyHandler = client.router.getHandler(LobbyHandler.class);
+            setUpHandlers();
+        } else {
+            this.lobbyHandler = null;
+        }
     }
 
     public void attachBridge() {
@@ -30,23 +35,49 @@ public class PostGameResultsBridge extends BridgeBase {
         });
     }
 
-    // Called from JavaScript - handles rematch
+    private void setUpHandlers() {
+        lobbyHandler.setOnRematchVote(res -> {
+            String pid = res.player().id().replace("\\", "\\\\").replace("'", "\\'");
+            Platform.runLater(() ->
+                    engine.executeScript(
+                            "if(typeof onRematchVote==='function')onRematchVote('" + pid + "')")
+            );
+        });
+
+        lobbyHandler.setOnAllReady(res -> {
+            Platform.runLater(() ->
+                    engine.executeScript("if(typeof onAllReady==='function')onAllReady()"));
+        });
+
+        lobbyHandler.setOnReturnedLobby(res -> {
+            Platform.runLater(() -> {
+                navigateTo("waitingRoom.html");
+                if (lobbyBridge != null) {
+                    lobbyBridge.scheduleWaitingRoomPopulateFromLobby();
+                }
+            });
+        });
+    }
+
     public void rematch() {
-        // TODO: lobby.requestRematch(playerID)
-        System.out.println("Rematch requested - stub");
+        if (lobbyHandler == null) {
+            return;
+        }
+        lobbyHandler.requestRematch();
     }
 
-    // Called from JavaScript - handles return to lobby
     public void returnToLobby() {
-        // TODO: lobby.returnLobby(playerID)
-        System.out.println("Return to lobby - stub");
-        navigateTo("lobby.html");
+        if (lobbyHandler == null) {
+            return;
+        }
+        lobbyHandler.returnToLobby();
     }
 
-    // Called from JavaScript - handles return to dashboard
     public void returnToDashboard() {
-        // TODO: lobby.returnDashboard(playerID)
-        System.out.println("Return to dashboard - stub");
-        navigateTo("dashboard.html");
+        if (lobbyHandler == null) {
+            return;
+        }
+        lobbyHandler.returnToDashboard();
+        Platform.runLater(() -> navigateTo("dashboard.html"));
     }
 }

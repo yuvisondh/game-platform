@@ -183,13 +183,11 @@
 
     function initViewProfile() {
         if (typeof window.javaLobby !== 'undefined') {
-            const stats = window.javaLobby.requestProfileData();
-            const username = window.javaLobby.setUsername();
-            updateViewProfileUsername(username);
-            // (username, elo, wins, losses, draws, totalGames, winRate)
-
+            const u = window.javaLobby.getUsername();
+            if (u) updateViewProfileUsername(u);
+            window.javaLobby.requestProfileData();
+            window.javaLobby.refreshUsernameFromServer();
         } else {
-            // If bridge isn't ready, try again in 50ms
             setTimeout(initViewProfile, 50);
         }
     }

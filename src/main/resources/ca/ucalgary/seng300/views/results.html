@@ -35,14 +35,26 @@
                 <div class="score-card">
                     <p class="score-player-label">Player 1</p>
                     <p class="score-value" id="score1">--</p>
+                    <p class="elo-block">
+                        <span class="elo-label">ELO</span>
+                        <span class="elo-value" id="elo1">—</span>
+                        <span class="elo-change" id="delta1"></span>
+                    </p>
                 </div>
                 <div class="score-card">
                     <p class="score-player-label">Player 2</p>
                     <p class="score-value" id="score2">--</p>
+                    <p class="elo-block">
+                        <span class="elo-label">ELO</span>
+                        <span class="elo-value" id="elo2">—</span>
+                        <span class="elo-change" id="delta2"></span>
+                    </p>
                 </div>
             </div>
         </div>
     </div>
+
+    <div id="rematchBanner" class="rematch-banner" style="display: none;" role="status"></div>
 
     <!-- Buttons Section -->
     <div class="buttons-section">
@@ -66,29 +78,116 @@
         }
     }
 
+    function bridgeMissingMessage() {
+        return 'Post-game bridge is not connected. Reload the app or sign in again from the dashboard.';
+    }
+
     function rematch() {
-        if (typeof javaApp !== 'undefined') {
-            javaApp.rematch();
-        } else {
-            console.log("Rematch clicked - no Java bridge");
+        const b = window.pgrBridge;
+        if (b == null || typeof b.rematch !== 'function') {
+            const msg = bridgeMissingMessage();
+            alert(msg);
+            throw new Error(msg);
         }
+        b.rematch();
     }
 
     function returnToLobby() {
-        if (typeof javaApp !== 'undefined') {
-            javaApp.returnToLobby();
-        } else {
-            console.log("Return to lobby clicked - no Java bridge");
+        const b = window.pgrBridge;
+        if (b == null || typeof b.returnToLobby !== 'function') {
+            const msg = bridgeMissingMessage();
+            alert(msg);
+            throw new Error(msg);
         }
+        b.returnToLobby();
     }
 
     function returnToDashboard() {
-        if (typeof javaApp !== 'undefined') {
-            javaApp.returnToDashboard();
-        } else {
-            console.log("Return to dashboard clicked - no Java bridge");
+        const b = window.pgrBridge;
+        if (b == null || typeof b.returnToDashboard !== 'function') {
+            const msg = bridgeMissingMessage();
+            alert(msg);
+            throw new Error(msg);
         }
+        b.returnToDashboard();
     }
+
+    function onRematchVote(playerId) {
+        const el = document.getElementById('rematchBanner');
+        if (!el) return;
+        el.style.display = 'block';
+        el.classList.remove('rematch-banner--all');
+        el.textContent = 'Another player voted to rematch. Click Rematch if you want another game.';
+        void playerId;
+    }
+
+    function onAllReady() {
+        const el = document.getElementById('rematchBanner');
+        if (!el) return;
+        el.style.display = 'block';
+        el.classList.add('rematch-banner--all');
+        el.textContent = 'Everyone voted to rematch — use "Go to Lobby" to get back to the waiting room.';
+    }
+
+    function applyResultsFromQuery() {
+        const params = new URLSearchParams(window.location.search);
+        if (!params.toString()) return;
+        const draw = params.get('draw') === 'true';
+        const winner = params.get('winner');
+        const p1 = params.get('p1');
+        const p2 = params.get('p2');
+        const badge = document.querySelector('.winner-badge');
+        const nameEl = document.getElementById('winnerName');
+        const score1El = document.getElementById('score1');
+        const score2El = document.getElementById('score2');
+        const labels = document.querySelectorAll('.score-card .score-player-label');
+        if (p1 && labels.length > 0) labels[0].textContent = p1;
+        if (p2 && labels.length > 1) labels[1].textContent = p2;
+        if (draw) {
+            if (badge) badge.textContent = 'Draw';
+            if (nameEl) nameEl.textContent = "It's a tie";
+        } else if (winner) {
+            if (badge) badge.textContent = 'Winner';
+            if (nameEl) nameEl.textContent = winner;
+        }
+        const s1q = params.get('s1');
+        const s2q = params.get('s2');
+        if (score1El) score1El.textContent = s1q != null ? s1q : '--';
+        if (score2El) score2El.textContent = s2q != null ? s2q : '--';
+
+        applyEloFromQuery(params);
+    }
+
+    function applyEloFromQuery(params) {
+        function setOne(eloId, deltaId, eloKey, deltaKey) {
+            const eloEl = document.getElementById(eloId);
+            const dEl = document.getElementById(deltaId);
+            if (!eloEl) return;
+            const e = params.get(eloKey);
+            const d = params.get(deltaKey);
+            dEl.className = 'elo-change';
+            if (e === 'na' || e === null || e === '') {
+                eloEl.textContent = '—';
+                if (dEl) {
+                    dEl.textContent = '';
+                }
+                return;
+            }
+            eloEl.textContent = e;
+            if (!dEl || d === 'na' || d === null || d === '') {
+                return;
+            }
+            dEl.textContent = ' (' + d + ')';
+            const n = parseInt(d, 10);
+            if (!Number.isNaN(n)) {
+                if (n > 0) dEl.classList.add('elo-change--up');
+                else if (n < 0) dEl.classList.add('elo-change--down');
+            }
+        }
+        setOne('elo1', 'delta1', 'elo1', 'de1');
+        setOne('elo2', 'delta2', 'elo2', 'de2');
+    }
+    applyResultsFromQuery();
 </script>
 
 </body>

@@ -72,7 +72,17 @@ public class LobbyRoom implements Serializable {
       logger.warning("Host start failed: Player " + hostID + " is not the host of lobby " + ID);
       return false;
     }
-    
+    if (players.size() < 2) {
+      logger.warning("Cannot start game: Not enough players in lobby " + ID);
+      return false;
+    }
+    for (Player p : players) {
+      if (!p.isReadyForMatch()) {
+        logger.warning("Host start failed: not all players ready in lobby " + ID);
+        return false;
+      }
+    }
+
     return startGame() != null;
   }
 
@@ -119,6 +129,44 @@ public class LobbyRoom implements Serializable {
       playerMap.remove(player.getID());
     }
   }
+
+  public boolean isPublic() {
+    return isPublic;
+  }
+
+  public void removeDisconnectedPlayer(Player player) {
+    if (!playerMap.containsKey(player.getID())) {
+      return;
+    }
+    boolean wasHost = host != null && host.getID().equals(player.getID());
+    players.remove(player);
+    playerMap.remove(player.getID());
+    player.redirectToDashboard();
+    if (players.isEmpty()) {
+      host = null;
+      lobbyGame = null;
+      return;
+    }
+    if (wasHost) {
+      setHost(players.get(0));
+    }
+    if (state == LobbyState.IN_GAME || state == LobbyState.GAME_OVER) {
+      lobbyGame = null;
+    }
+  }
+
+  public void dissolveAllPlayers() {
+    ArrayList<Player> copy = new ArrayList<>(players);
+    for (Player p : copy) {
+      p.redirectToDashboard();
+    }
+    players.clear();
+    playerMap.clear();
+    host = null;
+    lobbyGame = null;
+    state = LobbyState.WAITING_FOR_PLAYERS;
+    readyPlayers = 0;
+  }
   public ArrayList<Player> getPlayers() {return players;}
   public Player getPlayer(UserID playerID) {return playerMap.get(playerID);}
   public void setPublicity(boolean publicity) {isPublic = publicity;}
@@ -143,6 +191,7 @@ public class LobbyRoom implements Serializable {
     }
     this.readyPlayers = 0;
     for (Player player : players) {
+      player.clearRematchVote();
       player.playGame();
     }
     this.state = LobbyState.IN_GAME;
@@ -164,9 +213,21 @@ public class LobbyRoom implements Serializable {
    * Allows a player to request a rematch after a game has ended. If the player is not already marked as ready for a rematch, they will be marked as ready and the number of ready players will be incremented. If all players in the lobby are ready for a rematch, the game will automatically start.
    * @param player The player requesting the rematch.
    */
+  public int getReadyPlayers() {
+    return readyPlayers;
+  }
+
+  /** Clears rematch votes when a match ends so a new round of votes can begin. */
+  public void resetRematchState() {
+    this.readyPlayers = 0;
+    for (Player p : players) {
+      p.clearRematchVote();
+    }
+  }
+
   public void requestRematch(Player player) {
-    if (player.isReadyForMatch()) return;
-    player.readyForMatch();
+    if (player.hasRematchVote()) return;
+    player.markRematchVote();
 
     this.readyPlayers++;
 
@@ -185,6 +246,16 @@ public class LobbyRoom implements Serializable {
 
   public void returnLobby(Player player) {
     player.joinLobby(ID);
+    if (state == LobbyState.GAME_OVER) {
+      state = LobbyState.WAITING_FOR_PLAYERS;
+      lobbyGame = null;
+      resetRematchState();
+      for (Player p : players) {
+        if (p.getState() == PlayerState.POST_GAME) {
+          p.joinLobby(ID);
+        }
+      }
+    }
   }
 
   public void returnLobby(UserID playerID) {
@@ -195,9 +266,18 @@ public class LobbyRoom implements Serializable {
   }
 
   public void returnDashboard(Player player) {
+    boolean wasHost = host != null && host.getID().equals(player.getID());
     player.redirectToDashboard();
     players.remove(player);
     playerMap.remove(player.getID());
+    if (players.isEmpty()) {
+      host = null;
+      lobbyGame = null;
+      return;
+    }
+    if (wasHost) {
+      setHost(players.get(0));
+    }
   }
 
   public void returnDashboard(UserID playerID) {

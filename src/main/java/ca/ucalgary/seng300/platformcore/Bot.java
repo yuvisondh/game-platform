@@ -188,6 +188,7 @@ public class Bot extends Player {
     return PlayerState.READY_FOR_MATCH;
   }
 
+  /** Always ready so {@link LobbyRoom#hostStart} can start human-vs-bot without a ready toggle. */
   public boolean isReadyForMatch() {
     return true;
   }

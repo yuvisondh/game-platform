@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="../styles/waitingRoom.css">
 </head>
 <body>
-
+<div class="page-shell">
 <header>
   <div class="logo">Game Platform</div>
   <div class="player-chip" id="player-username"></div>
@@ -14,54 +14,73 @@
 
 <main class="waiting-container">
   <div class="title-group">
-    <h1 id="game-title">Waiting for Opponent...</h1>
+    <div class="title-row">
+      <h1 id="game-title">Waiting for Opponent...</h1>
+      <span class="game-type-badge" id="game-type"></span>
+    </div>
+    <p class="hint" id="ready-hint">Press Ready when you want to play. The host can start only when everyone is ready.</p>
   </div>
 
   <div class="match-info" id="private-info">
-    <label>JOIN CODE</label>
-    <div class="join-code-box">XJ92L</div>
-    <p>Share this code with your friend to join</p>
-    <div id="game-type"></div>
+    <div class="match-info-panes">
+      <div class="info-pane">
+        <label for="lobby-id-display">Lobby ID</label>
+        <div class="code-box lobby-id-box" id="lobby-id-display">—</div>
+      </div>
+      <div class="info-pane">
+        <label for="join-code-box">Join code</label>
+        <div class="code-box join-code-box" id="join-code-box">—</div>
+      </div>
+    </div>
+    <p class="match-hint">Friends can join from the lobby list or with the join code.</p>
   </div>
 
-  <div class="player-list">
-    <!-- <div class="player-slot filled"> -->
-    <!--   <p>Host</p> -->
-    <!--   <p>Player User</p> -->
-    <!-- </div> -->
-    <!---->
-    <!-- <div class="player-slot" id="opponent-slot"> -->
-    <!--   <p>Searching...</p> -->
-    <!-- </div> -->
+  <div class="player-list" id="player-list-root">
   </div>
 
-  <div style="display: flex; gap: 20px;">
-    <div class="action-area">
-      <button id="ready-start-btn" class="cancel-trigger" onClick="readyPlayer()">
-          READY
+  <div class="actions-row">
+    <div class="action-area" id="ready-area">
+      <button id="ready-toggle-btn" type="button" class="cancel-trigger ready-toggle" onclick="toggleReady()">
+        Ready
+      </button>
+    </div>
+
+    <div class="action-area host-only" id="start-area" style="display: none;">
+      <button id="start-match-btn" type="button" class="cancel-trigger start-match" disabled onclick="startMatch()">
+        Start game
       </button>
     </div>
 
     <div class="action-area">
-      <button class="cancel-trigger" onclick="sendAction('CANCEL')">
+      <button type="button" class="cancel-trigger" onclick="sendAction('CANCEL')">
         CANCEL MATCH
       </button>
     </div>
 
-    <div class="action-area">
-      <button id="addbot-btn" class="cancel-trigger" onClick="addBot()">
+    <div class="action-area host-only" id="addbot-area" style="display: none;">
+      <button id="addbot-btn" type="button" class="cancel-trigger" onclick="addBot()">
         ADD BOT
       </button>
     </div>
   </div>
 </main>
+</div>
 
 <script>
-  const readyStartBtn = document.getElementById('ready-start-btn');
-  const joinCodeBox = document.querySelector('.join-code-box');
+  const joinCodeBox = document.getElementById('join-code-box');
   const gameTypeDisplay = document.getElementById('game-type');
   const playerChip = document.querySelector('.player-chip');
-  
+  const readyToggleBtn = document.getElementById('ready-toggle-btn');
+  const startMatchBtn = document.getElementById('start-match-btn');
+  const startArea = document.getElementById('start-area');
+  const addbotArea = document.getElementById('addbot-area');
+
+  let lobbyPlayers = [];
+  let readyByPlayerId = {};
+  let hostId = null;
+  let myPlayerId = null;
+  let myReady = false;
+
   function sendAction(action) {
     if (typeof javaLobby !== 'undefined') {
       javaLobby.handleNavigation(action);
@@ -70,49 +89,153 @@
     }
   }
 
-  function setUpGame(username, code, gameType, players, hostId) {
-    joinCodeBox.innerText = code;
+  function setLobbyIdDisplay(lobbyId) {
+    const el = document.getElementById('lobby-id-display');
+    if (el && lobbyId) el.textContent = lobbyId;
+  }
+
+  function setUpGame(username, code, gameType, lobbyId, players, hostIdArg, readyStates, myId) {
+    joinCodeBox.textContent = code;
+    setLobbyIdDisplay(lobbyId);
     gameTypeDisplay.innerText = `Game: ${gameType}`;
     playerChip.innerText = username;
-    updatePlayerList(username, players, hostId);
+    hostId = hostIdArg;
+    myPlayerId = myId;
+    lobbyPlayers = players;
+    applyReadyArray(players, readyStates);
+    renderPlayerList();
+    setHostUi(hostIdArg === myId);
+    syncMyReadyButton();
+    refreshStartButton();
   }
 
-  function startMatch() {
-    javaLobby.startMatch();
+  function applyReadyArray(players, readyStates) {
+    readyByPlayerId = {};
+    for (let i = 0; i < players.length; i++) {
+      const pid = players[i][1];
+      readyByPlayerId[pid] = readyStates[i] === true;
+    }
+    if (myPlayerId != null) {
+      myReady = readyByPlayerId[myPlayerId] === true;
+    }
   }
 
-  function readyPlayer() {
-    // readyStartBtn.innerText = "CANCEL READY";
-    // readyStartBtn.onclick = () => cancelReady();
-  }
-
-  function setAsHost() {
-    readyStartBtn.innerText = "START";
-    readyStartBtn.onclick = () => startMatch();
-    playerChip.innerText += " (Host)";
-  }
-
-
-  // Player is [username, playerId]
-  function updatePlayerList(username, players, hostId){
-    const playerListContainer = document.querySelector('.player-list');
-    playerListContainer.innerHTML = ''; // Clear existing list
-    players.forEach(player => {
-      const playerSlot = document.createElement('div');
-      playerSlot.classList.add('player-slot', 'filled');
-      if(player[1] === hostId) {
-        playerSlot.innerHTML = `<p>Host</p><p>${player[0]}</p>`;
-      } else {
-        playerSlot.innerHTML = `<p>Player</p><p>${player[0]}</p>`;
-      }
-      playerListContainer.appendChild(playerSlot);
+  function renderPlayerList() {
+    const root = document.getElementById('player-list-root');
+    root.innerHTML = '';
+    lobbyPlayers.forEach((player) => {
+      const id = player[1];
+      const name = player[0];
+      const isHost = id === hostId;
+      const ready = readyByPlayerId[id] === true;
+      const slot = document.createElement('div');
+      slot.className = 'player-slot filled' + (ready ? ' player-slot--ready' : '');
+      slot.dataset.playerId = id;
+      const role = isHost ? 'Host' : 'Player';
+      const status = ready
+        ? '<span class="ready-pill ready-pill--yes">Ready</span>'
+        : '<span class="ready-pill ready-pill--no">Not ready</span>';
+      slot.innerHTML = `<p class="role-label">${role}</p><p class="player-name">${escapeHtml(name)}</p>${status}`;
+      root.appendChild(slot);
     });
   }
 
-  function addBot() {
-      window.javaLobby.addBot();
+  function escapeHtml(s) {
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
   }
 
+  function setHostUi(isHost) {
+    startArea.style.display = isHost ? 'block' : 'none';
+    addbotArea.style.display = isHost ? 'block' : 'none';
+    let base = (playerChip.innerText || '').replace(' (Host)', '').trim();
+    if (isHost) {
+      playerChip.innerText = base + ' (Host)';
+    } else {
+      playerChip.innerText = base;
+    }
+  }
+
+  function setAsHost() {
+    setHostUi(true);
+    syncMyReadyButton();
+    refreshStartButton();
+  }
+
+  function updatePlayerList(username, players, hostIdArg, readyStates, myId, lobbyId, joinCode) {
+    hostId = hostIdArg;
+    myPlayerId = myId;
+    if (lobbyId) setLobbyIdDisplay(lobbyId);
+    if (joinCode != null && joinCode !== '') {
+      joinCodeBox.textContent = joinCode;
+    }
+    lobbyPlayers = players;
+    applyReadyArray(players, readyStates);
+    renderPlayerList();
+    setHostUi(hostIdArg === myId);
+    syncMyReadyButton();
+    refreshStartButton();
+  }
+
+  function onPlayerReady(playerId, ready) {
+    readyByPlayerId[playerId] = ready;
+    if (playerId === myPlayerId) {
+      myReady = ready;
+    }
+    renderPlayerList();
+    syncMyReadyButton();
+    refreshStartButton();
+  }
+
+  function syncMyReadyButton() {
+    if (!readyToggleBtn) return;
+    if (myReady) {
+      readyToggleBtn.innerText = 'Not ready';
+      readyToggleBtn.classList.add('ready-toggle--active');
+    } else {
+      readyToggleBtn.innerText = 'Ready';
+      readyToggleBtn.classList.remove('ready-toggle--active');
+    }
+  }
+
+  function refreshStartButton() {
+    if (!startMatchBtn || !hostId || myPlayerId !== hostId) return;
+    const ok = lobbyPlayers.length >= 2 && lobbyPlayers.every((p) => readyByPlayerId[p[1]] === true);
+    startMatchBtn.disabled = !ok;
+  }
+
+  function toggleReady() {
+    if (typeof javaLobby === 'undefined' || typeof javaLobby.setReady !== 'function') {
+      console.warn('javaLobby.setReady not available');
+      return;
+    }
+    const next = !myReady;
+    javaLobby.setReady(next);
+  }
+
+  function startMatch() {
+    if (startMatchBtn.disabled) return;
+    javaLobby.startMatch();
+  }
+
+  function addBot() {
+    window.javaLobby.addBot();
+  }
+
+  function onLobbyError(msg) {
+    alert(msg || 'Lobby error');
+  }
+
+  function fillPlayerChipFromCache() {
+    const chip = document.getElementById('player-username');
+    if (!chip || (chip.textContent && chip.textContent.trim())) return;
+    if (typeof javaLobby !== 'undefined' && typeof javaLobby.getUsername === 'function') {
+      const u = javaLobby.getUsername();
+      if (u) chip.textContent = u;
+    }
+  }
+  document.addEventListener('DOMContentLoaded', fillPlayerChipFromCache);
 </script>
 
 </body>
