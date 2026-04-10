@@ -20,7 +20,10 @@
         <div class="profile-avatar-wrap">
             <div class="avatar" id="profile-avatar">🎮</div>
             <div class="profile-username" id="profile-username">Username</div>
-            <div class="profile-elo">⚔ <span id="profile-elo">0</span> ELO</div>
+            <div class="profile-elo">
+                <span class="profile-elo-main">⚔ <span id="profile-elo">0</span></span>
+                <span class="profile-elo-caption" id="profile-elo-caption">Avg of Tic Tac Toe &amp; Connect 4</span>
+            </div>
         </div>
 
         <div class="profile-meta">
@@ -106,6 +109,16 @@
         document.getElementById('profile-winrate').textContent =  d.winRate + "%";
         document.getElementById('profile-games').textContent =  d.totalGames;
 
+        const cap = document.getElementById('profile-elo-caption');
+        if (cap) {
+            if (tab === 'total') {
+                cap.textContent = 'Avg of Tic Tac Toe & Connect 4';
+            } else if (tab === 'ttt') {
+                cap.textContent = 'Tic Tac Toe rating';
+            } else if (tab === 'c4') {
+                cap.textContent = 'Connect 4 rating';
+            }
+        }
     }
 
     function goBack() {

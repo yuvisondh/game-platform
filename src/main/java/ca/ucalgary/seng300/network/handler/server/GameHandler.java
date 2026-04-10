@@ -217,14 +217,35 @@ public class GameHandler extends ServerHandler<Req, Res> {
             if (!p1.isBot()) {
                 p1.recordResult(gameType, MatchResult.DRAW, newR[1]);
             }
-            int after0 = p0.isBot() ? old0 : p0.getGameStats(gameType).getEloRating();
-            int after1 = p1.isBot() ? old1 : p1.getGameStats(gameType).getEloRating();
+            int after0 = p0.isBot() ? old0 : newR[0];
+            int after1 = p1.isBot() ? old1 : newR[1];
             appendHistory(lb, p0, p1, gameType, MatchResult.DRAW, t, old0, after0);
             appendHistory(lb, p1, p0, gameType, MatchResult.DRAW, t, old1, after1);
         } else if (result.hasWinner()) {
             UserID winnerId = result.getWinnerID();
-            Player winner = winnerId.equals(p0.getID()) ? p0 : p1;
-            Player loser = winnerId.equals(p0.getID()) ? p1 : p0;
+            if (winnerId == null) {
+                return;
+            }
+            Player winner = lobby.getPlayer(winnerId);
+            if (winner == null) {
+                if (winnerId.equals(p0.getID())) {
+                    winner = p0;
+                } else if (winnerId.equals(p1.getID())) {
+                    winner = p1;
+                } else {
+                    return;
+                }
+            }
+            Player loser = null;
+            for (Player p : players) {
+                if (!p.equals(winner)) {
+                    loser = p;
+                    break;
+                }
+            }
+            if (loser == null) {
+                return;
+            }
             int oldW = winner.getGameStats(gameType).getEloRating();
             int oldL = loser.getGameStats(gameType).getEloRating();
             int[] newR = EloCalculator.newRatingsAfterGame(oldW, oldL, true, false);
@@ -234,8 +255,8 @@ public class GameHandler extends ServerHandler<Req, Res> {
             if (!loser.isBot()) {
                 loser.recordResult(gameType, MatchResult.LOSS, newR[1]);
             }
-            int afterW = winner.isBot() ? oldW : winner.getGameStats(gameType).getEloRating();
-            int afterL = loser.isBot() ? oldL : loser.getGameStats(gameType).getEloRating();
+            int afterW = winner.isBot() ? oldW : newR[0];
+            int afterL = loser.isBot() ? oldL : newR[1];
             appendHistory(lb, winner, loser, gameType, MatchResult.WIN, t, oldW, afterW);
             appendHistory(lb, loser, winner, gameType, MatchResult.LOSS, t, oldL, afterL);
         }
@@ -280,8 +301,8 @@ public class GameHandler extends ServerHandler<Req, Res> {
         if (!player.isBot()) {
             player.recordResult(gameType, MatchResult.LOSS, newR[1]);
         }
-        int afterOpp = opponent.isBot() ? rw : opponent.getGameStats(gameType).getEloRating();
-        int afterPl = player.isBot() ? rl : player.getGameStats(gameType).getEloRating();
+        int afterOpp = opponent.isBot() ? rw : newR[0];
+        int afterPl = player.isBot() ? rl : newR[1];
         Leaderboard lb = leaderboardDatabase.getData();
         long t = System.currentTimeMillis();
         appendHistory(lb, opponent, player, gameType, MatchResult.WIN, t, rw, afterOpp);

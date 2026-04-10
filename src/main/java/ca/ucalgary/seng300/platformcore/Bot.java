@@ -18,7 +18,7 @@ public class Bot extends Player {
 
   public Bot() {
     UserID ID = new UserID(UUID.randomUUID().toString());
-    String username = RandomUserID.createRandomUsername().toString();
+    String username = RandomUserID.createRandomUsername().id();
     super(ID, username);
     this.ID = ID;
     this.ELO = 400;

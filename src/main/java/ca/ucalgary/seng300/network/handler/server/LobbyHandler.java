@@ -213,7 +213,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         lobbyDatabase.save();
         return new Compound(new Response[] {
                 new Res.LobbyUpdated(lobby),
-                new Res.ReturnedLobby()
+                new Res.ReturnedLobby(lobby)
         });
     }
 

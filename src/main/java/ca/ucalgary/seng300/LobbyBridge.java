@@ -341,7 +341,9 @@ public class LobbyBridge extends BridgeBase {
 
             int wins = tttWins + c4Wins;
             int losses = tttLosses + c4Losses;
-            int ELO = (tttELO + c4ELO)/2;
+            // "Total" hero ELO is the simple mean of the two per-game ratings (not win-weighted).
+            // Match history lines are per-game; compare TTT history to the Tic Tac Toe tab, not this average.
+            int ELO = (tttELO + c4ELO) / 2;
             int totalGames = tttTotalGames + c4TotalGames;
             int draws = tttDraws + c4Draws;
             double winRate = totalGames > 0 ? (double) wins / totalGames : 0.0;
@@ -468,10 +470,19 @@ public class LobbyBridge extends BridgeBase {
     }
 
     public void scheduleWaitingRoomPopulateFromLobby() {
-        LobbyRoom room = pendingWaitingRoom;
+        scheduleWaitingRoomPopulateFromLobby(pendingWaitingRoom);
+    }
+
+    /**
+     * Populate the waiting room UI from an authoritative lobby snapshot (e.g. bundled with
+     * {@link ca.ucalgary.seng300.network.message.Payload.Lobby.Res.ReturnedLobby}) so the list
+     * matches the server even if {@link #pendingWaitingRoom} was not updated yet by a broadcast.
+     */
+    public void scheduleWaitingRoomPopulateFromLobby(LobbyRoom room) {
         if (room == null || room.getPlayers().isEmpty()) {
             return;
         }
+        pendingWaitingRoom = room;
         Runnable apply = () -> populateWaitingRoomFromLobby(room);
         if (engine.getLoadWorker().getState() == Worker.State.SUCCEEDED) {
             Platform.runLater(apply);

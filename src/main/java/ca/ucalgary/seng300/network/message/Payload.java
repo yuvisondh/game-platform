@@ -93,7 +93,8 @@ public sealed interface Payload extends Serializable permits
             record RematchVote(UserID player) implements Res, Pushable {}
             record AllReady() implements Res, Pushable {}
             record LobbyUpdated(LobbyRoom lobby) implements Res, Pushable {}
-            record ReturnedLobby() implements Res {}
+            /** Current lobby snapshot when returning from post-game to the waiting room. */
+            record ReturnedLobby(LobbyRoom lobby) implements Res {}
             record ReturnedDashboard() implements Res {}
             record Start() implements Res, Pushable {}
             record PlayerReady(UserID playerId, boolean ready) implements Res, Pushable {}

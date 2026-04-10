@@ -53,7 +53,7 @@ public class PostGameResultsBridge extends BridgeBase {
             Platform.runLater(() -> {
                 navigateTo("waitingRoom.html");
                 if (lobbyBridge != null) {
-                    lobbyBridge.scheduleWaitingRoomPopulateFromLobby();
+                    lobbyBridge.scheduleWaitingRoomPopulateFromLobby(res.lobby());
                 }
             });
         });
