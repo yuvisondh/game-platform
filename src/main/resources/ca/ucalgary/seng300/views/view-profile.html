@@ -45,12 +45,9 @@
         <button class="btn-edit" onclick="editProfile()">Edit Profile</button>
     </div>
 
-    <!-- Right: Stats + History -->
     <div class="right-col">
 
-        <!-- Stats -->
         <div class="card">
-            <!-- Tabs -->
             <div class="stat-tabs">
                 <button class="stat-tab active" onclick="switchTab('total', this)">Total</button>
                 <button class="stat-tab" onclick="switchTab('ttt', this)">Tic Tac Toe</button>
@@ -152,6 +149,22 @@
         }
     }
 
+    function loadMatchHistory(games) {
+        const list = document.getElementById('history-list');
+        if (!games || games.length === 0) {
+            list.innerHTML = '<div style="color:#778; font-size:13px; text-align:center; padding:16px 0;">No recent games</div>';
+            return;
+        }
+        renderHistory(games);
+    }
+
+    function formatEloLine(g) {
+        if (g.eloBefore == null || g.eloAfter == null) return '';
+        const d = g.eloAfter - g.eloBefore;
+        const sign = d > 0 ? '+' : '';
+        return `${g.eloBefore} → ${g.eloAfter} (${sign}${d})`;
+    }
+
     function renderHistory(games) {
         const list = document.getElementById('history-list');
         list.innerHTML = games.map(g => `
@@ -161,9 +174,12 @@
             <div>
               <div class="history-game-type">${g.gameType}</div>
               <div class="history-opponent">vs ${g.opponent}</div>
+              ${(g.eloBefore != null && g.eloAfter != null) ? `<div class="history-elo">${formatEloLine(g)}</div>` : ''}
             </div>
           </div>
-          <div class="history-date">${g.date}</div>
+          <div class="history-right">
+            <div class="history-date">${g.date}</div>
+          </div>
         </div>
       `).join('');
     }

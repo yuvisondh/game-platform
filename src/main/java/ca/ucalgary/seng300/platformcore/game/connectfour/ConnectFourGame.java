@@ -75,11 +75,27 @@ public class ConnectFourGame extends GameAbstract<ConnectFourPiece> {
     }
 
     public ConnectFourResult quit() {
-        Player winner = getNextPlayer();
-        Player loser = currentPlayer;
-        status = GameStatus.QUIT;
-        clear();
-        return ConnectFourResult.gameOver(QUIT_COLUMN, winner.getID(), loser.getID());
+        return (ConnectFourResult) resign(currentPlayer);
+    }
+
+    @Override
+    protected MoveResult resignSuccess(UserID winner, UserID loser) {
+        return ConnectFourResult.gameOver(QUIT_COLUMN, winner, loser);
+    }
+
+    @Override
+    protected MoveResult resignFailure(String msg) {
+        return ConnectFourResult.error(QUIT_COLUMN, msg);
+    }
+
+    @Override
+    protected MoveResult drawAgreedSuccess() {
+        return ConnectFourResult.draw(QUIT_COLUMN);
+    }
+
+    @Override
+    protected MoveResult drawFailure(String msg) {
+        return ConnectFourResult.error(QUIT_COLUMN, msg);
     }
 
     private ConnectFourResult finish(int col, Player winner) {

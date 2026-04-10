@@ -8,6 +8,7 @@ import ca.ucalgary.seng300.platformcore.LeaderboardExport;
 import ca.ucalgary.seng300.platformcore.LobbyID;
 import ca.ucalgary.seng300.platformcore.LobbyJoinResponse;
 import ca.ucalgary.seng300.platformcore.LobbyRoom;
+import ca.ucalgary.seng300.platformcore.MatchHistoryEntry;
 import ca.ucalgary.seng300.platformcore.PlayerStats;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
@@ -64,7 +65,7 @@ public sealed interface Payload extends Serializable permits
             Lobby.Req.ReturnLobby, Lobby.Req.ReturnDashboard,
             Lobby.Req.AddBot, Lobby.Req.SetReady
         {
-            record Create(GameType gameType) implements Req {}
+            record Create(GameType gameType, boolean isPublic) implements Req {}
             record Join(LobbyID lobbyId, String joinCode) implements Req {}
             record List() implements Req {}
             record Leave() implements Req {}
@@ -105,15 +106,20 @@ public sealed interface Payload extends Serializable permits
      */
     sealed interface Game extends Payload permits Game.Req, Game.Res {
         sealed interface Req extends Game, Protected permits
-            Game.Req.Move, Game.Req.State, Game.Req.Chat
+            Game.Req.Move, Game.Req.State, Game.Req.Chat,
+            Game.Req.Resign, Game.Req.DrawOffer, Game.Req.DrawRespond
         {
             record State() implements Req {}
             record Move(GameMove move) implements Req {}
             record Chat(String message) implements Req {}
+            record Resign() implements Req {}
+            record DrawOffer() implements Req {}
+            record DrawRespond(boolean accept) implements Req {}
         }
 
         sealed interface Res extends Game, Response permits
             Game.Res.Move, Game.Res.State, Game.Res.Chat,
+            Game.Res.DrawOfferPending, Game.Res.DrawDeclined,
             Error, Compound
         {
             record State(GameAbstract<?> game) implements Res {}
@@ -124,6 +130,8 @@ public sealed interface Payload extends Serializable permits
                     MoveResult result
             ) implements Res, Pushable {}
             record Chat(UserID userChat, String message) implements Res, Pushable {}
+            record DrawOfferPending(UserID from) implements Res, Pushable {}
+            record DrawDeclined(UserID by) implements Res, Pushable {}
         }
     }
 
@@ -166,7 +174,7 @@ public sealed interface Payload extends Serializable permits
                 Profile.Res.Get, Profile.Res.Stats, Error
         {
             record Get(UserProfile profile) implements Res {}
-            record Stats(PlayerStats stat) implements Res {}
+            record Stats(PlayerStats stat, ArrayList<MatchHistoryEntry> matchHistory) implements Res {}
         }
     }
 

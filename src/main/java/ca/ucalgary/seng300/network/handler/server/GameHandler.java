@@ -14,10 +14,13 @@ import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.platformcore.PlayerState;
 import ca.ucalgary.seng300.platformcore.game.GameAbstract;
 import ca.ucalgary.seng300.platformcore.game.GameMove;
+import ca.ucalgary.seng300.platformcore.game.GridSpace;
 import ca.ucalgary.seng300.platformcore.game.MoveResult;
 import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourMove;
 import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourPiece;
 import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToeMove;
+import ca.ucalgary.seng300.platformcore.Leaderboard;
+import ca.ucalgary.seng300.platformcore.MatchHistoryEntry;
 import ca.ucalgary.seng300.platformcore.MatchResult;
 import ca.ucalgary.seng300.platformcore.EloCalculator;
 import ca.ucalgary.seng300.database.LobbyDatabase;
@@ -26,6 +29,7 @@ import ca.ucalgary.seng300.network.ClientData;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
 import java.util.ArrayList;
+import java.util.Optional;
 
 public class GameHandler extends ServerHandler<Req, Res> {
     private final LobbyDatabase lobbyDatabase;
@@ -39,9 +43,12 @@ public class GameHandler extends ServerHandler<Req, Res> {
     @Override
     public Res handle(Req req, ClientData clientData) {
         return switch (req) {
-            case Req.State r    -> handleState(r, clientData);
-            case Req.Move r     -> handleMove(r, clientData);
-            case Req.Chat r     -> chatMessageHandler(r, clientData);
+            case Req.State r        -> handleState(r, clientData);
+            case Req.Move r         -> handleMove(r, clientData);
+            case Req.Chat r         -> chatMessageHandler(r, clientData);
+            case Req.Resign r       -> handleResign(r, clientData);
+            case Req.DrawOffer r    -> handleDrawOffer(r, clientData);
+            case Req.DrawRespond r  -> handleDrawRespond(r, clientData);
         };
     }
 
@@ -63,6 +70,124 @@ public class GameHandler extends ServerHandler<Req, Res> {
         };
     }
 
+    private GameMove sentinelMoveForTerminal(GameType gameType) {
+        return switch (gameType) {
+            case TICTACTOE -> new GameMove(new GridSpace(-1, -1));
+            case CONNECTFOUR -> new GameMove(new GridSpace(0, -1));
+        };
+    }
+
+    private Res handleResign(Req.Resign req, ClientData clientData) {
+        Player player = clientData.getPlayer();
+        if (player == null) {
+            return new Error("Player not found.");
+        }
+        LobbyID lid = player.getLobbyId();
+        if (lid == null) {
+            return new Error("Not in a game");
+        }
+        LobbyManager manager = lobbyDatabase.getData();
+        LobbyRoom lobby;
+        try {
+            lobby = manager.getLobby(lid);
+        } catch (IllegalArgumentException e) {
+            return new Error("Not in a game");
+        }
+        GameAbstract<?> lobbyGame = lobby.getGame();
+        if (lobbyGame == null) {
+            return new Error("Game has not started yet");
+        }
+        GameType gameType = lobbyGame.getGameType();
+        MoveResult result = lobbyGame.resign(player);
+        if (!result.isAccepted()) {
+            return new Error(result.getErrorMessage());
+        }
+        applyGameOver(lobby, gameType, result);
+        UserID nextId = result.getWinnerID() != null ? result.getWinnerID() : player.getID();
+        GameMove move = sentinelMoveForTerminal(gameType);
+        Res.Move moveResult = new Res.Move(
+                player.getID(),
+                preprocessMove(move, lobbyGame, player),
+                nextId,
+                result
+        );
+        lobbyDatabase.save();
+        return moveResult;
+    }
+
+    private Res handleDrawOffer(Req.DrawOffer req, ClientData clientData) {
+        Player player = clientData.getPlayer();
+        if (player == null) {
+            return new Error("Player not found.");
+        }
+        LobbyID lid = player.getLobbyId();
+        if (lid == null) {
+            return new Error("Not in a game");
+        }
+        LobbyManager manager = lobbyDatabase.getData();
+        LobbyRoom lobby;
+        try {
+            lobby = manager.getLobby(lid);
+        } catch (IllegalArgumentException e) {
+            return new Error("Not in a game");
+        }
+        GameAbstract<?> lobbyGame = lobby.getGame();
+        if (lobbyGame == null) {
+            return new Error("Game has not started yet");
+        }
+        Optional<String> err = lobbyGame.tryOfferDraw(player);
+        if (err.isPresent()) {
+            return new Error(err.get());
+        }
+        lobbyDatabase.save();
+        return new Res.DrawOfferPending(player.getID());
+    }
+
+    private Res handleDrawRespond(Req.DrawRespond req, ClientData clientData) {
+        Player player = clientData.getPlayer();
+        if (player == null) {
+            return new Error("Player not found.");
+        }
+        LobbyID lid = player.getLobbyId();
+        if (lid == null) {
+            return new Error("Not in a game");
+        }
+        LobbyManager manager = lobbyDatabase.getData();
+        LobbyRoom lobby;
+        try {
+            lobby = manager.getLobby(lid);
+        } catch (IllegalArgumentException e) {
+            return new Error("Not in a game");
+        }
+        GameAbstract<?> lobbyGame = lobby.getGame();
+        if (lobbyGame == null) {
+            return new Error("Game has not started yet");
+        }
+        GameType gameType = lobbyGame.getGameType();
+        if (req.accept()) {
+            MoveResult result = lobbyGame.acceptDraw(player);
+            if (!result.isAccepted()) {
+                return new Error(result.getErrorMessage());
+            }
+            applyGameOver(lobby, gameType, result);
+            GameMove move = sentinelMoveForTerminal(gameType);
+            Res.Move moveResult = new Res.Move(
+                    player.getID(),
+                    preprocessMove(move, lobbyGame, player),
+                    player.getID(),
+                    result
+            );
+            lobbyDatabase.save();
+            return moveResult;
+        }
+        Optional<String> declineErr = lobbyGame.tryDeclineDraw(player);
+        if (declineErr.isPresent()) {
+            return new Error(declineErr.get());
+        }
+        lobbyDatabase.save();
+        return new Res.DrawDeclined(player.getID());
+    }
+
     private void applyGameOver(LobbyRoom lobby, GameType gameType, MoveResult result) {
         lobby.resetRematchState();
         lobby.setState(LobbyState.GAME_OVER);
@@ -79,33 +204,52 @@ public class GameHandler extends ServerHandler<Req, Res> {
         }
         Player p0 = players.get(0);
         Player p1 = players.get(1);
+        Leaderboard lb = leaderboardDatabase.getData();
+        long t = System.currentTimeMillis();
 
         if (result.isDraw()) {
-            int r0 = p0.getGameStats(gameType).getEloRating();
-            int r1 = p1.getGameStats(gameType).getEloRating();
-            int[] newR = EloCalculator.newRatingsAfterGame(r0, r1, false, true);
+            int old0 = p0.getGameStats(gameType).getEloRating();
+            int old1 = p1.getGameStats(gameType).getEloRating();
+            int[] newR = EloCalculator.newRatingsAfterGame(old0, old1, false, true);
             if (!p0.isBot()) {
                 p0.recordResult(gameType, MatchResult.DRAW, newR[0]);
             }
             if (!p1.isBot()) {
                 p1.recordResult(gameType, MatchResult.DRAW, newR[1]);
             }
+            int after0 = p0.isBot() ? old0 : p0.getGameStats(gameType).getEloRating();
+            int after1 = p1.isBot() ? old1 : p1.getGameStats(gameType).getEloRating();
+            appendHistory(lb, p0, p1, gameType, MatchResult.DRAW, t, old0, after0);
+            appendHistory(lb, p1, p0, gameType, MatchResult.DRAW, t, old1, after1);
         } else if (result.hasWinner()) {
             UserID winnerId = result.getWinnerID();
             Player winner = winnerId.equals(p0.getID()) ? p0 : p1;
             Player loser = winnerId.equals(p0.getID()) ? p1 : p0;
-            int rw = winner.getGameStats(gameType).getEloRating();
-            int rl = loser.getGameStats(gameType).getEloRating();
-            int[] newR = EloCalculator.newRatingsAfterGame(rw, rl, true, false);
+            int oldW = winner.getGameStats(gameType).getEloRating();
+            int oldL = loser.getGameStats(gameType).getEloRating();
+            int[] newR = EloCalculator.newRatingsAfterGame(oldW, oldL, true, false);
             if (!winner.isBot()) {
                 winner.recordResult(gameType, MatchResult.WIN, newR[0]);
             }
             if (!loser.isBot()) {
                 loser.recordResult(gameType, MatchResult.LOSS, newR[1]);
             }
+            int afterW = winner.isBot() ? oldW : winner.getGameStats(gameType).getEloRating();
+            int afterL = loser.isBot() ? oldL : loser.getGameStats(gameType).getEloRating();
+            appendHistory(lb, winner, loser, gameType, MatchResult.WIN, t, oldW, afterW);
+            appendHistory(lb, loser, winner, gameType, MatchResult.LOSS, t, oldL, afterL);
         }
 
         leaderboardDatabase.save();
+    }
+
+    private void appendHistory(Leaderboard lb, Player self, Player opponent, GameType gameType,
+                               MatchResult outcome, long t, int eloBefore, int eloAfter) {
+        if (self.isBot()) {
+            return;
+        }
+        String opp = opponent.isBot() ? "Bot" : opponent.getUsername();
+        lb.recordMatch(self.getID(), new MatchHistoryEntry(gameType, opp, outcome, t, eloBefore, eloAfter));
     }
 
     public void handleDisconnect(Player player) {
@@ -136,6 +280,12 @@ public class GameHandler extends ServerHandler<Req, Res> {
         if (!player.isBot()) {
             player.recordResult(gameType, MatchResult.LOSS, newR[1]);
         }
+        int afterOpp = opponent.isBot() ? rw : opponent.getGameStats(gameType).getEloRating();
+        int afterPl = player.isBot() ? rl : player.getGameStats(gameType).getEloRating();
+        Leaderboard lb = leaderboardDatabase.getData();
+        long t = System.currentTimeMillis();
+        appendHistory(lb, opponent, player, gameType, MatchResult.WIN, t, rw, afterOpp);
+        appendHistory(lb, player, opponent, gameType, MatchResult.LOSS, t, rl, afterPl);
         leaderboardDatabase.save();
     }
 

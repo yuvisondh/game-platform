@@ -84,7 +84,7 @@ public class ClientServerTest {
             // A client joined
             // Thats a good sign, just make sure its not null
         });
-        client.send(new Payload.Lobby.Req.Create(GameType.CONNECTFOUR));
+        client.send(new Payload.Lobby.Req.Create(GameType.CONNECTFOUR, true));
         lobbyCreated.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
 
         // Step 2: client2 joins

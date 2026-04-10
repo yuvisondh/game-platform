@@ -277,7 +277,7 @@ public class Client {
                     continue;
                 }
                 GameType gameType = GameType.valueOf(message.split(" ")[1].toUpperCase());
-                Request req = new Payload.Lobby.Req.Create(gameType);
+                Request req = new Payload.Lobby.Req.Create(gameType, true);
                 client.send(req);
                 continue;
             }

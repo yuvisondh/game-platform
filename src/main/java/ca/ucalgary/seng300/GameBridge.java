@@ -37,6 +37,7 @@ public class GameBridge extends BridgeBase {
     private Player[] players;
     private GameType currentGameType;
     private MoveResult lastFinishedMatch;
+    private HashMap<UserID, String> connectFourColorByUserId = new HashMap<>();
 
     public GameBridge(WebEngine engine, Client client) {
         super(engine);
@@ -86,6 +87,14 @@ public class GameBridge extends BridgeBase {
 
         String meColor = playerPieceMapping.get(myId).toString();
 
+        connectFourColorByUserId = new HashMap<>();
+        for (Player p : players) {
+            ConnectFourPiece pc = playerPieceMapping.get(p.getID());
+            if (pc != null) {
+                connectFourColorByUserId.put(p.getID(), pc.toString());
+            }
+        }
+
         if (playerOnePiece == ConnectFourPiece.RED) {
             startConnect4Game(
                 playerOneName, 
@@ -93,7 +102,8 @@ public class GameBridge extends BridgeBase {
                 playerOneElo,
                 playerTwoElo,
                 meColor,
-                colorTurn
+                colorTurn,
+                myId.id()
             );
         } else {
             startConnect4Game(
@@ -102,7 +112,8 @@ public class GameBridge extends BridgeBase {
                 playerTwoElo,
                 playerOneElo,
                 meColor,
-                colorTurn
+                colorTurn,
+                myId.id()
             );
         }
     }
@@ -209,6 +220,17 @@ public class GameBridge extends BridgeBase {
                 showError(m);
             });
         });
+
+        gameHandler.setOnDrawOfferPending(r -> Platform.runLater(() -> {
+            String command = String.format("onDrawOfferPending(%s, %s);",
+                    js(r.from().id()), js(myId.id()));
+            engine.executeScript(command);
+        }));
+
+        gameHandler.setOnDrawDeclined(r -> Platform.runLater(() -> {
+            String command = String.format("onDrawDeclined(%s);", js(r.by().id()));
+            engine.executeScript(command);
+        }));
     }
 
     public void sendMessage(String message) {
@@ -219,13 +241,19 @@ public class GameBridge extends BridgeBase {
         int row = moveData.getPos().row;
         int column = moveData.getPos().column;
         String color = moveData.getServerAssignedPiece().toString();
-        
-        String commandApply = String.format("applyMove(%d, %d, %s);", row, column, js(color));
-        System.out.println("Executing command: " + commandApply);
-        engine.executeScript(commandApply);
+
+        if (row >= 0 && column >= 0) {
+            String commandApply = String.format("applyMove(%d, %d, %s);", row, column, js(color));
+            System.out.println("Executing command: " + commandApply);
+            engine.executeScript(commandApply);
+        }
 
         if (result.hasWinner()) {
-            String command = String.format("showWinner(%s)", js(color));
+            String winColor = color;
+            if (result.getWinnerID() != null && connectFourColorByUserId.containsKey(result.getWinnerID())) {
+                winColor = connectFourColorByUserId.get(result.getWinnerID());
+            }
+            String command = String.format("showWinner(%s)", js(winColor));
             System.out.println("Executing command: " + command);
             engine.executeScript(command);
             lastFinishedMatch = result;
@@ -242,12 +270,13 @@ public class GameBridge extends BridgeBase {
     private void handleTicTacToeMove(TicTacToeMove moveData, MoveResult result) {
         int row = moveData.getPos().row;
         int col = moveData.getPos().column;
-        
-        int index = row * 3 + col;
-        
-        String commandApply = String.format("applyMove(%d);", index);
-        System.out.println("Executing command: " + commandApply);
-        engine.executeScript(commandApply);
+
+        if (row >= 0 && col >= 0) {
+            int index = row * 3 + col;
+            String commandApply = String.format("applyMove(%d);", index);
+            System.out.println("Executing command: " + commandApply);
+            engine.executeScript(commandApply);
+        }
 
         if (result.hasWinner()) {
             UserID winnerId = result.getWinnerID();
@@ -377,12 +406,12 @@ public class GameBridge extends BridgeBase {
         return Integer.toString(d);
     }
 
-    public void startConnect4Game(String playerRedUsername, String playerYellowUsername, int elo1, int elo2, String meColor, String colorTurn){
+    public void startConnect4Game(String playerRedUsername, String playerYellowUsername, int elo1, int elo2, String meColor, String colorTurn, String myUserId){
         Platform.runLater(() -> {
-            String command = String.format("startGame(%s, %s, %d, %d, %s, %s);",
+            String command = String.format("startGame(%s, %s, %d, %d, %s, %s, %s);",
                 js(playerRedUsername),
                 js(playerYellowUsername), elo1, elo2,
-                js(meColor), js(colorTurn)
+                js(meColor), js(colorTurn), js(myUserId)
             );
 
             System.out.println("Executing command: " + command);
@@ -434,16 +463,36 @@ public class GameBridge extends BridgeBase {
         }
     }
 
-    public void quitGame() {
+    public void resign() {
         try {
-            GameMove quitMove = new GameMove(
-                new GridSpace(-1, -1)
-            );
-            gameHandler.playMove(quitMove);
+            gameHandler.resign();
         } catch (Exception e) {
             e.printStackTrace();
-            showError("Quit failed.");
+            showError("Resign failed.");
         }
+    }
+
+    public void offerDraw() {
+        try {
+            gameHandler.offerDraw();
+        } catch (Exception e) {
+            e.printStackTrace();
+            showError("Could not offer draw.");
+        }
+    }
+
+    public void respondDraw(boolean accept) {
+        try {
+            gameHandler.respondDraw(accept);
+        } catch (Exception e) {
+            e.printStackTrace();
+            showError("Could not respond to draw.");
+        }
+    }
+
+    @Deprecated
+    public void quitGame() {
+        resign();
     }
 
     private void showError(String message) {

@@ -142,7 +142,7 @@ public class Inspect {
 
         // inspectActiveSessions();
         // inspectCurrentSession();
-        // inspectAccounts();
+        inspectAccounts();
         // signUp("Bilal", "password123");
         // signUp("Alice", "password456");
         
@@ -157,6 +157,6 @@ public class Inspect {
         // writeStats("Bilal", newStats);
         //
         // inspectLeaderboard();
-        inspectLobby("aOMv2V");
+        // inspectLobby("aOMv2V");
     }
 }

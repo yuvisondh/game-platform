@@ -116,6 +116,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         LobbyRoom newLobby              = lobbyManager.newLobby(gameType, Config.DEFAULT_MAX_CAPACITY_LOBBY);
         Player player               = clientData.getPlayer();
 
+        newLobby.setPublicity(create.isPublic());
         newLobby.addHost(player);
         lobbyManager.addLobby(newLobby);
         
@@ -128,6 +129,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
 
         LobbyRoom[] lobbyRooms = lobbyManager.getLobbies().stream()
                 .filter(lobby -> lobby.getState() == LobbyState.WAITING_FOR_PLAYERS)
+                .filter(LobbyRoom::isPublic)
                 .toArray(LobbyRoom[]::new);
 
         return new Res.List(lobbyRooms);

@@ -185,6 +185,8 @@ body {
 
 .history-game-type { font-weight: 600; color: #e0e4f0; }
 .history-opponent  { color: #aab; font-size: 12px; margin-top: 2px; }
+.history-elo       { color: #9ab0c8; font-size: 12px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.history-right     { text-align: right; }
 .history-date      { color: #778; font-size: 12px; }
 
 /* ── Edit button ── */

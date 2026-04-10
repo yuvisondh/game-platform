@@ -7,6 +7,7 @@ import ca.ucalgary.seng300.network.handler.client.AuthHandler;
 import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.LobbyID;
+import ca.ucalgary.seng300.platformcore.MatchHistoryEntry;
 import ca.ucalgary.seng300.platformcore.LobbyRoom;
 import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.validation.account.records.UserID;
@@ -22,6 +23,9 @@ import ca.ucalgary.seng300.network.handler.client.ProfileHandler;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
 public class LobbyBridge extends BridgeBase {
@@ -270,9 +274,9 @@ public class LobbyBridge extends BridgeBase {
         applyJoinLobbyRoom(room);
     }
 
-    public void onCreateLobby(String selectedGame) {
+    public void onCreateLobby(String selectedGame, boolean isPublic) {
         GameType type = selectedGame.equals("Tic Tac Toe") ? GameType.TICTACTOE : GameType.CONNECTFOUR;
-        lobbyHandler.createLobby(type);
+        lobbyHandler.createLobby(type, isPublic);
     }
 
     public void onLobbyJoin(String joinCode) {
@@ -348,6 +352,7 @@ public class LobbyBridge extends BridgeBase {
                 engine.executeScript("loadProfile(" + ELO + "," + wins + "," + losses + "," + draws + ", " + totalGames + "," +  Math.floor(winRate*100) +")");
                 engine.executeScript("loadGameStats('ttt'," + tttWins + "," + tttLosses + "," + tttDraws + "," + tttELO + ", " + tttTotalGames + ", " + Math.floor(tttWinRate*100) + ")");
                 engine.executeScript("loadGameStats('c4',"  + c4Wins  + "," + c4Losses  + "," + c4Draws + "," + c4ELO + ", " + c4TotalGames + ", " + Math.floor(c4WinRate*100)  + ")" );
+                engine.executeScript("loadMatchHistory(" + buildMatchHistoryJson(res.matchHistory()) + ")");
             });
         });
 
@@ -607,6 +612,46 @@ public class LobbyBridge extends BridgeBase {
         sb.append("]");
         return sb.toString();
     }
+
+    private String buildMatchHistoryJson(ArrayList<MatchHistoryEntry> history) {
+        if (history == null || history.isEmpty()) {
+            return "[]";
+        }
+        StringBuilder sb = new StringBuilder("[");
+        var fmt = DateTimeFormatter.ofPattern("MMM d, yyyy HH:mm").withZone(ZoneId.systemDefault());
+        for (int i = 0; i < history.size(); i++) {
+            MatchHistoryEntry e = history.get(i);
+            if (i > 0) {
+                sb.append(",");
+            }
+            String when = fmt.format(Instant.ofEpochMilli(e.finishedAtEpochMs()));
+            sb.append("{");
+            sb.append("\"gameType\":").append(jsonQuote(labelGameType(e.gameType()))).append(",");
+            sb.append("\"opponent\":").append(jsonQuote(e.opponentName())).append(",");
+            sb.append("\"result\":").append(jsonQuote(e.outcome().name().toLowerCase())).append(",");
+            sb.append("\"date\":").append(jsonQuote(when)).append(",");
+            sb.append("\"eloBefore\":").append(e.eloBefore()).append(",");
+            sb.append("\"eloAfter\":").append(e.eloAfter());
+            sb.append("}");
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    private static String jsonQuote(String s) {
+        if (s == null) {
+            return "\"\"";
+        }
+        return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+    }
+
+    private static String labelGameType(GameType g) {
+        return switch (g) {
+            case TICTACTOE -> "Tic Tac Toe";
+            case CONNECTFOUR -> "Connect 4";
+        };
+    }
+
     private String escapeJs(String value) {
         if (value == null) {
             return "";
