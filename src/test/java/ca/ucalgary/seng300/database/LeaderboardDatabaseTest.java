@@ -37,9 +37,9 @@ public class LeaderboardDatabaseTest {
 
     public static ArrayList<Player> createSamplePlayerStats() {
         ArrayList<Player> playerStatsList = new ArrayList<>();
-        Player player1 = new Player(new UserID("player1"));
-        Player player2 = new Player(new UserID("player2"));
-        Player player3 = new Player(new UserID("player3"));
+        Player player1 = new Player(new UserID("player1"), "player1");
+        Player player2 = new Player(new UserID("player2"), "player2");
+        Player player3 = new Player(new UserID("player3"), "player3");
         
         PlayerStats stats1 = new PlayerStats();
         stats1.setGameStats(TEST_GAME_TYPE, new GameStats(1500));
