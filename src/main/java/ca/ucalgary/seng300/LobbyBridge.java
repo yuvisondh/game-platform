@@ -473,26 +473,18 @@ public class LobbyBridge extends BridgeBase {
         scheduleWaitingRoomPopulateFromLobby(pendingWaitingRoom);
     }
 
-    /**
-     * Populate the waiting room UI from an authoritative lobby snapshot (e.g. bundled with
-     * {@link ca.ucalgary.seng300.network.message.Payload.Lobby.Res.ReturnedLobby}) so the list
-     * matches the server even if {@link #pendingWaitingRoom} was not updated yet by a broadcast.
-     */
     public void scheduleWaitingRoomPopulateFromLobby(LobbyRoom room) {
         if (room == null || room.getPlayers().isEmpty()) {
             return;
         }
         pendingWaitingRoom = room;
-        Runnable apply = () -> populateWaitingRoomFromLobby(room);
-        if (engine.getLoadWorker().getState() == Worker.State.SUCCEEDED) {
-            Platform.runLater(apply);
-            return;
-        }
         ChangeListener<Worker.State> listener = new ChangeListener<>() {
             @Override
             public void changed(ObservableValue<? extends Worker.State> obs, Worker.State o, Worker.State n) {
                 if (n == Worker.State.SUCCEEDED) {
-                    apply.run();
+                    populateWaitingRoomFromLobby(room);
+                    engine.getLoadWorker().stateProperty().removeListener(this);
+                } else if (n == Worker.State.FAILED) {
                     engine.getLoadWorker().stateProperty().removeListener(this);
                 }
             }

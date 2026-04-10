@@ -157,8 +157,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         }
         lobby.removePlayer(player);
 
-        if (lobby.getPlayers().isEmpty()) {
-            manager.removeLobby(lobby);
+        if (removeLobbyIfVacant(manager, lobby)) {
             lobbyDatabase.save();
             return new Res.Leave();
         }
@@ -167,6 +166,24 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
                 new Res.Leave(),
                 new Res.LobbyUpdated(lobby)
         });
+    }
+
+    /**
+     * Removes the lobby if it has no players, or only bots (no human can start or continue a match).
+     */
+    private boolean removeLobbyIfVacant(LobbyManager manager, LobbyRoom lobby) {
+        if (lobby.getPlayers().isEmpty()) {
+            manager.removeLobby(lobby);
+            return true;
+        }
+        for (Player p : lobby.getPlayers()) {
+            if (!p.isBot()) {
+                return false;
+            }
+        }
+        lobby.dissolveAllPlayers();
+        manager.removeLobby(lobby);
+        return true;
     }
 
     private Res startLobbyHandler(Req.Start start, ClientData clientData) {
@@ -239,8 +256,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         }
 
         lobby.returnDashboard(player);
-        if (lobby.getPlayers().isEmpty()) {
-            manager.removeLobby(lobby);
+        if (removeLobbyIfVacant(manager, lobby)) {
             lobbyDatabase.save();
             return new Res.ReturnedDashboard();
         }
