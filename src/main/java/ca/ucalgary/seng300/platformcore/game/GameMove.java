@@ -30,7 +30,7 @@ public class GameMove implements Serializable {
     }
 
     public String toString() {
-        return pos.toString();
+        return pos.toString() + " -> " + serverAssignedPiece;
     }
 
     @Override
@@ -40,6 +40,6 @@ public class GameMove implements Serializable {
             return false;
         }
         GameMove move = (GameMove) obj;
-        return pos.equals(move.pos) && serverAssignedPiece.equals(move.serverAssignedPiece);
+        return pos.row == move.pos.row && pos.column == move.pos.column && serverAssignedPiece.equals(move.serverAssignedPiece);
     }
 }

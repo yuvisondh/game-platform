@@ -120,7 +120,9 @@ public class GameValidation implements Serializable {
         return null;
     }
 
-    private boolean isBoardFull(Piece[][] board) {
+    // Checks every cell on the board to see if any legal moves remain, if not then the game has reached a draw
+    public boolean isBoardFull(Piece[][] board) {
+        // going through each row and checking each cell's piece (if it's an empty Piece then board isn't full)
         for (Piece[] row : board) {
             for (Piece p : row) {
                 if (p == null) {

@@ -353,7 +353,7 @@ public class GameHandler extends ServerHandler<Req, Res> {
 
         Res.Move botRes = null;
         if (!terminal && nextPlayer.isBot()) {
-            GameMove botMove = ((Bot)nextPlayer).makeMove(lobbyGame.getGameState());
+            GameMove botMove = ((Bot)nextPlayer).makeMove(lobbyGame.getGameState(), player);
             MoveResult botResult = lobbyGame.makeMove(botMove, nextPlayer);
 
             GameMove botMoveToSend = preprocessMove(botMove, lobbyGame, nextPlayer);
