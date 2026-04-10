@@ -108,6 +108,11 @@ public abstract class Database <T extends Serializable> {
         return dbClass.cast(instances.get(dbClass));
     }
 
+    /** Clears singleton cache so the next {@link #getInstance} creates fresh objects (for tests). */
+    public static void resetInstances() {
+        instances.clear();
+    }
+
     /**
      * Retrieves the file associated with this database. 
      * If the file does not exist, it will be created.
@@ -128,16 +133,22 @@ public abstract class Database <T extends Serializable> {
     
     /**
      * Initializes the database by loading data from the file.
-     * If the file is empty, it initializes the database with default data and saves it to the file system.
+     * If the file is empty or corrupt, it initializes the database with default data
+     * and saves it to the file system.
      */
     public void connect() {
         File file = this.getDatabaseFile();
-        // If the file is empty, initialize it with default data and save it to the file system
         if (file.length() > 0) {
-            this.data = deserialize(file);
-        } else {
-            this.data = this.getDefaultData();
-            this.save();
+            try {
+                this.data = deserialize(file);
+                return;
+            } catch (RuntimeException e) {
+                System.err.println("[Database] Failed to load " + this.databaseName
+                        + " (file may be corrupt or incompatible after a code change): " + e.getMessage());
+                System.err.println("[Database] Re-initializing " + this.databaseName + " with defaults.");
+            }
         }
+        this.data = this.getDefaultData();
+        this.save();
     }
 }

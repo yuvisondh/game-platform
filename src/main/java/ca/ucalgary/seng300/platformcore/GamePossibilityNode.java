@@ -6,12 +6,13 @@ import ca.ucalgary.seng300.platformcore.game.Piece;
 import ca.ucalgary.seng300.validation.gamevalidation.GameValidation;
 import ca.ucalgary.seng300.validation.gamevalidation.results.WinValidationResult;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.Scanner;
 
-public class GamePossibilityNode {
+public class GamePossibilityNode implements Serializable {
   private final GameState gameState;
   private final GameType gameType;
   private final Player player;
@@ -149,6 +150,14 @@ public class GamePossibilityNode {
   }
 
   public GameMove chooseMove() { //algorithm assistance from AI, chooses move with chance of choosing suboptimal moves based on difficulty
+    if (bestMoves == null || bestMoves.isEmpty()) {
+      ArrayList<GameMove> fallback = Bot.getPossibleMoves(gameState, getPlayerPiece(getBot(player, opponent)));
+      if (!fallback.isEmpty()) {
+        return fallback.get(new Random().nextInt(fallback.size()));
+      }
+      throw new IllegalStateException("No legal moves available for bot");
+    }
+
     double mistakeChance = 0.5*Math.pow((double) (10 - difficulty)/7, 2);
     mistakeChance = Math.clamp(mistakeChance, 0, 1); //clamps chance to [0,1]
 

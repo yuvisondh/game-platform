@@ -30,8 +30,12 @@ import ca.ucalgary.seng300.validation.account.records.UserID;
 
 import java.util.ArrayList;
 import java.util.Optional;
+import java.util.logging.Logger;
+
+import ca.ucalgary.seng300.logger.Logging;
 
 public class GameHandler extends ServerHandler<Req, Res> {
+    private static final Logger logger = Logging.getLogger("GameHandler");
     private final LobbyDatabase lobbyDatabase;
     private final LeaderboardDatabase leaderboardDatabase;
 
@@ -353,11 +357,11 @@ public class GameHandler extends ServerHandler<Req, Res> {
 
         Res.Move botRes = null;
         if (!terminal && nextPlayer.isBot()) {
-            GameMove botMove = ((Bot)nextPlayer).makeMove(lobbyGame.getGameState(), player);
+            GameMove botMove = ((Bot) nextPlayer).makeMove(lobbyGame.getGameState(), player);
             MoveResult botResult = lobbyGame.makeMove(botMove, nextPlayer);
 
-            GameMove botMoveToSend = preprocessMove(botMove, lobbyGame, nextPlayer);
             if (botResult.isAccepted()) {
+                GameMove botMoveToSend = preprocessMove(botMove, lobbyGame, nextPlayer);
                 boolean botTerminal = botResult.hasWinner() || botResult.isDraw();
                 if (botTerminal) {
                     applyGameOver(lobby, gameType, botResult);
@@ -368,6 +372,9 @@ public class GameHandler extends ServerHandler<Req, Res> {
                     lobbyGame.getNextPlayer().getID(),
                     botResult
                 );
+            } else {
+                logger.severe("Bot move was rejected. Bot: "
+                        + nextPlayer.getID() + ", move: " + botMove);
             }
         }
 

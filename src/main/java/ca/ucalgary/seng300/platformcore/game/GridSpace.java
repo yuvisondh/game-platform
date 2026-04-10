@@ -19,10 +19,14 @@ public class GridSpace implements Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (!obj.getClass().equals(this.getClass())) {
+        if (!(obj instanceof GridSpace other)) {
             return false;
         }
-        GridSpace other = (GridSpace) obj;
         return row == other.row && column == other.column;
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * row + column;
     }
 }

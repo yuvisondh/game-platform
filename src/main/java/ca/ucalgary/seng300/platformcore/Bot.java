@@ -12,7 +12,7 @@ public class Bot extends Player {
   private GameState gameState;
   private GameType gameType;
   private Piece piece;
-  private GamePossibilityNode possibilityTree;
+  private transient GamePossibilityNode possibilityTree;
   private int difficulty;
 
   public Bot() {
@@ -41,6 +41,10 @@ public class Bot extends Player {
 
   public void setDifficulty(int difficulty) {
     this.difficulty = difficulty;
+  }
+
+  public int getDifficulty() {
+    return difficulty;
   }
 
   public void updateGameState(GameState state, boolean botTurn, Player human) {
@@ -74,20 +78,26 @@ public class Bot extends Player {
     return null;
   }
 
-  private GameMove getMoveEasy() { //plays random move unless move is required to win or prevent losing
+  private GameMove getMoveEasy() {
     GameMove forcedMove = playForcedMove();
     if (forcedMove != null) {
-      double mistakeThreshold = 0.65; //chance of missing forced move
+      double mistakeThreshold = 0.65;
       Random rand = new Random();
-      if (rand.nextInt() > mistakeThreshold && difficulty == 2) {
+      if (rand.nextDouble() < mistakeThreshold || difficulty >= 2) {
         return forcedMove;
       }
     }
     ArrayList<GameMove> possibleMoves = getPossibleMoves(gameState, piece);
-    return possibleMoves.get(Misc.random(0, possibleMoves.size())); //returns random available move
+    if (possibleMoves.isEmpty()) {
+      return new GameMove(new GridSpace(0, 0));
+    }
+    return possibleMoves.get(Misc.random(0, possibleMoves.size()));
   }
 
   private GameMove playForcedMove() {
+    if (piece == null) {
+      return null;
+    }
     int targetPieces = gameState.getGameType() == GameType.TICTACTOE ? 3 : 4;
     GameMove winMove = findForcedMove(gameState.getGameBoard(), piece, piece, targetPieces); //finds move that wins game
     if (winMove != null) { //game winning move found

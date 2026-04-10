@@ -73,7 +73,8 @@ public sealed interface Payload extends Serializable permits
             record ReturnLobby() implements Req {}
             record ReturnDashboard() implements Req {}
             record Start() implements Req {}
-            record AddBot() implements Req {}
+            /** Bot AI strength 1 (weakest)–10 (strongest). Server clamps to that range. */
+            record AddBot(int difficulty) implements Req {}
             /** In the waiting room: mark yourself ready / not ready before the host can start. */
             record SetReady(boolean ready) implements Req {}
         }
