@@ -67,12 +67,11 @@ public class GamePossibilityNode {
 
     ArrayList<GameMove> possibleMoves = Bot.getPossibleMoves(gameState, getPlayerPiece(player));
     for (Piece piece : new ArrayList<>(List.of(getPlayerPiece(player), getPlayerPiece(opponent)))) {
-      GameMove forcedMove = Bot.findForcedMove(gameState.getGameBoard(), piece, gameType == GameType.TICTACTOE ? 3 : 4);
+      GameMove forcedMove = Bot.findForcedMove(gameState.getGameBoard(), piece, getPlayerPiece(player), gameType == GameType.TICTACTOE ? 3 : 4);
       if (forcedMove != null) {
         double mistakeThreshold = 0.7 * Math.exp((double) difficulty / 20); //chance of finding forced move - 75% at difficulty 2, 100% at difficulty 7
         Random rand = new Random();
         if (rand.nextDouble() <= mistakeThreshold) {
-          forcedMove.setServerAssignedPiece(getPlayerPiece(player));
           possibleMoves = new ArrayList<>(List.of(forcedMove)); //replaces move set with forced move if one exists
           break;
         }

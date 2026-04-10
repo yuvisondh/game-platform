@@ -18,7 +18,7 @@ public class Bot extends Player {
   public Bot(UserID ID) {
     super(ID);
     this.ID = ID;
-    difficulty = 3;
+    difficulty = 1;
   }
 
   /**
@@ -52,7 +52,7 @@ public class Bot extends Player {
     Player player = botTurn ? this : human;
     Player opponent = botTurn ? human : this;
 
-    if (newTree == null) { //settting new tree
+    if (newTree == null) { //setting new tree
       possibilityTree = new GamePossibilityNode(gameState, null, player, opponent, getDepth(), difficulty);
       possibilityTree.evaluateNode(Integer.MIN_VALUE, Integer.MAX_VALUE);
     }
@@ -87,11 +87,11 @@ public class Bot extends Player {
 
   private GameMove playForcedMove() {
     int targetPieces = gameState.getGameType() == GameType.TICTACTOE ? 3 : 4;
-    GameMove winMove = findForcedMove(gameState.getGameBoard(), piece, targetPieces); //finds move that wins game
+    GameMove winMove = findForcedMove(gameState.getGameBoard(), piece, piece, targetPieces); //finds move that wins game
     if (winMove != null) { //game winning move found
       return winMove;
     }
-    return findForcedMove(gameState.getGameBoard(), piece.opposite(), targetPieces); //returns move needed to block opponent win, null if none exists
+    return findForcedMove(gameState.getGameBoard(), piece.opposite(), piece, targetPieces); //returns move needed to block opponent win, null if none exists
   }
   public static ArrayList<GameMove> getPossibleMoves(GameState gameState, Piece piece) {
     Piece[][] gameBoard = gameState.getGameBoard();
@@ -109,14 +109,16 @@ public class Bot extends Player {
     }
     return possibleMoves;
   }
-  public static GameMove findForcedMove(Piece[][] board, Piece checkPiece, int target) {
+  public static GameMove findForcedMove(Piece[][] board, Piece checkPiece, Piece playedPiece, int target) {
     for (int i = board.length-1; i >= 0; i--) { //starts in bottom left corner, more efficient for C4
       for (int j = 0; j < board[0].length; j++) {
         //checks each grid space for forced moves to complete line or block opponent's line
         int[] result = checkCell(board, new int[]{i,j}, checkPiece, 0, null, true, target-1);
         if (result[2] >= target-1) { //forced move found
           if (target == 3 || (target == 4 && validGravity(board, new int[]{result[0],result[1]}))) {
-            return new GameMove(new GridSpace(result[0], result[1]));
+            GameMove forcedMove = new GameMove(new GridSpace(result[0], result[1]));
+            forcedMove.setServerAssignedPiece(playedPiece);
+            return forcedMove;
           }
         }
       }
