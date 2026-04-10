@@ -27,8 +27,8 @@
     <div class="quickjoin-section">
         <div class="quickjoin-card">
             <h1 class="quickjoin-header">Connect Four</h1>
-            <button class="queue-btn" data-type = "casual" data-game = "CONNECTFOUR">Join Casual Match</button>
-            <button class="queue-btn" data-type = "ranked" data-game = "CONNECTFOUR">Join Ranked Match</button>
+            <button class="queue-btn" data-game="CONNECTFOUR">Join Casual Match</button>
+            <button class="queue-btn" data-game="CONNECTFOUR">Join Ranked Match</button>
 
             <div class="stopwatchContainer" style = "display: none;">
                 Queue Time: <span class="display">00:00:00</span>
@@ -38,8 +38,8 @@
 
         <div class="quickjoin-card">
             <h1 class="quickjoin-header">Tic-Tac-Toe</h1>
-            <button class="queue-btn" data-type = "casual" data-game = "TICTACTOE">Join Casual Match</button>
-            <button class="queue-btn" data-type = "ranked" data-game = "TICTACTOE">Join Ranked Match</button>
+            <button class="queue-btn" data-game="TICTACTOE">Join Casual Match</button>
+            <button class="queue-btn" data-game="TICTACTOE">Join Ranked Match</button>
 
             <div class="stopwatchContainer" style = "display: none;">
                 Queue Time: <span class="display">00:00:00</span>
@@ -187,78 +187,81 @@
 
     const format = unit => String(unit).padStart(2, '0');
 
-    let interval;
+    let queueIntervalId = null;
+
+    function clearMatchmakingQueueUi() {
+        if (queueIntervalId != null) {
+            clearInterval(queueIntervalId);
+            queueIntervalId = null;
+        }
+        document.querySelectorAll('.stopwatchContainer').forEach(c => { c.style.display = 'none'; });
+        document.querySelectorAll('.queue-btn').forEach(b => { b.disabled = false; });
+    }
+
+    /** Server uses one queue per game type; casual and ranked both call the same join. */
+    function joinMatchmakingQueue(game) {
+        if (typeof matchmakingBridge === 'undefined' || typeof matchmakingBridge.joinQueue !== 'function') {
+            alert('Matchmaking is not available. Reload the app or sign in from the dashboard.');
+            return false;
+        }
+        matchmakingBridge.joinQueue(game);
+        return true;
+    }
+
+    function onMatchmakingQueued() {
+        // Timer is already shown on click; optional hook for future UI.
+    }
+
+    function onMatchFound(opponentId) {
+        if (typeof javaLobby !== 'undefined' && javaLobby.log) {
+            javaLobby.log('Match found vs ' + opponentId);
+        }
+    }
+
+    function onMatchmakingError(msg) {
+        alert(msg || 'Matchmaking error');
+        clearMatchmakingQueueUi();
+    }
+
+    function onMatchmakingLeft() {
+        clearMatchmakingQueueUi();
+    }
 
     document.querySelectorAll('.queue-btn').forEach(button => {
-        button.addEventListener('click', () =>{
-            const allButtons = document.querySelectorAll('button');
-            allButtons.forEach(btn => {
-                if (!btn.classList.contains('cancel-btn')) {
-                    btn.disabled = true;
-                }
-            });
+        button.addEventListener('click', () => {
+            const game = button.getAttribute('data-game');
+            if (!game) return;
 
-            const type = button.getAttribute("data-type")
-            const game = button.getAttribute("data-game")
-            if(type === "ranked"){
-                // what is type coercion?
-                joinRankedQueue(game);
+            if (!joinMatchmakingQueue(game)) {
+                return;
             }
-            else{
-                joinCasualQueue(game);
-            }
+
+            document.querySelectorAll('.queue-btn').forEach(b => { b.disabled = true; });
+
             const parent = button.closest('.quickjoin-card');
-            // important
-
             const display = parent.querySelector('.display');
             const container = parent.querySelector('.stopwatchContainer');
-            const cancelButton = parent.querySelector('.cancel-btn')
+            const cancelButton = parent.querySelector('.cancel-btn');
 
-            let startTime = Date.now();
-
+            const startTime = Date.now();
             container.style.display = 'flex';
-            clearInterval(interval);
-
-            // this is all just calculation and formatting
-            interval = setInterval(() => {
-                let elapsed = Date.now() - startTime;
-
-                let seconds = Math.floor((elapsed / 1000) % 60);
-                let minutes = Math.floor((elapsed / (1000 * 60)) % 60);
-                let hours = Math.floor((elapsed / (1000 * 60 * 60)) % 24);
-
+            if (queueIntervalId != null) clearInterval(queueIntervalId);
+            queueIntervalId = setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                const seconds = Math.floor((elapsed / 1000) % 60);
+                const minutes = Math.floor((elapsed / (1000 * 60)) % 60);
+                const hours = Math.floor((elapsed / (1000 * 60 * 60)) % 24);
                 display.textContent = `${format(hours)}:${format(minutes)}:${format(seconds)}`;
             }, 1000);
 
-            // cancel button behaviour:
-            // including clearing the interval value, hiding the timer, and re-enabling buttons
-            cancelButton.addEventListener('click', () =>{
-                clearInterval(interval);
-                container.style.display = 'none';
-                allButtons.forEach(btn => btn.disabled = false);
-
-                if(typeof javaLobby !== "undefined"){
-                    javaLobby.log(`LEAVE_QUEUE: ${game}`)
+            cancelButton.addEventListener('click', () => {
+                clearMatchmakingQueueUi();
+                if (typeof matchmakingBridge !== 'undefined' && typeof matchmakingBridge.leaveQueue === 'function') {
+                    matchmakingBridge.leaveQueue(game);
                 }
-            }, {once:true}); // supposed to prevent stacking listeners
-
-        })
-    })
-
-    function joinRankedQueue(game){
-        console.log(`Joining Ranked queue for ${game}`);
-
-        if(typeof javaLobby !== "undefined"){
-            javaLobby.log(`JOIN_RANKED: ${game}`);
-        }
-    }
-    function joinCasualQueue(game){
-        console.log(`Joining Casual queue for ${game}`);
-
-        if(typeof javaLobby !== "undefined"){
-            javaLobby.log(`JOIN_CASUAL: ${game}`);
-        }
-    }
+            }, { once: true });
+        });
+    });
     function onFilterChanged() {
         applyFilter();
         if (typeof javaLobby !== "undefined") {

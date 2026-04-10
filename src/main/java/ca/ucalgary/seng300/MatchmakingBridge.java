@@ -1,34 +1,30 @@
 package ca.ucalgary.seng300;
 
 import ca.ucalgary.seng300.network.Client;
-import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
 import ca.ucalgary.seng300.network.handler.client.MatchmakingHandler;
 import ca.ucalgary.seng300.platformcore.GameType;
-import ca.ucalgary.seng300.platformcore.LobbyID;
 import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
 import netscape.javascript.JSObject;
 
 
-// this bridge joins the created lobby via LobbyHandler so the existing LobbyBridge onJoin flow takes over and navigates the
-// player to the waiting room automaticallu.
-
 public class MatchmakingBridge extends BridgeBase
 {
 
     private final MatchmakingHandler matchmakingHandler;
-    private final LobbyHandler lobbyHandler;
+    private final LobbyBridge lobbyBridge;
 
-    // Kept so JS can call leaveQueue with the correct game type
-    // even if it doesn't track which game it queued for
     private GameType currentQueuedGameType;
 
-    public MatchmakingBridge(WebEngine engine, Client client)
-    {
+    public MatchmakingBridge(WebEngine engine, Client client) {
+        this(engine, client, null);
+    }
+
+    public MatchmakingBridge(WebEngine engine, Client client, LobbyBridge lobbyBridge) {
         super(engine);
         this.matchmakingHandler = client.router.getHandler(MatchmakingHandler.class);
-        this.lobbyHandler       = client.router.getHandler(LobbyHandler.class);
+        this.lobbyBridge = lobbyBridge;
         setUpHandlers();
     }
 
@@ -53,23 +49,15 @@ public class MatchmakingBridge extends BridgeBase
             );
         });
 
-        // Server found a match and already created the lobby.
-        // Join the lobby through LobbyHandler so the existing onJoin flow in
-        // LobbyBridge handles navigation to the waiting room.
         matchmakingHandler.setOnMatched(res -> {
-            LobbyID lobbyId  = res.lobbyId();
             String opponentId = res.opponentId().id();
-
             Platform.runLater(() -> {
-                // notify the UI that a match was found (optional — lets the page
-                // show a "Match found!" toast before navigating)
                 engine.executeScript(
                         "if(typeof onMatchFound==='function') onMatchFound('" + escapeJs(opponentId) + "')"
                 );
-
-                // join the already-created lobby — LobbyBridge.onJoin will fire
-                // and navigate to the waiting room automatically
-                lobbyHandler.joinLobby(lobbyId, "");
+                if (lobbyBridge != null) {
+                    lobbyBridge.enterLobbyFromMatchmaking(res.lobby());
+                }
             });
         });
 

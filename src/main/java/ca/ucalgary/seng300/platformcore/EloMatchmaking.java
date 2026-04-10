@@ -13,11 +13,11 @@ import java.util.Optional;
 
 public class EloMatchmaking implements MatchMakerStrategy
 {
-    private static final int BASE_ELO_DIFF = 50;
+    private static final int BASE_ELO_DIFF = 100;
 
-    private static final int MAX_ELO_DIFF = 300; // can't go above this at any cost
+    private static final int MAX_ELO_DIFF = 500; // can't go above this at any cost
 
-    private static final int ELO_GROWTH_PER_SECOND = 2;
+    private static final int ELO_GROWTH_PER_SECOND = 10;
 
     private final GameType gameType;
 

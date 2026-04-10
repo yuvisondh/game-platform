@@ -92,8 +92,6 @@ public class LobbyRoom implements Serializable {
 
   public LobbyJoinResponse admitPlayer(Player player, String codeInput) {
     if (state.equals(LobbyState.WAITING_FOR_PLAYERS)) { //lobby must be waiting for players to add players
-      assert players.size() < capacity; //waiting for players state assumes there is space
-
       if (!isPublic) {
         if (codeInput.isEmpty()) { //no access code entered
           return new LobbyJoinResponse(false, "Access code required", LobbyResponseType.PRIVATE);
@@ -104,6 +102,9 @@ public class LobbyRoom implements Serializable {
       }
       if (playerMap.containsKey(player.getID())) { //player is already in the lobby
         return new LobbyJoinResponse(false, "Player already in lobby", LobbyResponseType.FAILURE);
+      }
+      if (players.size() >= capacity) {
+        return new LobbyJoinResponse(false, "Lobby is full", LobbyResponseType.FAILURE);
       }
       //user join attempt valid
       player.joinLobby(ID);
