@@ -78,8 +78,8 @@ public class MatchmakingHandler extends ServerHandler<Req, Payload.Response> {
         lobbyDatabase.save();
 
         return new Payload.Compound(new Payload.Response[] {
-                new Res.Matched(lobby.getID(), opponent.getID()),
-                new Payload.Direct(opponent.getID(), new Res.Matched(lobby.getID(), player.getID()))
+                new Res.Matched(lobby.getID(), opponent.getID(), lobby),
+                new Payload.Direct(opponent.getID(), new Res.Matched(lobby.getID(), player.getID(), lobby))
         });
     }
 

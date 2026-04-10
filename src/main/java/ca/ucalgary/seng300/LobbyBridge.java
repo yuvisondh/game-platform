@@ -127,39 +127,25 @@ public class LobbyBridge extends BridgeBase {
             Platform.runLater(() -> {
                 UserID playerJoined = res.playerJoin();
                 LobbyRoom room = res.lobby();
-                String joinCode = room.getJoinCode();
-                gameType = room.getGameType().toString();
-                StringBuilder sb = new StringBuilder("[");
-                String[] players = room.getPlayers().stream().map(p -> p.getUsername()).toArray(String[]::new);
-                UserID[] playerIds = room.getPlayers().stream().map(p -> p.getID()).toArray(UserID[]::new);
-
-                for (int i = 0; i < players.length; i++) {
-                    sb.append("[\"")
-                    .append(escapeJs(players[i]))
-                    .append("\", \"")
-                    .append(escapeJs(playerIds[i].id()))
-                    .append("\"]");
-                    if (i < players.length - 1) sb.append(",");
-                }
-                sb.append("]");
-
-                engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
-                    if (newState == Worker.State.SUCCEEDED) {
-                        String hostId = room.getHostID().id();
-                        String readyArr = buildReadyStatesJsArray(room.getPlayers());
-                        String command = String.format("setUpGame('%s', '%s','%s','%s',%s, '%s', %s, '%s')",
-                                escapeJs(username),
-                                escapeJs(joinCode), escapeJs(gameType), escapeJs(room.getID().id()),
-                                sb.toString(), escapeJs(hostId),
-                                readyArr, escapeJs(id.id()));
-
-                        System.out.println("Executing script: " + command);
-                        engine.executeScript(command);
-                    }
-                });
                 if (playerJoined.equals(id)) {
-                    handleNavigation("WAITINGROOM");
+                    applyJoinLobbyRoom(room);
                 } else {
+                    String joinCode = room.getJoinCode();
+                    gameType = room.getGameType().toString();
+                    StringBuilder sb = new StringBuilder("[");
+                    String[] players = room.getPlayers().stream().map(p -> p.getUsername()).toArray(String[]::new);
+                    UserID[] playerIds = room.getPlayers().stream().map(p -> p.getID()).toArray(UserID[]::new);
+
+                    for (int i = 0; i < players.length; i++) {
+                        sb.append("[\"")
+                        .append(escapeJs(players[i]))
+                        .append("\", \"")
+                        .append(escapeJs(playerIds[i].id()))
+                        .append("\"]");
+                        if (i < players.length - 1) sb.append(",");
+                    }
+                    sb.append("]");
+
                     String hostId = room.getHostID().id();
                     String readyArr = buildReadyStatesJsArray(room.getPlayers());
                     String command = String.format(
@@ -241,6 +227,47 @@ public class LobbyBridge extends BridgeBase {
                 }
             });
         });
+    }
+
+    private void applyJoinLobbyRoom(LobbyRoom room) {
+        String joinCode = room.getJoinCode();
+        gameType = room.getGameType().toString();
+        StringBuilder sb = new StringBuilder("[");
+        String[] players = room.getPlayers().stream().map(p -> p.getUsername()).toArray(String[]::new);
+        UserID[] playerIds = room.getPlayers().stream().map(p -> p.getID()).toArray(UserID[]::new);
+
+        for (int i = 0; i < players.length; i++) {
+            sb.append("[\"")
+                    .append(escapeJs(players[i]))
+                    .append("\", \"")
+                    .append(escapeJs(playerIds[i].id()))
+                    .append("\"]");
+            if (i < players.length - 1) {
+                sb.append(",");
+            }
+        }
+        sb.append("]");
+
+        engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+            if (newState == Worker.State.SUCCEEDED) {
+                String hostId = room.getHostID().id();
+                String readyArr = buildReadyStatesJsArray(room.getPlayers());
+                String command = String.format("setUpGame('%s', '%s','%s','%s',%s, '%s', %s, '%s')",
+                        escapeJs(username),
+                        escapeJs(joinCode), escapeJs(gameType), escapeJs(room.getID().id()),
+                        sb.toString(), escapeJs(hostId),
+                        readyArr, escapeJs(id.id()));
+
+                System.out.println("Executing script: " + command);
+                engine.executeScript(command);
+            }
+        });
+        handleNavigation("WAITINGROOM");
+    }
+
+    /** Matchmaking already placed both players server-side; only navigates and sets up UI. */
+    public void enterLobbyFromMatchmaking(LobbyRoom room) {
+        applyJoinLobbyRoom(room);
     }
 
     public void onCreateLobby(String selectedGame) {

@@ -145,7 +145,8 @@ public sealed interface Payload extends Serializable permits
                 Matchmaking.Res.Left, Error
         {
             record Queued() implements Res {}
-            record Matched(LobbyID lobbyId, UserID opponentId) implements Res {}
+            /** {@code lobby} is the full room after the server placed both players (do not send another Join). */
+            record Matched(LobbyID lobbyId, UserID opponentId, LobbyRoom lobby) implements Res {}
             record Left() implements Res {}
         }
     }
