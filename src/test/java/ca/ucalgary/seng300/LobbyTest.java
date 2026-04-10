@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 public class LobbyTest {
-    private lobbyBridge bridge;
+    private Bridge bridge;
     private WebEngine engine;
 
     @BeforeAll
@@ -24,12 +24,11 @@ public class LobbyTest {
     @BeforeEach
     void setUp() {
         engine = mock(WebEngine.class);
-        bridge = new lobbyBridge(engine);
+        bridge = new Bridge(engine);
     }
 
     @Test
     void testNavigationActions() {
-        // This tests if the switch statement logic functions
         assertDoesNotThrow(() -> {
             bridge.handleNavigation("DASHBOARD");
             bridge.handleNavigation("LOBBY");
@@ -51,13 +50,13 @@ public class LobbyTest {
     }
 
     @Test
-    void testSendLobbyData_callsRenderLobbies() {
-        assertDoesNotThrow(() -> bridge.sendLobbyData());
-        verify(engine).executeScript(startsWith("renderLobbies(["));
+    void testSendLeaderboardData_callsRenderLeaderboard() {
+        assertDoesNotThrow(() -> bridge.sendLeaderboardData());
+        verify(engine).executeScript(startsWith("if(typeof renderLeaderboard==='function')renderLeaderboard(["));
     }
 
     @Test
-    void testJoinLobby_doesNotThrow() {
-        assertDoesNotThrow(() -> bridge.joinLobby("lobby-123"));
+    void testLog_doesNotThrow() {
+        assertDoesNotThrow(() -> bridge.log("test message"));
     }
 }

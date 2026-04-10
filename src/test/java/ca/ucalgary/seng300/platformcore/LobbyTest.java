@@ -17,7 +17,7 @@ class LobbyTest {
   @BeforeEach
   void initializeLobbyAndPlayer() {
     lobby = new LobbyRoom(new LobbyID("0"), GameType.CONNECTFOUR, 2, "1234");
-    player = new Player(new UserID("testPlayer"));
+    player = new Player(new UserID("testPlayer"), "testPlayer");
   }
 
   @Test
@@ -28,7 +28,7 @@ class LobbyTest {
   }
   @Test
   void whenJoiningOpenPublicLobbyWithPlayerReturnSuccess() {
-    lobby.admitPlayer(new Player(new UserID("playerreturnsucecss")), "");
+    lobby.admitPlayer(new Player(new UserID("playerreturnsucecss"), "playerreturnsucecss"), "");
     assert lobby.getRemainingSpots() == 1;
 
     LobbyJoinResponse expected = new LobbyJoinResponse(true, "Successfully joined lobby LobbyID[id=0]", LobbyResponseType.SUCCESS);

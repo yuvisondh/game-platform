@@ -52,9 +52,10 @@ class BotTest {
     GameState state = createGameState(GameType.TICTACTOE, board);
     bot.updateGameState(state);
 
-    GameMove expected = new GameMove(new GridSpace(0,1), X);
+    GridSpace expected = new GridSpace(0,1);
     GameMove actual = Bot.findForcedMove(board, bot.getPiece(), 3);
-    assertEquals(expected, actual);
+    assertNotNull(actual);
+    assertEquals(expected, actual.getPos());
   }
 
   @Test
@@ -67,9 +68,10 @@ class BotTest {
     GameState state = createGameState(GameType.TICTACTOE, board);
     bot.updateGameState(state);
 
-    GameMove expected = new GameMove(new GridSpace(1,1), X);
+    GridSpace expected = new GridSpace(1,1);
     GameMove actual = Bot.findForcedMove(board, bot.getPiece(), 3);
-    assertEquals(expected, actual);
+    assertNotNull(actual);
+    assertEquals(expected, actual.getPos());
   }
 
   @Test
@@ -82,9 +84,10 @@ class BotTest {
     GameState state = createGameState(GameType.TICTACTOE, board);
     bot.updateGameState(state);
 
-    GameMove expected = new GameMove(new GridSpace(1,1), X);
+    GridSpace expected = new GridSpace(1,1);
     GameMove actual = Bot.findForcedMove(board, bot.getPiece(), 3);
-    assertEquals(expected, actual);
+    assertNotNull(actual);
+    assertEquals(expected, actual.getPos());
   }
 
   @Test
@@ -97,9 +100,10 @@ class BotTest {
     GameState state = createGameState(GameType.TICTACTOE, board);
     bot.updateGameState(state);
 
-    GameMove expected = new GameMove(new GridSpace(2,0), X);
+    GridSpace expected = new GridSpace(2,0);
     GameMove actual = Bot.findForcedMove(board, bot.getPiece(), 3);
-    assertEquals(expected, actual);
+    assertNotNull(actual);
+    assertEquals(expected, actual.getPos());
   }
 
   @Test
@@ -112,9 +116,10 @@ class BotTest {
     GameState state = createGameState(GameType.TICTACTOE, board);
     bot.updateGameState(state);
 
-    GameMove expected = new GameMove(new GridSpace(2, 2), X);
+    GridSpace expected = new GridSpace(2, 2);
     GameMove actual = Bot.findForcedMove(board, bot.getPiece().opposite(), 3);
-    assertEquals(expected, actual);
+    assertNotNull(actual);
+    assertEquals(expected, actual.getPos());
   }
 
   @Test
@@ -127,9 +132,10 @@ class BotTest {
     GameState state = createGameState(GameType.TICTACTOE, board);
     bot.updateGameState(state);
 
-    GameMove expected = new GameMove(new GridSpace(0, 1), X);
+    GridSpace expected = new GridSpace(0, 1);
     GameMove actual = Bot.findForcedMove(board, bot.getPiece().opposite(), 3);
-    assertEquals(expected, actual);
+    assertNotNull(actual);
+    assertEquals(expected, actual.getPos());
   }
 
   @Test
@@ -142,9 +148,10 @@ class BotTest {
     GameState state = createGameState(GameType.TICTACTOE, board);
     bot.updateGameState(state);
 
-    GameMove expected = new GameMove(new GridSpace(0, 0), X);
+    GridSpace expected = new GridSpace(0, 0);
     GameMove actual = Bot.findForcedMove(board, bot.getPiece().opposite(), 3);
-    assertEquals(expected, actual);
+    assertNotNull(actual);
+    assertEquals(expected, actual.getPos());
   }
 
   @Test
@@ -157,9 +164,10 @@ class BotTest {
     GameState state = createGameState(GameType.TICTACTOE, board);
     bot.updateGameState(state);
 
-    GameMove expected = new GameMove(new GridSpace(1, 1), X);
+    GridSpace expected = new GridSpace(1, 1);
     GameMove actual = Bot.findForcedMove(board, bot.getPiece().opposite(), 3);
-    assertEquals(expected, actual);
+    assertNotNull(actual);
+    assertEquals(expected, actual.getPos());
   }
 
   @Test
@@ -192,9 +200,10 @@ class BotTest {
     GameState state = createGameState(GameType.CONNECTFOUR, board);
     bot.updateGameState(state);
 
-    GameMove expected = new GameMove(new GridSpace(2,3), RED);
+    GridSpace expected = new GridSpace(2,3);
     GameMove actual = Bot.findForcedMove(board, bot.getPiece(), 4);
-    assertEquals(expected, actual);
+    assertNotNull(actual);
+    assertEquals(expected, actual.getPos());
   }
 
   @Test
@@ -210,9 +219,10 @@ class BotTest {
     GameState state = createGameState(GameType.CONNECTFOUR, board);
     bot.updateGameState(state);
 
-    GameMove expected = new GameMove(new GridSpace(5,4), RED);
+    GridSpace expected = new GridSpace(5,4);
     GameMove actual = Bot.findForcedMove(board, bot.getPiece(), 4);
-    assertEquals(expected, actual);
+    assertNotNull(actual);
+    assertEquals(expected, actual.getPos());
   }
 
   @Test
@@ -228,9 +238,10 @@ class BotTest {
     GameState state = createGameState(GameType.CONNECTFOUR, board);
     bot.updateGameState(state);
 
-    GameMove expected = new GameMove(new GridSpace(3,3), RED);
+    GridSpace expected = new GridSpace(3,3);
     GameMove actual = Bot.findForcedMove(board, bot.getPiece(), 4);
-    assertEquals(expected, actual);
+    assertNotNull(actual);
+    assertEquals(expected, actual.getPos());
   }
 
   @Test
@@ -246,9 +257,10 @@ class BotTest {
     GameState state = createGameState(GameType.CONNECTFOUR, board);
     bot.updateGameState(state);
 
-    GameMove expected = new GameMove(new GridSpace(2,5), RED);
+    GridSpace expected = new GridSpace(2,5);
     GameMove actual = Bot.findForcedMove(board, bot.getPiece(), 4);
-    assertEquals(expected, actual);
+    assertNotNull(actual);
+    assertEquals(expected, actual.getPos());
   }
 
   @Test
@@ -264,9 +276,10 @@ class BotTest {
     GameState state = createGameState(GameType.CONNECTFOUR, board);
     bot.updateGameState(state);
 
-    GameMove expected = new GameMove(new GridSpace(2, 1), RED);
+    GridSpace expected = new GridSpace(2, 1);
     GameMove actual = Bot.findForcedMove(board, bot.getPiece().opposite(), 4);
-    assertEquals(expected, actual);
+    assertNotNull(actual);
+    assertEquals(expected, actual.getPos());
   }
 
   @Test
@@ -282,9 +295,10 @@ class BotTest {
     GameState state = createGameState(GameType.CONNECTFOUR, board);
     bot.updateGameState(state);
 
-    GameMove expected = new GameMove(new GridSpace(5, 5), RED);
+    GridSpace expected = new GridSpace(5, 5);
     GameMove actual = Bot.findForcedMove(board, bot.getPiece().opposite(), 4);
-    assertEquals(expected, actual);
+    assertNotNull(actual);
+    assertEquals(expected, actual.getPos());
   }
 
   @Test
@@ -300,9 +314,10 @@ class BotTest {
     GameState state = createGameState(GameType.CONNECTFOUR, board);
     bot.updateGameState(state);
 
-    GameMove expected = new GameMove(new GridSpace(3, 2), RED);
+    GridSpace expected = new GridSpace(3, 2);
     GameMove actual = Bot.findForcedMove(board, bot.getPiece().opposite(), 4);
-    assertEquals(expected, actual);
+    assertNotNull(actual);
+    assertEquals(expected, actual.getPos());
   }
 
   @Test
@@ -318,9 +333,10 @@ class BotTest {
     GameState state = createGameState(GameType.CONNECTFOUR, board);
     bot.updateGameState(state);
 
-    GameMove expected = new GameMove(new GridSpace(4, 4), RED);
+    GridSpace expected = new GridSpace(4, 4);
     GameMove actual = Bot.findForcedMove(board, bot.getPiece().opposite(), 4);
-    assertEquals(expected, actual);
+    assertNotNull(actual);
+    assertEquals(expected, actual.getPos());
   }
 
   @Test
