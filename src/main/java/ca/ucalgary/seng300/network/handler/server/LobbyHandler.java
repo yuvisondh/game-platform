@@ -47,12 +47,24 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
     }
 
     private Res setReadyHandler(Req.SetReady setReady, ClientData clientData) {
-        Player player = clientData.getPlayer();
+        Player connected = clientData.getPlayer();
         LobbyManager manager = lobbyDatabase.getData();
-        LobbyRoom lobby = manager.getLobby(player.getLobbyId());
-
+        LobbyRoom lobby = null;
+        if (connected.getLobbyId() != null) {
+            lobby = manager.getLobbyOrNull(connected.getLobbyId());
+        }
+        if (lobby == null) {
+            lobby = manager.getLobbyContainingPlayer(connected.getID());
+        }
         if (lobby == null) {
             return new Error("Player is not in a lobby");
+        }
+        Player player = lobby.getPlayer(connected.getID());
+        if (player == null) {
+            return new Error("Player is not in a lobby");
+        }
+        if (player != connected) {
+            clientData.setPlayer(player);
         }
         if (lobby.getState() != LobbyState.WAITING_FOR_PLAYERS) {
             return new Error("Cannot change ready state now");
@@ -122,17 +134,37 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
     }
 
     private Res leaveLobbyHandler(Req.Leave leave, ClientData clientData) {
-        Player player = clientData.getPlayer();
+        Player connected = clientData.getPlayer();
         LobbyManager manager = lobbyDatabase.getData();
-        LobbyRoom lobby = manager.getLobby(player.getLobbyId());
+        LobbyRoom lobby = null;
+        if (connected.getLobbyId() != null) {
+            lobby = manager.getLobbyOrNull(connected.getLobbyId());
+        }
+        if (lobby == null) {
+            lobby = manager.getLobbyContainingPlayer(connected.getID());
+        }
+        if (lobby == null) {
+            return new Error("Player is not in a lobby");
+        }
+        Player player = lobby.getPlayer(connected.getID());
+        if (player == null) {
+            return new Error("Player is not in a lobby");
+        }
+        if (player != connected) {
+            clientData.setPlayer(player);
+        }
         lobby.removePlayer(player);
 
         if (lobby.getPlayers().isEmpty()) {
             manager.removeLobby(lobby);
+            lobbyDatabase.save();
+            return new Res.Leave();
         }
-
         lobbyDatabase.save();
-        return new Res.Leave();
+        return new Compound(new Response[] {
+                new Res.Leave(),
+                new Res.LobbyUpdated(lobby)
+        });
     }
 
     private Res startLobbyHandler(Req.Start start, ClientData clientData) {

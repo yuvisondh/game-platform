@@ -115,7 +115,7 @@ public class LobbyBridge extends BridgeBase {
                                 readyArr, escapeJs(id.id()));
                         System.out.println("Executing script: " + command);
                         engine.executeScript(command);
-                        engine.executeScript("setAsHost()");
+                        engine.executeScript("if(typeof setAsHost==='function')setAsHost()");
                     }
                 });
 
@@ -162,9 +162,10 @@ public class LobbyBridge extends BridgeBase {
                 } else {
                     String hostId = room.getHostID().id();
                     String readyArr = buildReadyStatesJsArray(room.getPlayers());
-                    String command = String.format("updatePlayerList('%s', %s, '%s', %s, '%s', '%s')",
+                    String command = String.format(
+                            "if(typeof updatePlayerList==='function'){updatePlayerList('%s', %s, '%s', %s, '%s', '%s', '%s');}",
                             escapeJs(username), sb.toString(), escapeJs(hostId), readyArr, escapeJs(id.id()),
-                            escapeJs(room.getID().id()));
+                            escapeJs(room.getID().id()), escapeJs(room.getJoinCode()));
                     System.out.println("Executing script: " + command);
                     engine.executeScript(command);
                 }
@@ -191,14 +192,16 @@ public class LobbyBridge extends BridgeBase {
         lobbyHandler.setOnLeave(res -> {});
         lobbyHandler.setOnList(res -> {
             Platform.runLater(() -> {
-                engine.executeScript("setLobbies(" + convertRoomsToJsArray(res.lobbies()) + ");");
+                engine.executeScript(
+                        "if(typeof setLobbies==='function')setLobbies(" + convertRoomsToJsArray(res.lobbies()) + ");");
             });
         });
 
         lobbyHandler.setOnError(err -> {
             Platform.runLater(() -> {
                 String msg = escapeJs(err.message());
-                engine.executeScript("onLobbyError('" + msg + "')");
+                engine.executeScript(
+                        "if(typeof onLobbyError==='function')onLobbyError('" + msg + "')");
             });
         });
         lobbyHandler.setOnRematchVote(res -> {});
@@ -218,7 +221,8 @@ public class LobbyBridge extends BridgeBase {
         lobbyHandler.setOnReturnedDashboard(res -> {});
         lobbyHandler.setOnPlayerReady(res -> {
             Platform.runLater(() ->
-                    engine.executeScript(String.format("onPlayerReady('%s', %s)",
+                    engine.executeScript(String.format(
+                            "if(typeof onPlayerReady==='function')onPlayerReady('%s', %s)",
                             escapeJs(res.playerId().id()),
                             res.ready()))
             );
@@ -251,7 +255,7 @@ public class LobbyBridge extends BridgeBase {
     public void setUpAuth() {
         authHandler.setOnSignup(res -> {
             Platform.runLater(() -> {
-                engine.executeScript("onSignupSuccess()");
+                engine.executeScript("if(typeof onSignupSuccess==='function')onSignupSuccess()");
             });
         });
 
@@ -271,7 +275,8 @@ public class LobbyBridge extends BridgeBase {
         authHandler.setOnError(err -> {
             Platform.runLater(() -> {
                 String msg = escapeJs(err.message());
-                engine.executeScript("onAuthFail('" + msg + "')");
+                engine.executeScript(
+                        "if(typeof onAuthFail==='function')onAuthFail('" + msg + "')");
             });
         });
     }
@@ -389,6 +394,7 @@ public class LobbyBridge extends BridgeBase {
                     navigateTo("waitingRoom.html");
                     break;
                 case "CANCEL":
+                    lobbyHandler.leaveLobby();
                     navigateTo("lobbyCreateMatch.html");
                     break;
                 case "RETURNPRIVATE":
@@ -504,9 +510,9 @@ public class LobbyBridge extends BridgeBase {
         String hostId = room.getHostID().id();
         String readyArr = buildReadyStatesJsArray(room.getPlayers());
         String command = String.format(
-                "if(typeof updatePlayerList==='function'){updatePlayerList('%s', %s, '%s', %s, '%s', '%s');}",
+                "if(typeof updatePlayerList==='function'){updatePlayerList('%s', %s, '%s', %s, '%s', '%s', '%s');}",
                 escapeJs(username), sb.toString(), escapeJs(hostId), readyArr, escapeJs(id.id()),
-                escapeJs(room.getID().id()));
+                escapeJs(room.getID().id()), escapeJs(room.getJoinCode()));
         engine.executeScript(command);
     }
 

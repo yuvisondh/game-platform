@@ -33,6 +33,7 @@ import ca.ucalgary.seng300.network.message.Payload.Response;
 import ca.ucalgary.seng300.network.message.ServerRouter;
 import ca.ucalgary.seng300.platformcore.LobbyID;
 import ca.ucalgary.seng300.platformcore.LobbyManager;
+import ca.ucalgary.seng300.platformcore.LobbyRoom;
 import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
@@ -128,14 +129,23 @@ public class Server {
             throws IOException {
         Response[] responses = res instanceof Compound c ? c.responses() : new Response[]{res};
         Player player = clientData.getPlayer();
+        LobbyManager lobbyManager = lobbyDatabase.getData();
         for (Response r : responses) {
             switch (r) {
                 case Response.Pushable p -> {
                     LobbyID lid = null;
                     if (p instanceof Lobby.Res.LobbyUpdated lu) {
                         lid = lu.lobby().getID();
+                    } else if (p instanceof Lobby.Res.Join j) {
+                        lid = j.lobby().getID();
                     } else if (player != null) {
                         lid = player.getLobbyId();
+                        if (lid == null) {
+                            LobbyRoom room = lobbyManager.getLobbyContainingPlayer(player.getID());
+                            if (room != null) {
+                                lid = room.getID();
+                            }
+                        }
                     }
                     if (lid == null) {
                         logger.warning("Pushable with no lobby id; sending direct to requester");

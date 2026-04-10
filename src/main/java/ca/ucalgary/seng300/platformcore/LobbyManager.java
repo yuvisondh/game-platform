@@ -146,6 +146,19 @@ public class LobbyManager implements Serializable {
         return lobbiesByID.get(lobbyID);
     }
 
+    /** Lobby that currently contains this user, if any (canonical copy in {@link LobbyRoom#playerMap}). */
+    public LobbyRoom getLobbyContainingPlayer(UserID userId) {
+        if (userId == null) {
+            return null;
+        }
+        for (LobbyRoom room : lobbiesByID.values()) {
+            if (room.hasPlayer(userId)) {
+                return room;
+            }
+        }
+        return null;
+    }
+
     public void handlePlayerDisconnected(Player player) {
         if (player == null) {
             return;

@@ -89,17 +89,22 @@ public class Bridge extends BridgeBase {
 
     public void sendLeaderboardData() {
         List<LeaderboardEntry> entries = LeaderboardStubData.getLeaderboardEntries();
-        engine.executeScript("renderLeaderboard(" + convertEntriesToJsArray(entries) + ");");
+        engine.executeScript(
+                "if(typeof renderLeaderboard==='function')renderLeaderboard("
+                        + convertEntriesToJsArray(entries) + ");");
     }
 
     public void sendUserStats() {
         UserStats stats = LeaderboardStubData.getUserStats();
-        engine.executeScript("setUserStats(" + convertUserStatsToJsObject(stats) + ");");
+        engine.executeScript(
+                "if(typeof setUserStats==='function')setUserStats(" + convertUserStatsToJsObject(stats) + ");");
     }
 
     public void sendSeasonProgress() {
         SeasonProgress progress = LeaderboardStubData.getSeasonProgress();
-        engine.executeScript("setSeasonProgress(" + convertSeasonProgressToJsObject(progress) + ");");
+        engine.executeScript(
+                "if(typeof setSeasonProgress==='function')setSeasonProgress("
+                        + convertSeasonProgressToJsObject(progress) + ");");
     }
 
     private List<LeaderboardEntry> getLeaderboardEntries() {

@@ -1,5 +1,6 @@
 package ca.ucalgary.seng300.network.handler.client;
 
+import ca.ucalgary.seng300.network.message.Payload.Compound;
 import ca.ucalgary.seng300.network.message.Payload.Error;
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Res;
 import ca.ucalgary.seng300.network.message.Payload.Lobby.Req;
@@ -42,6 +43,8 @@ public class LobbyHandler extends ClientHandler<Res> {
     @Override
     public void handle(Res serverResponse) {
         switch (serverResponse) {
+            case Compound c -> throw new IllegalStateException(
+                    "Client received Compound; server should unpack and send responses individually");
             case Res.Create r            -> onCreate.accept(r);
             case Res.Join r              -> onJoin.accept(r);
             case Res.Leave r             -> onLeave.accept(r);

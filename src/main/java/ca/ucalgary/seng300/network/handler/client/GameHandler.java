@@ -3,8 +3,9 @@ package ca.ucalgary.seng300.network.handler.client;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-import ca.ucalgary.seng300.network.message.Payload.Game.Res;
+import ca.ucalgary.seng300.network.message.Payload.Compound;
 import ca.ucalgary.seng300.network.message.Payload.Game.Req;
+import ca.ucalgary.seng300.network.message.Payload.Game.Res;
 import ca.ucalgary.seng300.platformcore.game.GameMove;
 
 public class GameHandler extends ClientHandler<Res>{
@@ -21,11 +22,12 @@ public class GameHandler extends ClientHandler<Res>{
 	@Override
 	public void handle(Res serverResponse) {
 		switch (serverResponse) {
+            case Compound c -> throw new IllegalStateException(
+                    "Client received Compound; server should unpack and send responses individually");
 		    case Res.State r    -> onState.accept(r);
             case Res.Move r     -> onMove.accept(r);
             case Res.Chat r     -> onChat.accept(r);
             case Res.Error e    -> onError.accept(e);
-            case Res.Compound x -> throw new IllegalStateException("Compound must unpacked by server");
         }
     }
 

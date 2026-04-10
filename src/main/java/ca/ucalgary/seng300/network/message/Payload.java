@@ -27,11 +27,7 @@ public sealed interface Payload extends Serializable permits
     non-sealed interface Response extends Payload {}
     interface Pushable extends Response {}
 
-    // Used for targeted pushes (needed for matchmaking)
     record Direct(UserID target, Response payload) implements Response {}
-
-    // Used when one request needs to produce multiple outbound responses
-    record Compound(Response[] responses) implements Game.Res {}
 
     /*
      * Auth
@@ -87,7 +83,7 @@ public sealed interface Payload extends Serializable permits
             Lobby.Res.AllReady, Lobby.Res.ReturnedLobby, Lobby.Res.ReturnedDashboard,
             Lobby.Res.PlayerReady, Lobby.Res.LobbyUpdated,
             Lobby.Res.PlayerDisconnected,
-            Error
+            Error, Compound
         {
             record Create(LobbyRoom lobby) implements Res {}
             record Join(UserID playerJoin, LobbyRoom lobby, LobbyJoinResponse joinRes) implements Res, Pushable {}
@@ -130,6 +126,8 @@ public sealed interface Payload extends Serializable permits
             record Chat(UserID userChat, String message) implements Res, Pushable {}
         }
     }
+
+    record Compound(Response[] responses) implements Lobby.Res, Game.Res {}
 
     /*
      * Matchmaking

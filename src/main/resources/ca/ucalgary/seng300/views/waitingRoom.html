@@ -163,10 +163,13 @@
     refreshStartButton();
   }
 
-  function updatePlayerList(username, players, hostIdArg, readyStates, myId, lobbyId) {
+  function updatePlayerList(username, players, hostIdArg, readyStates, myId, lobbyId, joinCode) {
     hostId = hostIdArg;
     myPlayerId = myId;
     if (lobbyId) setLobbyIdDisplay(lobbyId);
+    if (joinCode != null && joinCode !== '') {
+      joinCodeBox.textContent = joinCode;
+    }
     lobbyPlayers = players;
     applyReadyArray(players, readyStates);
     renderPlayerList();
