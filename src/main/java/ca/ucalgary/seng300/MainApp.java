@@ -80,12 +80,14 @@ public class MainApp extends Application {
             GameBridge gameBridge = new GameBridge(engine, client);
             LobbyBridge lobbyBridge = new LobbyBridge(engine, client, sessionDb, gameBridge, accountBridge, bridge);
             PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client, lobbyBridge);
+            MatchmakingBridge matchmakingBridge = new MatchmakingBridge(engine, client);
             accountBridge.setBridgeHooks(bridge, lobbyBridge);
             accountBridge.attachBridge();
             lobbyBridge.attachBridge();
             bridge.attachBridge();
             gameBridge.attachBridge();
             pgrBridge.attachBridge();
+            matchmakingBridge.attachBridge();
             engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
                 if (newState == javafx.concurrent.Worker.State.SUCCEEDED) {
                     JSObject window = (JSObject) engine.executeScript("window");
@@ -93,6 +95,7 @@ public class MainApp extends Application {
                     window.setMember("javaApp", bridge);
                     window.setMember("javaLobby", lobbyBridge);
                     window.setMember("pgrBridge", pgrBridge);
+                    window.setMember("matchmakingBridge", matchmakingBridge);
                     engine.executeScript("if(typeof refreshAccountList==='function') refreshAccountList()");
                 }
             });
@@ -135,12 +138,14 @@ public class MainApp extends Application {
         accountBridge.attachBridge();
         PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client, lobbyBridge);
         LeaderboardBridge leaderboardBridge = new LeaderboardBridge(engine, client);
+        MatchmakingBridge matchmakingBridge = new MatchmakingBridge(engine, client);
 
         bridge.attachBridge();
         pgrBridge.attachBridge();
         lobbyBridge.attachBridge();
         gameBridge.attachBridge();
         leaderboardBridge.attachBridge();
+        matchmakingBridge.attachBridge();
 
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
             if (newState == javafx.concurrent.Worker.State.SUCCEEDED) {
@@ -150,6 +155,7 @@ public class MainApp extends Application {
                 window.setMember("javaLeaderboard", leaderboardBridge);
                 window.setMember("pgrBridge", pgrBridge);
                 window.setMember("accountBridge", accountBridge);
+                window.setMember("matchmakingBridge", matchmakingBridge);
 
                 lobbyBridge.sendLobbyData();
                 bridge.sendLeaderboardData();
