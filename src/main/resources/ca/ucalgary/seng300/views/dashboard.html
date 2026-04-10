@@ -71,10 +71,12 @@
 
   function initDashboard() {
     if (typeof window.javaLobby !== 'undefined') {
-      const username = window.javaLobby.setUsername();
-      updateDashboardUI(username);
+      const u = window.javaLobby.getUsername();
+      if (u) updateDashboardUI(u);
+      if (typeof window.javaLobby.refreshUsernameFromServer === 'function') {
+        window.javaLobby.refreshUsernameFromServer();
+      }
     } else {
-      // If bridge isn't ready, try again in 50ms
       setTimeout(initDashboard, 50);
     }
   }

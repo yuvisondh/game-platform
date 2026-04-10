@@ -14,15 +14,25 @@
 
 <main class="waiting-container">
   <div class="title-group">
-    <h1 id="game-title">Waiting for Opponent...</h1>
+    <div class="title-row">
+      <h1 id="game-title">Waiting for Opponent...</h1>
+      <span class="game-type-badge" id="game-type"></span>
+    </div>
     <p class="hint" id="ready-hint">Press Ready when you want to play. The host can start only when everyone is ready.</p>
   </div>
 
   <div class="match-info" id="private-info">
-    <label>JOIN CODE</label>
-    <div class="join-code-box">XJ92L</div>
-    <p>Share this code with your friend to join</p>
-    <div id="game-type"></div>
+    <div class="match-info-panes">
+      <div class="info-pane">
+        <label for="lobby-id-display">Lobby ID</label>
+        <div class="code-box lobby-id-box" id="lobby-id-display">—</div>
+      </div>
+      <div class="info-pane">
+        <label for="join-code-box">Join code</label>
+        <div class="code-box join-code-box" id="join-code-box">—</div>
+      </div>
+    </div>
+    <p class="match-hint">Friends can join from the lobby list or with the join code.</p>
   </div>
 
   <div class="player-list" id="player-list-root">
@@ -57,7 +67,7 @@
 </div>
 
 <script>
-  const joinCodeBox = document.querySelector('.join-code-box');
+  const joinCodeBox = document.getElementById('join-code-box');
   const gameTypeDisplay = document.getElementById('game-type');
   const playerChip = document.querySelector('.player-chip');
   const readyToggleBtn = document.getElementById('ready-toggle-btn');
@@ -79,8 +89,14 @@
     }
   }
 
-  function setUpGame(username, code, gameType, players, hostIdArg, readyStates, myId) {
-    joinCodeBox.innerText = code;
+  function setLobbyIdDisplay(lobbyId) {
+    const el = document.getElementById('lobby-id-display');
+    if (el && lobbyId) el.textContent = lobbyId;
+  }
+
+  function setUpGame(username, code, gameType, lobbyId, players, hostIdArg, readyStates, myId) {
+    joinCodeBox.textContent = code;
+    setLobbyIdDisplay(lobbyId);
     gameTypeDisplay.innerText = `Game: ${gameType}`;
     playerChip.innerText = username;
     hostId = hostIdArg;
@@ -147,9 +163,10 @@
     refreshStartButton();
   }
 
-  function updatePlayerList(username, players, hostIdArg, readyStates, myId) {
+  function updatePlayerList(username, players, hostIdArg, readyStates, myId, lobbyId) {
     hostId = hostIdArg;
     myPlayerId = myId;
+    if (lobbyId) setLobbyIdDisplay(lobbyId);
     lobbyPlayers = players;
     applyReadyArray(players, readyStates);
     renderPlayerList();
@@ -206,6 +223,16 @@
   function onLobbyError(msg) {
     alert(msg || 'Lobby error');
   }
+
+  function fillPlayerChipFromCache() {
+    const chip = document.getElementById('player-username');
+    if (!chip || (chip.textContent && chip.textContent.trim())) return;
+    if (typeof javaLobby !== 'undefined' && typeof javaLobby.getUsername === 'function') {
+      const u = javaLobby.getUsername();
+      if (u) chip.textContent = u;
+    }
+  }
+  document.addEventListener('DOMContentLoaded', fillPlayerChipFromCache);
 </script>
 
 </body>

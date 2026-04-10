@@ -296,6 +296,18 @@ body {
 .lobby-id{
     color: #e040fb;
 }
+
+.lobby-code {
+    font-size: 0.88rem;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.lobby-code .mono {
+    font-family: ui-monospace, "Cascadia Code", monospace;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.88);
+}
 .btn {
     padding: 15px 35px;
     border: none;

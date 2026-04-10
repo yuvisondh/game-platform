@@ -47,7 +47,7 @@
     function updateLobbyUI(username) {
         const usernameDisplay = document.getElementById('player-username');
         if (usernameDisplay) {
-            usernameDisplay.innerHTML = username;
+            usernameDisplay.textContent = username;
         }
     }
 
@@ -55,10 +55,12 @@
 
     function initDashboard() {
         if (typeof javaLobby !== 'undefined') {
-            const username = javaLobby.getUsername();
-            updateLobbyUI(username);
+            const u = javaLobby.getUsername();
+            if (u) updateLobbyUI(u);
+            if (typeof javaLobby.refreshUsernameFromServer === 'function') {
+                javaLobby.refreshUsernameFromServer();
+            }
         } else {
-            // If bridge isn't ready, try again in 50ms
             setTimeout(initDashboard, 50);
         }
     }

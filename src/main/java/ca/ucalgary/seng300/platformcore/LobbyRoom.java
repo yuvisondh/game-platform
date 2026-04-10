@@ -129,6 +129,44 @@ public class LobbyRoom implements Serializable {
       playerMap.remove(player.getID());
     }
   }
+
+  public boolean isPublic() {
+    return isPublic;
+  }
+
+  public void removeDisconnectedPlayer(Player player) {
+    if (!playerMap.containsKey(player.getID())) {
+      return;
+    }
+    boolean wasHost = host != null && host.getID().equals(player.getID());
+    players.remove(player);
+    playerMap.remove(player.getID());
+    player.redirectToDashboard();
+    if (players.isEmpty()) {
+      host = null;
+      lobbyGame = null;
+      return;
+    }
+    if (wasHost) {
+      setHost(players.get(0));
+    }
+    if (state == LobbyState.IN_GAME || state == LobbyState.GAME_OVER) {
+      lobbyGame = null;
+    }
+  }
+
+  public void dissolveAllPlayers() {
+    ArrayList<Player> copy = new ArrayList<>(players);
+    for (Player p : copy) {
+      p.redirectToDashboard();
+    }
+    players.clear();
+    playerMap.clear();
+    host = null;
+    lobbyGame = null;
+    state = LobbyState.WAITING_FOR_PLAYERS;
+    readyPlayers = 0;
+  }
   public ArrayList<Player> getPlayers() {return players;}
   public Player getPlayer(UserID playerID) {return playerMap.get(playerID);}
   public void setPublicity(boolean publicity) {isPublic = publicity;}

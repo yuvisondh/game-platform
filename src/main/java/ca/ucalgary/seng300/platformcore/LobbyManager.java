@@ -138,4 +138,51 @@ public class LobbyManager implements Serializable {
         }
         this.removeLobby(lobby);
     }
+
+    public LobbyRoom getLobbyOrNull(LobbyID lobbyID) {
+        if (lobbyID == null) {
+            return null;
+        }
+        return lobbiesByID.get(lobbyID);
+    }
+
+    public void handlePlayerDisconnected(Player player) {
+        if (player == null) {
+            return;
+        }
+        LobbyID lid = player.getLobbyId();
+        if (lid == null) {
+            return;
+        }
+        LobbyRoom lobby = lobbiesByID.get(lid);
+        if (lobby == null) {
+            player.redirectToDashboard();
+            return;
+        }
+        LobbyState st = lobby.getState();
+        boolean inMatch = (st == LobbyState.IN_GAME || st == LobbyState.GAME_OVER);
+
+        lobby.removeDisconnectedPlayer(player);
+
+        if (lobby.getPlayers().isEmpty()) {
+            removeLobby(lobby);
+            return;
+        }
+        if (inMatch) {
+            lobby.dissolveAllPlayers();
+            removeLobby(lobby);
+            return;
+        }
+        boolean onlyBots = true;
+        for (Player p : lobby.getPlayers()) {
+            if (!p.isBot()) {
+                onlyBots = false;
+                break;
+            }
+        }
+        if (onlyBots) {
+            lobby.dissolveAllPlayers();
+            removeLobby(lobby);
+        }
+    }
 }
