@@ -1,5 +1,5 @@
 image: 
-  name: ghcr.io/carlossg/maven:3.9-eclipse-temurin-25-alpine
+  name: maven:3.9-eclipse-temurin-25
 
 stages:
   - test
