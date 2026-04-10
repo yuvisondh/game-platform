@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<h1>
+  Lobby ID: <span id="lobby-id"></span>
+</h1>
+<button id="play-btn">Play</button>
+<button id="leave-btn" onclick="sendAction('LOBBY')">Leave</button>
+
+</body>
+<script>
+  function setLobbyID(id){
+    document.getElementById("lobby-id").textContent = id;
+  }
+
+  function goPlay(game){
+    if(game === "TICTACTOE"){
+      sendAction("TICTACTOE");
+    }
+    else{
+      sendAction("CONNECTFOUR");
+    }
+  }
+
+  function sendAction(action){
+    if (typeof javaLobby !== 'undefined'){
+      javaLobby.handleNavigation(action);
+    }
+    else{console.log("Not in a Java environment.")}
+  }
+
+</script>
+</html>

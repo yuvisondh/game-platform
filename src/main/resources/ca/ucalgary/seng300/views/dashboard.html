@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="../styles/dashboard.css" />
+</head>
+<body>
+<header>
+  <h1>Dashboard</h1>
+
+  <div class="profile-menu-container">
+    <div class="player-chip" id="username-display" onclick="toggleProfileDropdown()">
+      Authenticating
+    </div>
+
+    <div class="profile-dropdown" id="profile-dropdown">
+      <button class="profile-dropdown-item" onclick="goToViewProfile()">
+        View Profile
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+  <p>Let Us Know Where You Want To Go!</p>
+  <div class="btn-grid">
+    <button onclick="sendAction('PROFILE')">View Profile</button>
+    <button onclick="sendAction('LOBBY')">Go to Lobby</button>
+    <button onclick="sendAction('LEADERBOARD')">See Leaderboard</button>
+    <button onclick="sendAction('LOGOUT')">Log Out</button>
+  </div>
+</main>
+
+<script>
+  function updateDashboardUI(username) {
+    const usernameDisplay = document.getElementById('username-display');
+    if (usernameDisplay) {
+      usernameDisplay.textContent = username + ' ▼';
+    }
+  }
+
+  function toggleProfileDropdown() {
+    document.getElementById('profile-dropdown').classList.toggle('show');
+  }
+
+  function goToViewProfile() {
+    document.getElementById('profile-dropdown').classList.remove('show');
+    if (typeof javaLobby !== 'undefined') {
+      javaLobby.handleNavigation('PROFILE');
+    } else {
+      console.log('Not in Java environment. Action: PROFILE');
+    }
+  }
+
+  function sendAction(action) {
+    if (typeof javaLobby !== 'undefined') {
+      javaLobby.handleNavigation(action);
+    } else {
+      console.log("Not in Java environment. Action: " + action);
+    }
+  }
+  document.addEventListener('click', function(event) {
+    const container = document.querySelector('.profile-menu-container');
+    if (container && !container.contains(event.target)) {
+      document.getElementById('profile-dropdown').classList.remove('show');
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', initDashboard);
+
+  function initDashboard() {
+    if (typeof window.javaLobby !== 'undefined') {
+      const u = window.javaLobby.getUsername();
+      if (u) updateDashboardUI(u);
+      if (typeof window.javaLobby.refreshUsernameFromServer === 'function') {
+        window.javaLobby.refreshUsernameFromServer();
+      }
+    } else {
+      setTimeout(initDashboard, 50);
+    }
+  }
+</script>
+</body>
+</html>

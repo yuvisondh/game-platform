@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Join Private Match</title>
+    <link rel="stylesheet" href="../styles/lobbyPrivate.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">Game Platform</div>
+    <div class="player-chip" id="player-username">Player User</div>
+</header>
+
+<main>
+    <div class="title-group">
+        <h1>Join Private Match</h1>
+        <p>Enter the code provided by the host to enter the room.</p>
+    </div>
+
+    <div class="text-box">
+        <input type="text" id="join-code-input" placeholder="Enter Private Code" >
+    </div>
+
+    <button id="main-action" class="create-trigger" onclick=onJoinMatch()>
+        JOIN MATCH
+    </button>
+
+    <button id="back" class="create-trigger" onclick="sendAction('BACK')">
+        RETURN
+    </button>
+</main>
+
+<script>
+
+    function sendAction(action) {
+        if (typeof javaLobby !== 'undefined') {
+            javaLobby.handleNavigation(action);
+        }
+    }
+
+    function onJoinMatch() {
+        const joinCode = document.getElementById("join-code-input").value;
+        window.javaLobby.onLobbyJoin(joinCode);
+    }
+
+    function updateLobbyUI(username) {
+        const usernameDisplay = document.getElementById('player-username');
+        if (usernameDisplay) {
+            usernameDisplay.textContent = username;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', initDashboard);
+
+    function initDashboard() {
+        if (typeof javaLobby !== 'undefined') {
+            const u = javaLobby.getUsername();
+            if (u) updateLobbyUI(u);
+            if (typeof javaLobby.refreshUsernameFromServer === 'function') {
+                javaLobby.refreshUsernameFromServer();
+            }
+        } else {
+            setTimeout(initDashboard, 50);
+        }
+    }
+
+
+
+</script>
+
+</body>
+</html>

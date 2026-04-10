@@ -18,3 +18,10 @@ out/
 
 # --- Logs ---
 *.log
+
+.settings/
+.classpath
+.project
+
+database_files/
+.gitlab-ci-local/

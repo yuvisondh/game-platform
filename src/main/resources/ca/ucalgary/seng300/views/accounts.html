@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accounts</title>
+  <link rel="stylesheet" href="../styles/accounts.css">
+</head>
+<body>
+<div class="page-shell">
+  <header class="top-bar">
+    <div class="logo">Game Platform</div>
+  </header>
+  <main class="main-block">
+    <h1 class="page-title">Choose account</h1>
+    <p class="page-sub">Select a saved session or add another account.</p>
+    <div id="account-list" class="account-list"></div>
+    <button type="button" class="btn-secondary" onclick="goAddAccount()">Add another account</button>
+  </main>
+</div>
+<script>
+  function refreshAccountList() {
+    if (typeof accountBridge === 'undefined') return;
+    const raw = accountBridge.getAccountsJson();
+    const accounts = JSON.parse(raw);
+    const root = document.getElementById('account-list');
+    root.innerHTML = '';
+    accounts.forEach(function (a) {
+      const row = document.createElement('div');
+      row.className = 'account-card' + (a.active ? ' account-card--active' : '');
+      row.setAttribute('role', 'button');
+      row.tabIndex = 0;
+      row.setAttribute('aria-label', 'Sign in as ' + a.username);
+      row.onclick = function () {
+        accountBridge.selectAccount(a.id);
+      };
+      row.onkeydown = function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          accountBridge.selectAccount(a.id);
+        }
+      };
+      const inner = document.createElement('div');
+      inner.className = 'account-card-inner';
+      const name = document.createElement('div');
+      name.className = 'account-name';
+      name.textContent = a.username;
+      const meta = document.createElement('div');
+      meta.className = 'account-meta';
+      meta.textContent = a.active ? 'Last used · click to continue' : 'Saved · click to sign in';
+      inner.appendChild(name);
+      inner.appendChild(meta);
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'account-remove';
+      rm.textContent = '×';
+      rm.title = 'Remove from this device';
+      rm.onclick = function (ev) {
+        ev.stopPropagation();
+        accountBridge.removeAccount(a.id);
+      };
+      row.appendChild(inner);
+      row.appendChild(rm);
+      root.appendChild(row);
+    });
+  }
+  function goAddAccount() {
+    if (typeof accountBridge !== 'undefined') {
+      accountBridge.goToLogin();
+    }
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    refreshAccountList();
+  });
+</script>
+</body>
+</html>

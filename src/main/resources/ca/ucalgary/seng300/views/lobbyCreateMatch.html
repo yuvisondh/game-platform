@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Match</title>
+    <link rel="stylesheet" href="../styles/lobbyCreateMatch.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">Game Platform</div>
+    <div class="player-chip" id="player-username">Player User</div>
+</header>
+
+<main>
+    <div class="title-group">
+        <h1>Create a Match</h1>
+    </div>
+
+    <div class="btn-grid">
+        <button class="game-btn" onclick="setGame('Tic Tac Toe', this)">
+            <div class="btn-icon">❌</div>
+            Tic Tac Toe
+        </button>
+
+        <button class="game-btn" onclick="setGame('Connect 4', this)">
+            <div class="btn-icon">🔵</div>
+            Connect 4
+        </button>
+
+    </div>
+
+    <div class="config-section">
+        <label for="visibility">Match Visibility</label>
+        <select id="visibility">
+            <option value="public">Public Lobby</option>
+            <option value="private">Private (Join Code)</option>
+        </select>
+    </div>
+
+    <button id="main-action" class="create-trigger" onclick=onHostMatch()>
+        HOST MATCH
+    </button>
+    <button id="back" class="create-trigger" onclick="sendAction('DASHBOARD')">
+        RETURN
+    </button>
+</main>
+
+<script>
+    let selectedGame = '';
+
+    function setGame(gameId, element) {
+        selectedGame = gameId;
+        document.querySelectorAll('.game-btn').forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
+    }
+
+    function onHostMatch() {
+        if (!selectedGame) {
+            alert("Please select a game first!");
+            return;
+        }
+        const el = document.getElementById('visibility');
+        const isPublic = el && el.value === 'public';
+        window.javaLobby.onCreateLobby(selectedGame, isPublic);
+    }
+
+    function sendAction(action) {
+        const visibility = document.getElementById('visibility').value;
+
+        if (action === 'DASHBOARD') {
+            javaLobby.handleNavigation('DASHBOARD');
+            return;
+        }
+
+        if (!selectedGame) {
+            alert("Please select a game first!");
+            return;
+        }
+
+        if (typeof javaLobby !== 'undefined') {
+            if (visibility === 'local') {
+                const gameLocal = selectedGame.toUpperCase().replace(/\s+/g, '');
+                javaLobby.handleNavigation(gameLocal);
+            } else {
+                javaLobby.handleNavigation(action);
+            }
+        }
+    }
+
+    function updateLobbyUI(username) {
+        const usernameDisplay = document.getElementById('player-username');
+        if (usernameDisplay) {
+            usernameDisplay.textContent = username;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', initDashboard);
+
+    function initDashboard() {
+        if (typeof javaLobby !== 'undefined') {
+            const u = javaLobby.getUsername();
+            if (u) updateLobbyUI(u);
+            if (typeof javaLobby.refreshUsernameFromServer === 'function') {
+                javaLobby.refreshUsernameFromServer();
+            }
+        } else {
+            setTimeout(initDashboard, 50);
+        }
+    }
+
+</script>
+
+</body>
+</html>
+

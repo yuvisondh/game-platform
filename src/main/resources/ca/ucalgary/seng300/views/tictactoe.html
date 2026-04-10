@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Tic Tac Toe</title>
+    <link rel="stylesheet" href="../styles/game.css">
+    <link rel="stylesheet" href="../styles/chat.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<!-- In-Game Chat -->
+<button class="chat-fab" id="chatFab" onclick="toggleChat()">
+    <i class="fa-solid fa-message" id="fabIcon"></i>
+    <span class="chat-unread-badge" id="unreadBadge" style="display:none;">1</span>
+</button>
+
+<div class="chat-popup" id="chatPopup">
+    <div class="chat-header">
+        <div class="chat-header-left">
+            <div class="chat-header-icon-wrap">
+                <i class="fa-solid fa-message"></i>
+            </div>
+            <div>
+                <div class="chat-header-title">Game Chat</div>
+                <div class="chat-header-sub">2 players online</div>
+            </div>
+        </div>
+        <button class="chat-close-btn" onclick="toggleChat()">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        <div class="chat-empty-state" id="emptyState">
+            <i class="fa-regular fa-comments"></i>
+            <p>No messages yet.<br>Say hello!</p>
+        </div>
+    </div>
+
+    <div class="chat-input-area">
+        <input
+                type="text"
+                id="chatInput"
+                class="chat-input"
+                placeholder="Type a message..."
+                maxlength="200"
+                autocomplete="off"
+                onkeypress="if(event.keyCode === 13) handleSend()"
+        />
+        <button class="chat-send-btn" onclick="handleSend()">
+            <i class="fa-solid fa-paper-plane"></i>
+        </button>
+    </div>
+
+    <div class="chat-input-hint">Press Enter to send</div>
+</div>
+
+<script>
+    const popup      = document.getElementById("chatPopup");
+    const fabIcon    = document.getElementById("fabIcon");
+    const chatInput  = document.getElementById("chatInput");
+    const badge      = document.getElementById("unreadBadge");
+    const messages   = document.getElementById("chatMessages");
+    const emptyState = document.getElementById("emptyState");
+
+    let isOpen = false;
+    let unread = 0;
+
+    function toggleChat() {
+        isOpen = !isOpen;
+        popup.classList.toggle("chat-popup--open", isOpen);
+        fabIcon.className = isOpen ? "fa-solid fa-xmark" : "fa-solid fa-message";
+        if (isOpen) {
+            unread = 0;
+            badge.style.display = "none";
+            chatInput.focus();
+        }
+    }
+
+    function onSuccessChat(text) {
+        appendMessage("You", text, "self");
+        chatInput.value = "";
+    }
+
+    function handleSend() {
+        const text = chatInput.value.trim();
+        if (!text) return;
+        if (typeof window.GameBridge === 'undefined' || typeof window.GameBridge.sendMessage !== 'function') {
+            const msg = 'Game bridge is not connected; chat cannot send.';
+            alert(msg);
+            throw new Error(msg);
+        }
+        window.GameBridge.sendMessage(text);
+    }
+
+    function receiveMessage(sender, message) {
+        appendMessage(sender, message, "other");
+        if (!isOpen) {
+            unread++;
+            badge.textContent = unread;
+            badge.style.display = "flex";
+        }
+    }
+
+    function appendMessage(sender, text, type) {
+        if (emptyState) emptyState.style.display = "none";
+        const row = document.createElement("div");
+        row.className = "msg-row " + (type === "self" ? "msg-row--self" : "msg-row--other");
+        const col = document.createElement("div");
+        col.className = "msg-col";
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        meta.innerHTML = `<span class="msg-name">${sender}</span><span class="msg-time">${getTime()}</span>`;
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+        bubble.textContent = text;
+        col.appendChild(meta);
+        col.appendChild(bubble);
+        row.appendChild(col);
+        messages.appendChild(row);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function getTime() {
+        const n = new Date();
+        return String(n.getHours()).padStart(2,"0") + ":" + String(n.getMinutes()).padStart(2,"0");
+    }
+</script>
+
+<h1 style="color:white">Tic Tac Toe</h1>
+
+<div id="win-banner">
+    <div class="dot"></div>
+    <span id="win-text">Player Wins!</span>
+</div>
+
+<div class="game-layout">
+
+    <!-- Player X card -->
+    <div class="player-card active" id="card-x">
+        <div class="card-top">
+            <div class="card-left">
+                <div class="avatar x-avatar">🎮</div>
+                <div>
+                    <div class="player-name">Player X</div>
+                    <div class="player-elo">⚔ Local Game</div>
+                </div>
+            </div>
+            <div class="timer">5:00</div>
+        </div>
+        <div class="moves-played">
+            <span class="x-icon">✕</span>
+            <span id="x-moves">0 moves played</span>
+        </div>
+    </div>
+
+    <!-- Board -->
+    <div>
+        <div class="board-wrap">
+            <div class="board" id="board">
+                <div class="cell" onclick="makeMove(0)"></div>
+                <div class="cell" onclick="makeMove(1)"></div>
+                <div class="cell" onclick="makeMove(2)"></div>
+                <div class="cell" onclick="makeMove(3)"></div>
+                <div class="cell" onclick="makeMove(4)"></div>
+                <div class="cell" onclick="makeMove(5)"></div>
+                <div class="cell" onclick="makeMove(6)"></div>
+                <div class="cell" onclick="makeMove(7)"></div>
+                <div class="cell" onclick="makeMove(8)"></div>
+            </div>
+        </div>
+        <div class="buttons">
+            <button id="offer-draw-btn" type="button">Offer Draw</button>
+            <button id="resign-btn" type="button">Resign</button>
+        </div>
+        <div id="draw-prompt" class="draw-prompt" style="display:none">
+            <span id="draw-prompt-text">Opponent offered a draw.</span>
+            <button type="button" id="draw-accept-btn">Accept</button>
+            <button type="button" id="draw-decline-btn">Decline</button>
+        </div>
+    </div>
+
+    <!-- Player O card -->
+    <div class="player-card" id="card-o">
+        <div class="card-top">
+            <div class="card-left">
+                <div class="avatar o-avatar">🎯</div>
+                <div>
+                    <div class="player-name">Player O</div>
+                    <div class="player-elo">⚔ Local Game</div>
+                </div>
+            </div>
+            <div class="timer">5:00</div>
+        </div>
+        <div class="moves-played">
+            <span class="o-icon">○</span>
+            <span id="o-moves">0 moves played</span>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Game state
+    let board = Array(9).fill(null);
+    let currentPlayer = 'X';
+    let gameOver = false;
+    let xMoves = 0, oMoves = 0;
+
+    // Player info — set by Java via startGame()
+    let playerXId = 'player1';
+    let playerOId = 'player2';
+
+    function startGame(usernameX, usernameO, idX, idO, playerXElo, playerOElo, myId) {
+        playerXId = idX;
+        playerOId = idO;
+        document.querySelector('#card-x .player-name').textContent = usernameX;
+        document.querySelector('#card-o .player-name').textContent = usernameO;
+        document.querySelector('#card-x .player-elo').textContent = '⚔ ' + playerXElo + ' Elo';
+        document.querySelector('#card-o .player-elo').textContent = '⚔ ' + playerOElo + ' Elo';
+
+        if (myId === playerXId) {
+            document.querySelector('#card-x .player-name').textContent += " (You)";
+        } else if (myId === playerOId) {
+            document.querySelector('#card-o .player-name').textContent += " (You)";
+        }
+    }
+
+    /** Called from Java (GameBridge.showError) when a move or chat fails on the server. */
+    function showError(message) {
+        alert(message);
+    }
+
+    function makeMove(index) {
+        if (gameOver || board[index]) return;
+        if (typeof window.GameBridge === 'undefined' || typeof window.GameBridge.ticTacToePlace !== 'function') {
+            const msg = 'Game bridge is not connected. Restart the app or open the game from the lobby again.';
+            alert(msg);
+            throw new Error(msg);
+        }
+
+        const row = Math.floor(index / 3);
+        const col = index % 3;
+
+        window.GameBridge.ticTacToePlace(row, col);
+    }
+
+    // Called by Java after validation passes
+    function applyMove(index) {
+        if (gameOver || board[index]) return;
+
+        board[index] = currentPlayer;
+        const cells = document.querySelectorAll('.cell');
+        const cell = cells[index];
+        cell.classList.add('taken', currentPlayer.toLowerCase());
+        cell.textContent = currentPlayer === 'X' ? '✕' : '○';
+
+        if (currentPlayer === 'X') {
+            xMoves++;
+            document.getElementById('x-moves').textContent = xMoves + ' moves played';
+        } else {
+            oMoves++;
+            document.getElementById('o-moves').textContent = oMoves + ' moves played';
+        }
+
+        currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+        updateActiveCard();
+    }
+
+    // Called by Java if win detected — pass winner username
+    function onWinDetected(winnerUsername) {
+        const cells = document.querySelectorAll('.cell');
+        gameOver = true;
+        showBanner(winnerUsername + ' Wins!');
+    }
+
+    // Called by Java if draw detected
+    function onDrawDetected() {
+        gameOver = true;
+        showBanner("It's a Draw!");
+    }
+
+    // Called by Java if move is invalid
+    function onInvalidMove(reason) {
+        console.log("Invalid move: " + reason);
+    }
+
+    // Local win check fallback (browser testing only)
+    const WINNING_COMBOS = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+
+    function checkWinLocal() {
+        for (const combo of WINNING_COMBOS) {
+            const [a, b, c] = combo;
+            if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                highlightWin(combo);
+                showBanner('Player ' + currentPlayer + ' Wins!');
+                gameOver = true;
+                return;
+            }
+        }
+        if (board.every(c => c)) {
+            showBanner("It's a Draw!");
+            gameOver = true;
+        }
+    }
+
+    function highlightWin(combo) {
+        const cells = document.querySelectorAll('.cell');
+        combo.forEach(i => cells[i].classList.add('winning'));
+    }
+
+    function showBanner(text) {
+        const banner = document.getElementById('win-banner');
+        document.getElementById('win-text').textContent = text;
+        banner.style.display = 'flex';
+        //if (typeof javaApp !== 'undefined') javaApp.onGameOver(currentPlayer);
+    }
+
+    function updateActiveCard() {
+        document.getElementById('card-x').classList.toggle('active', currentPlayer === 'X');
+        document.getElementById('card-o').classList.toggle('active', currentPlayer === 'O');
+    }
+
+    function hideDrawPrompt() {
+        const el = document.getElementById('draw-prompt');
+        if (el) el.style.display = 'none';
+    }
+
+    /** Called from Java when a draw is offered or declined. */
+    function onDrawOfferPending(fromId, myId) {
+        hideDrawPrompt();
+        if (fromId === myId) {
+            alert('Draw offer sent.');
+            return;
+        }
+        const el = document.getElementById('draw-prompt');
+        if (el) el.style.display = 'flex';
+    }
+
+    function onDrawDeclined(byId) {
+        hideDrawPrompt();
+        alert('Opponent declined the draw.');
+    }
+
+    document.getElementById('resign-btn').onclick = function() {
+        if (!window.GameBridge || typeof window.GameBridge.resign !== 'function') {
+            alert('Game bridge is not connected.');
+            return;
+        }
+        window.GameBridge.resign();
+    };
+
+    document.getElementById('offer-draw-btn').onclick = function() {
+        if (!window.GameBridge || typeof window.GameBridge.offerDraw !== 'function') {
+            alert('Game bridge is not connected.');
+            return;
+        }
+        window.GameBridge.offerDraw();
+    };
+
+    document.getElementById('draw-accept-btn').onclick = function() {
+        hideDrawPrompt();
+        if (window.GameBridge && typeof window.GameBridge.respondDraw === 'function') {
+            window.GameBridge.respondDraw(true);
+        }
+    };
+    document.getElementById('draw-decline-btn').onclick = function() {
+        hideDrawPrompt();
+        if (window.GameBridge && typeof window.GameBridge.respondDraw === 'function') {
+            window.GameBridge.respondDraw(false);
+        }
+    };
+    /* Functions for game move success/fail. Called by engineExecuteScript */
+    function onGameMoveSuccess() {
+
+    }
+
+    function onGameMoveFail() {
+
+    }
+</script>
+
+</body>
+</html>

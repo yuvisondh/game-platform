@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang = en>
+<head>
+    <meta charset="UTF-8" />
+    <!-- gives instructions for how to control page scaling -->
+    <meta name = "viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <title>Lobby</title>
+    <link rel="stylesheet" href="../styles/lobby.css"/>
+</head>
+<body>
+<div class="lobby-container">
+
+    <div class="page-header">
+        <div class="header-left">
+            <button class="back-button" onclick="sendAction('DASHBOARD')">←</button>
+            <h1>Find a Game </h1>
+        </div>
+
+    </div>
+
+    <!--    <div class = "top-bar">-->
+    <!--        <button id="dashboard-btn" onclick="sendAction('DASHBOARD')">To dashboard</button>-->
+    <!--    </div>-->
+
+
+    <div class="quickjoin-section">
+        <div class="quickjoin-card">
+            <h1 class="quickjoin-header">Connect Four</h1>
+            <button class="queue-btn" data-game="CONNECTFOUR">Join Casual Match</button>
+            <button class="queue-btn" data-game="CONNECTFOUR">Join Ranked Match</button>
+
+            <div class="stopwatchContainer" style = "display: none;">
+                Queue Time: <span class="display">00:00:00</span>
+                <button class="extra-btn cancel-btn">Cancel</button>
+            </div>
+        </div>
+
+        <div class="quickjoin-card">
+            <h1 class="quickjoin-header">Tic-Tac-Toe</h1>
+            <button class="queue-btn" data-game="TICTACTOE">Join Casual Match</button>
+            <button class="queue-btn" data-game="TICTACTOE">Join Ranked Match</button>
+
+            <div class="stopwatchContainer" style = "display: none;">
+                Queue Time: <span class="display">00:00:00</span>
+                <button class="extra-btn cancel-btn">Cancel</button>
+            </div>
+        </div>
+
+    </div>
+    <div class="extra-section">
+        <div class="extra-panel create-section">
+            <h1 class="extra-header create-header">Create a lobby of your own!</h1>
+            <button class="extra-btn create-btn" onclick="sendAction('CANCEL')"> Create Lobby</button>
+        </div>
+        <!--        <div class="extra-panel ranked-section">-->
+        <!--            <h1 class="extra-header ranked-header">Join Ranked Match Queue!</h1>-->
+        <!--            <button class="extra-btn ranked-btn" id= "ranked-btn" onclick=""> Join Ranked</button>-->
+        <!--        </div>-->
+        <div class="extra-panel private-section">
+            <h1 class="extra-header private-header">Join a private lobby!</h1>
+            <button class="extra-btn private-btn" onclick="sendAction('RETURNPRIVATE')"> Join Private</button>
+        </div>
+
+    </div>
+
+
+    <div class="public-lobbies">
+
+        <div class="table-options">
+            <h1 class = "lobby-title">Open Lobbies</h1>
+            <div class="filter-group">
+                <label for="gameMode">Game Type:</label>
+                <select id="gameMode" onchange="onFilterChanged()">
+                    <option value="--">--</option>
+                    <option value="TICTACTOE">TicTacToe</option>
+                    <option value ="CONNECTFOUR">ConnectFour</option>
+                </select>
+            </div>
+            <button onclick="refreshingPage()"> Refresh </button>
+
+        </div>
+        <div class="lobby-table-scroll">
+        <table class="lobby-table">
+            <thead>
+            <tr>
+                <th scope="col">Lobby</th>
+                <th scope="col">Game</th>
+                <th scope="col">Join code</th>
+                <th scope="col">Join</th>
+            </tr>
+            </thead>
+            <tbody id="lobbyTableBody"></tbody>
+        </table>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    let allLobbies = [];
+
+    function renderLobbies(lobbies){
+        const tbody = document.getElementById('lobbyTableBody');
+        tbody.innerHTML = '';
+
+        if (!lobbies || lobbies.length === 0) {
+            const row = document.createElement('tr');
+            row.className = 'lobby-row lobby-row--empty';
+            row.innerHTML = '<td class="lobby-cell" colspan="4" style="padding:20px;color:rgba(255,255,255,0.6);">No open lobbies right now. Create one or try again after refresh.</td>';
+            tbody.appendChild(row);
+            return;
+        }
+
+        lobbies.forEach(entry =>{
+            const row = document.createElement('tr');
+            row.classList.add("lobby-row");
+            const jc = entry.joinCode || '';
+            const pub = entry.isPublic === true;
+            let imgSrc = '../Images/eye-closed.png';
+            let alt = 'Game';
+            if (entry.game === "TICTACTOE") {
+                imgSrc = '../Images/TicTacToe.drawio.png';
+                alt = 'Tic Tac Toe';
+            } else if (entry.game === "CONNECTFOUR") {
+                imgSrc = '../Images/ConnectFour.drawio.png';
+                alt = 'Connect Four';
+            }
+            row.innerHTML = `
+                <td class="lobby-cell lobby-id">ID ${entry.id}</td>
+                <td class="lobby-cell"><img src="${imgSrc}" width="40" height="40" alt="${alt}"></td>
+                <td class="lobby-cell lobby-code"></td>
+                <td><button type="button" class="lobby-cell public-btn" data-id="${entry.id}" data-game="${entry.game}" data-type="${entry.type}" data-public="${pub}">Join</button></td>
+            `;
+            const codeCell = row.querySelector('.lobby-code');
+            codeCell.textContent = '';
+            codeCell.appendChild(document.createTextNode(pub ? 'Public' : 'Private'));
+            codeCell.appendChild(document.createElement('br'));
+            const span = document.createElement('span');
+            span.className = 'mono';
+            span.textContent = jc;
+            codeCell.appendChild(span);
+            const btn = row.querySelector('.public-btn');
+            btn.dataset.joinCode = jc;
+            tbody.appendChild(row);
+        });
+
+        tbody.querySelectorAll('.public-btn').forEach(button =>{
+            button.addEventListener('click', () => {
+                const lobbyID = button.getAttribute('data-id');
+                const lobbyGame = button.getAttribute('data-game');
+                const lobbyType = button.getAttribute('data-type');
+                const isPublic = button.getAttribute('data-public') === 'true';
+                const joinCode = button.dataset.joinCode || '';
+                const codeArg = isPublic ? '' : joinCode;
+                if (typeof javaLobby !== 'undefined' && typeof javaLobby.joinLobbyFromList === 'function') {
+                    javaLobby.joinLobbyFromList(lobbyID, codeArg);
+                }
+                if (typeof javaLobby !== 'undefined') {
+                    javaLobby.log('joining Lobby: ' + lobbyID + ', game: ' + lobbyGame + ', type:' + lobbyType);
+                }
+            });
+        })
+    }
+
+    function setLobbies(lobbies) {
+        allLobbies = lobbies;
+        applyFilter();
+    }
+
+    function applyFilter() {
+        const selected = document.getElementById('gameMode').value;
+        let filtered = allLobbies;
+        if (selected === "TICTACTOE") {
+            filtered = allLobbies.filter(lobby => lobby.game === "TICTACTOE");
+        } else if (selected === "CONNECTFOUR"){
+            filtered = allLobbies.filter(lobby => lobby.game === "CONNECTFOUR");
+        }
+        renderLobbies(filtered)
+    }
+//test data
+    //  setLobbies([
+        //{ id: 1, game: "TICTACTOE", capacity: 4 },
+        //{ id: 2, game: "CONNECTFOUR", capacity: 6 }
+    //]);
+
+    const format = unit => String(unit).padStart(2, '0');
+
+    let queueIntervalId = null;
+
+    function clearMatchmakingQueueUi() {
+        if (queueIntervalId != null) {
+            clearInterval(queueIntervalId);
+            queueIntervalId = null;
+        }
+        document.querySelectorAll('.stopwatchContainer').forEach(c => { c.style.display = 'none'; });
+        document.querySelectorAll('.queue-btn').forEach(b => { b.disabled = false; });
+    }
+
+    /** Server uses one queue per game type; casual and ranked both call the same join. */
+    function joinMatchmakingQueue(game) {
+        if (typeof matchmakingBridge === 'undefined' || typeof matchmakingBridge.joinQueue !== 'function') {
+            alert('Matchmaking is not available. Reload the app or sign in from the dashboard.');
+            return false;
+        }
+        matchmakingBridge.joinQueue(game);
+        return true;
+    }
+
+    function onMatchmakingQueued() {
+        // Timer is already shown on click; optional hook for future UI.
+    }
+
+    function onMatchFound(opponentId) {
+        if (typeof javaLobby !== 'undefined' && javaLobby.log) {
+            javaLobby.log('Match found vs ' + opponentId);
+        }
+    }
+
+    function onMatchmakingError(msg) {
+        alert(msg || 'Matchmaking error');
+        clearMatchmakingQueueUi();
+    }
+
+    function onMatchmakingLeft() {
+        clearMatchmakingQueueUi();
+    }
+
+    document.querySelectorAll('.queue-btn').forEach(button => {
+        button.addEventListener('click', () => {
+            const game = button.getAttribute('data-game');
+            if (!game) return;
+
+            if (!joinMatchmakingQueue(game)) {
+                return;
+            }
+
+            document.querySelectorAll('.queue-btn').forEach(b => { b.disabled = true; });
+
+            const parent = button.closest('.quickjoin-card');
+            const display = parent.querySelector('.display');
+            const container = parent.querySelector('.stopwatchContainer');
+            const cancelButton = parent.querySelector('.cancel-btn');
+
+            const startTime = Date.now();
+            container.style.display = 'flex';
+            if (queueIntervalId != null) clearInterval(queueIntervalId);
+            queueIntervalId = setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                const seconds = Math.floor((elapsed / 1000) % 60);
+                const minutes = Math.floor((elapsed / (1000 * 60)) % 60);
+                const hours = Math.floor((elapsed / (1000 * 60 * 60)) % 24);
+                display.textContent = `${format(hours)}:${format(minutes)}:${format(seconds)}`;
+            }, 1000);
+
+            cancelButton.addEventListener('click', () => {
+                clearMatchmakingQueueUi();
+                if (typeof matchmakingBridge !== 'undefined' && typeof matchmakingBridge.leaveQueue === 'function') {
+                    matchmakingBridge.leaveQueue(game);
+                }
+            }, { once: true });
+        });
+    });
+    function onFilterChanged() {
+        applyFilter();
+        if (typeof javaLobby !== "undefined") {
+            javaLobby.log('Filter changed ' + document.getElementById('gameMode').value);
+        }
+    }
+
+    function sendAction(action){
+        if (typeof javaLobby !== 'undefined'){
+            javaLobby.handleNavigation(action);
+        }
+        else{console.log("Not in a Java environment.")}
+    }
+    function refreshingPage() {
+        if (typeof javaLobby !== 'undefined') {
+            if (typeof javaLobby.refreshLobbyList === 'function') {
+                javaLobby.refreshLobbyList();
+            } else if (typeof javaLobby.sendLobbyData === 'function') {
+                javaLobby.sendLobbyData();
+            } else {
+                location.reload();
+            }
+        } else {
+            location.reload();
+        }
+    }
+
+    function onLobbyError(msg) {
+        alert(msg || 'Lobby error');
+    }
+
+    function tryLoadLobbyList(attempts) {
+        if (attempts > 40) return;
+        if (typeof javaLobby !== 'undefined') {
+            if (typeof javaLobby.refreshLobbyList === 'function') {
+                javaLobby.refreshLobbyList();
+            } else if (typeof javaLobby.sendLobbyData === 'function') {
+                javaLobby.sendLobbyData();
+            }
+            return;
+        }
+        setTimeout(function () { tryLoadLobbyList(attempts + 1); }, 50);
+    }
+
+    window.onload = function () {
+        tryLoadLobbyList(0);
+    };
+
+
+</script>
+</body>
+</html>

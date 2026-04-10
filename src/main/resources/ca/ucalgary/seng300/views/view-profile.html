@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>View Profile</title>
+    <link rel="stylesheet" href="../styles/view-profile.css">
+    <link rel="stylesheet" href="../styles/leaderboard.css">
+</head>
+<body>
+<div class="header">
+    <button class="back-button" onclick="goBack()">←</button>
+    <h1 style="color: white">View Profile</h1>
+</div>
+
+<!-- Main Layout -->
+<div class="page-layout">
+
+    <!-- Left: Profile Card -->
+    <div class="card" id="profile-card">
+        <div class="profile-avatar-wrap">
+            <div class="avatar" id="profile-avatar">🎮</div>
+            <div class="profile-username" id="profile-username">Username</div>
+            <div class="profile-elo">
+                <span class="profile-elo-main">⚔ <span id="profile-elo">0</span></span>
+                <span class="profile-elo-caption" id="profile-elo-caption">Avg of Tic Tac Toe &amp; Connect 4</span>
+            </div>
+        </div>
+
+        <div class="profile-meta">
+            <div class="meta-row">
+                <span class="meta-label">Member since</span>
+                <span class="meta-value" id="profile-joined">—</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Games played</span>
+                <span class="meta-value" id="profile-games">—</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Win rate</span>
+                <span class="meta-value" id="profile-winrate">—</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">Favourite game</span>
+                <span class="meta-value" id="profile-fav-game">—</span>
+            </div>
+        </div>
+
+        <button class="btn-edit" onclick="editProfile()">Edit Profile</button>
+    </div>
+
+    <div class="right-col">
+
+        <div class="card">
+            <div class="stat-tabs">
+                <button class="stat-tab active" onclick="switchTab('total', this)">Total</button>
+                <button class="stat-tab" onclick="switchTab('ttt', this)">Tic Tac Toe</button>
+                <button class="stat-tab" onclick="switchTab('c4', this)">Connect 4</button>
+            </div>
+
+            <div class="section-title">Statistics</div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value wins" id="stat-wins">0</div>
+                    <div class="stat-label">Wins</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value losses" id="stat-losses">0</div>
+                    <div class="stat-label">Losses</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value draws" id="stat-draws">0</div>
+                    <div class="stat-label">Draws</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game History -->
+        <div class="card">
+            <div class="section-title">Recent Games</div>
+            <div class="history-list" id="history-list">
+                <!-- Populated by loadProfile() -->
+                <div style="color:#778; font-size:13px; text-align:center; padding:16px 0;">
+                    No recent games
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+<script>
+    // Stores all stat data per tab so switching is instant
+    const statData = {
+        total: { wins: 0, losses: 0, draws: 0, elo:0, winRate: 0, totalGames: 0},
+        ttt:   { wins: 0, losses: 0, draws: 0, elo: 0, winRate: 0, totalGames: 0},
+        c4:    { wins: 0, losses: 0, draws: 0, elo:0, winRate: 0, totalGames: 0}
+    };
+
+    function switchTab(tab, btn) {
+        // Update active tab button
+        document.querySelectorAll('.stat-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Update stat display
+        const d = statData[tab];
+        document.getElementById('stat-wins').textContent   = d.wins;
+        document.getElementById('stat-losses').textContent = d.losses;
+        document.getElementById('stat-draws').textContent  = d.draws;
+        document.getElementById('profile-elo').textContent = d.elo;
+        document.getElementById('profile-winrate').textContent =  d.winRate + "%";
+        document.getElementById('profile-games').textContent =  d.totalGames;
+
+        const cap = document.getElementById('profile-elo-caption');
+        if (cap) {
+            if (tab === 'total') {
+                cap.textContent = 'Avg of Tic Tac Toe & Connect 4';
+            } else if (tab === 'ttt') {
+                cap.textContent = 'Tic Tac Toe rating';
+            } else if (tab === 'c4') {
+                cap.textContent = 'Connect 4 rating';
+            }
+        }
+    }
+
+    function goBack() {
+        if (typeof javaApp !== 'undefined') {
+            javaApp.navigateTo('dashboard.html');
+        }
+    }
+
+    // load profile using serialized database using profile handler
+    function loadProfile(elo, wins, losses, draws, totalGames, winRate) {
+        document.getElementById('profile-elo').textContent       = elo        || '0';
+        document.getElementById('profile-joined').textContent    = "Mar 2026" || '—';
+        document.getElementById('profile-games').textContent     = totalGames || '0';
+        document.getElementById('profile-winrate').textContent   =  winRate + "%" || '0%';
+        document.getElementById('profile-fav-game').textContent  =  '—';
+
+        // Store total stats and update display (default tab is total)
+        statData.total.wins   = wins   || 0;
+        statData.total.losses = losses || 0;
+        statData.total.draws  = draws  || 0;
+        statData.total.elo = elo || 0;
+        statData.total.totalGames = totalGames || 0;
+        statData.total.winRate = winRate || 0;
+
+        document.getElementById('stat-wins').textContent   = statData.total.wins;
+        document.getElementById('stat-losses').textContent = statData.total.losses;
+        document.getElementById('stat-draws').textContent  = statData.total.draws;
+    }
+
+    // Called by Java to set per-game stats
+    // javaApp calls: loadGameStats('ttt', wins, losses, draws)
+    //                  or loadGameStats('c4',  wins, losses, draws)
+    function loadGameStats(gameKey, wins, losses, draws, elo, totalGames, winRate) {
+        if (statData[gameKey] !== undefined) {
+            statData[gameKey].wins   = wins   || 0;
+            statData[gameKey].losses = losses || 0;
+            statData[gameKey].draws  = draws  || 0;
+            statData[gameKey].elo = elo || 0;
+            statData[gameKey].totalGames = totalGames || 0;
+            statData[gameKey].winRate = winRate || 0;
+        }
+    }
+
+    function loadMatchHistory(games) {
+        const list = document.getElementById('history-list');
+        if (!games || games.length === 0) {
+            list.innerHTML = '<div style="color:#778; font-size:13px; text-align:center; padding:16px 0;">No recent games</div>';
+            return;
+        }
+        renderHistory(games);
+    }
+
+    function formatEloLine(g) {
+        if (g.eloBefore == null || g.eloAfter == null) return '';
+        const d = g.eloAfter - g.eloBefore;
+        const sign = d > 0 ? '+' : '';
+        return `${g.eloBefore} → ${g.eloAfter} (${sign}${d})`;
+    }
+
+    function renderHistory(games) {
+        const list = document.getElementById('history-list');
+        list.innerHTML = games.map(g => `
+        <div class="history-item">
+          <div class="history-left">
+            <div class="result-badge ${g.result}">${g.result.toUpperCase()[0]}</div>
+            <div>
+              <div class="history-game-type">${g.gameType}</div>
+              <div class="history-opponent">vs ${g.opponent}</div>
+              ${(g.eloBefore != null && g.eloAfter != null) ? `<div class="history-elo">${formatEloLine(g)}</div>` : ''}
+            </div>
+          </div>
+          <div class="history-right">
+            <div class="history-date">${g.date}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function editProfile() {
+        if (typeof javaApp !== 'undefined') javaApp.navigateTo('ManageProfile.html');
+    }
+
+    function updateViewProfileUsername(username) {
+        const usernameDisplay = document.getElementById('profile-username');
+        if (usernameDisplay) {
+            usernameDisplay.innerHTML = username;
+        }
+    }
+
+    // ── Request profile data from Java on load ──
+
+    function initViewProfile() {
+        if (typeof window.javaLobby !== 'undefined') {
+            const u = window.javaLobby.getUsername();
+            if (u) updateViewProfileUsername(u);
+            window.javaLobby.requestProfileData();
+            window.javaLobby.refreshUsernameFromServer();
+        } else {
+            setTimeout(initViewProfile, 50);
+        }
+    }
+    document.addEventListener('DOMContentLoaded', initViewProfile);
+</script>
+</html>

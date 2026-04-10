@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Match Waiting Room</title>
+  <link rel="stylesheet" href="../styles/waitingRoom.css">
+</head>
+<body>
+<div class="page-shell">
+<header>
+  <div class="logo">Game Platform</div>
+  <div class="player-chip" id="player-username"></div>
+</header>
+
+<main class="waiting-container">
+  <div class="title-group">
+    <div class="title-row">
+      <h1 id="game-title">Waiting for Opponent...</h1>
+      <span class="game-type-badge" id="game-type"></span>
+    </div>
+    <p class="hint" id="ready-hint">Press Ready when you want to play. The host can start only when everyone is ready.</p>
+  </div>
+
+  <div class="match-info" id="private-info">
+    <div class="match-info-panes">
+      <div class="info-pane">
+        <label for="lobby-id-display">Lobby ID</label>
+        <div class="code-box lobby-id-box" id="lobby-id-display">—</div>
+      </div>
+      <div class="info-pane">
+        <label for="join-code-box">Join code</label>
+        <div class="code-box join-code-box" id="join-code-box">—</div>
+      </div>
+    </div>
+    <p class="match-hint">Friends can join from the lobby list or with the join code.</p>
+  </div>
+
+  <div class="player-list" id="player-list-root">
+  </div>
+
+  <div class="actions-row">
+    <div class="action-area" id="ready-area">
+      <button id="ready-toggle-btn" type="button" class="cancel-trigger ready-toggle" onclick="toggleReady()">
+        Ready
+      </button>
+    </div>
+
+    <div class="action-area host-only" id="start-area" style="display: none;">
+      <button id="start-match-btn" type="button" class="cancel-trigger start-match" disabled onclick="startMatch()">
+        Start game
+      </button>
+    </div>
+
+    <div class="action-area">
+      <button type="button" class="cancel-trigger" onclick="sendAction('CANCEL')">
+        CANCEL MATCH
+      </button>
+    </div>
+  </div>
+
+  <div class="addbot-row host-only" id="addbot-area" style="display: none;">
+    <input type="hidden" id="bot-difficulty" value="5">
+    <div class="addbot-dots" id="addbot-dots">
+      <button type="button" class="addbot-dot" onclick="pickDifficulty(1,this)">1</button>
+      <button type="button" class="addbot-dot" onclick="pickDifficulty(2,this)">2</button>
+      <button type="button" class="addbot-dot" onclick="pickDifficulty(3,this)">3</button>
+      <button type="button" class="addbot-dot" onclick="pickDifficulty(4,this)">4</button>
+      <button type="button" class="addbot-dot addbot-dot--active" onclick="pickDifficulty(5,this)">5</button>
+      <button type="button" class="addbot-dot" onclick="pickDifficulty(6,this)">6</button>
+      <button type="button" class="addbot-dot" onclick="pickDifficulty(7,this)">7</button>
+      <button type="button" class="addbot-dot" onclick="pickDifficulty(8,this)">8</button>
+      <button type="button" class="addbot-dot" onclick="pickDifficulty(9,this)">9</button>
+      <button type="button" class="addbot-dot" onclick="pickDifficulty(10,this)">10</button>
+    </div>
+    <button id="addbot-btn" type="button" class="addbot-go" onclick="addBot()">+ Bot</button>
+  </div>
+</main>
+</div>
+
+<script>
+  const joinCodeBox = document.getElementById('join-code-box');
+  const gameTypeDisplay = document.getElementById('game-type');
+  const playerChip = document.querySelector('.player-chip');
+  const readyToggleBtn = document.getElementById('ready-toggle-btn');
+  const startMatchBtn = document.getElementById('start-match-btn');
+  const startArea = document.getElementById('start-area');
+  const addbotArea = document.getElementById('addbot-area');
+
+  let lobbyPlayers = [];
+  let readyByPlayerId = {};
+  let hostId = null;
+  let myPlayerId = null;
+  let myReady = false;
+
+  function sendAction(action) {
+    if (typeof javaLobby !== 'undefined') {
+      javaLobby.handleNavigation(action);
+    } else {
+      console.log("Not in Java environment. Action: " + action);
+    }
+  }
+
+  function setLobbyIdDisplay(lobbyId) {
+    const el = document.getElementById('lobby-id-display');
+    if (el && lobbyId) el.textContent = lobbyId;
+  }
+
+  function setUpGame(username, code, gameType, lobbyId, players, hostIdArg, readyStates, myId) {
+    joinCodeBox.textContent = code;
+    setLobbyIdDisplay(lobbyId);
+    gameTypeDisplay.innerText = `Game: ${gameType}`;
+    playerChip.innerText = username;
+    hostId = hostIdArg;
+    myPlayerId = myId;
+    lobbyPlayers = players;
+    applyReadyArray(players, readyStates);
+    renderPlayerList();
+    setHostUi(hostIdArg === myId);
+    syncMyReadyButton();
+    refreshStartButton();
+  }
+
+  function applyReadyArray(players, readyStates) {
+    readyByPlayerId = {};
+    for (let i = 0; i < players.length; i++) {
+      const pid = players[i][1];
+      readyByPlayerId[pid] = readyStates[i] === true;
+    }
+    if (myPlayerId != null) {
+      myReady = readyByPlayerId[myPlayerId] === true;
+    }
+  }
+
+  function renderPlayerList() {
+    const root = document.getElementById('player-list-root');
+    root.innerHTML = '';
+    lobbyPlayers.forEach((player) => {
+      const id = player[1];
+      const name = player[0];
+      const botDiff = player.length > 2 && player[2] != null ? player[2] : null;
+      const isHost = id === hostId;
+      const ready = readyByPlayerId[id] === true;
+      const slot = document.createElement('div');
+      slot.className = 'player-slot filled' + (ready ? ' player-slot--ready' : '');
+      slot.dataset.playerId = id;
+      const role = isHost ? 'Host' : 'Player';
+      let botLine = '';
+      if (botDiff != null) {
+        const d = Number(botDiff);
+        const label = d <= 2 ? 'Easy' : d <= 5 ? 'Medium' : d <= 8 ? 'Hard' : 'Expert';
+        const tier  = d <= 2 ? 'easy' : d <= 5 ? 'med'    : d <= 8 ? 'hard' : 'expert';
+        const pct = Math.round((d / 10) * 100);
+        botLine = `<span class="bot-badge bot-badge--${tier}" title="AI difficulty ${d}/10">`
+                + `<span class="bot-badge__label">${label}</span>`
+                + `<span class="bot-badge__bar"><span class="bot-badge__fill" style="width:${pct}%"></span></span>`
+                + `</span>`;
+      }
+      const status = ready
+        ? '<span class="ready-pill ready-pill--yes">Ready</span>'
+        : '<span class="ready-pill ready-pill--no">Not ready</span>';
+      slot.innerHTML = `<p class="role-label">${role}</p><p class="player-name">${escapeHtml(name)}</p>${botLine}${status}`;
+      root.appendChild(slot);
+    });
+  }
+
+  function escapeHtml(s) {
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function setHostUi(isHost) {
+    startArea.style.display = isHost ? 'block' : 'none';
+    addbotArea.style.display = isHost ? 'block' : 'none';
+    let base = (playerChip.innerText || '').replace(' (Host)', '').trim();
+    if (isHost) {
+      playerChip.innerText = base + ' (Host)';
+    } else {
+      playerChip.innerText = base;
+    }
+  }
+
+  function setAsHost() {
+    setHostUi(true);
+    syncMyReadyButton();
+    refreshStartButton();
+  }
+
+  function updatePlayerList(username, players, hostIdArg, readyStates, myId, lobbyId, joinCode) {
+    hostId = hostIdArg;
+    myPlayerId = myId;
+    if (lobbyId) setLobbyIdDisplay(lobbyId);
+    if (joinCode != null && joinCode !== '') {
+      joinCodeBox.textContent = joinCode;
+    }
+    lobbyPlayers = players;
+    applyReadyArray(players, readyStates);
+    renderPlayerList();
+    setHostUi(hostIdArg === myId);
+    syncMyReadyButton();
+    refreshStartButton();
+  }
+
+  function onPlayerReady(playerId, ready) {
+    readyByPlayerId[playerId] = ready;
+    if (playerId === myPlayerId) {
+      myReady = ready;
+    }
+    renderPlayerList();
+    syncMyReadyButton();
+    refreshStartButton();
+  }
+
+  function syncMyReadyButton() {
+    if (!readyToggleBtn) return;
+    if (myReady) {
+      readyToggleBtn.innerText = 'Not ready';
+      readyToggleBtn.classList.add('ready-toggle--active');
+    } else {
+      readyToggleBtn.innerText = 'Ready';
+      readyToggleBtn.classList.remove('ready-toggle--active');
+    }
+  }
+
+  function refreshStartButton() {
+    if (!startMatchBtn || !hostId || myPlayerId !== hostId) return;
+    const ok = lobbyPlayers.length >= 2 && lobbyPlayers.every((p) => readyByPlayerId[p[1]] === true);
+    startMatchBtn.disabled = !ok;
+  }
+
+  function toggleReady() {
+    if (typeof javaLobby === 'undefined' || typeof javaLobby.setReady !== 'function') {
+      console.warn('javaLobby.setReady not available');
+      return;
+    }
+    const next = !myReady;
+    javaLobby.setReady(next);
+  }
+
+  function startMatch() {
+    if (startMatchBtn.disabled) return;
+    javaLobby.startMatch();
+  }
+
+  function pickDifficulty(level, btn) {
+    document.getElementById('bot-difficulty').value = level;
+    document.querySelectorAll('.addbot-dot').forEach(b => b.classList.remove('addbot-dot--active'));
+    btn.classList.add('addbot-dot--active');
+  }
+
+  function addBot() {
+    const el = document.getElementById('bot-difficulty');
+    let d = el ? parseInt(el.value, 10) : 5;
+    if (Number.isNaN(d)) d = 5;
+    d = Math.min(10, Math.max(1, d));
+    window.javaLobby.addBot(d);
+  }
+
+  function onLobbyError(msg) {
+    alert(msg || 'Lobby error');
+  }
+
+  function fillPlayerChipFromCache() {
+    const chip = document.getElementById('player-username');
+    if (!chip || (chip.textContent && chip.textContent.trim())) return;
+    if (typeof javaLobby !== 'undefined' && typeof javaLobby.getUsername === 'function') {
+      const u = javaLobby.getUsername();
+      if (u) chip.textContent = u;
+    }
+  }
+  document.addEventListener('DOMContentLoaded', fillPlayerChipFromCache);
+</script>
+
+</body>
+</html>
