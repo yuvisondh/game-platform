@@ -4,7 +4,6 @@ import javafx.application.Platform;
 import javafx.scene.web.WebEngine;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.CountDownLatch;
@@ -46,42 +45,39 @@ class BridgeBehaviorTest {
         verify(engine).executeScript("startGame('playerOne', 'playerTwo')");
     }
 
-    @Disabled("validateMove not yet implemented")
-    @Test
-    void validateMove_shouldConvertRowAndColumnToBoardIndex() {
-        // bridge.validateMove("ticTacToe", "state", 1, 2, "p1,p2", "p1");
-        verify(engine).executeScript("applyMove(5)");
-    }
+    // @Test
+    // void validateMove_shouldConvertRowAndColumnToBoardIndex() {
+    //     bridge.validateMove("ticTacToe", "state", 1, 2, "p1,p2", "p1");
+    //     verify(engine).executeScript("applyMove(5)");
+    // }
 
-    @Disabled("validateMove not yet implemented")
-    @Test
-    void validateMove_topLeft_shouldMapToZero() {
-        // bridge.validateMove("ticTacToe", "state", 0, 0, "p1,p2", "p1");
-        verify(engine).executeScript("applyMove(0)");
-    }
+    // @Test
+    // void validateMove_topLeft_shouldMapToZero() {
+    //     bridge.validateMove("ticTacToe", "state", 0, 0, "p1,p2", "p1");
+    //     verify(engine).executeScript("applyMove(0)");
+    // }
 
-    @Disabled("validateMove not yet implemented")
-    @Test
-    void validateMove_bottomRight_shouldMapToEight() {
-        // bridge.validateMove("ticTacToe", "state", 2, 2, "p1,p2", "p1");
-        verify(engine).executeScript("applyMove(8)");
-    }
+    // @Test
+    // void validateMove_bottomRight_shouldMapToEight() {
+    //     bridge.validateMove("ticTacToe", "state", 2, 2, "p1,p2", "p1");
+    //     verify(engine).executeScript("applyMove(8)");
+    // }
 
     @Test
     void sendLeaderboardData_shouldCallRenderLeaderboardScript() {
         bridge.sendLeaderboardData();
-        verify(engine).executeScript(startsWith("renderLeaderboard(["));
+        verify(engine).executeScript(startsWith("if(typeof renderLeaderboard==='function')renderLeaderboard(["));
     }
 
     @Test
     void sendUserStats_shouldCallSetUserStatsScript() {
         bridge.sendUserStats();
-        verify(engine).executeScript(startsWith("setUserStats({"));
+        verify(engine).executeScript(startsWith("if(typeof setUserStats==='function')setUserStats({"));
     }
 
     @Test
     void sendSeasonProgress_shouldCallSetSeasonProgressScript() {
         bridge.sendSeasonProgress();
-        verify(engine).executeScript(startsWith("setSeasonProgress({"));
+        verify(engine).executeScript(startsWith("if(typeof setSeasonProgress==='function')setSeasonProgress({"));
     }
 }

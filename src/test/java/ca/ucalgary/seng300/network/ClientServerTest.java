@@ -7,6 +7,7 @@ import org.junit.jupiter.api.*;
 
 import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.network.handler.client.AuthHandler;
+import ca.ucalgary.seng300.network.handler.client.GameHandler;
 import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
 import ca.ucalgary.seng300.network.message.Payload;
 import ca.ucalgary.seng300.platformcore.GameType;
@@ -92,21 +93,23 @@ public class ClientServerTest {
         lobby2.setOnJoin(r -> lobbyJoined.complete(null));
         Payload.Lobby.Res.Create createRes = response.get();
         anotherClient.send(new Payload.Lobby.Req.Join(
-            createRes.lobbyId(), 
-            createRes.joinCode()
+            createRes.lobby().getID(),
+            createRes.lobby().getJoinCode()
         ));
         lobbyJoined.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
 
-        // Step 3: client1 sends a chat, client2 receives it
+        // Step 3: client1 sends a chat via Game handler, client2 receives it
         final String chatMessage = "Hello, Server!";
         CompletableFuture<String> chatReceived = new CompletableFuture<>();
         CompletableFuture<Void> chatAcked = new CompletableFuture<>();
-        
-        lobby2.setOnChat(sync -> chatReceived.complete(sync.message()));
-        lobby1.setOnChat(r -> {
-            chatAcked.complete(null);
-        });
-        client.send(new Payload.Lobby.Req.Chat(chatMessage));
+
+        GameHandler game2 = anotherClient.router.getHandler(GameHandler.class);
+        GameHandler game1 = client.router.getHandler(GameHandler.class);
+
+        game2.setOnChat(r -> chatReceived.complete(r.message()));
+        game1.setOnChat(r -> chatAcked.complete(null));
+
+        client.send(new Payload.Game.Req.Chat(chatMessage));
 
         String received = chatReceived.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
         chatAcked.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);

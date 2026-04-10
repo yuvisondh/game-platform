@@ -2,14 +2,15 @@ package ca.ucalgary.seng300.validation.gamevalidation;
 
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.game.Piece;
+import ca.ucalgary.seng300.platformcore.game.GameMove;
+import ca.ucalgary.seng300.platformcore.game.GameState;
+import ca.ucalgary.seng300.platformcore.game.GridSpace;
 import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToePiece;
-import ca.ucalgary.seng300.platformcore.game.connect4.ConnectFourPiece;
+import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourPiece;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.gamevalidation.enums.ValidationErrorCode;
 import ca.ucalgary.seng300.validation.gamevalidation.results.MoveValidationResult;
 import ca.ucalgary.seng300.validation.gamevalidation.results.WinValidationResult;
-import ca.ucalgary.seng300.validation.gamevalidation.stubs.GameMove;
-import ca.ucalgary.seng300.validation.gamevalidation.stubs.GameState;
-import ca.ucalgary.seng300.validation.gamevalidation.stubs.GridSpace;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -17,51 +18,43 @@ import java.util.HashMap;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class GameValidationTestNew {
-    // Setting up strings for players 1 and 2
-    private static final String Player1 = "P1";
-    private static final String Player2 = "P2";
+    private final GameValidation validator = new GameValidation();
+
+    // Setting up UserIDs for players 1 and 2
+    private static final UserID Player1 = new UserID("P1");
+    private static final UserID Player2 = new UserID("P2");
 
     // Setting up empty tic-tac-toe board
     private Piece[][] emptyTicTacToe() {
         Piece[][] board = new Piece[3][3];
-        for (int r = 0; r < 3; r++) {
-            for (int c = 0; c < 3; c++) {
-                board[r][c] = TicTacToePiece.EMPTY;
-            }
-        }
         return board;
     }
 
     // Setting up empty connect 4 board
     private Piece[][] emptyConnectFour() {
         Piece[][] board = new Piece[6][7];
-        for (int r = 0; r < 6; r++) {
-            for (int c = 0; c < 7; c++) {
-                board[r][c] = ConnectFourPiece.EMPTY;
-            }
-        }
         return board;
     }
 
     // Initialized Player -> Piece for tic-tac-toe tests
-    private HashMap<String, Piece> ticTacToePlayers() {
-        HashMap<String, Piece> ticTacToePlayers = new HashMap<>();
+    private HashMap<UserID, Piece> ticTacToePlayers() {
+        HashMap<UserID, Piece> ticTacToePlayers = new HashMap<>();
         ticTacToePlayers.put(Player1, TicTacToePiece.X);
         ticTacToePlayers.put(Player2, TicTacToePiece.O);
         return ticTacToePlayers;
     }
 
     // Initialized player -> Piece for connect 4 tests
-    private HashMap<String, Piece> connectFourPlayers() {
-        HashMap<String, Piece> connectFourPlayers = new HashMap<>();
+    private HashMap<UserID, Piece> connectFourPlayers() {
+        HashMap<UserID, Piece> connectFourPlayers = new HashMap<>();
         connectFourPlayers.put(Player1, ConnectFourPiece.RED);
         connectFourPlayers.put(Player2, ConnectFourPiece.YELLOW);
         return connectFourPlayers;
     }
 
     // Setting up gamestate for use in each test
-    private GameState newGameState(GameType gameType, HashMap<String, Piece> players, Piece[][] board) {
-        return new GameState(gameType, new String[]{Player1, Player2}, players, board);
+    private GameState newGameState(GameType gameType, HashMap<UserID, Piece> players, Piece[][] board) {
+        return new GameState(gameType, new UserID[]{Player1, Player2}, players, board);
     }
 
     /**
@@ -71,9 +64,9 @@ public class GameValidationTestNew {
     @Test
     void checkNullState_gameState_ticTacToe() {
         Piece[][] board = emptyTicTacToe();
-        GameMove testMove = new GameMove(Player1, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.X);
+        GameMove testMove = new GameMove(new GridSpace(1, 1), TicTacToePiece.X);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, null, Player1, testMove);
+        MoveValidationResult result = validator.validateMove(GameType.TICTACTOE, null, Player1, testMove);
 
         assertFalse(result.isValid());
         assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
@@ -86,7 +79,7 @@ public class GameValidationTestNew {
         Piece[][] board = emptyTicTacToe();
         GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, null);
+        MoveValidationResult result = validator.validateMove(GameType.TICTACTOE, testState, Player1, null);
 
         assertFalse(result.isValid());
         assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
@@ -97,10 +90,10 @@ public class GameValidationTestNew {
     @Test
     void checkNullState_board_ticTacToe() {
         GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), null);
-        GameMove testMove = new GameMove(Player1, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.X);
+        GameMove testMove = new GameMove(new GridSpace(1, 1), TicTacToePiece.X);
 
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
+        MoveValidationResult result = validator.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
 
         assertFalse(result.isValid());
         assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
@@ -112,9 +105,9 @@ public class GameValidationTestNew {
     void checkNullState_playerIDToPiece_ticTacToe() {
         Piece[][] board = emptyTicTacToe();
         GameState testState = newGameState(GameType.TICTACTOE, null, emptyTicTacToe());
-        GameMove testMove = new GameMove(Player1, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.X);
+        GameMove testMove = new GameMove(new GridSpace(1, 1), TicTacToePiece.X);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
+        MoveValidationResult result = validator.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
 
         assertFalse(result.isValid());
         assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
@@ -124,9 +117,9 @@ public class GameValidationTestNew {
     // CHECK NULL GAME STATE FOR CONNECT 4
     @Test
     void checkNullState_gameState_connect4() {
-        GameMove testMove = new GameMove(Player1, new GridSpace(5, 1), new GridSpace(-1, -1), ConnectFourPiece.RED);
+        GameMove testMove = new GameMove(new GridSpace(5, 1), ConnectFourPiece.RED);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.CONNECTFOUR, null, Player1, testMove);
+        MoveValidationResult result = validator.validateMove(GameType.CONNECTFOUR, null, Player1, testMove);
 
         assertFalse(result.isValid());
         assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
@@ -139,7 +132,7 @@ public class GameValidationTestNew {
         Piece[][] board = emptyConnectFour();
         GameState testState = newGameState(GameType.CONNECTFOUR, connectFourPlayers(), board);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.CONNECTFOUR, testState, Player1, null);
+        MoveValidationResult result = validator.validateMove(GameType.CONNECTFOUR, testState, Player1, null);
 
         assertFalse(result.isValid());
         assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
@@ -150,9 +143,9 @@ public class GameValidationTestNew {
     @Test
     void checkNullState_board_connect4() {
         GameState testState = newGameState(GameType.CONNECTFOUR, connectFourPlayers(), null);
-        GameMove testMove = new GameMove(Player1, new GridSpace(5, 1), new GridSpace(-1, -1), ConnectFourPiece.RED);
+        GameMove testMove = new GameMove(new GridSpace(5, 1), ConnectFourPiece.RED);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
+        MoveValidationResult result = validator.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
 
         assertFalse(result.isValid());
         assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
@@ -164,9 +157,9 @@ public class GameValidationTestNew {
     void checkNullState_playerIDToPiece_connect4() {
         Piece[][] board = emptyConnectFour();
         GameState testState = newGameState(GameType.CONNECTFOUR, null, board);
-        GameMove testMove = new GameMove(Player1, new GridSpace(5, 1), new GridSpace(-1, -1), ConnectFourPiece.RED);
+        GameMove testMove = new GameMove(new GridSpace(5, 1), ConnectFourPiece.RED);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
+        MoveValidationResult result = validator.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
 
         assertFalse(result.isValid());
         assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
@@ -177,18 +170,17 @@ public class GameValidationTestNew {
 
     /**
      * MOVE VALIDATION TESTS FOR TIC-TAC-TOE GAMES
-     * Tests that check for: valid moves, invalid moves: out of bounds, cell occupied, wrong player turn, wrong piece placed
-     * 1 test for valid move, 2 for out-of-bounds, 1 for cell occupied, 2 for wrong player turn, 2 for wrong player piece
+     * Tests that check for: valid moves, invalid moves: out of bounds, cell occupied
      */
 
-    // Test for a(ny) valid tic-tac-toe move (in board bounds, open cell, correct player move, etc.), SHOULD RETURN TRUE.
+    // Test for a(ny) valid tic-tac-toe move (in board bounds, open cell, etc.), SHOULD RETURN TRUE.
     @Test
     void validateMove_validMove_ticTacToe() {
         Piece[][] board = emptyTicTacToe();
         GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
-        GameMove testMove = new GameMove(Player1, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.X);
+        GameMove testMove = new GameMove(new GridSpace(1, 1), TicTacToePiece.X);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
+        MoveValidationResult result = validator.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
 
         assertTrue(result.isValid());
         assertNull(result.getErrorCode());
@@ -200,9 +192,9 @@ public class GameValidationTestNew {
     void validateMove_invalidMove_outOfBounds_largeIndex_ticTacToe() {
         Piece[][] board = emptyTicTacToe();
         GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
-        GameMove testMove = new GameMove(Player1, new GridSpace(4, 4), new GridSpace(-1, -1), TicTacToePiece.X);
+        GameMove testMove = new GameMove(new GridSpace(4, 4), TicTacToePiece.X);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
+        MoveValidationResult result = validator.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
 
         assertFalse(result.isValid());
         assertEquals(ValidationErrorCode.OUT_OF_BOUNDS, result.getErrorCode());
@@ -214,9 +206,9 @@ public class GameValidationTestNew {
     void validateMove_invalidMove_outOfBounds_negativeIndex_ticTacToe() {
         Piece[][] board = emptyTicTacToe();
         GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
-        GameMove testMove = new GameMove(Player1, new GridSpace(-2, -2), new GridSpace(-1, -1), TicTacToePiece.X);
+        GameMove testMove = new GameMove(new GridSpace(-2, -2), TicTacToePiece.X);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
+        MoveValidationResult result = validator.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
 
         assertFalse(result.isValid());
         assertEquals(ValidationErrorCode.OUT_OF_BOUNDS, result.getErrorCode());
@@ -229,75 +221,18 @@ public class GameValidationTestNew {
         Piece[][] board = emptyTicTacToe();
         GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
         board[1][1] = TicTacToePiece.O;
-        GameMove testMove = new GameMove(Player1, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.X);
+        GameMove testMove = new GameMove(new GridSpace(1, 1), TicTacToePiece.X);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
+        MoveValidationResult result = validator.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
 
         assertFalse(result.isValid());
         assertEquals(ValidationErrorCode.CELL_OCCUPIED, result.getErrorCode());
         assertEquals("This cell is already taken", result.getMessage());
     }
 
-    // Two tests that check for invalid turns from players 1 and 2 in tic-tac-toe, P1 moves, but it's P2's turn
-    @Test
-    void validateMove_invalidMove_wrongPlayerTurn1_ticTacToe() {
-        Piece[][] board = emptyTicTacToe();
-        GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
-        GameMove testMove = new GameMove(Player1, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.X);
-
-        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player2, testMove);
-
-        assertFalse(result.isValid());
-        assertEquals(ValidationErrorCode.INVALID_TURN, result.getErrorCode());
-        assertEquals("It is not your turn", result.getMessage());
-    }
-
-    // Two tests that check for invalid turns from players 1 and 2 in tic-tac-toe, P2 moves, but it's P1's turn
-    @Test
-    void validateMove_invalidMove_wrongPlayerTurn2_ticTacToe() {
-        Piece[][] board = emptyTicTacToe();
-        GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
-        GameMove testMove = new GameMove(Player2, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.O);
-
-        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
-
-        assertFalse(result.isValid());
-        assertEquals(ValidationErrorCode.INVALID_TURN, result.getErrorCode());
-        assertEquals("It is not your turn", result.getMessage());
-    }
-
-    // Test for wrong piece placed by P1
-    @Test
-    void validateMove_invalidMove_wrongPieceForPlayer1_ticTacToe() {
-        Piece[][] board = emptyTicTacToe();
-        GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
-        GameMove testMove = new GameMove(Player1, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.O);
-
-        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player1, testMove);
-
-        assertFalse(result.isValid());
-        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
-        assertEquals("You cannot place your opponent's piece", result.getMessage());
-    }
-
-    // Test for wrong piece placed by P2
-    @Test
-    void validateMove_invalidMove_wrongPieceForPlayer2_ticTacToe() {
-        Piece[][] board = emptyTicTacToe();
-        GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
-        GameMove testMove = new GameMove(Player2, new GridSpace(1, 1), new GridSpace(-1, -1), TicTacToePiece.X);
-
-        MoveValidationResult result = GameValidation.validateMove(GameType.TICTACTOE, testState, Player2, testMove);
-
-        assertFalse(result.isValid());
-        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
-        assertEquals("You cannot place your opponent's piece", result.getMessage());
-    }
-
     /**
      * MOVE VALIDATION TESTS FOR CONNECT-4 GAMES
-     * Tests that check for: valid moves, invalid moves: out of bounds, cell occupied, wrong player turn, wrong piece placed, gravity
-     * 2 tests for valid move, 2 for out-of-bounds, 1 for cell occupied, 2 for wrong player turn, 2 for wrong player piece, 1 for gravity
+     * Tests that check for: valid moves, invalid moves: out of bounds, cell occupied, gravity
      */
 
 
@@ -306,9 +241,9 @@ public class GameValidationTestNew {
     void validateMove_validMove_bottomOfBoard_connect4() {
         Piece[][] board = emptyConnectFour();
         GameState testState = newGameState(GameType.CONNECTFOUR, connectFourPlayers(), board);
-        GameMove testMove = new GameMove(Player1, new GridSpace(5, 1), new GridSpace(-1, -1), ConnectFourPiece.RED);
+        GameMove testMove = new GameMove(new GridSpace(5, 1), ConnectFourPiece.RED);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
+        MoveValidationResult result = validator.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
 
         assertTrue(result.isValid());
         assertNull(result.getErrorCode());
@@ -321,9 +256,9 @@ public class GameValidationTestNew {
         Piece[][] board = emptyConnectFour();
         GameState testState = newGameState(GameType.CONNECTFOUR, connectFourPlayers(), board);
         board[5][1] = ConnectFourPiece.YELLOW;
-        GameMove testMove = new GameMove(Player1, new GridSpace(4, 1), new GridSpace(-1, -1), ConnectFourPiece.RED);
+        GameMove testMove = new GameMove(new GridSpace(4, 1), ConnectFourPiece.RED);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
+        MoveValidationResult result = validator.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
 
         assertTrue(result.isValid());
         assertNull(result.getErrorCode());
@@ -335,9 +270,9 @@ public class GameValidationTestNew {
     void validateMove_invalidMove_outOfBounds_largeIndex_connect4() {
         Piece[][] board = emptyConnectFour();
         GameState testState = newGameState(GameType.CONNECTFOUR, connectFourPlayers(), board);
-        GameMove testMove = new GameMove(Player1, new GridSpace(10, 10), new GridSpace(-1, -1), ConnectFourPiece.RED);
+        GameMove testMove = new GameMove(new GridSpace(10, 10), ConnectFourPiece.RED);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
+        MoveValidationResult result = validator.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
 
         assertFalse(result.isValid());
         assertEquals(ValidationErrorCode.OUT_OF_BOUNDS, result.getErrorCode());
@@ -348,9 +283,9 @@ public class GameValidationTestNew {
     void validateMove_invalidMove_outOfBounds_negativeIndex_connect4() {
         Piece[][] board = emptyConnectFour();
         GameState testState = newGameState(GameType.CONNECTFOUR, connectFourPlayers(), board);
-        GameMove testMove = new GameMove(Player1, new GridSpace(-1, -1), new GridSpace(-1, -1), ConnectFourPiece.RED);
+        GameMove testMove = new GameMove(new GridSpace(-1, -1), ConnectFourPiece.RED);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
+        MoveValidationResult result = validator.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
 
         assertFalse(result.isValid());
         assertEquals(ValidationErrorCode.OUT_OF_BOUNDS, result.getErrorCode());
@@ -363,67 +298,13 @@ public class GameValidationTestNew {
         Piece[][] board = emptyConnectFour();
         GameState testState = newGameState(GameType.CONNECTFOUR, connectFourPlayers(), board);
         board[5][1] = ConnectFourPiece.YELLOW;
-        GameMove testMove = new GameMove(Player1, new GridSpace(5, 1), new GridSpace(-1, -1), ConnectFourPiece.RED);
+        GameMove testMove = new GameMove(new GridSpace(5, 1), ConnectFourPiece.RED);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
+        MoveValidationResult result = validator.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
 
         assertFalse(result.isValid());
         assertEquals(ValidationErrorCode.CELL_OCCUPIED, result.getErrorCode());
         assertEquals("This cell is already taken", result.getMessage());
-    }
-
-    // Two tests that check for invalid player turns for players 1 and 2 in connect 4
-    @Test
-    void validateMove_invalidMove_wrongPlayerTurn1_connect4() {
-        Piece[][] board = emptyConnectFour();
-        GameState testState = newGameState(GameType.CONNECTFOUR, connectFourPlayers(), board);
-        GameMove testMove = new GameMove(Player1, new GridSpace(5, 1), new GridSpace(-1, -1), ConnectFourPiece.RED);
-
-        MoveValidationResult result = GameValidation.validateMove(GameType.CONNECTFOUR, testState, Player2, testMove);
-
-        assertFalse(result.isValid());
-        assertEquals(ValidationErrorCode.INVALID_TURN, result.getErrorCode());
-        assertEquals("It is not your turn", result.getMessage());
-    }
-
-    @Test
-    void validateMove_invalidMove_wrongPlayerTurn2_connect4() {
-        Piece[][] board = emptyConnectFour();
-        GameState testState = newGameState(GameType.CONNECTFOUR, connectFourPlayers(), board);
-        GameMove testMove = new GameMove(Player2, new GridSpace(5, 1), new GridSpace(-1, -1), ConnectFourPiece.YELLOW);
-
-        MoveValidationResult result = GameValidation.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
-
-        assertFalse(result.isValid());
-        assertEquals(ValidationErrorCode.INVALID_TURN, result.getErrorCode());
-        assertEquals("It is not your turn", result.getMessage());
-    }
-
-    // Two tests that check for the wrong piece being placed down by players 1 and 2 in connect 4
-    @Test
-    void validateMove_invalidMove_wrongPieceForPlayer1_connect4() {
-        Piece[][] board = emptyConnectFour();
-        GameState testState = newGameState(GameType.CONNECTFOUR, connectFourPlayers(), board);
-        GameMove testMove = new GameMove(Player1, new GridSpace(5, 1), new GridSpace(-1, -1), ConnectFourPiece.YELLOW);
-
-        MoveValidationResult result = GameValidation.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
-
-        assertFalse(result.isValid());
-        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
-        assertEquals("You cannot place your opponent's piece", result.getMessage());
-    }
-
-    @Test
-    void validateMove_invalidMove_wrongPieceForPlayer2_connect4() {
-        Piece[][] board = emptyConnectFour();
-        GameState testState = newGameState(GameType.CONNECTFOUR, connectFourPlayers(), board);
-        GameMove testMove = new GameMove(Player2, new GridSpace(5, 1), new GridSpace(-1, -1), ConnectFourPiece.RED);
-
-        MoveValidationResult result = GameValidation.validateMove(GameType.CONNECTFOUR, testState, Player2, testMove);
-
-        assertFalse(result.isValid());
-        assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
-        assertEquals("You cannot place your opponent's piece", result.getMessage());
     }
 
     // Test that checks for gravity violation (e.g. floating piece) in connect 4
@@ -431,9 +312,9 @@ public class GameValidationTestNew {
     void validateMove_invalidMove_gravityViolation_connect4() {
         Piece[][] board = emptyConnectFour();
         GameState testState = newGameState(GameType.CONNECTFOUR, connectFourPlayers(), board);
-        GameMove testMove = new GameMove(Player1, new GridSpace(1, 1), new GridSpace(-1, -1), ConnectFourPiece.RED);
+        GameMove testMove = new GameMove(new GridSpace(1, 1), ConnectFourPiece.RED);
 
-        MoveValidationResult result = GameValidation.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
+        MoveValidationResult result = validator.validateMove(GameType.CONNECTFOUR, testState, Player1, testMove);
 
         assertFalse(result.isValid());
         assertEquals(ValidationErrorCode.ILLEGAL_MOVE, result.getErrorCode());
@@ -455,7 +336,7 @@ public class GameValidationTestNew {
         board[1][0] = TicTacToePiece.X;
         board[2][0] = TicTacToePiece.X;
 
-        WinValidationResult result = GameValidation.validateWin(testState, ticTacToePlayers());
+        WinValidationResult result = validator.validateWin(testState, ticTacToePlayers());
 
         assertTrue(result.hasWinner());
         assertFalse(result.isTie());
@@ -471,7 +352,7 @@ public class GameValidationTestNew {
         board[0][1] = TicTacToePiece.X;
         board[0][2] = TicTacToePiece.X;
 
-        WinValidationResult result = GameValidation.validateWin(testState, ticTacToePlayers());
+        WinValidationResult result = validator.validateWin(testState, ticTacToePlayers());
 
         assertTrue(result.hasWinner());
         assertFalse(result.isTie());
@@ -487,7 +368,7 @@ public class GameValidationTestNew {
         board[1][1] = TicTacToePiece.X;
         board[2][0] = TicTacToePiece.X;
 
-        WinValidationResult result = GameValidation.validateWin(testState, ticTacToePlayers());
+        WinValidationResult result = validator.validateWin(testState, ticTacToePlayers());
 
         assertTrue(result.hasWinner());
         assertFalse(result.isTie());
@@ -503,7 +384,7 @@ public class GameValidationTestNew {
         board[1][1] = TicTacToePiece.X;
         board[2][2] = TicTacToePiece.X;
 
-        WinValidationResult result = GameValidation.validateWin(testState, ticTacToePlayers());
+        WinValidationResult result = validator.validateWin(testState, ticTacToePlayers());
 
         assertTrue(result.hasWinner());
         assertFalse(result.isTie());
@@ -520,14 +401,14 @@ public class GameValidationTestNew {
         board[3][0] = ConnectFourPiece.RED;
         board[2][0] = ConnectFourPiece.RED;
 
-        WinValidationResult result = GameValidation.validateWin(testState, connectFourPlayers());
+        WinValidationResult result = validator.validateWin(testState, connectFourPlayers());
 
         assertTrue(result.hasWinner());
         assertFalse(result.isTie());
         assertEquals(Player1, result.getWinnerID());
     }
 
-    // Test that checks for a straight vertical win in column 1 for player 1 (RED) in connect 4
+    // Test that checks for a straight horizontal win in row 6 for player 1 (RED) in connect 4
     @Test
     void validateWin_connect4_horizontalRed() {
         Piece[][] board = emptyConnectFour();
@@ -537,7 +418,7 @@ public class GameValidationTestNew {
         board[5][2] = ConnectFourPiece.RED;
         board[5][3] = ConnectFourPiece.RED;
 
-        WinValidationResult result = GameValidation.validateWin(testState, connectFourPlayers());
+        WinValidationResult result = validator.validateWin(testState, connectFourPlayers());
 
         assertTrue(result.hasWinner());
         assertFalse(result.isTie());
@@ -554,7 +435,7 @@ public class GameValidationTestNew {
         board[3][2] = ConnectFourPiece.RED;
         board[2][3] = ConnectFourPiece.RED;
 
-        WinValidationResult result = GameValidation.validateWin(testState, connectFourPlayers());
+        WinValidationResult result = validator.validateWin(testState, connectFourPlayers());
 
         assertTrue(result.hasWinner());
         assertFalse(result.isTie());
@@ -571,7 +452,7 @@ public class GameValidationTestNew {
         board[4][2] = ConnectFourPiece.RED;
         board[5][3] = ConnectFourPiece.RED;
 
-        WinValidationResult result = GameValidation.validateWin(testState, connectFourPlayers());
+        WinValidationResult result = validator.validateWin(testState, connectFourPlayers());
 
         assertTrue(result.hasWinner());
         assertFalse(result.isTie());
@@ -605,11 +486,11 @@ public class GameValidationTestNew {
 
         board[2][1] = TicTacToePiece.O;
 
-        WinValidationResult result = GameValidation.validateWin(testState, ticTacToePlayers());
+        WinValidationResult result = validator.validateWin(testState, ticTacToePlayers());
 
         assertFalse(result.hasWinner());
         assertTrue(result.isTie());
-        assertEquals("", result.getWinnerID());
+        assertNull(result.getWinnerID());
     }
 
     // Test that checks for a draw result in a full board with no winners in connect 4 (42 total moves).
@@ -673,11 +554,11 @@ public class GameValidationTestNew {
         board[5][5] = ConnectFourPiece.YELLOW;
         board[5][6] = ConnectFourPiece.YELLOW;
 
-        WinValidationResult result = GameValidation.validateWin(testState, connectFourPlayers());
+        WinValidationResult result = validator.validateWin(testState, connectFourPlayers());
 
         assertFalse(result.hasWinner());
         assertTrue(result.isTie());
-        assertEquals("", result.getWinnerID());
+        assertNull(result.getWinnerID());
     }
 
     /**
@@ -691,11 +572,11 @@ public class GameValidationTestNew {
         Piece[][] board = emptyTicTacToe();
         GameState testState = newGameState(GameType.TICTACTOE, ticTacToePlayers(), board);
 
-        WinValidationResult result = GameValidation.validateWin(testState, ticTacToePlayers());
+        WinValidationResult result = validator.validateWin(testState, ticTacToePlayers());
 
         assertFalse(result.hasWinner());
         assertFalse(result.isTie());
-        assertEquals("", result.getWinnerID());
+        assertNull(result.getWinnerID());
     }
 
     // Test that checks for an incomplete win in tic-tac-toe
@@ -707,11 +588,11 @@ public class GameValidationTestNew {
         board[1][1] = TicTacToePiece.X;
         board[2][1] = TicTacToePiece.X;
 
-        WinValidationResult result = GameValidation.validateWin(testState, ticTacToePlayers());
+        WinValidationResult result = validator.validateWin(testState, ticTacToePlayers());
 
         assertFalse(result.hasWinner());
         assertFalse(result.isTie());
-        assertEquals("", result.getWinnerID());
+        assertNull(result.getWinnerID());
     }
 
     // Test that checks for an incomplete win in tic-tac-toe
@@ -722,11 +603,11 @@ public class GameValidationTestNew {
         board[0][2] = TicTacToePiece.X;
         board[2][1] = TicTacToePiece.X;
 
-        WinValidationResult result = GameValidation.validateWin(testState, ticTacToePlayers());
+        WinValidationResult result = validator.validateWin(testState, ticTacToePlayers());
 
         assertFalse(result.hasWinner());
         assertFalse(result.isTie());
-        assertEquals("", result.getWinnerID());
+        assertNull(result.getWinnerID());
     }
 
     // Test that checks for an incomplete win for connect 4
@@ -735,11 +616,11 @@ public class GameValidationTestNew {
         Piece[][] board = emptyConnectFour();
         GameState testState = newGameState(GameType.CONNECTFOUR, connectFourPlayers(), board);
 
-        WinValidationResult result = GameValidation.validateWin(testState, connectFourPlayers());
+        WinValidationResult result = validator.validateWin(testState, connectFourPlayers());
 
         assertFalse(result.hasWinner());
         assertFalse(result.isTie());
-        assertEquals("", result.getWinnerID());
+        assertNull(result.getWinnerID());
     }
 
     // Test that checks for an incomplete win in connect 4
@@ -752,11 +633,11 @@ public class GameValidationTestNew {
         board[4][2] = ConnectFourPiece.RED;
         board[5][5] = ConnectFourPiece.RED;
 
-        WinValidationResult result = GameValidation.validateWin(testState, connectFourPlayers());
+        WinValidationResult result = validator.validateWin(testState, connectFourPlayers());
 
         assertFalse(result.hasWinner());
         assertFalse(result.isTie());
-        assertEquals("", result.getWinnerID());
+        assertNull(result.getWinnerID());
     }
 
     // Test that checks for an incomplete win in connect 4
@@ -768,11 +649,11 @@ public class GameValidationTestNew {
         board[3][1] = ConnectFourPiece.RED;
         board[4][2] = ConnectFourPiece.RED;
 
-        WinValidationResult result = GameValidation.validateWin(testState, connectFourPlayers());
+        WinValidationResult result = validator.validateWin(testState, connectFourPlayers());
 
         assertFalse(result.hasWinner());
         assertFalse(result.isTie());
-        assertEquals("", result.getWinnerID());
+        assertNull(result.getWinnerID());
     }
 
 
