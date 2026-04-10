@@ -10,6 +10,7 @@ import ca.ucalgary.seng300.Config;
 public class DatabaseTest {
     private static TestDatabase testDatabase;
     private static final String TEST_DB_NAME = "test_database";
+    private static String originalDbFolder;
 
     static class TestData implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -50,6 +51,9 @@ public class DatabaseTest {
 
     @BeforeAll
     public static void setUp() {
+        originalDbFolder = Config.DATABASE_FOLDER;
+        Config.DATABASE_FOLDER = "database_files_test";
+        Database.resetInstances();
         testDatabase = Database.getInstance(TestDatabase.class);
         testDatabase.connect();
     }
@@ -62,11 +66,16 @@ public class DatabaseTest {
     public static void tearDown() {
         File folder = new File(Config.DATABASE_FOLDER);
         if (folder.exists() && folder.isDirectory()) {
-            for (File file : folder.listFiles()) {
-                file.delete();
+            File[] files = folder.listFiles();
+            if (files != null) {
+                for (File file : files) {
+                    file.delete();
+                }
             }
         }
         folder.delete();
+        Config.DATABASE_FOLDER = originalDbFolder;
+        Database.resetInstances();
     }
 
 

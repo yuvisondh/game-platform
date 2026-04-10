@@ -256,6 +256,7 @@ public class Server {
                     break;
                 } catch (Exception e) {
                     logger.log(Level.WARNING, "Request handling failed: " + req.getClass().getSimpleName(), e);
+                    logger.severe(e.getMessage());
                     try {
                         send(out, new Payload.Error("Server error"));
                     } catch (IOException io) {

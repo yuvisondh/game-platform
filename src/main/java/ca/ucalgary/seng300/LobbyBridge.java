@@ -9,6 +9,7 @@ import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.LobbyID;
 import ca.ucalgary.seng300.platformcore.MatchHistoryEntry;
 import ca.ucalgary.seng300.platformcore.LobbyRoom;
+import ca.ucalgary.seng300.platformcore.Bot;
 import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
@@ -112,10 +113,11 @@ public class LobbyBridge extends BridgeBase {
                 engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
                     if (newState == Worker.State.SUCCEEDED) {
                         String readyArr = buildReadyStatesJsArray(room.getPlayers());
-                        String command = String.format("setUpGame('%s', '%s','%s','%s',[['%s', '%s']], '%s', %s, '%s')",
+                        String command = String.format("setUpGame('%s', '%s','%s','%s',[%s], '%s', %s, '%s')",
                                 escapeJs(username), escapeJs(joinCode), escapeJs(gameType),
                                 escapeJs(room.getID().id()),
-                                escapeJs(username), escapeJs(id.id()), escapeJs(room.getHostID().id()),
+                                buildPlayerRowJs(room.getPlayers().get(0)),
+                                escapeJs(room.getHostID().id()),
                                 readyArr, escapeJs(id.id()));
                         System.out.println("Executing script: " + command);
                         engine.executeScript(command);
@@ -136,25 +138,13 @@ public class LobbyBridge extends BridgeBase {
                 } else {
                     String joinCode = room.getJoinCode();
                     gameType = room.getGameType().toString();
-                    StringBuilder sb = new StringBuilder("[");
-                    String[] players = room.getPlayers().stream().map(p -> p.getUsername()).toArray(String[]::new);
-                    UserID[] playerIds = room.getPlayers().stream().map(p -> p.getID()).toArray(UserID[]::new);
-
-                    for (int i = 0; i < players.length; i++) {
-                        sb.append("[\"")
-                        .append(escapeJs(players[i]))
-                        .append("\", \"")
-                        .append(escapeJs(playerIds[i].id()))
-                        .append("\"]");
-                        if (i < players.length - 1) sb.append(",");
-                    }
-                    sb.append("]");
+                    String playersJson = buildPlayersJsArray(room.getPlayers());
 
                     String hostId = room.getHostID().id();
                     String readyArr = buildReadyStatesJsArray(room.getPlayers());
                     String command = String.format(
                             "if(typeof updatePlayerList==='function'){updatePlayerList('%s', %s, '%s', %s, '%s', '%s', '%s');}",
-                            escapeJs(username), sb.toString(), escapeJs(hostId), readyArr, escapeJs(id.id()),
+                            escapeJs(username), playersJson, escapeJs(hostId), readyArr, escapeJs(id.id()),
                             escapeJs(room.getID().id()), escapeJs(room.getJoinCode()));
                     System.out.println("Executing script: " + command);
                     engine.executeScript(command);
@@ -236,21 +226,7 @@ public class LobbyBridge extends BridgeBase {
     private void applyJoinLobbyRoom(LobbyRoom room) {
         String joinCode = room.getJoinCode();
         gameType = room.getGameType().toString();
-        StringBuilder sb = new StringBuilder("[");
-        String[] players = room.getPlayers().stream().map(p -> p.getUsername()).toArray(String[]::new);
-        UserID[] playerIds = room.getPlayers().stream().map(p -> p.getID()).toArray(UserID[]::new);
-
-        for (int i = 0; i < players.length; i++) {
-            sb.append("[\"")
-                    .append(escapeJs(players[i]))
-                    .append("\", \"")
-                    .append(escapeJs(playerIds[i].id()))
-                    .append("\"]");
-            if (i < players.length - 1) {
-                sb.append(",");
-            }
-        }
-        sb.append("]");
+        String playersJson = buildPlayersJsArray(room.getPlayers());
 
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
             if (newState == Worker.State.SUCCEEDED) {
@@ -259,7 +235,7 @@ public class LobbyBridge extends BridgeBase {
                 String command = String.format("setUpGame('%s', '%s','%s','%s',%s, '%s', %s, '%s')",
                         escapeJs(username),
                         escapeJs(joinCode), escapeJs(gameType), escapeJs(room.getID().id()),
-                        sb.toString(), escapeJs(hostId),
+                        playersJson, escapeJs(hostId),
                         readyArr, escapeJs(id.id()));
 
                 System.out.println("Executing script: " + command);
@@ -461,8 +437,8 @@ public class LobbyBridge extends BridgeBase {
         lobbyHandler.startGame();
     }
 
-    public void addBot() {
-        lobbyHandler.addBot();
+    public void addBot(int difficulty) {
+        lobbyHandler.addBot(difficulty);
     }
 
     public void setReady(boolean ready) {
@@ -498,26 +474,13 @@ public class LobbyBridge extends BridgeBase {
         }
         String joinCode = room.getJoinCode();
         gameType = room.getGameType().toString();
-        StringBuilder sb = new StringBuilder("[");
-        ArrayList<Player> plist = room.getPlayers();
-        for (int i = 0; i < plist.size(); i++) {
-            Player p = plist.get(i);
-            sb.append("[\"")
-                    .append(escapeJs(p.getUsername()))
-                    .append("\", \"")
-                    .append(escapeJs(p.getID().id()))
-                    .append("\"]");
-            if (i < plist.size() - 1) {
-                sb.append(",");
-            }
-        }
-        sb.append("]");
+        String playersJson = buildPlayersJsArray(room.getPlayers());
         String hostId = room.getHostID().id();
         String readyArr = buildReadyStatesJsArray(room.getPlayers());
         String command = String.format("setUpGame('%s', '%s','%s','%s',%s, '%s', %s, '%s')",
                 escapeJs(username),
                 escapeJs(joinCode), escapeJs(gameType), escapeJs(room.getID().id()),
-                sb.toString(), escapeJs(hostId),
+                playersJson, escapeJs(hostId),
                 readyArr, escapeJs(id.id()));
         engine.executeScript(command);
         if (id.equals(room.getHostID())) {
@@ -529,27 +492,32 @@ public class LobbyBridge extends BridgeBase {
         if (room.getHostID() == null) {
             return;
         }
-        StringBuilder sb = new StringBuilder("[");
-        ArrayList<Player> plist = room.getPlayers();
-        for (int i = 0; i < plist.size(); i++) {
-            Player p = plist.get(i);
-            sb.append("[\"")
-                    .append(escapeJs(p.getUsername()))
-                    .append("\", \"")
-                    .append(escapeJs(p.getID().id()))
-                    .append("\"]");
-            if (i < plist.size() - 1) {
-                sb.append(",");
-            }
-        }
-        sb.append("]");
+        String playersJson = buildPlayersJsArray(room.getPlayers());
         String hostId = room.getHostID().id();
         String readyArr = buildReadyStatesJsArray(room.getPlayers());
         String command = String.format(
                 "if(typeof updatePlayerList==='function'){updatePlayerList('%s', %s, '%s', %s, '%s', '%s', '%s');}",
-                escapeJs(username), sb.toString(), escapeJs(hostId), readyArr, escapeJs(id.id()),
+                escapeJs(username), playersJson, escapeJs(hostId), readyArr, escapeJs(id.id()),
                 escapeJs(room.getID().id()), escapeJs(room.getJoinCode()));
         engine.executeScript(command);
+    }
+
+    /** JSON array of [username, id, botDifficulty|null] for the waiting-room UI. */
+    private String buildPlayersJsArray(ArrayList<Player> players) {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < players.size(); i++) {
+            if (i > 0) {
+                sb.append(",");
+            }
+            sb.append(buildPlayerRowJs(players.get(i)));
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    private String buildPlayerRowJs(Player p) {
+        String diff = (p instanceof Bot b) ? Integer.toString(b.getDifficulty()) : "null";
+        return "[\"" + escapeJs(p.getUsername()) + "\",\"" + escapeJs(p.getID().id()) + "\"," + diff + "]";
     }
 
     private String buildReadyStatesJsArray(ArrayList<Player> players) {

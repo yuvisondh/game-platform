@@ -6,6 +6,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.*;
 
 import ca.ucalgary.seng300.Config;
+import ca.ucalgary.seng300.database.Database;
 import ca.ucalgary.seng300.network.handler.client.AuthHandler;
 import ca.ucalgary.seng300.network.handler.client.GameHandler;
 import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
@@ -20,9 +21,13 @@ public class ClientServerTest {
     private static final CompletableFuture<Void> client1Ready = new CompletableFuture<>();
     private static final CompletableFuture<Void> client2Ready = new CompletableFuture<>();
     private static final int TIMEOUT_SECONDS = 2;
+    private static String originalDbFolder;
 
     @BeforeAll
     static void setUp() throws Exception {
+        originalDbFolder = Config.DATABASE_FOLDER;
+        Config.DATABASE_FOLDER = "database_files_test";
+        Database.resetInstances();
         server = new Server();
         Thread serverThread = new Thread(() -> { 
             try {
@@ -60,11 +65,16 @@ public class ClientServerTest {
     static void tearDown() {
         File folder = new File(Config.DATABASE_FOLDER);
         if (folder.exists() && folder.isDirectory()) {
-            for (File file : folder.listFiles()) {
-                file.delete();
+            File[] files = folder.listFiles();
+            if (files != null) {
+                for (File file : files) {
+                    file.delete();
+                }
             }
         }
         folder.delete();
+        Config.DATABASE_FOLDER = originalDbFolder;
+        Database.resetInstances();
     }
 
     @Test

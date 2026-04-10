@@ -93,8 +93,8 @@ public class LobbyHandler extends ClientHandler<Res> {
         this.sender.accept(new Req.ReturnDashboard());
     }
 
-    public void addBot() {
-        this.sender.accept(new Req.AddBot());
+    public void addBot(int difficulty) {
+        this.sender.accept(new Req.AddBot(difficulty));
     }
 
     public void setReady(boolean ready) {

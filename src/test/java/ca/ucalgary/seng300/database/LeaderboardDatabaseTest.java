@@ -8,6 +8,7 @@ import java.io.File;
 
 import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.platformcore.GameType;
+import ca.ucalgary.seng300.database.Database;
 import ca.ucalgary.seng300.platformcore.Leaderboard;
 import ca.ucalgary.seng300.platformcore.LeaderboardExport;
 import ca.ucalgary.seng300.platformcore.Player;
@@ -18,9 +19,13 @@ import ca.ucalgary.seng300.platformcore.GameStats;
 public class LeaderboardDatabaseTest {
     private static LeaderboardDatabase leaderboardDatabase;
     private static final GameType TEST_GAME_TYPE = GameType.CONNECTFOUR;
+    private static String originalDbFolder;
 
     @BeforeAll
     public static void setUp() {
+        originalDbFolder = Config.DATABASE_FOLDER;
+        Config.DATABASE_FOLDER = "database_files_test";
+        Database.resetInstances();
         leaderboardDatabase = Database.getInstance(LeaderboardDatabase.class);
         leaderboardDatabase.connect();
     }
@@ -28,11 +33,16 @@ public class LeaderboardDatabaseTest {
     public static void tearDown() {
         File folder = new File(Config.DATABASE_FOLDER);
         if (folder.exists() && folder.isDirectory()) {
-            for (File file : folder.listFiles()) {
-                file.delete();
+            File[] files = folder.listFiles();
+            if (files != null) {
+                for (File file : files) {
+                    file.delete();
+                }
             }
         }
         folder.delete();
+        Config.DATABASE_FOLDER = originalDbFolder;
+        Database.resetInstances();
     }
 
     public static ArrayList<Player> createSamplePlayerStats() {

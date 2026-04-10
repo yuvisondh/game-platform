@@ -1,6 +1,7 @@
 package ca.ucalgary.seng300.platformcore.game;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 public class GameMove implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -30,16 +31,28 @@ public class GameMove implements Serializable {
     }
 
     public String toString() {
-        return pos.toString();
+        return (pos != null ? pos.toString() : "null") + " -> " + serverAssignedPiece;
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (obj == null) return false;
-        if (!obj.getClass().equals(this.getClass())) {
+        if (obj == null || obj.getClass() != this.getClass()) {
             return false;
         }
         GameMove move = (GameMove) obj;
-        return pos.equals(move.pos) && serverAssignedPiece.equals(move.serverAssignedPiece);
+        if (pos == null) {
+            return move.pos == null && Objects.equals(serverAssignedPiece, move.serverAssignedPiece);
+        }
+        if (move.pos == null) {
+            return false;
+        }
+        return pos.row == move.pos.row
+                && pos.column == move.pos.column
+                && Objects.equals(serverAssignedPiece, move.serverAssignedPiece);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(pos, serverAssignedPiece);
     }
 }
