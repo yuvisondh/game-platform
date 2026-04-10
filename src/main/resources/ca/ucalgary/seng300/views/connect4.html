@@ -225,8 +225,14 @@
 </div>
 
 <div class="buttons">
+    <button id="offer-draw-btn" type="button">Offer draw</button>
     <button id="resign-btn" type="button">Resign</button>
     <button id="results-btn" type="button" class="results-link-btn" style="display:none;">View full results</button>
+</div>
+<div id="draw-prompt" class="draw-prompt" style="display:none">
+    <span>Opponent offered a draw.</span>
+    <button type="button" id="draw-accept-btn">Accept</button>
+    <button type="button" id="draw-decline-btn">Decline</button>
 </div>
 
 <script>
@@ -237,8 +243,10 @@
     let boardLocked = false;
     let playerOneMoves = 0;
     let playerTwoMoves = 0;
+    let myUserId = "";
 
-    function startGame(playerOneName, playerTwoName, eloOne, eloTwo, meColor, currentTurnColor) {
+    function startGame(playerOneName, playerTwoName, eloOne, eloTwo, meColor, currentTurnColor, myId) {
+        myUserId = myId || "";
         document.getElementById("player-one-name").textContent = playerOneName;
         document.getElementById("player-two-name").textContent = playerTwoName;
         if (meColor === red) {
@@ -337,6 +345,26 @@
         alert("Returning to lobby...");
     }
 
+    function hideDrawPrompt() {
+        const el = document.getElementById("draw-prompt");
+        if (el) el.style.display = "none";
+    }
+
+    function onDrawOfferPending(fromId, myId) {
+        hideDrawPrompt();
+        if (fromId === myId) {
+            alert("Draw offer sent.");
+            return;
+        }
+        const el = document.getElementById("draw-prompt");
+        if (el) el.style.display = "flex";
+    }
+
+    function onDrawDeclined() {
+        hideDrawPrompt();
+        alert("Opponent declined the draw.");
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
         document.querySelectorAll(".cell").forEach(cell => {
             cell.addEventListener("click", () => {
@@ -353,10 +381,38 @@
         const resignBtn = document.getElementById("resign-btn");
         if (resignBtn) {
             resignBtn.addEventListener("click", () => {
-                if (window.GameBridge && typeof window.GameBridge.quitGame === "function") {
-                    window.GameBridge.quitGame();
+                if (window.GameBridge && typeof window.GameBridge.resign === "function") {
+                    window.GameBridge.resign();
                 } else {
                     alert("Java bridge not connected.");
+                }
+            });
+        }
+        const offerDrawBtn = document.getElementById("offer-draw-btn");
+        if (offerDrawBtn) {
+            offerDrawBtn.addEventListener("click", () => {
+                if (window.GameBridge && typeof window.GameBridge.offerDraw === "function") {
+                    window.GameBridge.offerDraw();
+                } else {
+                    alert("Java bridge not connected.");
+                }
+            });
+        }
+        const drawAccept = document.getElementById("draw-accept-btn");
+        const drawDecline = document.getElementById("draw-decline-btn");
+        if (drawAccept) {
+            drawAccept.addEventListener("click", () => {
+                hideDrawPrompt();
+                if (window.GameBridge && typeof window.GameBridge.respondDraw === "function") {
+                    window.GameBridge.respondDraw(true);
+                }
+            });
+        }
+        if (drawDecline) {
+            drawDecline.addEventListener("click", () => {
+                hideDrawPrompt();
+                if (window.GameBridge && typeof window.GameBridge.respondDraw === "function") {
+                    window.GameBridge.respondDraw(false);
                 }
             });
         }

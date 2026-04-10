@@ -12,7 +12,7 @@ import java.util.Random;
 //nouns.txt
 
 public class RandomUserID {
-    public static UserID createRandomID() {
+    public static UserID createRandomUsername() {
         String adjective;
         String noun;
         int n; //4 digits

@@ -8,6 +8,7 @@ import ca.ucalgary.seng300.validation.gamevalidation.results.WinValidationResult
 
 import java.io.Serializable;
 import java.util.HashMap;
+import java.util.Optional;
 
 public abstract class GameAbstract<P extends Piece> implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -22,6 +23,7 @@ public abstract class GameAbstract<P extends Piece> implements Serializable {
     protected Player currentPlayer;
     protected GameState gameState;
     protected String lastMoveError;
+    protected UserID pendingDrawOfferFrom;
 
     protected GameAbstract(GameType gameType, int rowSize, int colSize, Player p1, Player p2) {
         this.gameType = gameType;
@@ -108,4 +110,98 @@ public abstract class GameAbstract<P extends Piece> implements Serializable {
             copyBoard()
         );
     }
+
+    protected boolean isPlayerInGame(Player player) {
+        return player != null && (player.equals(players[0]) || player.equals(players[1]));
+    }
+
+    protected Player getPlayerById(UserID id) {
+        if (id == null) {
+            return null;
+        }
+        if (players[0].getID().equals(id)) {
+            return players[0];
+        }
+        if (players[1].getID().equals(id)) {
+            return players[1];
+        }
+        return null;
+    }
+
+    protected Player getOpponent(Player player) {
+        if (player == null) {
+            return null;
+        }
+        if (player.equals(players[0])) {
+            return players[1];
+        }
+        if (player.equals(players[1])) {
+            return players[0];
+        }
+        return null;
+    }
+
+    public MoveResult resign(Player player) {
+        if (status != GameStatus.ONGOING) {
+            return resignFailure("Game not active");
+        }
+        if (!isPlayerInGame(player)) {
+            return resignFailure("Not a player");
+        }
+        pendingDrawOfferFrom = null;
+        Player winner = getOpponent(player);
+        status = GameStatus.QUIT;
+        clear();
+        return resignSuccess(winner.getID(), player.getID());
+    }
+
+    public Optional<String> tryOfferDraw(Player player) {
+        if (status != GameStatus.ONGOING) {
+            return Optional.of("Game not active");
+        }
+        if (!isPlayerInGame(player)) {
+            return Optional.of("Not a player");
+        }
+        if (pendingDrawOfferFrom != null) {
+            if (pendingDrawOfferFrom.equals(player.getID())) {
+                return Optional.of("You already offered a draw");
+            }
+            return Optional.of("Respond to the pending draw offer first");
+        }
+        pendingDrawOfferFrom = player.getID();
+        return Optional.empty();
+    }
+
+    public Optional<String> tryDeclineDraw(Player player) {
+        if (pendingDrawOfferFrom == null) {
+            return Optional.of("No draw offer pending");
+        }
+        Player offerer = getPlayerById(pendingDrawOfferFrom);
+        if (offerer == null) {
+            return Optional.of("Internal error");
+        }
+        if (!getOpponent(offerer).equals(player)) {
+            return Optional.of("Only the opponent can respond");
+        }
+        pendingDrawOfferFrom = null;
+        return Optional.empty();
+    }
+
+    public MoveResult acceptDraw(Player responder) {
+        if (pendingDrawOfferFrom == null) {
+            return drawFailure("No draw offer pending");
+        }
+        Player offerer = getPlayerById(pendingDrawOfferFrom);
+        if (offerer == null || !getOpponent(offerer).equals(responder)) {
+            return drawFailure("Only the opponent can accept");
+        }
+        pendingDrawOfferFrom = null;
+        status = GameStatus.DRAW;
+        return drawAgreedSuccess();
+    }
+
+    protected abstract MoveResult resignSuccess(UserID winner, UserID loser);
+    protected abstract MoveResult resignFailure(String msg);
+    protected abstract MoveResult drawAgreedSuccess();
+    protected abstract MoveResult drawFailure(String msg);
 }

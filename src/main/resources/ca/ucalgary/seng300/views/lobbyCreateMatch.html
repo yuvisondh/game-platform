@@ -56,7 +56,13 @@
     }
 
     function onHostMatch() {
-        window.javaLobby.onCreateLobby(selectedGame);
+        if (!selectedGame) {
+            alert("Please select a game first!");
+            return;
+        }
+        const el = document.getElementById('visibility');
+        const isPublic = el && el.value === 'public';
+        window.javaLobby.onCreateLobby(selectedGame, isPublic);
     }
 
     function sendAction(action) {
@@ -102,10 +108,6 @@
             setTimeout(initDashboard, 50);
         }
     }
-
-    // If user creates private match, generate code for it from platform core
-
-
 
 </script>
 

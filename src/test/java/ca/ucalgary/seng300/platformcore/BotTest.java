@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 
 class BotTest {
-  Bot bot = new Bot(new UserID("Bot"));
+  Bot bot = new Bot();
 
   GameState createGameState(GameType gameType, Piece[][] board) {
     Piece piece;
@@ -34,12 +34,12 @@ class BotTest {
     }
     HashMap<UserID, Piece> pieceMap = new HashMap<>();
     pieceMap.put(bot.getID(), piece);
-    return new GameState(gameType, new UserID[]{new UserID(bot.getID().toString())}, pieceMap, board);
+    return new GameState(gameType, new UserID[]{bot.getID()}, pieceMap, board);
   }
 
   @BeforeEach
   void updateBot() {
-    bot = new Bot(new UserID("Bot"));
+    bot = new Bot();
   }
 
   @Test

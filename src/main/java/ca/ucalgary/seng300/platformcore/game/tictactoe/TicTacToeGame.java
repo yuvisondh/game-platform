@@ -3,6 +3,7 @@ package ca.ucalgary.seng300.platformcore.game.tictactoe;
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.platformcore.game.*;
+import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.gamevalidation.results.MoveValidationResult;
 
 public class TicTacToeGame extends GameAbstract<TicTacToePiece> {
@@ -73,11 +74,27 @@ public class TicTacToeGame extends GameAbstract<TicTacToePiece> {
     }
 
     public TicTacToeResult quit() {
-        Player winner = getNextPlayer();
-        Player loser = currentPlayer;
-        status = GameStatus.QUIT;
-        clear();
-        return TicTacToeResult.gameOver(QUIT_COORDINATE, QUIT_COORDINATE, winner.getID(), loser.getID());
+        return (TicTacToeResult) resign(currentPlayer);
+    }
+
+    @Override
+    protected MoveResult resignSuccess(UserID winner, UserID loser) {
+        return TicTacToeResult.gameOver(QUIT_COORDINATE, QUIT_COORDINATE, winner, loser);
+    }
+
+    @Override
+    protected MoveResult resignFailure(String msg) {
+        return TicTacToeResult.error(QUIT_COORDINATE, QUIT_COORDINATE, msg);
+    }
+
+    @Override
+    protected MoveResult drawAgreedSuccess() {
+        return TicTacToeResult.draw(QUIT_COORDINATE, QUIT_COORDINATE);
+    }
+
+    @Override
+    protected MoveResult drawFailure(String msg) {
+        return TicTacToeResult.error(QUIT_COORDINATE, QUIT_COORDINATE, msg);
     }
 
     private TicTacToeResult finish(Player winner) {

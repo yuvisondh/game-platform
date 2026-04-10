@@ -61,8 +61,8 @@ public class LobbyHandler extends ClientHandler<Res> {
         }
     }
 
-    public void createLobby(GameType gameType) {
-        this.sender.accept(new Req.Create(gameType));
+    public void createLobby(GameType gameType, boolean isPublic) {
+        this.sender.accept(new Req.Create(gameType, isPublic));
     }
 
     public void joinLobby(LobbyID lobbyId, String joinCode) {

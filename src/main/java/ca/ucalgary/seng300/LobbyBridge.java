@@ -7,6 +7,7 @@ import ca.ucalgary.seng300.network.handler.client.AuthHandler;
 import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
 import ca.ucalgary.seng300.platformcore.GameType;
 import ca.ucalgary.seng300.platformcore.LobbyID;
+import ca.ucalgary.seng300.platformcore.MatchHistoryEntry;
 import ca.ucalgary.seng300.platformcore.LobbyRoom;
 import ca.ucalgary.seng300.platformcore.Player;
 import ca.ucalgary.seng300.validation.account.records.UserID;
@@ -22,6 +23,9 @@ import ca.ucalgary.seng300.network.handler.client.ProfileHandler;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
 public class LobbyBridge extends BridgeBase {
@@ -270,9 +274,9 @@ public class LobbyBridge extends BridgeBase {
         applyJoinLobbyRoom(room);
     }
 
-    public void onCreateLobby(String selectedGame) {
+    public void onCreateLobby(String selectedGame, boolean isPublic) {
         GameType type = selectedGame.equals("Tic Tac Toe") ? GameType.TICTACTOE : GameType.CONNECTFOUR;
-        lobbyHandler.createLobby(type);
+        lobbyHandler.createLobby(type, isPublic);
     }
 
     public void onLobbyJoin(String joinCode) {
@@ -337,7 +341,9 @@ public class LobbyBridge extends BridgeBase {
 
             int wins = tttWins + c4Wins;
             int losses = tttLosses + c4Losses;
-            int ELO = (tttELO + c4ELO)/2;
+            // "Total" hero ELO is the simple mean of the two per-game ratings (not win-weighted).
+            // Match history lines are per-game; compare TTT history to the Tic Tac Toe tab, not this average.
+            int ELO = (tttELO + c4ELO) / 2;
             int totalGames = tttTotalGames + c4TotalGames;
             int draws = tttDraws + c4Draws;
             double winRate = totalGames > 0 ? (double) wins / totalGames : 0.0;
@@ -348,6 +354,7 @@ public class LobbyBridge extends BridgeBase {
                 engine.executeScript("loadProfile(" + ELO + "," + wins + "," + losses + "," + draws + ", " + totalGames + "," +  Math.floor(winRate*100) +")");
                 engine.executeScript("loadGameStats('ttt'," + tttWins + "," + tttLosses + "," + tttDraws + "," + tttELO + ", " + tttTotalGames + ", " + Math.floor(tttWinRate*100) + ")");
                 engine.executeScript("loadGameStats('c4',"  + c4Wins  + "," + c4Losses  + "," + c4Draws + "," + c4ELO + ", " + c4TotalGames + ", " + Math.floor(c4WinRate*100)  + ")" );
+                engine.executeScript("loadMatchHistory(" + buildMatchHistoryJson(res.matchHistory()) + ")");
             });
         });
 
@@ -463,20 +470,21 @@ public class LobbyBridge extends BridgeBase {
     }
 
     public void scheduleWaitingRoomPopulateFromLobby() {
-        LobbyRoom room = pendingWaitingRoom;
+        scheduleWaitingRoomPopulateFromLobby(pendingWaitingRoom);
+    }
+
+    public void scheduleWaitingRoomPopulateFromLobby(LobbyRoom room) {
         if (room == null || room.getPlayers().isEmpty()) {
             return;
         }
-        Runnable apply = () -> populateWaitingRoomFromLobby(room);
-        if (engine.getLoadWorker().getState() == Worker.State.SUCCEEDED) {
-            Platform.runLater(apply);
-            return;
-        }
+        pendingWaitingRoom = room;
         ChangeListener<Worker.State> listener = new ChangeListener<>() {
             @Override
             public void changed(ObservableValue<? extends Worker.State> obs, Worker.State o, Worker.State n) {
                 if (n == Worker.State.SUCCEEDED) {
-                    apply.run();
+                    populateWaitingRoomFromLobby(room);
+                    engine.getLoadWorker().stateProperty().removeListener(this);
+                } else if (n == Worker.State.FAILED) {
                     engine.getLoadWorker().stateProperty().removeListener(this);
                 }
             }
@@ -607,6 +615,46 @@ public class LobbyBridge extends BridgeBase {
         sb.append("]");
         return sb.toString();
     }
+
+    private String buildMatchHistoryJson(ArrayList<MatchHistoryEntry> history) {
+        if (history == null || history.isEmpty()) {
+            return "[]";
+        }
+        StringBuilder sb = new StringBuilder("[");
+        var fmt = DateTimeFormatter.ofPattern("MMM d, yyyy HH:mm").withZone(ZoneId.systemDefault());
+        for (int i = 0; i < history.size(); i++) {
+            MatchHistoryEntry e = history.get(i);
+            if (i > 0) {
+                sb.append(",");
+            }
+            String when = fmt.format(Instant.ofEpochMilli(e.finishedAtEpochMs()));
+            sb.append("{");
+            sb.append("\"gameType\":").append(jsonQuote(labelGameType(e.gameType()))).append(",");
+            sb.append("\"opponent\":").append(jsonQuote(e.opponentName())).append(",");
+            sb.append("\"result\":").append(jsonQuote(e.outcome().name().toLowerCase())).append(",");
+            sb.append("\"date\":").append(jsonQuote(when)).append(",");
+            sb.append("\"eloBefore\":").append(e.eloBefore()).append(",");
+            sb.append("\"eloAfter\":").append(e.eloAfter());
+            sb.append("}");
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    private static String jsonQuote(String s) {
+        if (s == null) {
+            return "\"\"";
+        }
+        return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+    }
+
+    private static String labelGameType(GameType g) {
+        return switch (g) {
+            case TICTACTOE -> "Tic Tac Toe";
+            case CONNECTFOUR -> "Connect 4";
+        };
+    }
+
     private String escapeJs(String value) {
         if (value == null) {
             return "";

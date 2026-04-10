@@ -1,20 +1,28 @@
 package ca.ucalgary.seng300.network.handler.server;
 
 import ca.ucalgary.seng300.database.AccountDatabase;
+import ca.ucalgary.seng300.database.LeaderboardDatabase;
 import ca.ucalgary.seng300.network.ClientData;
 import ca.ucalgary.seng300.network.message.Payload.Error;
 import ca.ucalgary.seng300.network.message.Payload.Profile.Req;
 import ca.ucalgary.seng300.network.message.Payload.Profile.Res;
-import ca.ucalgary.seng300.platformcore.Player;
+import ca.ucalgary.seng300.platformcore.Leaderboard;
+import ca.ucalgary.seng300.platformcore.MatchHistoryEntry;
 import ca.ucalgary.seng300.platformcore.PlayerStats;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.UserCredentials;
 
+import java.util.ArrayList;
+
 public class ProfileHandler extends ServerHandler<Req, Res> {
     private final AccountDatabase accountDatabase;
+    private final LeaderboardDatabase leaderboardDatabase;
     private ClientData clientData;
 
-    public ProfileHandler(AccountDatabase accountDatabase) { this.accountDatabase = accountDatabase; }
+    public ProfileHandler(AccountDatabase accountDatabase, LeaderboardDatabase leaderboardDatabase) {
+        this.accountDatabase = accountDatabase;
+        this.leaderboardDatabase = leaderboardDatabase;
+    }
 
     @Override
     public Res handle(Req req, ClientData clientData) {
@@ -36,7 +44,10 @@ public class ProfileHandler extends ServerHandler<Req, Res> {
     }
 
     public Res getStatsHandler(Req.Stats req) {
+        UserID userID = this.clientData.getPlayer().getID();
         PlayerStats stats = this.clientData.getPlayer().getStats();
-        return new Res.Stats(stats);
+        Leaderboard lb = leaderboardDatabase.getData();
+        ArrayList<MatchHistoryEntry> history = lb.getMatchHistory(userID);
+        return new Res.Stats(stats, history);
     }
 }

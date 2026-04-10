@@ -14,11 +14,17 @@ import ca.ucalgary.seng300.validation.account.records.UserID;
  */
 public class Leaderboard implements Serializable {
     private static final long serialVersionUID = 1L;
+    private static final int MAX_MATCH_HISTORY = 50;
+
     // Map of player IDs to their corresponding GameStats
     private HashMap<UserID, PlayerStats> playerStatsMap;
+    private HashMap<UserID, ArrayList<MatchHistoryEntry>> matchHistory;
     private static final Logger logger = Logging.getLogger("Leaderboard");
 
-    public Leaderboard() { this.playerStatsMap = new HashMap<>(); }
+    public Leaderboard() {
+        this.playerStatsMap = new HashMap<>();
+        this.matchHistory = new HashMap<>();
+    }
 
     public void updateGameStats(UserID playerId, PlayerStats newPlayerStats) {
         playerStatsMap.put(playerId, newPlayerStats);
@@ -37,6 +43,28 @@ public class Leaderboard implements Serializable {
             throw new IllegalArgumentException("Player ID not found in leaderboard: " + playerId);
         }
         return playerStatsMap.get(playerId);
+    }
+
+    public void recordMatch(UserID playerId, MatchHistoryEntry entry) {
+        if (matchHistory == null) {
+            matchHistory = new HashMap<>();
+        }
+        matchHistory.computeIfAbsent(playerId, k -> new ArrayList<>()).add(0, entry);
+        ArrayList<MatchHistoryEntry> list = matchHistory.get(playerId);
+        while (list.size() > MAX_MATCH_HISTORY) {
+            list.remove(list.size() - 1);
+        }
+    }
+
+    public ArrayList<MatchHistoryEntry> getMatchHistory(UserID playerId) {
+        if (matchHistory == null) {
+            return new ArrayList<>();
+        }
+        ArrayList<MatchHistoryEntry> list = matchHistory.get(playerId);
+        if (list == null) {
+            return new ArrayList<>();
+        }
+        return new ArrayList<>(list);
     }
 
     /**

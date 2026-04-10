@@ -116,6 +116,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         LobbyRoom newLobby              = lobbyManager.newLobby(gameType, Config.DEFAULT_MAX_CAPACITY_LOBBY);
         Player player               = clientData.getPlayer();
 
+        newLobby.setPublicity(create.isPublic());
         newLobby.addHost(player);
         lobbyManager.addLobby(newLobby);
         
@@ -128,6 +129,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
 
         LobbyRoom[] lobbyRooms = lobbyManager.getLobbies().stream()
                 .filter(lobby -> lobby.getState() == LobbyState.WAITING_FOR_PLAYERS)
+                .filter(LobbyRoom::isPublic)
                 .toArray(LobbyRoom[]::new);
 
         return new Res.List(lobbyRooms);
@@ -155,8 +157,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         }
         lobby.removePlayer(player);
 
-        if (lobby.getPlayers().isEmpty()) {
-            manager.removeLobby(lobby);
+        if (removeLobbyIfVacant(manager, lobby)) {
             lobbyDatabase.save();
             return new Res.Leave();
         }
@@ -165,6 +166,24 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
                 new Res.Leave(),
                 new Res.LobbyUpdated(lobby)
         });
+    }
+
+    /**
+     * Removes the lobby if it has no players, or only bots (no human can start or continue a match).
+     */
+    private boolean removeLobbyIfVacant(LobbyManager manager, LobbyRoom lobby) {
+        if (lobby.getPlayers().isEmpty()) {
+            manager.removeLobby(lobby);
+            return true;
+        }
+        for (Player p : lobby.getPlayers()) {
+            if (!p.isBot()) {
+                return false;
+            }
+        }
+        lobby.dissolveAllPlayers();
+        manager.removeLobby(lobby);
+        return true;
     }
 
     private Res startLobbyHandler(Req.Start start, ClientData clientData) {
@@ -211,7 +230,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         lobbyDatabase.save();
         return new Compound(new Response[] {
                 new Res.LobbyUpdated(lobby),
-                new Res.ReturnedLobby()
+                new Res.ReturnedLobby(lobby)
         });
     }
 
@@ -237,8 +256,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         }
 
         lobby.returnDashboard(player);
-        if (lobby.getPlayers().isEmpty()) {
-            manager.removeLobby(lobby);
+        if (removeLobbyIfVacant(manager, lobby)) {
             lobbyDatabase.save();
             return new Res.ReturnedDashboard();
         }
@@ -260,7 +278,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         if (lobby.getRemainingSpots() <= 0) {
             return new Error("Lobby is full");
         }
-        Bot bot = new Bot(RandomUserID.createRandomID());
+        Bot bot = new Bot();
         String joinCode = lobby.getJoinCode();
         LobbyJoinResponse res = lobby.admitPlayer(bot, joinCode);
 
