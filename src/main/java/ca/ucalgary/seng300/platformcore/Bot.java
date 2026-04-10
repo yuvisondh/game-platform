@@ -7,6 +7,7 @@ import ca.ucalgary.seng300.validation.account.records.UserID;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.UUID;
 
 public class Bot extends Player {
   private UserID ID;
@@ -15,8 +16,10 @@ public class Bot extends Player {
   private GameState gameState;
   private Piece piece;
 
-  public Bot(UserID ID) {
-    super(ID, "Bot");
+  public Bot() {
+    UserID ID = new UserID(UUID.randomUUID().toString());
+    String username = RandomUserID.createRandomUsername().toString();
+    super(ID, username);
     this.ID = ID;
     this.ELO = 400;
     this.setAsBot();

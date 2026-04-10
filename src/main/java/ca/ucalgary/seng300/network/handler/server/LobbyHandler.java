@@ -260,7 +260,7 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         if (lobby.getRemainingSpots() <= 0) {
             return new Error("Lobby is full");
         }
-        Bot bot = new Bot(RandomUserID.createRandomID());
+        Bot bot = new Bot();
         String joinCode = lobby.getJoinCode();
         LobbyJoinResponse res = lobby.admitPlayer(bot, joinCode);
 
