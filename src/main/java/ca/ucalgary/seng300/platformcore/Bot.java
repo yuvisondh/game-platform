@@ -5,10 +5,7 @@ import ca.ucalgary.seng300.platformcore.game.connectfour.ConnectFourPiece;
 import ca.ucalgary.seng300.platformcore.game.tictactoe.TicTacToePiece;
 import ca.ucalgary.seng300.validation.account.records.UserID;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Objects;
+import java.util.*;
 
 public class Bot extends Player {
   private UserID ID;
@@ -21,6 +18,7 @@ public class Bot extends Player {
   public Bot(UserID ID) {
     super(ID);
     this.ID = ID;
+    difficulty = 3;
   }
 
   /**
@@ -32,7 +30,10 @@ public class Bot extends Player {
     updateGameState(state, true);
     piece = state.getPlayerIDToPiece().get(ID);
 
-    return possibilityTree.getBestMove();
+    if (difficulty <= 2) { //easy difficulty - play random move
+      return getMoveEasy();
+    }
+    return possibilityTree.chooseMove();
   }
 
   public void setDifficulty(int difficulty) {
@@ -51,7 +52,15 @@ public class Bot extends Player {
     Player player = botTurn ? this : human;
     Player opponent = botTurn ? human : this;
 
-    possibilityTree = Objects.requireNonNullElseGet(newTree, () -> new GamePossibilityNode(gameState, null, player, opponent, -1));
+    if (newTree == null) { //settting new tree
+      possibilityTree = new GamePossibilityNode(gameState, null, player, opponent, getDepth(), difficulty);
+      possibilityTree.evaluateNode(Integer.MIN_VALUE, Integer.MAX_VALUE);
+    }
+    else { //updating tree
+      newTree.setHeight(getDepth());
+      newTree.evaluateNode(Integer.MIN_VALUE, Integer.MAX_VALUE);
+      possibilityTree = newTree;
+    }
   }
 
   private UserID getOpponentID(GameState state) {
@@ -66,7 +75,11 @@ public class Bot extends Player {
   private GameMove getMoveEasy() { //plays random move unless move is required to win or prevent losing
     GameMove forcedMove = playForcedMove();
     if (forcedMove != null) {
-      return forcedMove;
+      double mistakeThreshold = 0.65; //chance of missing forced move
+      Random rand = new Random();
+      if (rand.nextInt() > mistakeThreshold && difficulty == 2) {
+        return forcedMove;
+      }
     }
     ArrayList<GameMove> possibleMoves = getPossibleMoves(gameState, piece);
     return possibleMoves.get(Misc.random(0, possibleMoves.size())); //returns random available move
@@ -96,42 +109,66 @@ public class Bot extends Player {
     }
     return possibleMoves;
   }
-  private static ArrayList<Integer[]> openTTTSpaces(Piece[][] board) {
-    ArrayList<Integer[]> spaces = new ArrayList<>();
-    for (int i = 0; i < board.length; i++) {
-      for (int j = 0; j < board[0].length; j++) {
-        if (board[i][j] == null) { //empty space found, available move
-          spaces.add(new Integer[]{i, j});
-        }
-      }
-    }
-    return spaces;
-  }
-  private static ArrayList<Integer[]> openC4Spaces(Piece[][] board) {
-    ArrayList<Integer[]> spaces = new ArrayList<>();
-    for (int col = 0; col < board.length; col++) {
-      for (int row = board[0].length-1; row >= 0; row--) { //starts from bottom of column until empty space is found, only lowest space of each column is available due to gravity
-        if (board[row][col] == null) { //empty space found
-          spaces.add(new Integer[]{row, col});
-          break;
-        }
-      }
-    }
-    return spaces;
-  }
   public static GameMove findForcedMove(Piece[][] board, Piece checkPiece, int target) {
     for (int i = board.length-1; i >= 0; i--) { //starts in bottom left corner, more efficient for C4
       for (int j = 0; j < board[0].length; j++) {
         //checks each grid space for forced moves to complete line or block opponent's line
         int[] result = checkCell(board, new int[]{i,j}, checkPiece, 0, null, true, target-1);
         if (result[2] >= target-1) { //forced move found
-          if (target == 3 || validGravity(board, new int[]{result[0],result[1]})) {
+          if (target == 3 || (target == 4 && validGravity(board, new int[]{result[0],result[1]}))) {
             return new GameMove(new GridSpace(result[0], result[1]));
           }
         }
       }
     }
     return null; //no forced moves
+  }
+
+  public static boolean validGravity(Piece[][] board, int[] coord) {
+    if (coord[0] == 5) {
+      return true;
+    }
+    return board[coord[0]+1][coord[1]] != null;
+  }
+
+  private void setPossibilityTree() {
+    Player human = new Player(getOpponentID(gameState));
+    possibilityTree = new GamePossibilityNode(gameState, null, this, human, getDepth(), difficulty);
+  }
+
+  public GamePossibilityNode getPossibilityTree() {
+    return possibilityTree;
+  }
+
+  public UserID getID() {
+    return ID;
+  }
+  public void setID(UserID ID) {
+    this.ID = ID;
+  }
+
+  public boolean isReadyForMatch() {
+    return true;
+  }
+
+  public void setPiece(Piece piece) {
+    this.piece = piece;
+  }
+  public Piece getPiece() {
+    return piece;
+  }
+
+  private int getDepth() {
+    if (gameType == GameType.TICTACTOE) {
+      if (difficulty < 8) {
+        return (difficulty/2+2) * 2;
+      }
+      return -1; //full depth, terminate branches at game end
+    }
+    if (difficulty < 8) {
+      return (difficulty/2+1)*2;
+    }
+    return 10; //capped at 10 layers (5 moves ahead)
   }
 
   /**
@@ -155,21 +192,21 @@ public class Bot extends Player {
         if (!Misc.inBounds(board, direction.move(coord))) {
           continue;
         }
-        int[] result = checkCell(board, direction.move(coord), piece, 1, direction, continuous, target);
-        if (result[2] >= target) {
+        int[] result = checkCell(board, direction.move(coord), piece, 1, direction, continuous, target); //checks cells in all directions
+        if (result[2] >= target) { //found line of sufficient length
           return result;
         }
       }
       return new int[]{0,0,-1};
     }
-    if (board[coord[0]][coord[1]] == piece) {
-      if (Misc.inBounds(board, dir.move(coord))) {
+    if (board[coord[0]][coord[1]] == piece) { //found next piece in line
+      if (Misc.inBounds(board, dir.move(coord))) { //move to next square in same direciton
         return checkCell(board, dir.move(coord), piece, line+1, dir, continuous, target);
       }
-      if (continuous) {
+      if (continuous) { //reached edge, blocked
         return new int[]{0, 0,-1};
       }
-      return new int[]{-1,-1,line+1};
+      return new int[]{-1,-1,line+1}; //middle space already found
     }
     else if (board[coord[0]][coord[1]] == null) {
       if (continuous && Misc.inBounds(board, dir.move(coord))) {
@@ -188,38 +225,35 @@ public class Bot extends Player {
     }
     return new int[]{0,0,line};
   }
-
-  public static boolean validGravity(Piece[][] board, int[] coord) {
-    if (coord[0] == 5) {
-      return true;
+  private static ArrayList<Integer[]> openTTTSpaces(Piece[][] board) {
+    if (board.length != 3 || board[0].length != 3) { //board should be 3x3
+      return new ArrayList<>(); //should not occur
     }
-    return board[coord[0]+1][coord[1]] != null;
+    int[] squareOrdering = {1,0,2}; //checks center squares first, increased optimization
+    ArrayList<Integer[]> spaces = new ArrayList<>();
+    for (int i : squareOrdering) {
+      for (int j : squareOrdering) {
+        if (board[i][j] == null) { //empty space found, available move
+          spaces.add(new Integer[]{i, j});
+        }
+      }
+    }
+    return spaces;
   }
-
-  private void setPossibilityTree() {
-    Player human = new Player(getOpponentID(gameState));
-    possibilityTree = new GamePossibilityNode(gameState, null, this, human, -1);
-  }
-
-  public GamePossibilityNode getPossibilityTree() {
-    return possibilityTree;
-  }
-
-  public UserID getID() {
-    return ID;
-  }
-  public void setID(UserID ID) {
-    this.ID = ID;
-  }
-
-  public boolean isReadyForMatch() {
-    return true;
-  }
-
-  public void setPiece(Piece piece) {
-    this.piece = piece;
-  }
-  public Piece getPiece() {
-    return piece;
+  private static ArrayList<Integer[]> openC4Spaces(Piece[][] board) {
+    if (board.length != 6 || board[0].length != 7) { //board should be 6x7
+      return new ArrayList<>(); //should not occur
+    }
+    int[] squareOrdering = {3,2,4,1,5,0,6}; //optimal order to check columns
+    ArrayList<Integer[]> spaces = new ArrayList<>();
+    for (int col : squareOrdering) {
+      for (int row = board.length-1; row >= 0; row--) { //starts from bottom of column until empty space is found, only lowest space of each column is available due to gravity
+        if (board[row][col] == null) { //empty space found
+          spaces.add(new Integer[]{row, col});
+          break;
+        }
+      }
+    }
+    return spaces;
   }
 }

@@ -7,6 +7,8 @@ import ca.ucalgary.seng300.validation.gamevalidation.GameValidation;
 import ca.ucalgary.seng300.validation.gamevalidation.results.WinValidationResult;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 import java.util.Scanner;
 
 public class GamePossibilityNode {
@@ -16,10 +18,11 @@ public class GamePossibilityNode {
   private final Player opponent;
   private final ArrayList<GamePossibilityNode> children;
   private final GameMove move;
-  private final int depth;
-  private GamePossibilityNode bestChild;
+  private int height;
+  private ArrayList<GameMove> bestMoves;
+  private final int difficulty;
 
-  public GamePossibilityNode(GameState gameState, GameMove move, Player player, Player opponent, int depth) {
+  public GamePossibilityNode(GameState gameState, GameMove move, Player player, Player opponent, int height, int difficulty) {
     this.gameState = gameState;
     gameType = gameState.getGameType();
     this.move = move;
@@ -29,29 +32,9 @@ public class GamePossibilityNode {
     this.player = player;
     this.opponent = opponent;
     children = new ArrayList<>();
-    this.depth = depth;
-    bestChild = null;
-    if (depth != 0) {
-      createChildren();
-    }
-    evaluate();
-  }
-
-  public void createChildren() {
-    GameValidation validation = new GameValidation();
-    if (validation.validateWin(gameState, gameState.getPlayerIDToPiece()).hasWinner()) {
-      return;
-    }
-    GameMove forcedMove = Bot.findForcedMove(gameState.getGameBoard(), getPlayerPiece(player), gameState.getGameType() == GameType.TICTACTOE ? 3 : 4);
-    if (forcedMove != null) {
-      forcedMove.setServerAssignedPiece(getPlayerPiece(player));
-      children.add(new GamePossibilityNode(gameState, forcedMove, opponent, player, depth-1));
-      return;
-    }
-    ArrayList<GameMove> possibleMoves = Bot.getPossibleMoves(gameState, getPlayerPiece(player));
-    for (GameMove move : possibleMoves) {
-      children.add(new GamePossibilityNode(new GameState(gameState), move, opponent, player, depth-1));
-    }
+    this.difficulty = difficulty;
+    this.height = height;
+    bestMoves = new ArrayList<>();
   }
 
   public GamePossibilityNode getChild(GameState state) {
@@ -63,30 +46,84 @@ public class GamePossibilityNode {
     return null;
   }
 
-  public int evaluate() {
-    if (children.isEmpty()) {
+  /**
+   * evaluates the score of a node
+   * @param alpha set to Integer.MIN_VALUE
+   * @param beta set to Integer.MAX_VALUE
+   * @return evaluation score
+   */
+  public int evaluateNode(int alpha, int beta) { //algorithm assistance from AI
+    GameValidation validation = new GameValidation();
+
+    if (height == 0 || validation.validateWin(gameState, gameState.getPlayerIDToPiece()).hasWinner()) {
       return getTerminalScore();
     }
 
-    int bestScore = player instanceof Bot ? Integer.MIN_VALUE : Integer.MAX_VALUE;
-    GamePossibilityNode bestChild = null;
+    boolean isBot = player instanceof Bot;
+    int bestScore = isBot ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
-    for (GamePossibilityNode child : children) {
-      int score = child.evaluate();
-      if (player instanceof Bot) {
-        if (score > bestScore) {
-          bestScore = score;
-          bestChild = child;
-        }
-      }
-      else {
-        if (score < bestScore) {
-          bestScore = score;
-          bestChild = child;
+    ArrayList<GameMove> bestMoves = new ArrayList<>();
+    int maxChildren = 5;
+
+    ArrayList<GameMove> possibleMoves = Bot.getPossibleMoves(gameState, getPlayerPiece(player));
+    for (Piece piece : new ArrayList<>(List.of(getPlayerPiece(player), getPlayerPiece(opponent)))) {
+      GameMove forcedMove = Bot.findForcedMove(gameState.getGameBoard(), piece, gameType == GameType.TICTACTOE ? 3 : 4);
+      if (forcedMove != null) {
+        double mistakeThreshold = 0.7 * Math.exp((double) difficulty / 20); //chance of finding forced move - 75% at difficulty 2, 100% at difficulty 7
+        Random rand = new Random();
+        if (rand.nextDouble() <= mistakeThreshold) {
+          forcedMove.setServerAssignedPiece(getPlayerPiece(player));
+          possibleMoves = new ArrayList<>(List.of(forcedMove)); //replaces move set with forced move if one exists
+          break;
         }
       }
     }
-    this.bestChild = bestChild;
+
+    for (GameMove move : possibleMoves) {
+      GameState newState = new GameState(gameState);
+      newState.getGameBoard()[move.getPos().row][move.getPos().column] = move.getServerAssignedPiece();
+
+      GamePossibilityNode child = new GamePossibilityNode(newState, move, opponent, player, height - 1, difficulty);
+      int score = child.evaluateNode(alpha, beta);
+
+      //optional - only stores good children
+      if (children.size() < maxChildren || (isBot && score >= bestScore) || (!isBot && score <= bestScore)) {
+        children.add(child);
+      }
+
+      if (isBot) {
+        if (score >= bestScore) {
+          bestScore = score;
+          bestMoves.addFirst(move);
+          if (bestMoves.size() > maxChildren) {
+            bestMoves.removeLast();
+          }
+        }
+
+        alpha = Math.max(alpha, bestScore);
+
+      } else {
+        if (score <= bestScore) {
+          bestScore = score;
+          bestMoves.addFirst(move);
+          if (bestMoves.size() > maxChildren) {
+            bestMoves.removeLast();
+          }
+        }
+
+        if (bestMoves.isEmpty()) {
+          bestMoves.add(move);
+        }
+
+        beta = Math.min(beta, bestScore);
+      }
+
+      if (alpha >= beta) {
+        break;
+      }
+    }
+
+    this.bestMoves = bestMoves;
     return bestScore;
   }
 
@@ -112,8 +149,38 @@ public class GamePossibilityNode {
     return BotWeightDetection.TTT_calculatePlayerScore(gameState, getPlayerPiece(getBot(player, opponent)));
   }
 
-  public GameMove getBestMove() {
-    return bestChild.move;
+  public GameMove chooseMove() { //algorithm assistance from AI, chooses move with chance of choosing suboptimal moves based on difficulty
+    double mistakeChance = 0.5*Math.pow((double) (10 - difficulty)/7, 2);
+    mistakeChance = Math.clamp(mistakeChance, 0, 1); //clamps chance to [0,1]
+
+    Random rand = new Random();
+
+    if (rand.nextDouble() > mistakeChance) {
+      return bestMoves.getFirst();
+    }
+
+    double lambda = 0.6 + 5 * (1-mistakeChance);
+    int numMoves = bestMoves.size();
+
+    double[] weights = new double[numMoves];
+    double sum = 0;
+
+    for (int k = 1; k < numMoves; k++) {
+      weights[k] = Math.exp(-lambda * (k-1));
+      sum += weights[k];
+    }
+
+    double r = rand.nextDouble() * sum;
+    double cumulative = 0;
+
+    for (int k = 1; k < numMoves; k++) {
+      cumulative += weights[k];
+      if (r <= cumulative) {
+        return bestMoves.get(k);
+      }
+    }
+
+    return bestMoves.getFirst();
   }
 
   private Piece getPlayerPiece(Player player) {
@@ -122,5 +189,9 @@ public class GamePossibilityNode {
 
   private Player getBot(Player player1, Player player2) {
     return player1 instanceof Bot ? player1 : player2;
+  }
+
+  public void setHeight(int height) {
+    this.height = height;
   }
 }
