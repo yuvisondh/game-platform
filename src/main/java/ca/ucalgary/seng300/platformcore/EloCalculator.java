@@ -5,8 +5,19 @@ package ca.ucalgary.seng300.platformcore;
  */
 public final class EloCalculator {
     private static final int K = 32;
+    private static final int MIN_BOT_ELO = 850;
+    private static final int MAX_BOT_ELO = 2150;
 
     private EloCalculator() {}
+
+    /**
+     * Representative Elo for a bot from its difficulty (1 = weakest, 10 = strongest).
+     * For display or future use; the bot does not persist this rating.
+     */
+    public static int eloFromDifficulty(int difficulty) {
+        int d = Math.max(1, Math.min(10, difficulty));
+        return MIN_BOT_ELO + (d - 1) * (MAX_BOT_ELO - MIN_BOT_ELO) / 9;
+    }
 
     /**
      * @param ratingA current rating of player A

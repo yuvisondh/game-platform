@@ -21,7 +21,7 @@ public class Bot extends Player {
     super(ID, username);
     this.ID = ID;
     this.setAsBot();
-    difficulty = 1;
+    setDifficulty(1);
   }
 
   /**
@@ -41,6 +41,10 @@ public class Bot extends Player {
 
   public void setDifficulty(int difficulty) {
     this.difficulty = difficulty;
+    int elo = EloCalculator.eloFromDifficulty(difficulty);
+    for (GameType gt : GameType.values()) {
+      getGameStats(gt).setEloRating(elo);
+    }
   }
 
   public int getDifficulty() {
