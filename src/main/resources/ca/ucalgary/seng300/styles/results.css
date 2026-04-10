@@ -126,6 +126,35 @@ body {
     color: white;
 }
 
+.elo-block {
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.35;
+}
+
+.elo-label {
+    color: #a0a0b0;
+    margin-right: 6px;
+}
+
+.elo-value {
+    font-weight: 600;
+    color: #e8e8f0;
+}
+
+.elo-change {
+    font-weight: 600;
+    margin-left: 2px;
+}
+
+.elo-change--up {
+    color: #6dff9e;
+}
+
+.elo-change--down {
+    color: #ff8a8a;
+}
+
 .rematch-banner {
     background: rgba(106, 48, 192, 0.25);
     border: 1px solid #6a30c0;

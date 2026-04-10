@@ -35,10 +35,20 @@
                 <div class="score-card">
                     <p class="score-player-label">Player 1</p>
                     <p class="score-value" id="score1">--</p>
+                    <p class="elo-block">
+                        <span class="elo-label">ELO</span>
+                        <span class="elo-value" id="elo1">—</span>
+                        <span class="elo-change" id="delta1"></span>
+                    </p>
                 </div>
                 <div class="score-card">
                     <p class="score-player-label">Player 2</p>
                     <p class="score-value" id="score2">--</p>
+                    <p class="elo-block">
+                        <span class="elo-label">ELO</span>
+                        <span class="elo-value" id="elo2">—</span>
+                        <span class="elo-change" id="delta2"></span>
+                    </p>
                 </div>
             </div>
         </div>
@@ -144,6 +154,38 @@
         const s2q = params.get('s2');
         if (score1El) score1El.textContent = s1q != null ? s1q : '--';
         if (score2El) score2El.textContent = s2q != null ? s2q : '--';
+
+        applyEloFromQuery(params);
+    }
+
+    function applyEloFromQuery(params) {
+        function setOne(eloId, deltaId, eloKey, deltaKey) {
+            const eloEl = document.getElementById(eloId);
+            const dEl = document.getElementById(deltaId);
+            if (!eloEl) return;
+            const e = params.get(eloKey);
+            const d = params.get(deltaKey);
+            dEl.className = 'elo-change';
+            if (e === 'na' || e === null || e === '') {
+                eloEl.textContent = '—';
+                if (dEl) {
+                    dEl.textContent = '';
+                }
+                return;
+            }
+            eloEl.textContent = e;
+            if (!dEl || d === 'na' || d === null || d === '') {
+                return;
+            }
+            dEl.textContent = ' (' + d + ')';
+            const n = parseInt(d, 10);
+            if (!Number.isNaN(n)) {
+                if (n > 0) dEl.classList.add('elo-change--up');
+                else if (n < 0) dEl.classList.add('elo-change--down');
+            }
+        }
+        setOne('elo1', 'delta1', 'elo1', 'de1');
+        setOne('elo2', 'delta2', 'elo2', 'de2');
     }
     applyResultsFromQuery();
 </script>

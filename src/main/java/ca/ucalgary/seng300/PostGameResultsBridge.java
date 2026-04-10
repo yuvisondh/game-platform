@@ -57,10 +57,6 @@ public class PostGameResultsBridge extends BridgeBase {
                 }
             });
         });
-
-        lobbyHandler.setOnReturnedDashboard(res -> {
-            Platform.runLater(() -> navigateTo("dashboard.html"));
-        });
     }
 
     public void rematch() {
@@ -82,5 +78,6 @@ public class PostGameResultsBridge extends BridgeBase {
             return;
         }
         lobbyHandler.returnToDashboard();
+        Platform.runLater(() -> navigateTo("dashboard.html"));
     }
 }

@@ -273,8 +273,14 @@
         else{console.log("Not in a Java environment.")}
     }
     function refreshingPage() {
-        if (typeof javaLobby !== 'undefined' && typeof javaLobby.sendLobbyData === 'function') {
-            javaLobby.sendLobbyData();
+        if (typeof javaLobby !== 'undefined') {
+            if (typeof javaLobby.refreshLobbyList === 'function') {
+                javaLobby.refreshLobbyList();
+            } else if (typeof javaLobby.sendLobbyData === 'function') {
+                javaLobby.sendLobbyData();
+            } else {
+                location.reload();
+            }
         } else {
             location.reload();
         }
@@ -284,10 +290,21 @@
         alert(msg || 'Lobby error');
     }
 
-    window.onload = function () {
-        if (typeof javaLobby !== "undefined") {
-            javaLobby.sendLobbyData();
+    function tryLoadLobbyList(attempts) {
+        if (attempts > 40) return;
+        if (typeof javaLobby !== 'undefined') {
+            if (typeof javaLobby.refreshLobbyList === 'function') {
+                javaLobby.refreshLobbyList();
+            } else if (typeof javaLobby.sendLobbyData === 'function') {
+                javaLobby.sendLobbyData();
+            }
+            return;
         }
+        setTimeout(function () { tryLoadLobbyList(attempts + 1); }, 50);
+    }
+
+    window.onload = function () {
+        tryLoadLobbyList(0);
     };
 
 

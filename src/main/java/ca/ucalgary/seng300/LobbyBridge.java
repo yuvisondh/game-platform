@@ -407,6 +407,7 @@ public class LobbyBridge extends BridgeBase {
                     navigateTo("connect4.html");
                     break;
                 case "DASHBOARD":
+                    lobbyHandler.returnToDashboard();
                     navigateTo("dashboard.html");
                     break;
                 case "BACK":
@@ -530,6 +531,11 @@ public class LobbyBridge extends BridgeBase {
 
     public void sendLobbyData() {
         lobbyHandler.listLobbies();
+    }
+
+    /** Re-fetches open lobbies for the lobby browser table (same as {@link #sendLobbyData}). */
+    public void refreshLobbyList() {
+        sendLobbyData();
     }
 
     public void joinLobby(String lobbyId) {

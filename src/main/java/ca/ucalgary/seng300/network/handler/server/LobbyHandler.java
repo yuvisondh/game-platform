@@ -216,11 +216,24 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
     }
 
     private Res returnDashboardHandler(Req.ReturnDashboard dashboard, ClientData clientData) {
-        Player player = clientData.getPlayer();
+        Player connected = clientData.getPlayer();
         LobbyManager manager = lobbyDatabase.getData();
-        LobbyRoom lobby = manager.getLobbyOrNull(player.getLobbyId());
+        LobbyRoom lobby = null;
+        if (connected.getLobbyId() != null) {
+            lobby = manager.getLobbyOrNull(connected.getLobbyId());
+        }
         if (lobby == null) {
-            return new Error("Player is not in a lobby");
+            lobby = manager.getLobbyContainingPlayer(connected.getID());
+        }
+        if (lobby == null) {
+            return new Res.ReturnedDashboard();
+        }
+        Player player = lobby.getPlayer(connected.getID());
+        if (player == null) {
+            return new Res.ReturnedDashboard();
+        }
+        if (player != connected) {
+            clientData.setPlayer(player);
         }
 
         lobby.returnDashboard(player);
