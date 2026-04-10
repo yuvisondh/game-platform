@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connect</title>
+  <link rel="stylesheet" href="../styles/dashboard.css">
+  <link rel="stylesheet" href="../styles/server-connection.css">
+</head>
+<body>
+<header>
+  <h1>Connect</h1>
+</header>
+
+<main>
+  <p>Choose how to reach the game server.</p>
+
+  <div class="btn-grid">
+    <button type="button" id="btn-discover" onclick="doDiscover()">Discover on LAN</button>
+    <button type="button" id="btn-local" onclick="doLocal()">Local (this machine)</button>
+  </div>
+
+  <p class="sub">Discover searches your network. Local uses this computer only.</p>
+
+  <p class="manual-title">Manual IP <span>(last resort)</span></p>
+  <input type="text" id="server-ip" placeholder="e.g. 192.168.1.10" autocomplete="off">
+  <button type="button" class="ip-connect" id="btn-ip" onclick="doIp()">Connect</button>
+
+  <p id="status" class="status-msg" role="status"></p>
+</main>
+
+<script>
+  function setConnectionStatus(kind, message) {
+    const el = document.getElementById('status');
+    if (!el) return;
+    el.textContent = message || '';
+    el.className = 'status-msg' + (kind ? ' ' + kind : '');
+    const busy = kind === 'busy';
+    el.setAttribute('aria-busy', busy ? 'true' : 'false');
+    document.getElementById('btn-local').disabled = busy;
+    document.getElementById('btn-ip').disabled = busy;
+    document.getElementById('btn-discover').disabled = busy;
+    document.getElementById('server-ip').disabled = busy;
+  }
+
+  function doLocal() {
+    if (typeof serverConnectionBridge === 'undefined') {
+      setConnectionStatus('error', 'Bridge not ready — wait for the page to finish loading.');
+      return;
+    }
+    serverConnectionBridge.connectLocal();
+  }
+
+  function doIp() {
+    if (typeof serverConnectionBridge === 'undefined') {
+      setConnectionStatus('error', 'Bridge not ready — wait for the page to finish loading.');
+      return;
+    }
+    const ip = (document.getElementById('server-ip').value || '').trim();
+    serverConnectionBridge.connectWithIp(ip);
+  }
+
+  function doDiscover() {
+    if (typeof serverConnectionBridge === 'undefined') {
+      setConnectionStatus('error', 'Bridge not ready — wait for the page to finish loading.');
+      return;
+    }
+    serverConnectionBridge.connectDiscover();
+  }
+
+  document.getElementById('server-ip').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') doIp();
+  });
+</script>
+</body>
+</html>

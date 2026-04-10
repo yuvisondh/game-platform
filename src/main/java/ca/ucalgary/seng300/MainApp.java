@@ -22,43 +22,53 @@ public class MainApp extends Application {
     private static boolean loggedIn = false;
     private static Client client;
     private static final Logger logger = Logging.getLogger("MainApp");
-    private static Boolean runLocal = true;
     private static SessionStore sessionDb = Database.getInstance(SessionStore.class);
-    private static String serverIp;
+
+    /** none | local | auto | ip — from {@link #main(String[])} args */
+    private static String startupConnectMode = "none";
+    private static String startupConnectIp;
 
     private static WebView webView;
     private static WebEngine engine;
-    private static Stage primaryStage;
+
+    public static String getStartupConnectMode() {
+        return startupConnectMode != null ? startupConnectMode : "none";
+    }
+
+    public static String getStartupConnectIp() {
+        return startupConnectIp;
+    }
+
+    public static void onServerConnected(Client newClient) {
+        client = newClient;
+        continueApplicationStartup();
+    }
 
     @Override
     public void start(Stage stage) {
         webView = new WebView();
         engine = webView.getEngine();
-        primaryStage = stage;
-
-        try {
-            if (runLocal) {
-                client = new Client("localhost");
-            } else if (serverIp != null) {
-                client = new Client(serverIp);
-            } else {
-                client = new Client();
-            }
-            client.connect(true);
-        } catch (Exception e) {
-            logger.severe("Failed to initialize network client: " + e.getMessage());
-            return;
-        }
 
         sessionDb.connect();
 
+        Scene scene = new Scene(webView, 1200, 800);
+        stage.setTitle("SENG300 App");
+        stage.setScene(scene);
+        stage.show();
+
+        ServerConnectionBridge connectionBridge = new ServerConnectionBridge(engine);
+        connectionBridge.attachBridge();
+        engine.load(MainApp.class.getResource("/ca/ucalgary/seng300/views/server-connection.html").toExternalForm());
+    }
+
+    private static void continueApplicationStartup() {
         SessionAccounts acc = sessionDb.getData();
         AuthHandler authHandler = client.router.getHandler(AuthHandler.class);
 
         authHandler.setOnLoginToken(r -> {
             logger.info("Login with token successful");
             loggedIn = true;
-            Platform.runLater(() -> loadAndInit());
+            Platform.runLater(MainApp::loadAndInit);
         });
 
         authHandler.setOnError(e -> {
@@ -66,13 +76,8 @@ public class MainApp extends Application {
             loggedIn = false;
             authHandler.setOnError(null);
 
-            Platform.runLater(() -> loadAndInit());
+            Platform.runLater(MainApp::loadAndInit);
         });
-
-        Scene scene = new Scene(webView, 1200, 800);
-        primaryStage.setTitle("SENG300 App");
-        primaryStage.setScene(scene);
-        primaryStage.show();
 
         if (acc.size() > 1) {
             Bridge bridge = new Bridge(engine);
@@ -99,7 +104,7 @@ public class MainApp extends Application {
                     engine.executeScript("if(typeof refreshAccountList==='function') refreshAccountList()");
                 }
             });
-            engine.load(getClass().getResource("/ca/ucalgary/seng300/views/accounts.html").toExternalForm());
+            engine.load(MainApp.class.getResource("/ca/ucalgary/seng300/views/accounts.html").toExternalForm());
             return;
         }
         if (acc.size() == 1) {
@@ -114,18 +119,18 @@ public class MainApp extends Application {
         loadAndInit();
     }
 
-    public void loadAndInit() {
+    private static void loadAndInit() {
         String url;
         try {
             if (!loggedIn) {
-                url = getClass().getResource("/ca/ucalgary/seng300/views/login-signup.html").toExternalForm();
+                url = MainApp.class.getResource("/ca/ucalgary/seng300/views/login-signup.html").toExternalForm();
                 engine.load(url);
             } else {
-                url = getClass().getResource("/ca/ucalgary/seng300/views/dashboard.html").toExternalForm();
+                url = MainApp.class.getResource("/ca/ucalgary/seng300/views/dashboard.html").toExternalForm();
                 engine.load(url);
             }
         } catch (Exception e) {
-            url = getClass().getResource("/ca/ucalgary/seng300/views/404.html").toExternalForm();
+            url = MainApp.class.getResource("/ca/ucalgary/seng300/views/404.html").toExternalForm();
             engine.load(url);
             System.err.println("File not found.");
         }
@@ -169,13 +174,14 @@ public class MainApp extends Application {
 
     public static void main(String[] args) {
         if (args.length > 0) {
-            String arg = args[0].trim().toLowerCase();
-            if (args[0].equals("auto")){
-                runLocal = false;
-                serverIp = null;
-            } else if (!arg.equals("local")) {
-                runLocal = false;
-                serverIp = args[0];
+            String a = args[0].trim();
+            if (a.equalsIgnoreCase("auto")) {
+                startupConnectMode = "auto";
+            } else if (a.equalsIgnoreCase("local")) {
+                startupConnectMode = "local";
+            } else {
+                startupConnectMode = "ip";
+                startupConnectIp = args[0].trim();
             }
         }
         launch(args);
