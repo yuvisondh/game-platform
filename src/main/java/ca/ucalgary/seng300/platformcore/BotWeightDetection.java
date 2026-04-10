@@ -19,7 +19,7 @@ public class BotWeightDetection {
         return i < 0 || j < 0 || i > 5 || j > 6;
     }
 
-    static int TTTBoardWeight[][] = {
+    static int[][] TTTBoardWeight = {
             {3,2,3},
             {2,4,2},
             {3,2,3},
@@ -65,7 +65,7 @@ public class BotWeightDetection {
         return playerWeight - opponentWeight;
     }
 
-    static int C4BoardWeight[][] = {
+    static int[][] C4BoardWeight = {
             {3,4,5 ,7 ,5 ,4,3},
             {4,6,8 ,10,8 ,6,4},
             {5,7,11,13,11,7,5},
@@ -98,11 +98,12 @@ public class BotWeightDetection {
                 // Grab the piece at this grid spot
                 Piece spotPiece = board[i][j];
 
-                if(pieceEqual(spotPiece, playerPiece)){
+                if (pieceEqual(spotPiece, playerPiece)){
                     // This means the piece is the players
                     // We add score using the weighted board
                     playerWeight += C4BoardWeight[i][j];
-                }else if(pieceEqual(spotPiece, playerPiece.opposite())){
+                }
+                else if (pieceEqual(spotPiece, playerPiece.opposite())){
                     // This means the piece is the opponents
                     // We add score using the weighted board
                     opponentWeight += C4BoardWeight[i][j];
@@ -147,7 +148,7 @@ public class BotWeightDetection {
     // 1 piece: 0
     // 2 pieces: 5
     // 3 pieces: 11
-    static int rowScore[] = {0,5,11};
+    static int[] rowScore = {0,5,11};
 
 
     static int checkSpotScore(int i, int j, GameState gameState, Piece playerPiece){

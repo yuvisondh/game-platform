@@ -126,7 +126,7 @@ public class GameValidation {
     }
 
     // Checks every cell on the board to see if any legal moves remain, if not then the game has reached a draw
-    private boolean isBoardFull(Piece[][] board) {
+    public boolean isBoardFull(Piece[][] board) {
         // going through each row and checking each cell's piece (if it's an empty Piece then board isn't full)
         for (Piece[] row : board) {
             for (Piece p : row) {

@@ -11,6 +11,7 @@ import java.util.Scanner;
 
 public class GamePossibilityNode {
   private final GameState gameState;
+  private final GameType gameType;
   private final Player player;
   private final Player opponent;
   private final ArrayList<GamePossibilityNode> children;
@@ -20,6 +21,7 @@ public class GamePossibilityNode {
 
   public GamePossibilityNode(GameState gameState, GameMove move, Player player, Player opponent, int depth) {
     this.gameState = gameState;
+    gameType = gameState.getGameType();
     this.move = move;
     if (move != null) {
       gameState.getGameBoard()[move.getPos().row][move.getPos().column] = move.getServerAssignedPiece();
@@ -95,13 +97,19 @@ public class GamePossibilityNode {
 
     if (result.hasWinner()) {
       if (result.getWinnerID().equals(bot.getID())) { //bot won
-        return 1;
+        return 10000;
       }
       else { //human won
-        return -1;
+        return -10000;
       }
     }
-    return 0; //draw
+    else if (validation.isBoardFull(gameState.getGameBoard())) {
+      return 0; //draw
+    }
+    if (gameType == GameType.CONNECTFOUR) {
+      return BotWeightDetection.C4_advancedPlayerScore(gameState, getPlayerPiece(getBot(player, opponent)));
+    }
+    return BotWeightDetection.TTT_calculatePlayerScore(gameState, getPlayerPiece(getBot(player, opponent)));
   }
 
   public GameMove getBestMove() {
@@ -110,5 +118,9 @@ public class GamePossibilityNode {
 
   private Piece getPlayerPiece(Player player) {
     return gameState.getPlayerIDToPiece().get(player.getID());
+  }
+
+  private Player getBot(Player player1, Player player2) {
+    return player1 instanceof Bot ? player1 : player2;
   }
 }

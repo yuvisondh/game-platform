@@ -13,6 +13,7 @@ import java.util.Objects;
 public class Bot extends Player {
   private UserID ID;
   private GameState gameState;
+  private GameType gameType;
   private Piece piece;
   private GamePossibilityNode possibilityTree;
   private int difficulty;
@@ -40,6 +41,7 @@ public class Bot extends Player {
 
   public void updateGameState(GameState state, boolean botTurn) {
     gameState = state;
+    gameType = gameState.getGameType();
     piece = state.getPlayerIDToPiece().get(ID);
     if (possibilityTree == null) {
       setPossibilityTree();
@@ -61,7 +63,7 @@ public class Bot extends Player {
     return null;
   }
 
-  private GameMove getMoveEasy() {
+  private GameMove getMoveEasy() { //plays random move unless move is required to win or prevent losing
     GameMove forcedMove = playForcedMove();
     if (forcedMove != null) {
       return forcedMove;
@@ -139,7 +141,7 @@ public class Bot extends Player {
    * @param line length of line of adjacent pieces
    * @param dir direction the line is going
    * @param continuous true if no empty spaces encountered yet
-   * @param target target length of line (2 for Tic Tac Toe, 3 for connect four)
+   * @param target target length of line (2 for Tic-tac-toe, 3 for connect four)
    * @return coordinate of square found
    */
   public static int[] checkCell(Piece[][] board, int[] coord, Piece piece, int line, Direction dir, boolean continuous, int target) {
