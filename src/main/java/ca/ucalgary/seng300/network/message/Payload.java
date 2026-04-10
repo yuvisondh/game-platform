@@ -65,7 +65,8 @@ public sealed interface Payload extends Serializable permits
         sealed interface Req extends Lobby, Protected permits
             Lobby.Req.Create, Lobby.Req.Join, Lobby.Req.List,
             Lobby.Req.Leave, Lobby.Req.Start, Lobby.Req.Rematch,
-            Lobby.Req.ReturnLobby, Lobby.Req.ReturnDashboard
+            Lobby.Req.ReturnLobby, Lobby.Req.ReturnDashboard,
+            Lobby.Req.AddBot
         {
             record Create(GameType gameType) implements Req {}
             record Join(LobbyID lobbyId, String joinCode) implements Req {}
@@ -75,6 +76,7 @@ public sealed interface Payload extends Serializable permits
             record ReturnLobby() implements Req {}
             record ReturnDashboard() implements Req {}
             record Start() implements Req {}
+            record AddBot() implements Req {}
         }
 
         sealed interface Res extends Lobby, Response permits
@@ -85,7 +87,7 @@ public sealed interface Payload extends Serializable permits
         {
             record Create(LobbyRoom lobby) implements Res {}
             record Join(UserID playerJoin, LobbyRoom lobby, LobbyJoinResponse joinRes) implements Res, Pushable {}
-            record List(LobbyID[] lobbyIds) implements Res {}
+            record List(LobbyRoom[] lobbies) implements Res {}
             record Leave() implements Res {}
             record RematchVote(UserID player) implements Res, Pushable {}
             record AllReady() implements Res, Pushable {}

@@ -33,6 +33,10 @@ public abstract class GameAbstract<P extends Piece> implements Serializable {
         this.currentPlayer = p1;
     }
 
+    public GameState getGameState() {
+        return gameState;
+    }
+
     public int getColSize() { return colSize; }
     public int getRowSize() { return rowSize; }
     public GameType getGameType() { return gameType; }
@@ -59,7 +63,7 @@ public abstract class GameAbstract<P extends Piece> implements Serializable {
         currentPlayer = getNextPlayer();
     }
 
-    protected Piece currentPlayerPiece() {
+    public Piece currentPlayerPiece() {
         return playerPieceMapping.get(currentPlayer.getID());
     }
 

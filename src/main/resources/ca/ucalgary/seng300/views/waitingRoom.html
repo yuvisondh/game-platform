@@ -47,6 +47,12 @@
         CANCEL MATCH
       </button>
     </div>
+
+    <div class="action-area">
+      <button id="addbot-btn" class="cancel-trigger" onClick="addBot()">
+        ADD BOT
+      </button>
+    </div>
   </div>
 </main>
 
@@ -101,6 +107,10 @@
       }
       playerListContainer.appendChild(playerSlot);
     });
+  }
+
+  function addBot() {
+      window.javaLobby.addBot();
   }
 
 </script>
