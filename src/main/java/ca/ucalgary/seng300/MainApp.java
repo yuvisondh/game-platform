@@ -101,9 +101,9 @@ public class MainApp extends Application {
         }
 
         Bridge bridge = new Bridge(engine);
-        PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client);
         GameBridge gameBridge = new GameBridge(engine, client);
         LobbyBridge lobbyBridge = new LobbyBridge(engine, client, sessionDb, gameBridge);
+        PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client);
         LeaderboardBridge leaderboardBridge = new LeaderboardBridge(engine, client);
 
         bridge.attachBridge();
@@ -119,14 +119,12 @@ public class MainApp extends Application {
                 window.setMember("javaApp", bridge);
                 window.setMember("javaLobby", lobbyBridge);
                 window.setMember("javaLeaderboard", leaderboardBridge);
-                lobbyBridge.sendLobbyData();
+                window.setMember("pgrBridge", pgrBridge);
 
+                lobbyBridge.sendLobbyData();
                 bridge.sendLeaderboardData();
                 bridge.sendUserStats();
                 bridge.sendSeasonProgress();
-
-                // TODO: call platform core to get usernames to display
-                // call send usernames
                 bridge.sendUsernames("theGuy01", "phantomx2023");
 
             }

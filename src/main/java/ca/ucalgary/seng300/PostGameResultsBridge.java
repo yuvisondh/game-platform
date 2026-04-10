@@ -1,16 +1,21 @@
 package ca.ucalgary.seng300;
 
 import ca.ucalgary.seng300.network.Client;
+import ca.ucalgary.seng300.network.handler.client.LobbyHandler;
+import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
 import netscape.javascript.JSObject;
 
 public class PostGameResultsBridge extends BridgeBase {
     private Client client;
+    private final LobbyHandler lobbyHandler;
 
     public PostGameResultsBridge(WebEngine engine, Client client) {
         super(engine);
         this.client = client;
+        this.lobbyHandler = new LobbyHandler();
+        setUpHandlers();
     }
 
     // Called from JavaScript - handles navigation
@@ -30,23 +35,35 @@ public class PostGameResultsBridge extends BridgeBase {
         });
     }
 
-    // Called from JavaScript - handles rematch
+    private void setUpHandlers() {
+        lobbyHandler.setOnRematchVote(res -> {
+            Platform.runLater(() ->
+                    engine.executeScript("onRematchVote('" + res.player().id() + "')")
+            );
+        });
+
+        lobbyHandler.setOnAllReady(res -> {
+            // all players voted rematch - LobbyBridge's onStart will handle navigation
+        });
+
+        lobbyHandler.setOnReturnedLobby(res -> {
+            Platform.runLater(() -> navigateTo("waitingRoom.html"));
+        });
+
+        lobbyHandler.setOnReturnedDashboard(res -> {
+            Platform.runLater(() -> navigateTo("dashboard.html"));
+        });
+    }
+
     public void rematch() {
-        // TODO: lobby.requestRematch(playerID)
-        System.out.println("Rematch requested - stub");
+        lobbyHandler.requestRematch();
     }
 
-    // Called from JavaScript - handles return to lobby
     public void returnToLobby() {
-        // TODO: lobby.returnLobby(playerID)
-        System.out.println("Return to lobby - stub");
-        navigateTo("lobby.html");
+        lobbyHandler.returnToLobby();
     }
 
-    // Called from JavaScript - handles return to dashboard
     public void returnToDashboard() {
-        // TODO: lobby.returnDashboard(playerID)
-        System.out.println("Return to dashboard - stub");
-        navigateTo("dashboard.html");
+        lobbyHandler.returnToDashboard();
     }
 }
