@@ -25,6 +25,7 @@ public class LobbyHandler extends ClientHandler<Res> {
     private Consumer<Res.AllReady>          onAllReady;
     private Consumer<Res.ReturnedLobby>     onReturnedLobby;
     private Consumer<Res.ReturnedDashboard> onReturnedDashboard;
+    private Consumer<Res.PlayerReady>     onPlayerReady;
     private Consumer<Error>                 onError;
 
     public void setOnCreate             (Consumer<Res.Create> cb)            { this.onCreate             = cb; }
@@ -36,6 +37,7 @@ public class LobbyHandler extends ClientHandler<Res> {
     public void setOnAllReady           (Consumer<Res.AllReady> cb)          { this.onAllReady           = cb; }
     public void setOnReturnedLobby      (Consumer<Res.ReturnedLobby> cb)     { this.onReturnedLobby      = cb; }
     public void setOnReturnedDashboard  (Consumer<Res.ReturnedDashboard> cb) { this.onReturnedDashboard  = cb; }
+    public void setOnPlayerReady        (Consumer<Res.PlayerReady> cb)       { this.onPlayerReady        = cb; }
     public void setOnError              (Consumer<Error> cb)                 { this.onError              = cb; }
 
     @Override
@@ -50,6 +52,7 @@ public class LobbyHandler extends ClientHandler<Res> {
             case Res.AllReady r          -> onAllReady.accept(r);
             case Res.ReturnedLobby r     -> onReturnedLobby.accept(r);
             case Res.ReturnedDashboard r -> onReturnedDashboard.accept(r);
+            case Res.PlayerReady r       -> onPlayerReady.accept(r);
             case Res.Error e             -> onError.accept(e);
         }
     }
@@ -90,6 +93,10 @@ public class LobbyHandler extends ClientHandler<Res> {
         this.sender.accept(new Req.AddBot());
     }
 
+    public void setReady(boolean ready) {
+        this.sender.accept(new Req.SetReady(ready));
+    }
+
     @Override
     public void validate() {
         Objects.requireNonNull(onCreate,            "LobbyHandler: onCreate not set");
@@ -101,6 +108,7 @@ public class LobbyHandler extends ClientHandler<Res> {
         Objects.requireNonNull(onAllReady,          "LobbyHandler: onAllReady not set");
         Objects.requireNonNull(onReturnedLobby,     "LobbyHandler: onReturnedLobby not set");
         Objects.requireNonNull(onReturnedDashboard, "LobbyHandler: onReturnedDashboard not set");
+        Objects.requireNonNull(onPlayerReady,       "LobbyHandler: onPlayerReady not set");
         Objects.requireNonNull(onError,             "LobbyHandler: onError not set");
     }
 }

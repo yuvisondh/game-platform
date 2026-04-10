@@ -6,6 +6,7 @@ import ca.ucalgary.seng300.database.AccountDatabase;
 import ca.ucalgary.seng300.database.Database;
 import ca.ucalgary.seng300.database.LeaderboardDatabase;
 import ca.ucalgary.seng300.database.LobbyDatabase;
+import ca.ucalgary.seng300.database.SessionAccounts;
 import ca.ucalgary.seng300.database.SessionStore;
 import ca.ucalgary.seng300.network.handler.server.AuthHandler;
 import ca.ucalgary.seng300.platformcore.GameStats;
@@ -49,10 +50,11 @@ public class Inspect {
     }
 
     public static void inspectCurrentSession() {
-        SessionToken currentSession = sessionStore.getData();
-        if (currentSession != null && !currentSession.tokenValue.isEmpty()) {
+        SessionAccounts acc = sessionStore.getData();
+        SessionToken t = acc.getActiveToken();
+        if (t != null && t.tokenValue != null && !t.tokenValue.isEmpty()) {
             System.out.println("Current active session:");
-            printSession(currentSession);
+            printSession(t);
         } else {
             System.out.println("No active session found.");
         }

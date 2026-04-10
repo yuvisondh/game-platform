@@ -8,6 +8,7 @@ import java.util.Scanner;
 
 import ca.ucalgary.seng300.Config;
 import ca.ucalgary.seng300.database.Database;
+import ca.ucalgary.seng300.database.SessionAccounts;
 import ca.ucalgary.seng300.database.SessionStore;
 import ca.ucalgary.seng300.logger.Logging;
 import ca.ucalgary.seng300.network.handler.client.*;
@@ -201,8 +202,8 @@ public class Client {
         });
         authHandler.setOnLogin(res -> {
             System.out.println("Login successful! Token: " + res.token());
-            SessionToken current = store.getData();
-            current.setToken(res.token());
+            SessionAccounts acc = store.getData();
+            acc.addOrUpdate(res.id(), res.token(), null);
             store.save();
         });
         authHandler.setOnLoginToken(res -> {
@@ -260,7 +261,11 @@ public class Client {
                 continue;
             }
             if (message.startsWith("tokenlogin")) {
-                SessionToken myToken = store.getData();
+                SessionToken myToken = store.getData().getActiveToken();
+                if (myToken == null) {
+                    System.out.println("No saved session token.");
+                    continue;
+                }
                 Request req = new Payload.Auth.Req.LoginToken(myToken);
                 client.send(req);
                 continue;

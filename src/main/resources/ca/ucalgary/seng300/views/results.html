@@ -66,30 +66,72 @@
         }
     }
 
+    function bridgeMissingMessage() {
+        return 'Post-game bridge is not connected. Reload the app or sign in again from the dashboard.';
+    }
+
     function rematch() {
-        if (typeof pgrBridge !== 'undefined') {
-            pgrBridge.rematch();
-        } else {
-            console.log("Rematch clicked - no Java bridge");
+        const b = window.pgrBridge;
+        if (b == null || typeof b.rematch !== 'function') {
+            const msg = bridgeMissingMessage();
+            alert(msg);
+            throw new Error(msg);
         }
+        b.rematch();
     }
 
     function returnToLobby() {
-        if (typeof pgrBridge !== 'undefined') {
-            pgrBridge.returnToLobby();
-        } else {
-            console.log("Return to lobby clicked - no Java bridge");
+        const b = window.pgrBridge;
+        if (b == null || typeof b.returnToLobby !== 'function') {
+            const msg = bridgeMissingMessage();
+            alert(msg);
+            throw new Error(msg);
         }
+        b.returnToLobby();
     }
 
     function returnToDashboard() {
-        if (typeof pgrBridge !== 'undefined') {
-            pgrBridge.returnToDashboard();
-        } else {
-            console.log("Return to dashboard clicked - no Java bridge");
+        const b = window.pgrBridge;
+        if (b == null || typeof b.returnToDashboard !== 'function') {
+            const msg = bridgeMissingMessage();
+            alert(msg);
+            throw new Error(msg);
         }
+        b.returnToDashboard();
     }
-    console.log("pgrBridge available:", typeof pgrBridge !== 'undefined');
+
+    /** Optional UI hook when the server broadcasts a rematch vote (see PostGameResultsBridge). */
+    function onRematchVote(playerId) {
+        void playerId;
+    }
+
+    function applyResultsFromQuery() {
+        const params = new URLSearchParams(window.location.search);
+        if (!params.toString()) return;
+        const draw = params.get('draw') === 'true';
+        const winner = params.get('winner');
+        const p1 = params.get('p1');
+        const p2 = params.get('p2');
+        const badge = document.querySelector('.winner-badge');
+        const nameEl = document.getElementById('winnerName');
+        const score1El = document.getElementById('score1');
+        const score2El = document.getElementById('score2');
+        const labels = document.querySelectorAll('.score-card .score-player-label');
+        if (p1 && labels.length > 0) labels[0].textContent = p1;
+        if (p2 && labels.length > 1) labels[1].textContent = p2;
+        if (draw) {
+            if (badge) badge.textContent = 'Draw';
+            if (nameEl) nameEl.textContent = "It's a tie";
+        } else if (winner) {
+            if (badge) badge.textContent = 'Winner';
+            if (nameEl) nameEl.textContent = winner;
+        }
+        const s1q = params.get('s1');
+        const s2q = params.get('s2');
+        if (score1El) score1El.textContent = s1q != null ? s1q : '--';
+        if (score2El) score2El.textContent = s2q != null ? s2q : '--';
+    }
+    applyResultsFromQuery();
 </script>
 
 </body>

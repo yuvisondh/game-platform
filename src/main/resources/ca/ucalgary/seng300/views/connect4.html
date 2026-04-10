@@ -8,7 +8,6 @@
     <link rel="stylesheet" href="../styles/chat.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
-</head>
 
 <!-- In-Game Chat -->
 <button class="chat-fab" id="chatFab" onclick="toggleChat()">
@@ -226,7 +225,8 @@
 </div>
 
 <div class="buttons">
-    <button id="resign-btn">Resign</button>
+    <button id="resign-btn" type="button">Resign</button>
+    <button id="results-btn" type="button" class="results-link-btn" style="display:none;">View full results</button>
 </div>
 
 <script>
@@ -249,6 +249,8 @@
         document.getElementById("player-one-elo").textContent = `ELO ${eloOne}`;
         document.getElementById("player-two-elo").textContent = `ELO ${eloTwo}`;
         document.getElementById("win-banner").style.display = "none";
+        const resultsBtn = document.getElementById("results-btn");
+        if (resultsBtn) resultsBtn.style.display = "none";
         playerOneMoves = 0;
         playerTwoMoves = 0;
         document.getElementById("player-one-moves").textContent = "0 moves played";
@@ -306,6 +308,9 @@
             dot.style.background = "#f0c84b";
             text.textContent = "Yellow wins!";
         }
+        lockBoard();
+        const resultsBtn = document.getElementById("results-btn");
+        if (resultsBtn) resultsBtn.style.display = "inline-block";
     }
 
     function showDraw() {
@@ -315,6 +320,9 @@
         banner.style.display = "flex";
         dot.style.background = "#cccccc";
         text.textContent = "Draw!";
+        lockBoard();
+        const resultsBtn = document.getElementById("results-btn");
+        if (resultsBtn) resultsBtn.style.display = "inline-block";
     }
 
     function lockBoard() {
@@ -345,10 +353,18 @@
         const resignBtn = document.getElementById("resign-btn");
         if (resignBtn) {
             resignBtn.addEventListener("click", () => {
-                if (window.connect4Bridge && typeof window.connect4Bridge.quitGame === "function") {
-                    window.connect4Bridge.quitGame();
+                if (window.GameBridge && typeof window.GameBridge.quitGame === "function") {
+                    window.GameBridge.quitGame();
                 } else {
                     alert("Java bridge not connected.");
+                }
+            });
+        }
+        const resultsBtn = document.getElementById("results-btn");
+        if (resultsBtn) {
+            resultsBtn.addEventListener("click", () => {
+                if (window.GameBridge && typeof window.GameBridge.showResultsScreen === "function") {
+                    window.GameBridge.showResultsScreen();
                 }
             });
         }

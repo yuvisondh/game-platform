@@ -62,7 +62,7 @@ public class Server {
         router.register(new MatchmakingHandler(lobbyDatabase));
         router.register(new ErrorHandler());
         router.register(new ProfileHandler(accountDatabase));
-        router.register(new GameHandler(lobbyDatabase));
+        router.register(new GameHandler(lobbyDatabase, leaderboardDatabase));
         router.register(new LeaderboardHandler(leaderboardDatabase));
     }
 

@@ -80,12 +80,18 @@
             <button onclick="refreshingPage()"> Refresh </button>
 
         </div>
+        <div class="lobby-table-scroll">
         <table class="lobby-table">
             <thead>
+            <tr>
+                <th scope="col">Lobby</th>
+                <th scope="col">Game</th>
+                <th scope="col">Join</th>
+            </tr>
             </thead>
-            <tbody id = "lobbyTableBody"></tbody>
-
+            <tbody id="lobbyTableBody"></tbody>
         </table>
+        </div>
 
     </div>
 
@@ -98,6 +104,14 @@
         const tbody = document.getElementById('lobbyTableBody');
         tbody.innerHTML = '';
 
+        if (!lobbies || lobbies.length === 0) {
+            const row = document.createElement('tr');
+            row.className = 'lobby-row lobby-row--empty';
+            row.innerHTML = '<td class="lobby-cell" colspan="3" style="padding:20px;color:rgba(255,255,255,0.6);">No open lobbies right now. Create one or try again after refresh.</td>';
+            tbody.appendChild(row);
+            return;
+        }
+
         lobbies.forEach(entry =>{
             const row = document.createElement('tr');
             row.classList.add("lobby-row");
@@ -105,7 +119,7 @@
             if(entry.game === "TICTACTOE"){
                 row.innerHTML = `
                 <td class="lobby-cell lobby-id"> ID ${entry.id}</td>
-                <td class="lobby-cell"> <img src="..\\Images\\TicTacToe.drawio.png" width="40" height="40" alt="Game Type Indicator"> </td>
+                <td class="lobby-cell"> <img src="../Images/TicTacToe.drawio.png" width="40" height="40" alt="Tic Tac Toe"> </td>
                 <td>
                 <button class="lobby-cell public-btn" data-id="${entry.id}" data-game="${entry.game}" data-type="${entry.type}">Join</button>
                 </td>
@@ -114,7 +128,7 @@
                 row.innerHTML = `
                 <td class="lobby-cell lobby-id"> ID ${entry.id}</td>
 
-                <td class="lobby-cell"> <img src="..\\Images\\ConnectFour.drawio.png" width="40" height="40" alt="Game Type Indicator"> </td>
+                <td class="lobby-cell"> <img src="../Images/ConnectFour.drawio.png" width="40" height="40" alt="Connect Four"> </td>
 
                 <td>
                 <button class="lobby-cell public-btn" data-id="${entry.id}" data-game="${entry.game}" data-type="${entry.type}">Join</button>
@@ -125,7 +139,7 @@
                 row.innerHTML = `
                 <td class="lobby-cell lobby-id"> ID ${entry.id}</td>
 
-                <td class="lobby-cell"> <img src="..\\Images\\eye-closed.png" width="40" height="40" alt="Game Type Indicator"> </td>
+                <td class="lobby-cell"> <img src="../Images/eye-closed.png" width="40" height="40" alt="Unknown game"> </td>
 
                 <td>
                 <button class="lobby-cell public-btn" data-id="${entry.id}" data-game="${entry.game}" data-type="${entry.type}">Join</button>
@@ -265,7 +279,15 @@
         else{console.log("Not in a Java environment.")}
     }
     function refreshingPage() {
-        location.reload();
+        if (typeof javaLobby !== 'undefined' && typeof javaLobby.sendLobbyData === 'function') {
+            javaLobby.sendLobbyData();
+        } else {
+            location.reload();
+        }
+    }
+
+    function onLobbyError(msg) {
+        alert(msg || 'Lobby error');
     }
 
     window.onload = function () {

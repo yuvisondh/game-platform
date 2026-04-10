@@ -15,21 +15,12 @@ class PostGameResultsBridgeTest {
 
     @BeforeEach
     void setUp() {
-        bridge = new PostGameResultsBridge(null);
+        bridge = new PostGameResultsBridge(null, null);
     }
 
     @Test
-    void rematch_shouldPrintStubMessage() {
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        PrintStream originalOut = System.out;
-        System.setOut(new PrintStream(output));
-
-        try {
-            bridge.rematch();
-            assertTrue(output.toString().contains("Rematch requested - stub"));
-        } finally {
-            System.setOut(originalOut);
-        }
+    void rematch_withNoClient_doesNotThrow() {
+        bridge.rematch();
     }
 
     @Test

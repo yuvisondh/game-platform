@@ -7,23 +7,21 @@ import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
 import netscape.javascript.JSObject;
 
+/**
+ * Wires the post-game HTML page to the shared {@link LobbyHandler} so rematch
+ * and navigation requests reach the server.
+ */
 public class PostGameResultsBridge extends BridgeBase {
-    private Client client;
     private final LobbyHandler lobbyHandler;
 
     public PostGameResultsBridge(WebEngine engine, Client client) {
         super(engine);
-        this.client = client;
-        this.lobbyHandler = new LobbyHandler();
-        setUpHandlers();
-    }
-
-    // Called from JavaScript - handles navigation
-    public void navigateTo(String page) {
-        String url = getClass().getResource(
-                "/ca/ucalgary/seng300/views/" + page
-        ).toExternalForm();
-        javafx.application.Platform.runLater(() -> engine.load(url));
+        if (client != null) {
+            this.lobbyHandler = client.router.getHandler(LobbyHandler.class);
+            setUpHandlers();
+        } else {
+            this.lobbyHandler = null;
+        }
     }
 
     public void attachBridge() {
@@ -43,7 +41,7 @@ public class PostGameResultsBridge extends BridgeBase {
         });
 
         lobbyHandler.setOnAllReady(res -> {
-            // all players voted rematch - LobbyBridge's onStart will handle navigation
+            // all players voted rematch — host can start again from waiting room when that flow exists
         });
 
         lobbyHandler.setOnReturnedLobby(res -> {
@@ -56,14 +54,23 @@ public class PostGameResultsBridge extends BridgeBase {
     }
 
     public void rematch() {
+        if (lobbyHandler == null) {
+            return;
+        }
         lobbyHandler.requestRematch();
     }
 
     public void returnToLobby() {
+        if (lobbyHandler == null) {
+            return;
+        }
         lobbyHandler.returnToLobby();
     }
 
     public void returnToDashboard() {
+        if (lobbyHandler == null) {
+            return;
+        }
         lobbyHandler.returnToDashboard();
     }
 }

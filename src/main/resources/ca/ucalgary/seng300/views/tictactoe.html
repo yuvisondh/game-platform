@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="../styles/chat.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
-</head>
+<body>
 
 <!-- In-Game Chat -->
 <button class="chat-fab" id="chatFab" onclick="toggleChat()">
@@ -86,8 +86,12 @@
     function handleSend() {
         const text = chatInput.value.trim();
         if (!text) return;
-        try { window.GameBridge.sendMessage(text); }
-        catch (e) { console.warn("GameBridge bridge not available:", e); }
+        if (typeof window.GameBridge === 'undefined' || typeof window.GameBridge.sendMessage !== 'function') {
+            const msg = 'Game bridge is not connected; chat cannot send.';
+            alert(msg);
+            throw new Error(msg);
+        }
+        window.GameBridge.sendMessage(text);
     }
 
     function receiveMessage(sender, message) {
@@ -123,7 +127,6 @@
         return String(n.getHours()).padStart(2,"0") + ":" + String(n.getMinutes()).padStart(2,"0");
     }
 </script>
-<body>
 
 <h1 style="color:white">Tic Tac Toe</h1>
 
@@ -220,14 +223,21 @@
         }
     }
 
+    /** Called from Java (GameBridge.showError) when a move or chat fails on the server. */
+    function showError(message) {
+        alert(message);
+    }
+
     function makeMove(index) {
         if (gameOver || board[index]) return;
+        if (typeof window.GameBridge === 'undefined' || typeof window.GameBridge.ticTacToePlace !== 'function') {
+            const msg = 'Game bridge is not connected. Restart the app or open the game from the lobby again.';
+            alert(msg);
+            throw new Error(msg);
+        }
 
         const row = Math.floor(index / 3);
         const col = index % 3;
-        const currentPlayerId = currentPlayer === 'X' ? playerXId : playerOId;
-
-        // Build move object to send to Java for validation
 
         window.GameBridge.ticTacToePlace(row, col);
     }

@@ -15,6 +15,7 @@ import ca.ucalgary.seng300.database.LobbyDatabase;
 import ca.ucalgary.seng300.network.ClientData;
 import ca.ucalgary.seng300.network.message.Payload.Error;
 import ca.ucalgary.seng300.platformcore.LobbyState;
+import ca.ucalgary.seng300.platformcore.PlayerState;
 
 public class LobbyHandler extends ServerHandler<Req, Res> {
     private final LobbyDatabase lobbyDatabase;
@@ -35,7 +36,38 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
             case Req.ReturnLobby r     -> returnLobbyHandler(r, clientData);
             case Req.ReturnDashboard r -> returnDashboardHandler(r, clientData);
             case Req.AddBot r          -> addBotHandler(r, clientData);
+            case Req.SetReady r        -> setReadyHandler(r, clientData);
         };
+    }
+
+    private Res setReadyHandler(Req.SetReady setReady, ClientData clientData) {
+        Player player = clientData.getPlayer();
+        LobbyManager manager = lobbyDatabase.getData();
+        LobbyRoom lobby = manager.getLobby(player.getLobbyId());
+
+        if (lobby == null) {
+            return new Error("Player is not in a lobby");
+        }
+        if (lobby.getState() != LobbyState.WAITING_FOR_PLAYERS) {
+            return new Error("Cannot change ready state now");
+        }
+        if (player.isBot()) {
+            return new Error("Invalid ready request");
+        }
+
+        if (setReady.ready()) {
+            if (player.getState() == PlayerState.IN_LOBBY) {
+                player.readyForMatch();
+            }
+        } else {
+            if (player.getState() == PlayerState.READY_FOR_MATCH) {
+                player.cancelReady();
+            }
+        }
+
+        lobbyDatabase.save();
+        boolean nowReady = player.isReadyForMatch();
+        return new Res.PlayerReady(player.getID(), nowReady);
     }
 
     private Res joinLobbyHandler(Req.Join join, ClientData clientData) {
@@ -89,6 +121,10 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         LobbyRoom lobby = manager.getLobby(player.getLobbyId());
         lobby.removePlayer(player);
 
+        if (lobby.getPlayers().isEmpty()) {
+            manager.removeLobby(lobby);
+        }
+
         lobbyDatabase.save();
         return new Res.Leave();
     }
@@ -117,7 +153,8 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         lobby.requestRematch(player);
         lobbyDatabase.save();
 
-        if (lobby.getState() == LobbyState.IN_GAME) {
+        if (lobby.getState() == LobbyState.GAME_OVER
+                && lobby.getReadyPlayers() == lobby.getPlayers().size()) {
             return new Res.AllReady();
         }
 
@@ -140,6 +177,9 @@ public class LobbyHandler extends ServerHandler<Req, Res> {
         LobbyRoom lobby = manager.getLobby(player.getLobbyId());
 
         lobby.returnDashboard(player);
+        if (lobby.getPlayers().isEmpty()) {
+            manager.removeLobby(lobby);
+        }
         lobbyDatabase.save();
         return new Res.ReturnedDashboard();
     }

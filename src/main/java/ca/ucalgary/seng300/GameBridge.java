@@ -1,5 +1,7 @@
 package ca.ucalgary.seng300;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.logging.Logger;
 
@@ -32,6 +34,8 @@ public class GameBridge extends BridgeBase {
 
     private UserID myId;
     private Player[] players;
+    /** Last finished match; used if the user opens the results screen again from the in-game button. */
+    private MoveResult lastFinishedMatch;
 
     public GameBridge(WebEngine engine, Client client) {
         super(engine);
@@ -195,8 +199,12 @@ public class GameBridge extends BridgeBase {
 
         gameHandler.setOnError(err -> {
             Platform.runLater(() -> {
-                logger.warning("Game error: " + err.message());
-                showError(err.message());
+                String m = err.message();
+                logger.warning("Game error: " + m);
+                if ("Not in a game".equals(m)) {
+                    return;
+                }
+                showError(m);
             });
         });
     }
@@ -218,10 +226,14 @@ public class GameBridge extends BridgeBase {
             String command = String.format("showWinner(%s)", js(color));
             System.out.println("Executing command: " + command);
             engine.executeScript(command);
+            lastFinishedMatch = result;
+            presentResultsScreen(result);
         } else if (result.isDraw()) {
             String command = "showDraw()";
             System.out.println("Executing command: " + command);
             engine.executeScript(command);
+            lastFinishedMatch = result;
+            presentResultsScreen(result);
         }
     }
 
@@ -248,14 +260,57 @@ public class GameBridge extends BridgeBase {
             String command = String.format("onWinDetected(%s);", js(winnerName));
             System.out.println("Executing command: " + command);
             engine.executeScript(command);
-            System.out.println("Navigating to results.html");
-            Platform.runLater(() -> navigateTo("results.html"));
+            lastFinishedMatch = result;
+            presentResultsScreen(result);
         } else if (result.isDraw()) {
             String command = "onDrawDetected()";
             System.out.println("Executing command: " + command);
             engine.executeScript(command);
-            Platform.runLater(() -> navigateTo("results.html"));
+            lastFinishedMatch = result;
+            presentResultsScreen(result);
         }
+    }
+
+    /**
+     * Opens the results page with the last match outcome (Connect Four / Tic Tac Toe).
+     * Exposed to JS for the in-game &quot;View results&quot; control.
+     */
+    public void showResultsScreen() {
+        if (lastFinishedMatch != null) {
+            presentResultsScreen(lastFinishedMatch);
+        } else {
+            navigateTo("results.html");
+        }
+    }
+
+    private void presentResultsScreen(MoveResult result) {
+        if (players == null || players.length < 2) {
+            navigateTo("results.html");
+            return;
+        }
+        String p1 = players[0].getUsername();
+        String p2 = players[1].getUsername();
+        String winnerName = "";
+        if (result.hasWinner() && result.getWinnerID() != null) {
+            for (Player pl : players) {
+                if (pl.getID().equals(result.getWinnerID())) {
+                    winnerName = pl.getUsername();
+                    break;
+                }
+            }
+        }
+        navigateTo("results.html", buildResultsQuery(winnerName, result.isDraw(), p1, p2));
+    }
+
+    private static String buildResultsQuery(String winnerName, boolean draw, String p1, String p2) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("draw=").append(draw);
+        if (winnerName != null && !winnerName.isEmpty()) {
+            sb.append("&winner=").append(URLEncoder.encode(winnerName, StandardCharsets.UTF_8));
+        }
+        sb.append("&p1=").append(URLEncoder.encode(p1, StandardCharsets.UTF_8));
+        sb.append("&p2=").append(URLEncoder.encode(p2, StandardCharsets.UTF_8));
+        return sb.toString();
     }
 
     public void startConnect4Game(String playerRedUsername, String playerYellowUsername, int elo1, int elo2, String meColor, String colorTurn){

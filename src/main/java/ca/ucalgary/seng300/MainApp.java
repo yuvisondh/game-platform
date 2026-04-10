@@ -1,6 +1,5 @@
 package ca.ucalgary.seng300;
 
-import ca.ucalgary.seng300.network.handler.client.LeaderboardHandler;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Scene;
@@ -9,15 +8,14 @@ import javafx.scene.web.WebView;
 import javafx.stage.Stage;
 import netscape.javascript.JSObject;
 
-
 import java.util.logging.Logger;
 
 import ca.ucalgary.seng300.database.Database;
+import ca.ucalgary.seng300.database.SessionAccounts;
 import ca.ucalgary.seng300.database.SessionStore;
 import ca.ucalgary.seng300.logger.Logging;
 import ca.ucalgary.seng300.network.Client;
 import ca.ucalgary.seng300.network.handler.client.AuthHandler;
-import ca.ucalgary.seng300.validation.account.records.UserID;
 import ca.ucalgary.seng300.validation.account.stubs.SessionToken;
 
 public class MainApp extends Application {
@@ -54,36 +52,66 @@ public class MainApp extends Application {
 
         sessionDb.connect();
 
-        SessionToken token = sessionDb.getData();
+        SessionAccounts acc = sessionDb.getData();
         AuthHandler authHandler = client.router.getHandler(AuthHandler.class);
-        authHandler.loginWithToken(token);
 
-        // Could show loading screen here while waiting for response
-        
         authHandler.setOnLoginToken(r -> {
             logger.info("Login with token successful");
             loggedIn = true;
-            Platform.runLater(() -> {
-                loadAndInit();
-            });
+            Platform.runLater(() -> loadAndInit());
         });
 
         authHandler.setOnError(e -> {
             logger.warning("Token is invalid, login manually, " + e.message());
             loggedIn = false;
-            // clear error handler to used for others failure
-            // could be making different errors for different handler but this is simpler for now
-            authHandler.setOnError(null); 
+            authHandler.setOnError(null);
 
-            Platform.runLater(() -> {
-                loadAndInit();
-            });
-
+            Platform.runLater(() -> loadAndInit());
         });
+
+        Scene scene = new Scene(webView, 1200, 800);
+        primaryStage.setTitle("SENG300 App");
+        primaryStage.setScene(scene);
+        primaryStage.show();
+
+        if (acc.size() > 1) {
+            Bridge bridge = new Bridge(engine);
+            AccountBridge accountBridge = new AccountBridge(engine, client, sessionDb);
+            GameBridge gameBridge = new GameBridge(engine, client);
+            LobbyBridge lobbyBridge = new LobbyBridge(engine, client, sessionDb, gameBridge, accountBridge, bridge);
+            PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client);
+            accountBridge.setBridgeHooks(bridge, lobbyBridge);
+            accountBridge.attachBridge();
+            lobbyBridge.attachBridge();
+            bridge.attachBridge();
+            gameBridge.attachBridge();
+            pgrBridge.attachBridge();
+            engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
+                if (newState == javafx.concurrent.Worker.State.SUCCEEDED) {
+                    JSObject window = (JSObject) engine.executeScript("window");
+                    window.setMember("accountBridge", accountBridge);
+                    window.setMember("javaApp", bridge);
+                    window.setMember("javaLobby", lobbyBridge);
+                    window.setMember("pgrBridge", pgrBridge);
+                    engine.executeScript("if(typeof refreshAccountList==='function') refreshAccountList()");
+                }
+            });
+            engine.load(getClass().getResource("/ca/ucalgary/seng300/views/accounts.html").toExternalForm());
+            return;
+        }
+        if (acc.size() == 1) {
+            SessionToken t = acc.getOnlyToken();
+            if (t != null) {
+                authHandler.loginWithToken(t);
+            } else {
+                loadAndInit();
+            }
+            return;
+        }
+        loadAndInit();
     }
 
     public void loadAndInit() {
-        // Load HTML file from resources
         String url;
         try {
             if (!loggedIn) {
@@ -97,12 +125,14 @@ public class MainApp extends Application {
             url = getClass().getResource("/ca/ucalgary/seng300/views/404.html").toExternalForm();
             engine.load(url);
             System.err.println("File not found.");
-            // call error handler and try again
         }
 
         Bridge bridge = new Bridge(engine);
+        AccountBridge accountBridge = new AccountBridge(engine, client, sessionDb);
         GameBridge gameBridge = new GameBridge(engine, client);
-        LobbyBridge lobbyBridge = new LobbyBridge(engine, client, sessionDb, gameBridge);
+        LobbyBridge lobbyBridge = new LobbyBridge(engine, client, sessionDb, gameBridge, accountBridge, bridge);
+        accountBridge.setBridgeHooks(bridge, lobbyBridge);
+        accountBridge.attachBridge();
         PostGameResultsBridge pgrBridge = new PostGameResultsBridge(engine, client);
         LeaderboardBridge leaderboardBridge = new LeaderboardBridge(engine, client);
 
@@ -112,14 +142,14 @@ public class MainApp extends Application {
         gameBridge.attachBridge();
         leaderboardBridge.attachBridge();
 
-        // Inject Java bridge once the page finishes loading
         engine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
             if (newState == javafx.concurrent.Worker.State.SUCCEEDED) {
-                netscape.javascript.JSObject window = (netscape.javascript.JSObject) engine.executeScript("window");
+                JSObject window = (JSObject) engine.executeScript("window");
                 window.setMember("javaApp", bridge);
                 window.setMember("javaLobby", lobbyBridge);
                 window.setMember("javaLeaderboard", leaderboardBridge);
                 window.setMember("pgrBridge", pgrBridge);
+                window.setMember("accountBridge", accountBridge);
 
                 lobbyBridge.sendLobbyData();
                 bridge.sendLeaderboardData();
@@ -129,11 +159,6 @@ public class MainApp extends Application {
 
             }
         });
-
-        Scene scene = new Scene(webView, 1200, 800);
-        primaryStage.setTitle("SENG300 App");
-        primaryStage.setScene(scene);
-        primaryStage.show();
     }
 
     public static void main(String[] args) {
